@@ -6,14 +6,13 @@ import {
   usePrinterStationStore,
   type PrinterTransportMode,
 } from '../../application/usePrinterStationStore';
-import { downloadWindowsPrinterBridgeBat } from '../../services/windowsBridgeDownload';
+import { WindowsPrinterSetupPanel } from './WindowsPrinterSetupPanel';
 
 const MODAL_TRANSPORT_OPTIONS: Array<{ value: PrinterTransportMode; label: string }> = [
   { value: 'auto', label: 'Auto' },
-  { value: 'browser', label: 'Plug & Play' },
+  { value: 'bridge', label: 'Windows Service' },
   { value: 'usb', label: 'WebUSB' },
   { value: 'serial', label: 'WebSerial (COM)' },
-  { value: 'bridge', label: 'Local Bridge' },
 ];
 
 interface HardwareStationToggleModalProps {
@@ -29,11 +28,18 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
   const {
     connectionStatus,
     portInfo,
+    paperWidth,
     lastError,
     preferredTransport,
+    bridgeReachable,
+    bridgeSetupRequired,
+    availableBridgePrinters,
     setPreferredTransport,
+    ensureConnected,
     connectDevice,
     disconnectDevice,
+    selectBridgePrinter,
+    refreshBridgePrinters,
     testKickDrawer,
     isSupported,
   } = usePrinterStationStore();
@@ -100,7 +106,7 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
                   <View className="flex-row items-center space-x-2">
                     <Printer size={16} color="#78716c" />
                     <Text className="text-xs font-semibold text-stone-700">
-                      80mm Thermal Printer:
+                      {paperWidth} Thermal Printer:
                     </Text>
                   </View>
                   <View className="flex-row items-center">
@@ -134,10 +140,8 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
                           {portInfo.type === 'usb'
                             ? `USB (VID: 0x${portInfo.usbVendorId?.toString(16) || '?'}, PID: 0x${portInfo.usbProductId?.toString(16) || '?'})`
                             : portInfo.type === 'bridge'
-                              ? 'Local Bridge (127.0.0.1)'
-                              : portInfo.type === 'browser'
-                                ? 'Browser Print Spooler'
-                                : 'Serial Port'}
+                              ? 'Windows / Local Service (127.0.0.1)'
+                              : 'Serial Port'}
                         </Text>
                       </View>
                     </View>
@@ -167,13 +171,13 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
                     <View className="flex-row flex-wrap gap-1.5">
                       <Pressable
                         onPress={() => {
-                          setPreferredTransport('browser');
-                          connectDevice('browser');
+                          setPreferredTransport('bridge');
+                          connectDevice('bridge');
                         }}
-                        className="px-2.5 py-1.5 rounded-lg bg-amber-500 active:bg-amber-600"
+                        className="px-2.5 py-1.5 rounded-lg bg-[#810021] active:opacity-90"
                       >
-                        <Text className="text-[11px] font-extrabold text-stone-950">
-                          Use Plug &amp; Play Browser Print
+                        <Text className="text-[11px] font-bold text-white">
+                          Use Windows Print Service
                         </Text>
                       </Pressable>
                       <Pressable
@@ -187,61 +191,27 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
                           Try WebSerial (COM)
                         </Text>
                       </Pressable>
-                      <Pressable
-                        onPress={() => {
-                          setPreferredTransport('bridge');
-                          connectDevice('bridge');
-                        }}
-                        className="px-2.5 py-1.5 rounded-lg bg-white border border-rose-300 active:bg-rose-100"
-                      >
-                        <Text className="text-[11px] font-bold text-rose-800">
-                          Try Local Bridge
-                        </Text>
-                      </Pressable>
-                      <Pressable
-                        onPress={() => downloadWindowsPrinterBridgeBat()}
-                        className="px-2.5 py-1.5 rounded-lg bg-stone-900 active:bg-stone-800"
-                      >
-                        <Text className="text-[11px] font-bold text-white">
-                          Download Windows Bridge (.bat)
-                        </Text>
-                      </Pressable>
                     </View>
                   </View>
                 ) : null}
 
-                {(preferredTransport === 'bridge' || portInfo?.type === 'browser') && (
-                  <View className="mt-2 rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-2 space-y-1.5">
-                    <Text className="text-[11px] font-medium text-amber-900 leading-relaxed">
-                      {portInfo?.type === 'browser'
-                        ? 'Browser Print requires Windows Printer Properties → Device Settings → Cash Drawer = "Open before printing". For instant silent printing & RJ11 drawer kicks without changing drivers, run the Windows Bridge (.bat).'
-                        : 'Double-click monks-dream-printer-bridge.bat on this Windows PC (no Node.js needed), then click Pair / Try Local Bridge.'}
-                    </Text>
-                    <View className="flex-row flex-wrap gap-1.5">
-                      <Pressable
-                        onPress={() => downloadWindowsPrinterBridgeBat()}
-                        className="px-2.5 py-1 rounded-lg bg-stone-900 active:bg-stone-800"
-                      >
-                        <Text className="text-[11px] font-bold text-white">
-                          Download Windows Bridge (.bat)
-                        </Text>
-                      </Pressable>
-                      {portInfo?.type === 'browser' && (
-                        <Pressable
-                          onPress={() => {
-                            setPreferredTransport('bridge');
-                            connectDevice('bridge');
-                          }}
-                          className="px-2.5 py-1 rounded-lg bg-white border border-amber-300 active:bg-amber-100"
-                        >
-                          <Text className="text-[11px] font-bold text-amber-900">
-                            Switch to Local Bridge
-                          </Text>
-                        </Pressable>
-                      )}
-                    </View>
-                  </View>
-                )}
+                <WindowsPrinterSetupPanel
+                  theme="light"
+                  connectionStatus={connectionStatus}
+                  bridgeReachable={bridgeReachable}
+                  bridgeSetupRequired={bridgeSetupRequired}
+                  preferredTransport={preferredTransport}
+                  portType={portInfo?.type}
+                  activePrinterName={portInfo?.deviceName}
+                  availablePrinters={availableBridgePrinters}
+                  onAutoConnect={ensureConnected}
+                  onSelectPrinter={selectBridgePrinter}
+                  onRefreshPrinters={refreshBridgePrinters}
+                  onConnectDirectUsb={() => {
+                    setPreferredTransport('usb');
+                    connectDevice('usb');
+                  }}
+                />
 
                 {/* Transport Mode Selector */}
                 <View className="mt-2.5 pt-2 border-t border-stone-100">

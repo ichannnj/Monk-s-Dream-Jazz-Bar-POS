@@ -1,7 +1,7 @@
 export interface SerialPortInfo {
   usbVendorId?: number;
   usbProductId?: number;
-  type?: 'bridge' | 'usb' | 'serial' | 'browser';
+  type?: 'bridge' | 'usb' | 'serial';
   deviceName?: string;
   manufacturerName?: string;
   serialNumber?: string;
@@ -15,10 +15,38 @@ export interface BoundPrinterDevice {
   serialNumber?: string;
   deviceName?: string;
   manufacturerName?: string;
-  transport: 'usb' | 'serial' | 'bridge' | 'browser';
+  transport: 'usb' | 'serial' | 'bridge';
+}
+
+export interface BridgePrinterInfo {
+  name: string;
+  portName?: string;
+  driverName?: string;
+  isDefault?: boolean;
+  isThermal?: boolean;
+  isOnline?: boolean;
+}
+
+export interface HardwareBridgeStatus {
+  reachable: boolean;
+  status: 'CONNECTED' | 'NO_PRINTER' | 'OFFLINE';
+  device?: string;
+  selectedPrinter?: string | null;
+  printers?: BridgePrinterInfo[];
+  platform?: string;
+  version?: string;
 }
 
 export const BRIDGE_URL = 'http://127.0.0.1:12111';
+
+export function isWindowsPlatform(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const uaDataPlatform = (navigator as any).userAgentData?.platform;
+  if (typeof uaDataPlatform === 'string' && /win/i.test(uaDataPlatform)) {
+    return true;
+  }
+  return /windows/i.test(navigator.userAgent || '');
+}
 
 // Standard USB Class Codes
 export const USB_CLASS_AUDIO = 0x01;
@@ -28,7 +56,7 @@ export const USB_CLASS_MASS_STORAGE = 0x08; // Flash drives
 export const USB_CLASS_CDC = 0x02; // Communications / Virtual COM
 export const USB_CLASS_VENDOR_SPEC = 0xff; // Vendor-specific protocols
 
-export async function checkHardwareBridge(): Promise<boolean> {
+export async function getHardwareBridgeStatus(): Promise<HardwareBridgeStatus> {
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 1200);
@@ -36,9 +64,64 @@ export async function checkHardwareBridge(): Promise<boolean> {
     clearTimeout(timeoutId);
     if (res.ok) {
       const data = await res.json();
-      return data.status === 'CONNECTED';
+      const rawStatus = String(data.status || '').toUpperCase();
+      const status: HardwareBridgeStatus['status'] =
+        rawStatus === 'CONNECTED'
+          ? 'CONNECTED'
+          : rawStatus === 'NO_PRINTER' || rawStatus === 'OFFLINE'
+            ? 'NO_PRINTER'
+            : 'OFFLINE';
+      return {
+        reachable: true,
+        status,
+        device: data.device,
+        selectedPrinter: data.selectedPrinter ?? data.device ?? null,
+        printers: Array.isArray(data.printers) ? data.printers : undefined,
+        platform: data.platform,
+        version: data.version,
+      };
     }
-    return false;
+    return { reachable: false, status: 'OFFLINE' };
+  } catch {
+    return { reachable: false, status: 'OFFLINE' };
+  }
+}
+
+export async function checkHardwareBridge(): Promise<boolean> {
+  const status = await getHardwareBridgeStatus();
+  return status.reachable && status.status === 'CONNECTED';
+}
+
+export async function listBridgePrinters(): Promise<{
+  printers: BridgePrinterInfo[];
+  selectedPrinter: string | null;
+}> {
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 1500);
+    const res = await fetch(`${BRIDGE_URL}/printers`, { signal: controller.signal });
+    clearTimeout(timeoutId);
+    if (!res.ok) return { printers: [], selectedPrinter: null };
+    const data = await res.json();
+    return {
+      printers: Array.isArray(data.printers) ? data.printers : [],
+      selectedPrinter: data.selectedPrinter ?? null,
+    };
+  } catch {
+    return { printers: [], selectedPrinter: null };
+  }
+}
+
+export async function selectBridgePrinter(printerName: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${BRIDGE_URL}/select-printer`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ printerName }),
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return data.success === true;
   } catch {
     return false;
   }

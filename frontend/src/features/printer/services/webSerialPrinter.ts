@@ -5,18 +5,39 @@
  */
 
 import { buildCashDrawerKickBytes } from './escposBuilder';
-import { printEscPosViaBrowser } from './browserPrintFallback';
 import {
   type SerialPortInfo,
   type BoundPrinterDevice,
+  type HardwareBridgeStatus,
   BRIDGE_URL,
   checkHardwareBridge,
+  getHardwareBridgeStatus,
+  selectBridgePrinter,
+  isWindowsPlatform,
   findUsbOutEndpoint,
   isPrinterDevice,
   matchesSavedPrinter,
 } from './webPrinterTransport';
 
 export * from './webPrinterTransport';
+
+export class BridgeSetupRequiredError extends Error {
+  public readonly code = 'BRIDGE_SETUP_REQUIRED';
+  constructor(message = 'Windows Print Service is not running yet.') {
+    super(message);
+    this.name = 'BridgeSetupRequiredError';
+  }
+}
+
+export class BridgeNoPrinterError extends Error {
+  public readonly code = 'BRIDGE_NO_PRINTER';
+  constructor(
+    message = 'Windows Print Service is running, but no physical thermal printer was detected. Plug in your USB printer and power it on.'
+  ) {
+    super(message);
+    this.name = 'BridgeNoPrinterError';
+  }
+}
 
 export class WebSerialPrinterService {
   private static BOUND_DEVICE_KEY = 'monks_bound_printer_device';
@@ -28,7 +49,9 @@ export class WebSerialPrinterService {
   private usbInterfaceNumber: number = 0;
   private isConnecting: boolean = false;
   private baudRate: number = 9600;
-  private connectionType: 'none' | 'bridge' | 'serial' | 'usb' | 'browser' = 'none';
+  private connectionType: 'none' | 'bridge' | 'serial' | 'usb' = 'none';
+  private bridgeStatus: HardwareBridgeStatus | null = null;
+  private selectedBridgePrinterName: string | null = null;
   private lastError: string | null = null;
   private lastLoggedAutoError: string | null = null;
 
@@ -51,13 +74,12 @@ export class WebSerialPrinterService {
   }
 
   public isSupported(): boolean {
-    if (typeof window !== 'undefined' && typeof window.print === 'function') return true;
+    if (isWindowsPlatform()) return true;
     if (typeof navigator === 'undefined') return false;
     return 'usb' in navigator || 'serial' in navigator;
   }
 
   public isConnected(): boolean {
-    if (this.connectionType === 'browser') return true;
     if (this.connectionType === 'bridge') return true;
     if (this.connectionType === 'usb') {
       return this.usbDevice !== null && this.usbDevice.opened === true;
@@ -68,11 +90,32 @@ export class WebSerialPrinterService {
     return false;
   }
 
+  public getBridgeStatus(): HardwareBridgeStatus | null {
+    return this.bridgeStatus;
+  }
+
+  public setSelectedBridgePrinter(printerName: string): void {
+    this.selectedBridgePrinterName = printerName;
+    if (this.connectionType === 'bridge') {
+      this.saveBoundPrinter({
+        deviceName: printerName,
+        manufacturerName: 'Windows Print Service',
+        transport: 'bridge',
+      });
+    }
+  }
+
   public getBoundPrinter(): BoundPrinterDevice | null {
     if (typeof localStorage === 'undefined') return null;
     try {
       const raw = localStorage.getItem(WebSerialPrinterService.BOUND_DEVICE_KEY);
-      return raw ? JSON.parse(raw) : null;
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed?.transport === 'browser') {
+        localStorage.removeItem(WebSerialPrinterService.BOUND_DEVICE_KEY);
+        return null;
+      }
+      return parsed;
     } catch {
       return null;
     }
@@ -97,19 +140,18 @@ export class WebSerialPrinterService {
   }
 
   public getPortInfo(): SerialPortInfo | null {
-    if (this.connectionType === 'browser') {
-      return {
-        deviceName: 'Windows / Browser Print Spooler',
-        manufacturerName: 'Plug & Play (window.print)',
-        type: 'browser',
-      };
-    }
     if (this.connectionType === 'bridge') {
+      const printerName =
+        this.selectedBridgePrinterName ||
+        this.bridgeStatus?.selectedPrinter ||
+        this.bridgeStatus?.device ||
+        'Windows / Local Print Service';
       return {
-        usbVendorId: 0x0483,
-        usbProductId: 0x070b,
-        deviceName: 'Local Hardware Bridge (127.0.0.1:12111)',
-        manufacturerName: "Monk's Dream Local Print Bridge",
+        deviceName: printerName,
+        manufacturerName:
+          this.bridgeStatus?.platform === 'win32'
+            ? 'Windows Print Service (127.0.0.1:12111)'
+            : 'Local Hardware Bridge (127.0.0.1:12111)',
         type: 'bridge',
       };
     }
@@ -248,9 +290,48 @@ export class WebSerialPrinterService {
           ? localStorage.getItem('monks_pos_preferred_transport')
           : null;
 
-      if (savedTransport === 'browser' || bound?.transport === 'browser') {
-        this.connectionType = 'browser';
-        return true;
+      if (savedTransport === 'browser' && typeof localStorage !== 'undefined') {
+        localStorage.setItem('monks_pos_preferred_transport', 'auto');
+      }
+
+      // 0. On Windows (or when bridge is explicitly enabled / ?mode=printer), probe Local Print Service first
+      const shouldProbeBridge =
+        isWindowsPlatform() ||
+        savedTransport === 'bridge' ||
+        bound?.transport === 'bridge' ||
+        (typeof window !== 'undefined' &&
+          (localStorage.getItem('monks_enable_bridge_daemon') === 'true' ||
+            window.location?.search?.includes('mode=printer')));
+
+      if (shouldProbeBridge) {
+        const status = await getHardwareBridgeStatus();
+        this.bridgeStatus = status;
+        if (status.reachable && status.status === 'CONNECTED') {
+          let activePrinter = status.selectedPrinter || status.device || 'Windows Thermal Printer';
+          if (bound?.transport === 'bridge' && bound.deviceName && status.printers?.length) {
+            const matched = status.printers.find(
+              (p) => p.name.toLowerCase() === bound.deviceName?.toLowerCase()
+            );
+            if (matched) {
+              activePrinter = matched.name;
+              await selectBridgePrinter(matched.name);
+            }
+          }
+          this.connectionType = 'bridge';
+          this.selectedBridgePrinterName = activePrinter;
+          this.saveBoundPrinter({
+            deviceName: activePrinter,
+            manufacturerName:
+              status.platform === 'win32' ? 'Windows Print Service' : 'Local Bridge',
+            transport: 'bridge',
+          });
+          console.info(`[WebPrinter] Connected via Local Print Service: ${activePrinter}`);
+          return true;
+        }
+        if (status.reachable && status.status === 'NO_PRINTER') {
+          this.lastError =
+            'Windows Print Service is running — plug in and power on your USB thermal printer.';
+        }
       }
 
       // 1. Try WebUSB authorized devices
@@ -331,21 +412,6 @@ export class WebSerialPrinterService {
         }
       }
 
-      // 3. Local bridge check
-      const isBridgeEnabled =
-        typeof window !== 'undefined' &&
-        (localStorage.getItem('monks_enable_bridge_daemon') === 'true' ||
-          window.location?.search?.includes('mode=printer'));
-
-      if (isBridgeEnabled) {
-        const bridgeConnected = await this.checkBridge();
-        if (bridgeConnected) {
-          this.connectionType = 'bridge';
-          console.info('[WebPrinter] Connected via Local Hardware Bridge (/dev/usb/lp0)');
-          return true;
-        }
-      }
-
       return false;
     } finally {
       this.isConnecting = false;
@@ -357,7 +423,7 @@ export class WebSerialPrinterService {
    */
   public async requestAndConnect(
     baudRate: number = 9600,
-    preferredTransport: 'auto' | 'usb' | 'serial' | 'bridge' | 'browser' = 'auto'
+    preferredTransport: 'auto' | 'usb' | 'serial' | 'bridge' = 'auto'
   ): Promise<boolean> {
     try {
       this.isConnecting = true;
@@ -366,43 +432,44 @@ export class WebSerialPrinterService {
       this.lastLoggedAutoError = null;
       this.attachHotplugListeners();
 
-      if (preferredTransport === 'browser') {
-        if (typeof window === 'undefined' || typeof window.print !== 'function') {
-          throw new Error('Browser print is not available on this device.');
-        }
-        this.connectionType = 'browser';
-        this.saveBoundPrinter({
-          deviceName: 'Windows / Browser Print Spooler',
-          manufacturerName: 'Plug & Play (window.print)',
-          transport: 'browser',
-        });
-        return true;
-      }
-
       const isBridgeEnabled =
-        typeof window !== 'undefined' &&
-        (localStorage.getItem('monks_enable_bridge_daemon') === 'true' ||
-          window.location?.search?.includes('mode=printer'));
+        isWindowsPlatform() ||
+        (typeof window !== 'undefined' &&
+          (localStorage.getItem('monks_enable_bridge_daemon') === 'true' ||
+            window.location?.search?.includes('mode=printer')));
 
-      if (preferredTransport === 'bridge') {
-        const bridgeConnected = await this.checkBridge();
-        if (bridgeConnected) {
+      if (
+        preferredTransport === 'bridge' ||
+        (isWindowsPlatform() && preferredTransport === 'auto')
+      ) {
+        const status = await getHardwareBridgeStatus();
+        this.bridgeStatus = status;
+        if (status.reachable && status.status === 'CONNECTED') {
+          const activePrinter =
+            status.selectedPrinter || status.device || 'Windows Thermal Printer';
           this.connectionType = 'bridge';
+          this.selectedBridgePrinterName = activePrinter;
           this.saveBoundPrinter({
-            deviceName: 'Local Hardware Bridge',
+            deviceName: activePrinter,
+            manufacturerName:
+              status.platform === 'win32' ? 'Windows Print Service' : 'Local Bridge',
             transport: 'bridge',
           });
           return true;
         }
-        throw new Error(
-          'Local Print Bridge not detected at http://127.0.0.1:12111. Start the bridge on this PC, or install WinUSB via Zadig (zadig.akeo.ie) for direct WebUSB.'
-        );
+        if (status.reachable && status.status === 'NO_PRINTER') {
+          throw new BridgeNoPrinterError();
+        }
+        throw new BridgeSetupRequiredError();
       }
 
       if (isBridgeEnabled && preferredTransport === 'auto') {
-        const bridgeConnected = await this.checkBridge();
-        if (bridgeConnected) {
+        const status = await getHardwareBridgeStatus();
+        this.bridgeStatus = status;
+        if (status.reachable && status.status === 'CONNECTED') {
+          const activePrinter = status.selectedPrinter || status.device || 'Local Hardware Bridge';
           this.connectionType = 'bridge';
+          this.selectedBridgePrinterName = activePrinter;
           return true;
         }
       }
@@ -598,23 +665,23 @@ export class WebSerialPrinterService {
       }
     }
 
-    if (this.connectionType === 'browser') {
-      const storedWidth =
-        typeof localStorage !== 'undefined' &&
-        localStorage.getItem('monks_pos_paper_width') === '80mm'
-          ? '80mm'
-          : '58mm';
-      printEscPosViaBrowser(bytes, storedWidth);
-      return true;
-    }
     if (this.connectionType === 'bridge') {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/octet-stream',
+      };
+      if (this.selectedBridgePrinterName) {
+        headers['X-Printer-Name'] = encodeURIComponent(this.selectedBridgePrinterName);
+      }
       const res = await fetch(`${BRIDGE_URL}/print`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/octet-stream' },
+        headers,
         body: bytes as any,
       });
       const data = await res.json();
-      return data.success === true;
+      if (!res.ok || data.success !== true) {
+        throw new Error(data.error || 'Local Print Service failed to print.');
+      }
+      return true;
     }
 
     if (this.connectionType === 'usb' && this.usbDevice) {

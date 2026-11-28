@@ -5,8 +5,14 @@ import { toast } from '@/features/shared/toast/useToastStore';
 import { printerApi, type PrintJobItem } from '../data/printer.api';
 import {
   webSerialPrinter,
+  BridgeSetupRequiredError,
+  BridgeNoPrinterError,
+  isWindowsPlatform,
+  listBridgePrinters,
+  selectBridgePrinter as selectBridgePrinterApi,
   type SerialPortInfo,
   type BoundPrinterDevice,
+  type BridgePrinterInfo,
 } from '../services/webSerialPrinter';
 import {
   buildReceiptBytes,
@@ -22,7 +28,7 @@ import { buildPayslipVoucherBytes } from '../services/escposSpecialSlips';
 export type StationConnectionStatus = 'DISCONNECTED' | 'CONNECTING' | 'CONNECTED' | 'ERROR';
 export type DrawerStatus = 'IDLE' | 'KICKING';
 export type ThermalPaperWidth = '80mm' | '58mm' | '57mm';
-export type PrinterTransportMode = 'auto' | 'usb' | 'serial' | 'bridge' | 'browser';
+export type PrinterTransportMode = 'auto' | 'usb' | 'serial' | 'bridge';
 
 export interface StationLogItem {
   id: string;
@@ -44,6 +50,9 @@ interface PrinterStationState {
   portInfo: SerialPortInfo | null;
   boundDevice: BoundPrinterDevice | null;
   lastError: string | null;
+  bridgeReachable: boolean;
+  bridgeSetupRequired: boolean;
+  availableBridgePrinters: BridgePrinterInfo[];
   recentJobs: PrintJobItem[];
   stationLogs: StationLogItem[];
   isProcessing: boolean;
@@ -54,6 +63,9 @@ interface PrinterStationState {
   connectDevice: (transportOverride?: PrinterTransportMode) => Promise<boolean>;
   disconnectDevice: () => Promise<void>;
   forgetDevice: () => Promise<void>;
+  refreshBridgePrinters: () => Promise<BridgePrinterInfo[]>;
+  selectBridgePrinter: (printerName: string) => Promise<boolean>;
+  clearBridgeSetupPrompt: () => void;
   setPreferredTransport: (transport: PrinterTransportMode) => void;
   toggleAutoPrint: () => void;
   toggleChime: () => void;
@@ -104,8 +116,24 @@ let printQueuePromise: Promise<any> = Promise.resolve();
 
 let isDrainingQueue = false;
 
+function resolveInitialTransport(): PrinterTransportMode {
+  if (typeof localStorage === 'undefined') return 'auto';
+  const saved = localStorage.getItem('monks_pos_preferred_transport');
+  if (saved === 'browser') {
+    localStorage.setItem('monks_pos_preferred_transport', 'auto');
+    return 'auto';
+  }
+  if (saved === 'serial' || saved === 'usb' || saved === 'bridge') {
+    return saved;
+  }
+  return 'auto';
+}
+
 export const usePrinterStationStore = create<PrinterStationState>((set, get) => ({
-  isSupported: typeof navigator !== 'undefined' && ('usb' in navigator || 'serial' in navigator),
+  isSupported:
+    typeof window !== 'undefined' &&
+    (isWindowsPlatform() ||
+      (typeof navigator !== 'undefined' && ('usb' in navigator || 'serial' in navigator))),
   connectionStatus: 'DISCONNECTED',
   drawerStatus: 'IDLE',
   isLeader: false,
@@ -114,25 +142,15 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
     typeof localStorage !== 'undefined' && localStorage.getItem('monks_pos_paper_width') === '80mm'
       ? '80mm'
       : '58mm',
-  preferredTransport:
-    typeof localStorage !== 'undefined' &&
-    localStorage.getItem('monks_pos_preferred_transport') === 'serial'
-      ? 'serial'
-      : typeof localStorage !== 'undefined' &&
-          localStorage.getItem('monks_pos_preferred_transport') === 'usb'
-        ? 'usb'
-        : typeof localStorage !== 'undefined' &&
-            localStorage.getItem('monks_pos_preferred_transport') === 'bridge'
-          ? 'bridge'
-          : typeof localStorage !== 'undefined' &&
-              localStorage.getItem('monks_pos_preferred_transport') === 'browser'
-            ? 'browser'
-            : 'auto',
+  preferredTransport: resolveInitialTransport(),
   autoPrintEnabled: true,
   chimeEnabled: true,
   portInfo: null,
   boundDevice: webSerialPrinter.getBoundPrinter(),
   lastError: null,
+  bridgeReachable: false,
+  bridgeSetupRequired: false,
+  availableBridgePrinters: [],
   recentJobs: [],
   stationLogs: [],
   isProcessing: false,
@@ -216,7 +234,19 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
       if (connected) {
         const portInfo = webSerialPrinter.getPortInfo();
         const boundDevice = webSerialPrinter.getBoundPrinter();
-        set({ connectionStatus: 'CONNECTED', portInfo, boundDevice, lastError: null });
+        const bridgeStatus =
+          typeof webSerialPrinter.getBridgeStatus === 'function'
+            ? webSerialPrinter.getBridgeStatus()
+            : null;
+        set({
+          connectionStatus: 'CONNECTED',
+          portInfo,
+          boundDevice,
+          lastError: null,
+          bridgeSetupRequired: false,
+          bridgeReachable: Boolean(bridgeStatus?.reachable || portInfo?.type === 'bridge'),
+          availableBridgePrinters: bridgeStatus?.printers || get().availableBridgePrinters,
+        });
         get().addLog('success', 'Connected to authorized thermal printer');
         return true;
       }
@@ -245,7 +275,19 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
       await webSerialPrinter.requestAndConnect(get().baudRate, transport);
       const portInfo = webSerialPrinter.getPortInfo();
       const boundDevice = webSerialPrinter.getBoundPrinter();
-      set({ connectionStatus: 'CONNECTED', portInfo, boundDevice, lastError: null });
+      const bridgeStatus =
+        typeof webSerialPrinter.getBridgeStatus === 'function'
+          ? webSerialPrinter.getBridgeStatus()
+          : null;
+      set({
+        connectionStatus: 'CONNECTED',
+        portInfo,
+        boundDevice,
+        lastError: null,
+        bridgeSetupRequired: false,
+        bridgeReachable: Boolean(bridgeStatus?.reachable || portInfo?.type === 'bridge'),
+        availableBridgePrinters: bridgeStatus?.printers || get().availableBridgePrinters,
+      });
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem('monks_is_hardware_station', 'true');
       }
@@ -258,11 +300,35 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
       );
       toast.success(`${deviceTitle} paired and online`, { title: 'Hardware Connected' });
 
+      if (portInfo?.type === 'bridge') {
+        get().refreshBridgePrinters();
+      }
+
       // Drain pending jobs queued while disconnected (prints only recent, skips stale backlog)
       get().drainPendingJobsQueue();
 
       return true;
     } catch (err: any) {
+      if (err instanceof BridgeSetupRequiredError || err?.code === 'BRIDGE_SETUP_REQUIRED') {
+        set({
+          connectionStatus: 'DISCONNECTED',
+          bridgeSetupRequired: true,
+          bridgeReachable: false,
+          lastError: null,
+        });
+        get().addLog('info', 'Windows Print Service not detected — showing 1-click setup');
+        return false;
+      }
+      if (err instanceof BridgeNoPrinterError || err?.code === 'BRIDGE_NO_PRINTER') {
+        set({
+          connectionStatus: 'DISCONNECTED',
+          bridgeSetupRequired: false,
+          bridgeReachable: true,
+          lastError: err.message,
+        });
+        get().addLog('warn', err.message);
+        return false;
+      }
       if (err.name === 'NotFoundError' || err.message?.includes('No device selected')) {
         // User deliberately closed or cancelled the device chooser dialog
         set({ connectionStatus: 'DISCONNECTED' });
@@ -276,6 +342,43 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
       toast.error(errorMsg, { title: 'Printer Connection Error' });
       return false;
     }
+  },
+
+  refreshBridgePrinters: async () => {
+    const { printers, selectedPrinter } = await listBridgePrinters();
+    if (printers.length > 0) {
+      set({ availableBridgePrinters: printers, bridgeReachable: true });
+      if (selectedPrinter && typeof webSerialPrinter.setSelectedBridgePrinter === 'function') {
+        webSerialPrinter.setSelectedBridgePrinter(selectedPrinter);
+      }
+    }
+    return printers;
+  },
+
+  selectBridgePrinter: async (printerName: string) => {
+    const ok = await selectBridgePrinterApi(printerName);
+    if (!ok) {
+      toast.error(`Could not switch to ${printerName}`, { title: 'Printer Switch Failed' });
+      return false;
+    }
+    if (typeof webSerialPrinter.setSelectedBridgePrinter === 'function') {
+      webSerialPrinter.setSelectedBridgePrinter(printerName);
+    }
+    const portInfo = webSerialPrinter.getPortInfo();
+    const boundDevice = webSerialPrinter.getBoundPrinter();
+    set({
+      connectionStatus: 'CONNECTED',
+      portInfo,
+      boundDevice,
+      lastError: null,
+    });
+    get().addLog('success', `Active Windows printer switched to ${printerName}`);
+    toast.success(`Selected ${printerName}`, { title: 'Printer Updated' });
+    return true;
+  },
+
+  clearBridgeSetupPrompt: () => {
+    set({ bridgeSetupRequired: false });
   },
 
   disconnectDevice: async () => {
@@ -611,37 +714,15 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
   },
 
   testKickDrawer: async () => {
-    const { connectionStatus, portInfo, addLog } = get();
+    const { connectionStatus, addLog } = get();
     if (connectionStatus !== 'CONNECTED') {
       toast.error('Connect your USB thermal printer first', { title: 'Printer Disconnected' });
       return;
     }
 
-    if (portInfo?.type === 'browser') {
-      try {
-        set({ drawerStatus: 'KICKING' });
-        const kickBytes = buildCashDrawerKickBytes();
-        await webSerialPrinter.writeBytes(kickBytes);
-        setTimeout(() => set({ drawerStatus: 'IDLE' }), 1200);
-        toast.info(
-          'Sent spooler job to trigger Windows Driver "Open Cash Drawer on print". For silent direct RJ11 kicks without printing paper, use Local Bridge or Zadig WinUSB.',
-          { title: 'Browser Print Drawer Trigger' }
-        );
-        addLog(
-          'info',
-          'Browser Print drawer trigger sent (requires Windows Printer Driver "Open Cash Drawer" enabled)'
-        );
-      } catch (err: any) {
-        set({ drawerStatus: 'IDLE' });
-        toast.error(err.message || 'Failed to trigger drawer', { title: 'Hardware Error' });
-      }
-      return;
-    }
-
     try {
       set({ drawerStatus: 'KICKING' });
-      const kickBytes = buildCashDrawerKickBytes();
-      await webSerialPrinter.writeBytes(kickBytes);
+      await webSerialPrinter.kickCashDrawer();
       setTimeout(() => set({ drawerStatus: 'IDLE' }), 1200);
       addLog('success', '⚡ Test cash drawer kick signal sent (ESC p 0 25 250)');
       toast.success('Cash drawer kick pulse sent', { title: 'Drawer Test' });
@@ -780,6 +861,12 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
     const pollingInterval = setInterval(() => {
       if (get().isLeader && get().autoPrintEnabled) {
         get().drainPendingJobsQueue();
+      }
+      if (
+        get().connectionStatus !== 'CONNECTED' &&
+        (isWindowsPlatform() || get().bridgeSetupRequired)
+      ) {
+        get().ensureConnected();
       }
     }, 2000);
 

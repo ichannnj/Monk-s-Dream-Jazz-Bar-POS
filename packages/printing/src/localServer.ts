@@ -155,8 +155,12 @@ const server = http.createServer(async (req, res) => {
   // CORS + Chrome Private Network Access headers so web-hosted HTTPS pages can reach 127.0.0.1
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader(
+    'Access-Control-Allow-Headers',
+    'Content-Type, Access-Control-Request-Private-Network, X-Printer-Name'
+  );
   res.setHeader('Access-Control-Allow-Private-Network', 'true');
+  res.setHeader('Cache-Control', 'no-store');
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -191,6 +195,51 @@ const server = http.createServer(async (req, res) => {
         version: '1.1.0',
       })
     );
+    return;
+  }
+
+  // List available physical printers
+  if (req.method === 'GET' && req.url === '/printers') {
+    if (IS_WINDOWS) {
+      const selectedPrinter = await findWindowsPrinter();
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          printers: selectedPrinter ? [{ name: selectedPrinter, isThermal: true }] : [],
+          selectedPrinter,
+        })
+      );
+      return;
+    }
+    const device = findLinuxPrinterDevice();
+    const isOnline = fs.existsSync(device);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(
+      JSON.stringify({
+        printers: isOnline ? [{ name: device, isThermal: true }] : [],
+        selectedPrinter: isOnline ? device : null,
+      })
+    );
+    return;
+  }
+
+  // Select active Windows printer
+  if (req.method === 'POST' && req.url === '/select-printer') {
+    const chunks: Buffer[] = [];
+    req.on('data', (chunk) => chunks.push(chunk));
+    req.on('end', () => {
+      try {
+        const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+        if (body.printerName) {
+          cachedWindowsPrinter = String(body.printerName);
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true, selectedPrinter: cachedWindowsPrinter }));
+      } catch (err: any) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: err.message }));
+      }
+    });
     return;
   }
 

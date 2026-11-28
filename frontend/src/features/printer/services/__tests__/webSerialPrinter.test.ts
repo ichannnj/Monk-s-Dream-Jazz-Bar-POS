@@ -1,10 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-
-vi.mock('../../../shared/utils/printHelpers', () => ({
-  printHtmlElement: vi.fn(() => true),
-}));
-
-import { WebSerialPrinterService } from '../webSerialPrinter';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { WebSerialPrinterService, BridgeSetupRequiredError } from '../webSerialPrinter';
 
 describe('WebSerialPrinterService Device Binding and Persistence', () => {
   let printerService: WebSerialPrinterService;
@@ -92,5 +87,53 @@ describe('WebSerialPrinterService Device Binding and Persistence', () => {
 
     expect(isMouse).toBe(false);
     expect(isPrinter).toBe(true);
+  });
+
+  describe('Windows Bridge & Legacy Browser Migration', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    it('auto-migrates legacy browser boundDevice and preferredTransport back to auto', () => {
+      mockStorage['monks_bound_printer_device'] = JSON.stringify({
+        deviceName: 'Windows / Browser Print Spooler',
+        transport: 'browser',
+      });
+      expect(printerService.getBoundPrinter()).toBeNull();
+      expect(mockStorage['monks_bound_printer_device']).toBeUndefined();
+    });
+
+    it('throws BridgeSetupRequiredError on Windows when autoConnect/requestAndConnect cannot reach bridge', async () => {
+      vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Connection refused')));
+
+      await expect(printerService.requestAndConnect(9600, 'auto')).rejects.toThrow(
+        BridgeSetupRequiredError
+      );
+    });
+
+    it('connects to Windows Print Service automatically when 127.0.0.1:12111 is reachable', async () => {
+      vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+      vi.stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValue({
+          ok: true,
+          json: async () => ({
+            status: 'CONNECTED',
+            device: 'XP-80C',
+            selectedPrinter: 'XP-80C',
+            platform: 'win32',
+            printers: [{ name: 'XP-80C', portName: 'USB001', isThermal: true }],
+          }),
+        })
+      );
+
+      const ok = await printerService.autoConnect(9600);
+      expect(ok).toBe(true);
+      expect(printerService.isConnected()).toBe(true);
+      expect(printerService.getPortInfo()?.type).toBe('bridge');
+      expect(printerService.getPortInfo()?.deviceName).toBe('XP-80C');
+    });
   });
 });

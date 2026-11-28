@@ -14,9 +14,9 @@ import {
   Trash2,
 } from 'lucide-react-native';
 import { PosDropdown, PosDropdownOption } from '@/features/shared';
-import type { SerialPortInfo } from '../../services/webSerialPrinter';
+import type { SerialPortInfo, BridgePrinterInfo } from '../../services/webSerialPrinter';
 import type { PrinterTransportMode } from '../../application/usePrinterStationStore';
-import { downloadWindowsPrinterBridgeBat } from '../../services/windowsBridgeDownload';
+import { WindowsPrinterSetupPanel } from './WindowsPrinterSetupPanel';
 
 const BAUD_RATE_OPTIONS: PosDropdownOption<string>[] = [
   { value: '9600', label: '9600 baud', description: 'Standard ESC/POS thermal printers (Default)' },
@@ -33,21 +33,16 @@ const PAPER_WIDTH_OPTIONS: PosDropdownOption<string>[] = [
 const TRANSPORT_OPTIONS: PosDropdownOption<string>[] = [
   {
     value: 'auto',
-    label: 'Auto (USB/Serial)',
-    description: 'Auto-detect WebUSB with Serial fallback',
+    label: 'Auto (Recommended)',
+    description: 'Windows Print Service on Windows; WebUSB/Serial on Mac & Linux',
   },
   {
-    value: 'browser',
-    label: 'Plug & Play (Browser)',
-    description: 'Uses Windows/OS Print Spooler (no driver changes)',
+    value: 'bridge',
+    label: 'Windows / Local Service',
+    description: 'Silent System Tray Service / Linux Daemon (127.0.0.1:12111)',
   },
   { value: 'usb', label: 'WebUSB Direct', description: 'Raw USB bulk transfer (Class 07)' },
   { value: 'serial', label: 'WebSerial (COM)', description: 'Virtual COM port (CH340/FTDI/CDC)' },
-  {
-    value: 'bridge',
-    label: 'Local Bridge',
-    description: 'Windows Spooler / Linux Daemon (127.0.0.1:12111)',
-  },
 ];
 
 interface HardwareStationTelemetryCardsProps {
@@ -59,12 +54,18 @@ interface HardwareStationTelemetryCardsProps {
   baudRate: number;
   paperWidth?: '80mm' | '58mm' | '57mm';
   preferredTransport?: PrinterTransportMode;
+  bridgeReachable?: boolean;
+  bridgeSetupRequired?: boolean;
+  availableBridgePrinters?: BridgePrinterInfo[];
   autoPrintEnabled: boolean;
   chimeEnabled: boolean;
   isTestingChit: boolean;
   isTestingReceipt: boolean;
   isTestingDrawer: boolean;
-  onConnect: () => void;
+  onConnect: (transportOverride?: PrinterTransportMode) => void;
+  onAutoConnect?: () => Promise<boolean>;
+  onSelectBridgePrinter?: (name: string) => Promise<boolean>;
+  onRefreshBridgePrinters?: () => Promise<BridgePrinterInfo[]>;
   onDisconnect: () => void;
   onForgetDevice?: () => void;
   onSetBaudRate: (rate: number) => void;
@@ -86,12 +87,18 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
   baudRate,
   paperWidth = '58mm',
   preferredTransport = 'auto',
+  bridgeReachable = false,
+  bridgeSetupRequired = false,
+  availableBridgePrinters = [],
   autoPrintEnabled,
   chimeEnabled,
   isTestingChit,
   isTestingReceipt,
   isTestingDrawer,
   onConnect,
+  onAutoConnect,
+  onSelectBridgePrinter,
+  onRefreshBridgePrinters,
   onDisconnect,
   onForgetDevice,
   onSetBaudRate,
@@ -144,10 +151,10 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
               </Text>
               <Text className="text-[11px] text-stone-500">
                 {connectionStatus === 'CONNECTED'
-                  ? `${portInfo?.type === 'usb' ? 'Direct WebUSB' : portInfo?.type === 'bridge' ? 'Local Print Bridge (127.0.0.1)' : portInfo?.type === 'browser' ? 'Plug & Play Browser Print' : 'Serial Port'}${portInfo?.manufacturerName ? ` • ${portInfo.manufacturerName}` : ''}${portInfo?.usbVendorId ? ` (VID: 0x${portInfo.usbVendorId.toString(16).toUpperCase()}, PID: 0x${portInfo.usbProductId?.toString(16).toUpperCase()})` : ''}${portInfo?.endpointOut ? ` • EP ${portInfo.endpointOut}` : ''}`
+                  ? `${portInfo?.type === 'usb' ? 'Direct WebUSB' : portInfo?.type === 'bridge' ? 'Windows / Local Service (127.0.0.1)' : 'Serial Port'}${portInfo?.manufacturerName ? ` • ${portInfo.manufacturerName}` : ''}${portInfo?.usbVendorId ? ` (VID: 0x${portInfo.usbVendorId.toString(16).toUpperCase()}, PID: 0x${portInfo.usbProductId?.toString(16).toUpperCase()})` : ''}${portInfo?.endpointOut ? ` • EP ${portInfo.endpointOut}` : ''}`
                   : !isSupported
                     ? 'WebUSB / WebSerial is not supported in this browser. Please use Chrome or Edge.'
-                    : 'Thermal printer offline. Click Pair Device to select from USB/Serial devices.'}
+                    : 'Thermal printer offline. Click Pair Device to connect.'}
               </Text>
             </View>
 
@@ -164,38 +171,32 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
                 <Text className="text-[11px] font-semibold text-rose-300 leading-relaxed">
                   {lastError}
                 </Text>
-                <Pressable
-                  onPress={() => downloadWindowsPrinterBridgeBat()}
-                  className="self-start px-2.5 py-1 rounded-lg bg-stone-800 border border-stone-700 active:bg-stone-700"
-                >
-                  <Text className="text-[11px] font-bold text-amber-400">
-                    Download Windows Bridge (.bat)
-                  </Text>
-                </Pressable>
-              </View>
-            ) : preferredTransport === 'bridge' || portInfo?.type === 'browser' ? (
-              <View className="mt-2 rounded-lg bg-amber-950/40 border border-amber-500/30 px-2.5 py-2 space-y-1.5">
-                <Text className="text-[11px] text-amber-200/90 leading-relaxed">
-                  {portInfo?.type === 'browser'
-                    ? 'Browser Print needs Windows Printer Driver "Open Cash Drawer on print". For silent RJ11 kicks, run Windows Bridge (.bat).'
-                    : 'Run monks-dream-printer-bridge.bat on this Windows PC (uses built-in PowerShell), then click Pair Thermal Printer.'}
-                </Text>
-                <Pressable
-                  onPress={() => downloadWindowsPrinterBridgeBat()}
-                  className="self-start px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 active:bg-amber-500/30"
-                >
-                  <Text className="text-[11px] font-bold text-amber-300">
-                    Download Windows Bridge (.bat)
-                  </Text>
-                </Pressable>
               </View>
             ) : null}
+
+            <WindowsPrinterSetupPanel
+              theme="dark"
+              connectionStatus={connectionStatus}
+              bridgeReachable={bridgeReachable}
+              bridgeSetupRequired={bridgeSetupRequired}
+              preferredTransport={preferredTransport}
+              portType={portInfo?.type}
+              activePrinterName={portInfo?.deviceName}
+              availablePrinters={availableBridgePrinters}
+              onAutoConnect={onAutoConnect || (async () => false)}
+              onSelectPrinter={onSelectBridgePrinter || (async () => false)}
+              onRefreshPrinters={onRefreshBridgePrinters || (async () => [])}
+              onConnectDirectUsb={() => {
+                onSetTransport?.('usb');
+                onConnect('usb');
+              }}
+            />
 
             <View className="mt-3 flex-row items-center space-x-2">
               {connectionStatus === 'CONNECTED' ? (
                 <>
                   <Pressable
-                    onPress={onConnect}
+                    onPress={() => onConnect()}
                     className="flex-1 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 items-center justify-center active:bg-amber-500/25 flex-row space-x-1"
                   >
                     <RefreshCw size={12} color="#f59e0b" />
@@ -219,7 +220,7 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
                 </>
               ) : (
                 <Pressable
-                  onPress={onConnect}
+                  onPress={() => onConnect()}
                   disabled={!isSupported || connectionStatus === 'CONNECTING'}
                   className="flex-1 py-2.5 rounded-xl bg-amber-500 items-center justify-center active:bg-amber-600 disabled:opacity-50"
                 >

@@ -30,6 +30,9 @@ export const HardwarePrintStationScreen: React.FC = () => {
     baudRate,
     paperWidth,
     preferredTransport,
+    bridgeReachable,
+    bridgeSetupRequired,
+    availableBridgePrinters,
     autoPrintEnabled,
     chimeEnabled,
     portInfo,
@@ -37,9 +40,12 @@ export const HardwarePrintStationScreen: React.FC = () => {
     recentJobs,
     stationLogs,
     initStation,
+    ensureConnected,
     connectDevice,
     disconnectDevice,
     forgetDevice,
+    selectBridgePrinter,
+    refreshBridgePrinters,
     setPreferredTransport,
     toggleAutoPrint,
     toggleChime,
@@ -181,12 +187,18 @@ export const HardwarePrintStationScreen: React.FC = () => {
         baudRate={baudRate}
         paperWidth={paperWidth}
         preferredTransport={preferredTransport}
+        bridgeReachable={bridgeReachable}
+        bridgeSetupRequired={bridgeSetupRequired}
+        availableBridgePrinters={availableBridgePrinters}
         autoPrintEnabled={autoPrintEnabled}
         chimeEnabled={chimeEnabled}
         isTestingChit={isTestingChit}
         isTestingReceipt={isTestingReceipt}
         isTestingDrawer={isTestingDrawer}
-        onConnect={handleConnect}
+        onConnect={connectDevice}
+        onAutoConnect={ensureConnected}
+        onSelectBridgePrinter={selectBridgePrinter}
+        onRefreshBridgePrinters={refreshBridgePrinters}
         onDisconnect={disconnectDevice}
         onForgetDevice={forgetDevice}
         onSetBaudRate={setBaudRate}
