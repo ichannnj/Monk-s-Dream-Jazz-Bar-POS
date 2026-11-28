@@ -1181,6 +1181,9 @@ BEGIN
   IF v_coffee_cat_id IS NULL THEN
     SELECT id INTO v_coffee_cat_id FROM public.categories LIMIT 1;
   END IF;
+  IF v_coffee_cat_id IS NULL THEN
+    RETURN;
+  END IF;
 
   -- B. Ensure Flavor Ingredient Items exist in inventory_items
   INSERT INTO public.inventory_items (id, sku, name, category, current_stock, unit, min_alert_level, unit_cost, supplier_name)

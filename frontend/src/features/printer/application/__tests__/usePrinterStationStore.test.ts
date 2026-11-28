@@ -167,4 +167,53 @@ describe('usePrinterStationStore - Hardware Watchdog & Auto-Connect', () => {
 
     expect(useDeviceHardwareStation.getState().isHardwareStation).toBe(true);
   });
+
+  it('detectAndActivateStation auto-enables on Windows when bridge reports CONNECTED and respects opt-out', async () => {
+    const mockStorage: Record<string, string> = {};
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => mockStorage[k] ?? null,
+      setItem: (k: string, v: string) => {
+        mockStorage[k] = v;
+      },
+      removeItem: (k: string) => {
+        delete mockStorage[k];
+      },
+      clear: () => {
+        Object.keys(mockStorage).forEach((k) => delete mockStorage[k]);
+      },
+    });
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          status: 'CONNECTED',
+          device: 'Direct USB: POS-80',
+          selectedPrinter: 'Direct USB: POS-80',
+          platform: 'win32',
+          version: '2.1.0',
+          printers: [
+            { name: 'Direct USB: POS-80', portName: 'USBPRINT', isThermal: true, isOnline: true },
+          ],
+        }),
+      })
+    );
+
+    useDeviceHardwareStation.setState({ isHardwareStation: false });
+    const activated = await useDeviceHardwareStation.getState().detectAndActivateStation();
+    expect(activated).toBe(true);
+    expect(useDeviceHardwareStation.getState().isHardwareStation).toBe(true);
+    expect(mockStorage.monks_is_hardware_station).toBe('true');
+
+    // Turning it off sets opt-out and prevents auto-reactivation
+    useDeviceHardwareStation.getState().setHardwareStation(false);
+    expect(mockStorage.monks_hardware_station_opt_out).toBe('true');
+    const reactivated = await useDeviceHardwareStation.getState().detectAndActivateStation();
+    expect(reactivated).toBe(false);
+    expect(useDeviceHardwareStation.getState().isHardwareStation).toBe(false);
+
+    vi.unstubAllGlobals();
+  });
 });

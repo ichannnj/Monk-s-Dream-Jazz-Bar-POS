@@ -33,11 +33,23 @@ export interface HardwareBridgeStatus {
   device?: string;
   selectedPrinter?: string | null;
   printers?: BridgePrinterInfo[];
+  autoSelected?: boolean;
   platform?: string;
   version?: string;
 }
 
 export const BRIDGE_URL = 'http://127.0.0.1:12111';
+export const MINIMUM_WINDOWS_BRIDGE_VERSION = '2.1.0';
+
+export function isBridgeUpdateRecommended(version?: string): boolean {
+  if (!version) return false;
+  const parse = (v: string) => v.split('.').map((n) => parseInt(n, 10) || 0);
+  const [majA, minA, patA] = parse(version);
+  const [majB, minB, patB] = parse(MINIMUM_WINDOWS_BRIDGE_VERSION);
+  if (majA !== majB) return majA < majB;
+  if (minA !== minB) return minA < minB;
+  return patA < patB;
+}
 
 export function isWindowsPlatform(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -59,7 +71,7 @@ export const USB_CLASS_VENDOR_SPEC = 0xff; // Vendor-specific protocols
 export async function getHardwareBridgeStatus(): Promise<HardwareBridgeStatus> {
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 1200);
+    const timeoutId = setTimeout(() => controller.abort(), 2500);
     const res = await fetch(`${BRIDGE_URL}/status`, { signal: controller.signal });
     clearTimeout(timeoutId);
     if (res.ok) {
@@ -77,6 +89,7 @@ export async function getHardwareBridgeStatus(): Promise<HardwareBridgeStatus> {
         device: data.device,
         selectedPrinter: data.selectedPrinter ?? data.device ?? null,
         printers: Array.isArray(data.printers) ? data.printers : undefined,
+        autoSelected: Boolean(data.autoSelected),
         platform: data.platform,
         version: data.version,
       };
@@ -98,7 +111,7 @@ export async function listBridgePrinters(): Promise<{
 }> {
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 1500);
+    const timeoutId = setTimeout(() => controller.abort(), 2500);
     const res = await fetch(`${BRIDGE_URL}/printers`, { signal: controller.signal });
     clearTimeout(timeoutId);
     if (!res.ok) return { printers: [], selectedPrinter: null };

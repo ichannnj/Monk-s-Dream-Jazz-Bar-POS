@@ -56,6 +56,7 @@ interface HardwareStationTelemetryCardsProps {
   preferredTransport?: PrinterTransportMode;
   bridgeReachable?: boolean;
   bridgeSetupRequired?: boolean;
+  bridgeUpdateAvailable?: boolean;
   availableBridgePrinters?: BridgePrinterInfo[];
   autoPrintEnabled: boolean;
   chimeEnabled: boolean;
@@ -89,6 +90,7 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
   preferredTransport = 'auto',
   bridgeReachable = false,
   bridgeSetupRequired = false,
+  bridgeUpdateAvailable = false,
   availableBridgePrinters = [],
   autoPrintEnabled,
   chimeEnabled,
@@ -179,6 +181,7 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
               connectionStatus={connectionStatus}
               bridgeReachable={bridgeReachable}
               bridgeSetupRequired={bridgeSetupRequired}
+              bridgeUpdateAvailable={bridgeUpdateAvailable}
               preferredTransport={preferredTransport}
               portType={portInfo?.type}
               activePrinterName={portInfo?.deviceName}

@@ -32,6 +32,7 @@ export const HardwarePrintStationScreen: React.FC = () => {
     preferredTransport,
     bridgeReachable,
     bridgeSetupRequired,
+    bridgeUpdateAvailable,
     availableBridgePrinters,
     autoPrintEnabled,
     chimeEnabled,
@@ -189,6 +190,7 @@ export const HardwarePrintStationScreen: React.FC = () => {
         preferredTransport={preferredTransport}
         bridgeReachable={bridgeReachable}
         bridgeSetupRequired={bridgeSetupRequired}
+        bridgeUpdateAvailable={bridgeUpdateAvailable}
         availableBridgePrinters={availableBridgePrinters}
         autoPrintEnabled={autoPrintEnabled}
         chimeEnabled={chimeEnabled}

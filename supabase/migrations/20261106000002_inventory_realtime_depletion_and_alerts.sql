@@ -11,42 +11,32 @@ SET auto_86 = false,
     updated_at = now()
 WHERE auto_86 = true;
 
--- 2. Seed Missing Recipe BOMs for 100% Active Menu Product Coverage
--- Blue Note Espresso Martini
+-- 2. Seed Missing Recipe BOMs for 100% Active Menu Product Coverage (only when products & inventory_items exist)
 INSERT INTO public.product_ingredients (product_id, inventory_item_id, amount, unit, conversion_factor)
-VALUES 
-  ('e2222222-0000-0000-0000-000000000002', 'b1000009-0000-0000-0000-000000000009', 0.0600, 'pcs', 1.000000), -- Premium Vodka (~45ml)
-  ('e2222222-0000-0000-0000-000000000002', 'b1000010-0000-0000-0000-000000000010', 0.0400, 'pcs', 1.000000), -- Kahlua Coffee Liqueur (~30ml)
-  ('e2222222-0000-0000-0000-000000000002', 'b1000001-0000-0000-0000-000000000001', 0.0180, 'kg', 1.000000)   -- Specialty Espresso Bean
-ON CONFLICT (product_id, inventory_item_id) DO UPDATE 
-SET amount = EXCLUDED.amount, unit = EXCLUDED.unit;
-
--- Miles Davis Sazerac
-INSERT INTO public.product_ingredients (product_id, inventory_item_id, amount, unit, conversion_factor)
-VALUES 
-  ('e2222222-0000-0000-0000-000000000003', 'b1000008-0000-0000-0000-000000000008', 0.0650, 'pcs', 1.000000), -- Rye Whiskey (~50ml)
-  ('e2222222-0000-0000-0000-000000000003', 'b1000011-0000-0000-0000-000000000011', 0.0100, 'pcs', 1.000000), -- Absinthe Verte rinse
-  ('e2222222-0000-0000-0000-000000000003', 'b1000012-0000-0000-0000-000000000012', 0.0100, 'pcs', 1.000000)  -- Peychauds Bitters
-ON CONFLICT (product_id, inventory_item_id) DO UPDATE 
-SET amount = EXCLUDED.amount, unit = EXCLUDED.unit;
-
--- Margherita Pizza
-INSERT INTO public.product_ingredients (product_id, inventory_item_id, amount, unit, conversion_factor)
-VALUES 
-  ('e3333333-0000-0000-0000-000000000002', 'b1000018-0000-0000-0000-000000000018', 1.0000, 'pcs', 1.000000), -- Artisan Pizza Dough Ball
-  ('e3333333-0000-0000-0000-000000000002', 'b1000019-0000-0000-0000-000000000019', 0.1200, 'kg', 1.000000),  -- San Marzano Tomato Sauce
-  ('e3333333-0000-0000-0000-000000000002', 'b1000020-0000-0000-0000-000000000020', 0.1200, 'kg', 1.000000)   -- Fresh Mozzarella Di Bufala
-ON CONFLICT (product_id, inventory_item_id) DO UPDATE 
-SET amount = EXCLUDED.amount, unit = EXCLUDED.unit;
-
--- Guanciale Panini
-INSERT INTO public.product_ingredients (product_id, inventory_item_id, amount, unit, conversion_factor)
-VALUES 
-  ('e3333333-0000-0000-0000-000000000003', 'b1000021-0000-0000-0000-000000000021', 1.0000, 'pcs', 1.000000), -- Artisan Ciabatta Bun
-  ('e3333333-0000-0000-0000-000000000003', 'b1000013-0000-0000-0000-000000000013', 0.0800, 'kg', 1.000000),  -- Cured Guanciale
-  ('e3333333-0000-0000-0000-000000000003', 'b1000022-0000-0000-0000-000000000022', 0.0500, 'kg', 1.000000),  -- Provolone Cheese
-  ('e3333333-0000-0000-0000-000000000003', 'b1000023-0000-0000-0000-000000000023', 0.0200, 'kg', 1.000000)   -- Fresh Arugula
-ON CONFLICT (product_id, inventory_item_id) DO UPDATE 
+SELECT v.product_id::uuid, v.inventory_item_id::uuid, v.amount, v.unit, v.conversion_factor
+FROM (
+  VALUES
+    -- Blue Note Espresso Martini
+    ('e2222222-0000-0000-0000-000000000002', 'b1000009-0000-0000-0000-000000000009', 0.0600, 'pcs', 1.000000),
+    ('e2222222-0000-0000-0000-000000000002', 'b1000010-0000-0000-0000-000000000010', 0.0400, 'pcs', 1.000000),
+    ('e2222222-0000-0000-0000-000000000002', 'b1000001-0000-0000-0000-000000000001', 0.0180, 'kg', 1.000000),
+    -- Miles Davis Sazerac
+    ('e2222222-0000-0000-0000-000000000003', 'b1000008-0000-0000-0000-000000000008', 0.0650, 'pcs', 1.000000),
+    ('e2222222-0000-0000-0000-000000000003', 'b1000011-0000-0000-0000-000000000011', 0.0100, 'pcs', 1.000000),
+    ('e2222222-0000-0000-0000-000000000003', 'b1000012-0000-0000-0000-000000000012', 0.0100, 'pcs', 1.000000),
+    -- Margherita Pizza
+    ('e3333333-0000-0000-0000-000000000002', 'b1000018-0000-0000-0000-000000000018', 1.0000, 'pcs', 1.000000),
+    ('e3333333-0000-0000-0000-000000000002', 'b1000019-0000-0000-0000-000000000019', 0.1200, 'kg', 1.000000),
+    ('e3333333-0000-0000-0000-000000000002', 'b1000020-0000-0000-0000-000000000020', 0.1200, 'kg', 1.000000),
+    -- Guanciale Panini
+    ('e3333333-0000-0000-0000-000000000003', 'b1000021-0000-0000-0000-000000000021', 1.0000, 'pcs', 1.000000),
+    ('e3333333-0000-0000-0000-000000000003', 'b1000013-0000-0000-0000-000000000013', 0.0800, 'kg', 1.000000),
+    ('e3333333-0000-0000-0000-000000000003', 'b1000022-0000-0000-0000-000000000022', 0.0500, 'kg', 1.000000),
+    ('e3333333-0000-0000-0000-000000000003', 'b1000023-0000-0000-0000-000000000023', 0.0200, 'kg', 1.000000)
+) AS v(product_id, inventory_item_id, amount, unit, conversion_factor)
+WHERE EXISTS (SELECT 1 FROM public.products p WHERE p.id = v.product_id::uuid)
+  AND EXISTS (SELECT 1 FROM public.inventory_items i WHERE i.id = v.inventory_item_id::uuid)
+ON CONFLICT (product_id, inventory_item_id) DO UPDATE
 SET amount = EXCLUDED.amount, unit = EXCLUDED.unit;
 
 -- 3. Non-Blocking Real-Time Depletion Engine

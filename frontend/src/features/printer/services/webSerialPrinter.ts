@@ -186,6 +186,27 @@ export class WebSerialPrinterService {
     return checkHardwareBridge();
   }
 
+  public async verifyBridgeConnection(): Promise<boolean> {
+    if (this.connectionType !== 'bridge') return this.isConnected();
+    const status = await getHardwareBridgeStatus();
+    this.bridgeStatus = status;
+    if (status.reachable && status.status === 'CONNECTED') {
+      const activePrinter =
+        status.selectedPrinter || status.device || this.selectedBridgePrinterName;
+      if (activePrinter) {
+        this.selectedBridgePrinterName = activePrinter;
+      }
+      return true;
+    }
+    this.connectionType = 'none';
+    this.selectedBridgePrinterName = null;
+    if (status.reachable && status.status === 'NO_PRINTER') {
+      this.lastError =
+        'Windows Print Service is running — plug in and power on your USB thermal printer.';
+    }
+    return false;
+  }
+
   /**
    * Set hotplug callbacks to reactively update station state when devices are plugged/unplugged
    */

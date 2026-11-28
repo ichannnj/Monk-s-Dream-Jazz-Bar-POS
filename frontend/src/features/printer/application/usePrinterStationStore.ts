@@ -8,6 +8,7 @@ import {
   BridgeSetupRequiredError,
   BridgeNoPrinterError,
   isWindowsPlatform,
+  isBridgeUpdateRecommended,
   listBridgePrinters,
   selectBridgePrinter as selectBridgePrinterApi,
   type SerialPortInfo,
@@ -52,6 +53,7 @@ interface PrinterStationState {
   lastError: string | null;
   bridgeReachable: boolean;
   bridgeSetupRequired: boolean;
+  bridgeUpdateAvailable: boolean;
   availableBridgePrinters: BridgePrinterInfo[];
   recentJobs: PrintJobItem[];
   stationLogs: StationLogItem[];
@@ -150,6 +152,7 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
   lastError: null,
   bridgeReachable: false,
   bridgeSetupRequired: false,
+  bridgeUpdateAvailable: false,
   availableBridgePrinters: [],
   recentJobs: [],
   stationLogs: [],
@@ -245,6 +248,7 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
           lastError: null,
           bridgeSetupRequired: false,
           bridgeReachable: Boolean(bridgeStatus?.reachable || portInfo?.type === 'bridge'),
+          bridgeUpdateAvailable: isBridgeUpdateRecommended(bridgeStatus?.version),
           availableBridgePrinters: bridgeStatus?.printers || get().availableBridgePrinters,
         });
         get().addLog('success', 'Connected to authorized thermal printer');
@@ -286,10 +290,12 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
         lastError: null,
         bridgeSetupRequired: false,
         bridgeReachable: Boolean(bridgeStatus?.reachable || portInfo?.type === 'bridge'),
+        bridgeUpdateAvailable: isBridgeUpdateRecommended(bridgeStatus?.version),
         availableBridgePrinters: bridgeStatus?.printers || get().availableBridgePrinters,
       });
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem('monks_is_hardware_station', 'true');
+        localStorage.removeItem('monks_hardware_station_opt_out');
       }
       const deviceTitle = portInfo?.deviceName
         ? `${portInfo.deviceName}${portInfo.manufacturerName ? ` (${portInfo.manufacturerName})` : ''}`
@@ -735,7 +741,8 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
 
   initStation: () => {
     const isSupported =
-      typeof navigator !== 'undefined' && ('usb' in navigator || 'serial' in navigator);
+      isWindowsPlatform() ||
+      (typeof navigator !== 'undefined' && ('usb' in navigator || 'serial' in navigator));
     set({ isSupported });
 
     let activeLockRelease: (() => void) | null = null;
@@ -858,6 +865,7 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
 
     // 4. Background polling watchdog: checks every 2 seconds
     // Guarantees chits print in real time even if CDC websocket is throttled or drops packets
+    let bridgeHealthTick = 0;
     const pollingInterval = setInterval(() => {
       if (get().isLeader && get().autoPrintEnabled) {
         get().drainPendingJobsQueue();
@@ -867,6 +875,20 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
         (isWindowsPlatform() || get().bridgeSetupRequired)
       ) {
         get().ensureConnected();
+      } else if (
+        get().connectionStatus === 'CONNECTED' &&
+        get().portInfo?.type === 'bridge' &&
+        ++bridgeHealthTick % 2 === 0
+      ) {
+        webSerialPrinter.verifyBridgeConnection().then((ok) => {
+          if (!ok) {
+            set({
+              connectionStatus: 'DISCONNECTED',
+              portInfo: null,
+              lastError: webSerialPrinter.getLastError(),
+            });
+          }
+        });
       }
     }, 2000);
 

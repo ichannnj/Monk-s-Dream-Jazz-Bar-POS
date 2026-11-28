@@ -94,6 +94,64 @@ namespace MonksDreamPrintBridge {
     private const uint PRINTER_ENUM_LOCAL = 0x00000002;
     private const uint PRINTER_ENUM_CONNECTIONS = 0x00000004;
     private const uint PRINTER_ATTRIBUTE_WORK_OFFLINE = 0x00000400;
+    private const uint PRINTER_STATUS_OFFLINE = 0x00000080;
+    private const uint PRINTER_STATUS_NOT_AVAILABLE = 0x00001000;
+
+    // Direct USBPRINT (usbprint.sys) device interface support for driverless USB thermal printers
+    private static readonly Guid GUID_DEVINTERFACE_USBPRINT = new Guid("28d78fad-5a12-11d1-ae5b-0000f803a8c2");
+    private const uint DIGCF_PRESENT = 0x00000002;
+    private const uint DIGCF_DEVICEINTERFACE = 0x00000010;
+    private const uint SPDRP_DEVICEDESC = 0x00000000;
+    private const uint SPDRP_FRIENDLYNAME = 0x0000000C;
+    private const uint GENERIC_READ = 0x80000000;
+    private const uint GENERIC_WRITE = 0x40000000;
+    private const uint FILE_SHARE_READ = 0x00000001;
+    private const uint FILE_SHARE_WRITE = 0x00000002;
+    private const uint OPEN_EXISTING = 3;
+    private static readonly IntPtr INVALID_HANDLE_VALUE = new IntPtr(-1);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SP_DEVICE_INTERFACE_DATA {
+      public uint cbSize;
+      public Guid InterfaceClassGuid;
+      public uint Flags;
+      public IntPtr Reserved;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SP_DEVINFO_DATA {
+      public uint cbSize;
+      public Guid ClassGuid;
+      public uint DevInst;
+      public IntPtr Reserved;
+    }
+
+    [DllImport("setupapi.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr SetupDiGetClassDevsW(ref Guid ClassGuid, string Enumerator, IntPtr hwndParent, uint Flags);
+
+    [DllImport("setupapi.dll", SetLastError = true)]
+    private static extern bool SetupDiEnumDeviceInterfaces(IntPtr DeviceInfoSet, IntPtr DeviceInfoData, ref Guid InterfaceClassGuid, uint MemberIndex, ref SP_DEVICE_INTERFACE_DATA DeviceInterfaceData);
+
+    [DllImport("setupapi.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool SetupDiGetDeviceInterfaceDetailW(IntPtr DeviceInfoSet, ref SP_DEVICE_INTERFACE_DATA DeviceInterfaceData, IntPtr DeviceInterfaceDetailData, uint DeviceInterfaceDetailDataSize, out uint RequiredSize, ref SP_DEVINFO_DATA DeviceInfoData);
+
+    [DllImport("setupapi.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool SetupDiGetDeviceRegistryPropertyW(IntPtr DeviceInfoSet, ref SP_DEVINFO_DATA DeviceInfoData, uint Property, out uint PropertyRegDataType, byte[] PropertyBuffer, uint PropertyBufferSize, out uint RequiredSize);
+
+    [DllImport("setupapi.dll", SetLastError = true)]
+    private static extern bool SetupDiDestroyDeviceInfoList(IntPtr DeviceInfoSet);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CreateFileW(string lpFileName, uint dwDesiredAccess, uint dwShareMode, IntPtr lpSecurityAttributes, uint dwCreationDisposition, uint dwFlagsAndAttributes, IntPtr hTemplateFile);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool WriteFile(IntPtr hFile, byte[] lpBuffer, uint nNumberOfBytesToWrite, out uint lpNumberOfBytesWritten, IntPtr lpOverlapped);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool CloseHandle(IntPtr hObject);
+
+    private static readonly Dictionary<string, string> DirectUsbPaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    private static readonly object UsbPathLock = new object();
 
     private static readonly Regex VirtualNameRegex = new Regex(
       @"(Microsoft Print to PDF|Microsoft XPS Document Writer|Fax|OneNote|Send To OneNote|Adobe PDF|Foxit|CutePDF|Bullzip|Nitro PDF|AnyDesk|PDFCreator|PDF24)",
@@ -132,7 +190,6 @@ namespace MonksDreamPrintBridge {
       IntPtr pAddr = Marshal.AllocHGlobal((int)cbNeeded);
       try {
         if (EnumPrinters(flags, null, 2, pAddr, cbNeeded, out cbNeeded, out cReturned)) {
-          int offset = pAddr.ToInt32();
           long addr64 = pAddr.ToInt64();
           int size = Marshal.SizeOf(typeof(PRINTER_INFO_2));
           for (int i = 0; i < cReturned; i++) {
@@ -149,7 +206,9 @@ namespace MonksDreamPrintBridge {
               port.StartsWith("TMUSB", StringComparison.OrdinalIgnoreCase) ||
               port.StartsWith("COM", StringComparison.OrdinalIgnoreCase);
 
-            bool isOffline = (info.Attributes & PRINTER_ATTRIBUTE_WORK_OFFLINE) != 0;
+            bool isOffline =
+              ((info.Attributes & PRINTER_ATTRIBUTE_WORK_OFFLINE) != 0) ||
+              ((info.Status & (PRINTER_STATUS_OFFLINE | PRINTER_STATUS_NOT_AVAILABLE)) != 0);
             list.Add(new PrinterEntry {
               name = name,
               portName = port,
@@ -164,7 +223,11 @@ namespace MonksDreamPrintBridge {
         Marshal.FreeHGlobal(pAddr);
       }
 
+      AppendDirectUsbPrinters(list);
+
       list.Sort((a, b) => {
+        int o = b.isOnline.CompareTo(a.isOnline);
+        if (o != 0) return o;
         int t = b.isThermal.CompareTo(a.isThermal);
         if (t != 0) return t;
         int d = b.isDefault.CompareTo(a.isDefault);
@@ -174,8 +237,115 @@ namespace MonksDreamPrintBridge {
       return list;
     }
 
+    private static string ReadDeviceProperty(IntPtr hDevInfo, ref SP_DEVINFO_DATA devInfoData, uint prop) {
+      uint regType = 0;
+      uint reqSize = 0;
+      SetupDiGetDeviceRegistryPropertyW(hDevInfo, ref devInfoData, prop, out regType, null, 0, out reqSize);
+      if (reqSize == 0 || reqSize > 1024) return null;
+      byte[] buf = new byte[reqSize];
+      if (SetupDiGetDeviceRegistryPropertyW(hDevInfo, ref devInfoData, prop, out regType, buf, reqSize, out reqSize)) {
+        return Encoding.Unicode.GetString(buf).TrimEnd('\\0', ' ');
+      }
+      return null;
+    }
+
+    private static void AppendDirectUsbPrinters(List<PrinterEntry> list) {
+      Dictionary<string, string> discovered = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+      Guid usbPrintGuid = GUID_DEVINTERFACE_USBPRINT;
+      IntPtr hDevInfo = SetupDiGetClassDevsW(ref usbPrintGuid, null, IntPtr.Zero, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE);
+      if (hDevInfo == INVALID_HANDLE_VALUE) return;
+
+      try {
+        uint index = 0;
+        while (true) {
+          SP_DEVICE_INTERFACE_DATA ifData = new SP_DEVICE_INTERFACE_DATA();
+          ifData.cbSize = (uint)Marshal.SizeOf(typeof(SP_DEVICE_INTERFACE_DATA));
+          if (!SetupDiEnumDeviceInterfaces(hDevInfo, IntPtr.Zero, ref usbPrintGuid, index, ref ifData)) {
+            break;
+          }
+          index++;
+
+          uint requiredSize = 0;
+          SP_DEVINFO_DATA devInfo = new SP_DEVINFO_DATA();
+          devInfo.cbSize = (uint)Marshal.SizeOf(typeof(SP_DEVINFO_DATA));
+          SetupDiGetDeviceInterfaceDetailW(hDevInfo, ref ifData, IntPtr.Zero, 0, out requiredSize, ref devInfo);
+          if (requiredSize == 0) continue;
+
+          IntPtr detailBuf = Marshal.AllocHGlobal((int)requiredSize);
+          try {
+            Marshal.WriteInt32(detailBuf, IntPtr.Size == 8 ? 8 : 6);
+            if (!SetupDiGetDeviceInterfaceDetailW(hDevInfo, ref ifData, detailBuf, requiredSize, out requiredSize, ref devInfo)) {
+              continue;
+            }
+            IntPtr pathPtr = new IntPtr(detailBuf.ToInt64() + 4);
+            string devicePath = Marshal.PtrToStringUni(pathPtr);
+            if (string.IsNullOrWhiteSpace(devicePath)) continue;
+
+            string friendly = ReadDeviceProperty(hDevInfo, ref devInfo, SPDRP_FRIENDLYNAME)
+              ?? ReadDeviceProperty(hDevInfo, ref devInfo, SPDRP_DEVICEDESC)
+              ?? "USB Thermal Printer";
+
+            Match vidMatch = Regex.Match(devicePath, @"vid_([0-9a-fA-F]{4})");
+            Match pidMatch = Regex.Match(devicePath, @"pid_([0-9a-fA-F]{4})");
+            string vidPid = (vidMatch.Success && pidMatch.Success)
+              ? " (VID:" + vidMatch.Groups[1].Value.ToUpperInvariant() + " PID:" + pidMatch.Groups[1].Value.ToUpperInvariant() + ")"
+              : "";
+
+            string entryName = "Direct USB: " + friendly + vidPid;
+            if (discovered.ContainsKey(entryName)) {
+              entryName = entryName + " #" + index;
+            }
+            discovered[entryName] = devicePath;
+
+            list.Add(new PrinterEntry {
+              name = entryName,
+              portName = "USBPRINT",
+              driverName = "usbprint.sys (Direct)",
+              isDefault = false,
+              isThermal = true,
+              isOnline = true
+            });
+          } finally {
+            Marshal.FreeHGlobal(detailBuf);
+          }
+        }
+      } finally {
+        SetupDiDestroyDeviceInfoList(hDevInfo);
+      }
+
+      lock (UsbPathLock) {
+        DirectUsbPaths.Clear();
+        foreach (KeyValuePair<string, string> kv in discovered) {
+          DirectUsbPaths[kv.Key] = kv.Value;
+        }
+      }
+    }
+
     public static void SendBytes(string szPrinterName, byte[] bytes) {
       if (bytes == null || bytes.Length == 0) return;
+
+      string directPath = null;
+      lock (UsbPathLock) {
+        if (!string.IsNullOrEmpty(szPrinterName)) {
+          DirectUsbPaths.TryGetValue(szPrinterName, out directPath);
+        }
+      }
+
+      if (!string.IsNullOrEmpty(directPath)) {
+        IntPtr hUsb = CreateFileW(directPath, GENERIC_WRITE | GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
+        if (hUsb == INVALID_HANDLE_VALUE) {
+          throw new Exception("CreateFileW failed (" + Marshal.GetLastWin32Error() + ") for " + szPrinterName);
+        }
+        try {
+          uint written = 0;
+          if (!WriteFile(hUsb, bytes, (uint)bytes.Length, out written, IntPtr.Zero)) {
+            throw new Exception("WriteFile failed (" + Marshal.GetLastWin32Error() + ")");
+          }
+        } finally {
+          CloseHandle(hUsb);
+        }
+        return;
+      }
       IntPtr pUnmanagedBytes = Marshal.AllocCoTaskMem(bytes.Length);
       Marshal.Copy(bytes, 0, pUnmanagedBytes, bytes.Length);
       IntPtr hPrinter = IntPtr.Zero;
@@ -215,6 +385,7 @@ namespace MonksDreamPrintBridge {
     private readonly TcpListener listener;
     private readonly JavaScriptSerializer json = new JavaScriptSerializer();
     private volatile bool running = true;
+    private readonly object printerLock = new object();
     private string selectedPrinter = null;
 
     public BridgeApp() {
@@ -252,21 +423,29 @@ namespace MonksDreamPrintBridge {
     }
 
     private string ResolveSelectedPrinter() {
-      List<PrinterEntry> printers = RawPrinterHelper.ListPhysicalPrinters();
-      if (printers.Count == 0) {
-        selectedPrinter = null;
-        return null;
-      }
-      if (!string.IsNullOrEmpty(selectedPrinter)) {
+      lock (printerLock) {
+        List<PrinterEntry> printers = RawPrinterHelper.ListPhysicalPrinters();
+        if (printers.Count == 0) {
+          selectedPrinter = null;
+          return null;
+        }
+        if (!string.IsNullOrEmpty(selectedPrinter)) {
+          foreach (PrinterEntry p in printers) {
+            if (string.Equals(p.name, selectedPrinter, StringComparison.OrdinalIgnoreCase) && p.isOnline) {
+              selectedPrinter = p.name;
+              return selectedPrinter;
+            }
+          }
+        }
         foreach (PrinterEntry p in printers) {
-          if (string.Equals(p.name, selectedPrinter, StringComparison.OrdinalIgnoreCase)) {
+          if (p.isOnline) {
             selectedPrinter = p.name;
             return selectedPrinter;
           }
         }
+        selectedPrinter = null;
+        return null;
       }
-      selectedPrinter = printers[0].name;
-      return selectedPrinter;
     }
 
     private void UpdateTrayMenu() {
@@ -415,7 +594,7 @@ namespace MonksDreamPrintBridge {
               printers = printers,
               autoSelected = !File.Exists(ConfigPath),
               platform = "win32",
-              version = "2.0.0"
+              version = "2.1.0"
             };
             WriteJson(stream, 200, "OK", json.Serialize(payload));
             return;

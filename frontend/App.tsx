@@ -120,6 +120,7 @@ export default function App() {
 
   // Keep device-level hardware station active across all screens & logins if this PC is designated
   const initDeviceStation = useDeviceHardwareStation((s) => s.initDeviceStation);
+  const detectAndActivateStation = useDeviceHardwareStation((s) => s.detectAndActivateStation);
   const isHardwareStation = useDeviceHardwareStation((s) => s.isHardwareStation);
   useEffect(() => {
     const unsubStation = initDeviceStation();
@@ -127,6 +128,35 @@ export default function App() {
       unsubStation();
     };
   }, [initDeviceStation, isHardwareStation]);
+
+  // Auto-detect plugged-in USB printer / Windows Print Service on login, focus, and hotplug
+  useEffect(() => {
+    if (!currentUser || isHardwareStation) return;
+    detectAndActivateStation();
+
+    const handleFocus = () => {
+      detectAndActivateStation();
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', handleFocus);
+    }
+    const nav = typeof navigator !== 'undefined' ? (navigator as any) : null;
+    nav?.usb?.addEventListener?.('connect', handleFocus);
+    nav?.serial?.addEventListener?.('connect', handleFocus);
+
+    const pollTimer = setInterval(() => {
+      detectAndActivateStation();
+    }, 4000);
+
+    return () => {
+      clearInterval(pollTimer);
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('focus', handleFocus);
+      }
+      nav?.usb?.removeEventListener?.('connect', handleFocus);
+      nav?.serial?.removeEventListener?.('connect', handleFocus);
+    };
+  }, [currentUser, isHardwareStation, detectAndActivateStation]);
 
   // Touch Screen & Mobile Anti-Zoom Enforcer + Viewport Scroll Normalizer
   useEffect(() => {

@@ -27,5 +27,12 @@ describe('buildWindowsBridgeInstallerCmd', () => {
     expect(cmd).toContain('0x1B, 0x70, 0x00, 0x3C, 0xFF');
     expect(cmd).toContain('/printers');
     expect(cmd).toContain('/select-printer');
+    expect(cmd).toContain('28d78fad-5a12-11d1-ae5b-0000f803a8c2');
+    expect(cmd).toContain('SetupDiGetClassDevsW');
+    expect(cmd).toContain('CreateFileW');
+    expect(cmd).toContain('WriteFile');
+    expect(cmd).toContain('PRINTER_STATUS_OFFLINE');
+    expect(cmd).toContain('2.1.0');
+    expect(cmd).not.toContain('pAddr.ToInt32()');
   });
 });

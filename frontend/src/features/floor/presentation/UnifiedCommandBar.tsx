@@ -15,7 +15,12 @@ import {
 import { ChannelCategory, TableStatus } from '../../../types/floor';
 import { PosDropdown, PosDropdownOption, useResponsive } from '@/features/shared';
 import { TodaysEventBanner } from '@/features/events';
-import { HardwareStationToggleModal, useDeviceHardwareStation } from '@/features/printer';
+import {
+  HardwareStationToggleModal,
+  useDeviceHardwareStation,
+  usePrinterStationStore,
+  isWindowsPlatform,
+} from '@/features/printer';
 import { useOrderStore } from '@/features/orders';
 
 export type StatusFilter = 'all' | TableStatus;
@@ -71,7 +76,19 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
   const { isMobile } = useResponsive();
   const [stationModalVisible, setStationModalVisible] = useState(false);
   const isHardwareStation = useDeviceHardwareStation((s) => s.isHardwareStation);
+  const bridgeReachable = usePrinterStationStore((s) => s.bridgeReachable);
+  const bridgeUpdateAvailable = usePrinterStationStore((s) => s.bridgeUpdateAvailable);
   const offlineQueueCount = useOrderStore((s) => s.offlineQueue?.length || 0);
+  const needsWindowsSetup = isWindowsPlatform() && !isHardwareStation && !bridgeReachable;
+  const stationLabel = isHardwareStation
+    ? bridgeUpdateAvailable
+      ? 'Update Service'
+      : 'Station Active'
+    : needsWindowsSetup
+      ? 'Setup Printer'
+      : bridgeUpdateAvailable
+        ? 'Update Service'
+        : 'Station';
 
   const channelOptions: PosDropdownOption<ChannelCategory>[] = [
     { value: 'all', label: 'All Channels', badge: channelCounts.all, icon: Sparkles },
@@ -319,18 +336,33 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
           className={`min-h-[48px] px-3.5 rounded-xl border flex-row items-center gap-2 active:opacity-80 ${
             isHardwareStation
               ? 'bg-[#810021]/10 border-[#810021]/30'
-              : 'bg-[#EFECE6] border-[#E2DED6]'
+              : needsWindowsSetup || bridgeUpdateAvailable
+                ? 'bg-amber-50 border-amber-300'
+                : 'bg-[#EFECE6] border-[#E2DED6]'
           }`}
           accessibilityRole="button"
           accessibilityLabel="Hardware Printer & Cash Drawer Station Settings"
         >
-          <Printer size={16} color={isHardwareStation ? '#810021' : '#57534E'} />
+          <Printer
+            size={16}
+            color={
+              isHardwareStation
+                ? '#810021'
+                : needsWindowsSetup || bridgeUpdateAvailable
+                  ? '#B45309'
+                  : '#57534E'
+            }
+          />
           <Text
             className={`text-base font-semibold ${
-              isHardwareStation ? 'text-[#810021]' : 'text-[#57534E]'
+              isHardwareStation
+                ? 'text-[#810021]'
+                : needsWindowsSetup || bridgeUpdateAvailable
+                  ? 'text-amber-900'
+                  : 'text-[#57534E]'
             }`}
           >
-            {isHardwareStation ? 'Station Active' : 'Station'}
+            {stationLabel}
           </Text>
         </Pressable>
 

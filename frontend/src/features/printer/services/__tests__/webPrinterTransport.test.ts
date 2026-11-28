@@ -3,6 +3,7 @@ import {
   findUsbOutEndpoint,
   isPrinterDevice,
   matchesSavedPrinter,
+  isBridgeUpdateRecommended,
   type BoundPrinterDevice,
 } from '../webPrinterTransport';
 

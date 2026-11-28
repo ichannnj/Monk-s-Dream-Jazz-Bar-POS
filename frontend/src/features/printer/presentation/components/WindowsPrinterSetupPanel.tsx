@@ -9,6 +9,7 @@ interface WindowsPrinterSetupPanelProps {
   connectionStatus: string;
   bridgeReachable: boolean;
   bridgeSetupRequired: boolean;
+  bridgeUpdateAvailable?: boolean;
   preferredTransport: string;
   portType?: string;
   activePrinterName?: string;
@@ -24,6 +25,7 @@ export const WindowsPrinterSetupPanel: React.FC<WindowsPrinterSetupPanelProps> =
   connectionStatus,
   bridgeReachable,
   bridgeSetupRequired,
+  bridgeUpdateAvailable = false,
   preferredTransport,
   portType,
   activePrinterName,
@@ -115,20 +117,53 @@ export const WindowsPrinterSetupPanel: React.FC<WindowsPrinterSetupPanelProps> =
 
   if (isWaitingForPrinter) {
     return (
-      <View
-        className={`mt-2 rounded-xl border px-3 py-2.5 flex-row items-center justify-between ${
-          isDark ? 'bg-sky-950/35 border-sky-500/40' : 'bg-sky-50 border-sky-200'
-        }`}
-      >
-        <View className="flex-1 pr-2">
-          <Text className={`text-xs font-bold ${isDark ? 'text-sky-300' : 'text-sky-900'}`}>
-            Windows Print Service is Active
-          </Text>
-          <Text className={`text-[11px] mt-0.5 ${isDark ? 'text-sky-200/80' : 'text-sky-800'}`}>
-            Plug in &amp; power on your USB thermal printer — it will connect automatically.
-          </Text>
+      <View className="mt-2 space-y-2">
+        {bridgeUpdateAvailable && (
+          <View
+            className={`rounded-xl border px-3 py-2.5 flex-row items-center justify-between gap-2 ${
+              isDark ? 'bg-amber-950/35 border-amber-500/40' : 'bg-amber-50 border-amber-200'
+            }`}
+          >
+            <View className="flex-1">
+              <Text
+                className={`text-xs font-extrabold ${isDark ? 'text-amber-300' : 'text-amber-950'}`}
+              >
+                Windows Print Service Update Available (v2.1.0)
+              </Text>
+              <Text
+                className={`text-[11px] mt-0.5 ${isDark ? 'text-amber-100/80' : 'text-amber-900'}`}
+              >
+                Fixes 64-bit printer detection &amp; adds driverless USB support.
+              </Text>
+            </View>
+            <Pressable
+              onPress={() => downloadWindowsPrinterServiceInstaller()}
+              className={`px-3 py-1.5 rounded-lg flex-row items-center gap-1 ${
+                isDark ? 'bg-amber-500 active:bg-amber-400' : 'bg-[#810021] active:opacity-90'
+              }`}
+            >
+              <Download size={12} color={isDark ? '#0c0a09' : '#F7F5F2'} />
+              <Text className={`text-[11px] font-bold ${isDark ? 'text-stone-950' : 'text-white'}`}>
+                Update
+              </Text>
+            </Pressable>
+          </View>
+        )}
+        <View
+          className={`rounded-xl border px-3 py-2.5 flex-row items-center justify-between ${
+            isDark ? 'bg-sky-950/35 border-sky-500/40' : 'bg-sky-50 border-sky-200'
+          }`}
+        >
+          <View className="flex-1 pr-2">
+            <Text className={`text-xs font-bold ${isDark ? 'text-sky-300' : 'text-sky-900'}`}>
+              Windows Print Service is Active
+            </Text>
+            <Text className={`text-[11px] mt-0.5 ${isDark ? 'text-sky-200/80' : 'text-sky-800'}`}>
+              Plug in &amp; power on your USB thermal printer — it will connect automatically.
+            </Text>
+          </View>
+          <ActivityIndicator size="small" color={isDark ? '#38bdf8' : '#0284c7'} />
         </View>
-        <ActivityIndicator size="small" color={isDark ? '#38bdf8' : '#0284c7'} />
       </View>
     );
   }
@@ -138,6 +173,37 @@ export const WindowsPrinterSetupPanel: React.FC<WindowsPrinterSetupPanelProps> =
       <View
         className={`mt-2.5 pt-2.5 border-t ${isDark ? 'border-stone-800' : 'border-stone-100'}`}
       >
+        {bridgeUpdateAvailable && (
+          <View
+            className={`mb-2.5 rounded-xl border px-3 py-2.5 flex-row items-center justify-between gap-2 ${
+              isDark ? 'bg-amber-950/35 border-amber-500/40' : 'bg-amber-50 border-amber-200'
+            }`}
+          >
+            <View className="flex-1">
+              <Text
+                className={`text-xs font-extrabold ${isDark ? 'text-amber-300' : 'text-amber-950'}`}
+              >
+                Windows Print Service Update Available (v2.1.0)
+              </Text>
+              <Text
+                className={`text-[11px] mt-0.5 ${isDark ? 'text-amber-100/80' : 'text-amber-900'}`}
+              >
+                Fixes 64-bit printer detection &amp; adds driverless USB support.
+              </Text>
+            </View>
+            <Pressable
+              onPress={() => downloadWindowsPrinterServiceInstaller()}
+              className={`px-3 py-1.5 rounded-lg flex-row items-center gap-1 ${
+                isDark ? 'bg-amber-500 active:bg-amber-400' : 'bg-[#810021] active:opacity-90'
+              }`}
+            >
+              <Download size={12} color={isDark ? '#0c0a09' : '#F7F5F2'} />
+              <Text className={`text-[11px] font-bold ${isDark ? 'text-stone-950' : 'text-white'}`}>
+                Update
+              </Text>
+            </Pressable>
+          </View>
+        )}
         <View className="flex-row items-center justify-between mb-1.5">
           <Text
             className={`text-[10px] font-bold uppercase tracking-wider ${

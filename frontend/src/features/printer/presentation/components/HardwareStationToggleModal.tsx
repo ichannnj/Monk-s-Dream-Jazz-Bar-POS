@@ -33,6 +33,7 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
     preferredTransport,
     bridgeReachable,
     bridgeSetupRequired,
+    bridgeUpdateAvailable,
     availableBridgePrinters,
     setPreferredTransport,
     ensureConnected,
@@ -200,6 +201,7 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
                   connectionStatus={connectionStatus}
                   bridgeReachable={bridgeReachable}
                   bridgeSetupRequired={bridgeSetupRequired}
+                  bridgeUpdateAvailable={bridgeUpdateAvailable}
                   preferredTransport={preferredTransport}
                   portType={portInfo?.type}
                   activePrinterName={portInfo?.deviceName}
