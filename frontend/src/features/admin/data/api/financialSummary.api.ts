@@ -239,12 +239,17 @@ export const financialSummaryApi = {
   /**
    * Real Cost of Goods Sold derived from recipe BOM x inventory unit cost.
    */
-  async getActualCogs(bounds: DateBounds, station: string = 'ALL'): Promise<ActualCogsSummary> {
+  async getActualCogs(
+    bounds: DateBounds,
+    station: string = 'ALL',
+    mode: string = 'ALL'
+  ): Promise<ActualCogsSummary> {
     try {
       const { data, error } = await (supabase.rpc as any)('get_actual_cogs', {
         p_start: bounds.startDate ?? null,
         p_end: bounds.endDate ?? null,
         p_station: station,
+        p_mode: mode,
       });
       if (error) throw error;
       const raw = (data || {}) as Record<string, unknown>;

@@ -54,7 +54,7 @@ export const salesAndTablesApi = {
       query,
       attendanceQuery.eq('is_present', true),
       financialSummaryApi.getFinancialSummary(bounds, station, mode),
-      financialSummaryApi.getActualCogs(bounds, station),
+      financialSummaryApi.getActualCogs(bounds, station, mode),
     ]);
 
     if (paymentsRes.error) {

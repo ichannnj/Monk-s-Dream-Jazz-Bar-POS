@@ -5,9 +5,11 @@ import { Package, ArrowRight } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { PosDropdown, type PosDropdownOption } from '@/features/shared';
+import { useVenueStore } from '@/features/shared/stores/useVenueStore';
 import { adminApi, type InventoryItemAdmin, type SupplierAdmin } from '../../../data/admin.api';
 import { AdminModal, AdminInput, AdminNumberInput } from '../../components';
 import {
+  calculatePackWeightedIncomingCost,
   calculateSuggestedBuyQty,
   calculateWeightedMac,
   validateRestockInput,
@@ -28,8 +30,10 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const nonVatCostingEnabled = useVenueStore((s) => s.nonVatCostingEnabled);
   const [qty, setQty] = useState('');
   const [cost, setCost] = useState('');
+  const [entryUnitMode, setEntryUnitMode] = useState<'BASE' | 'PACK'>('BASE');
   const [invoice, setInvoice] = useState('');
   const [supplierId, setSupplierId] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -44,6 +48,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
       );
       setQty(suggested > 0 ? String(suggested) : '');
       setCost(Number(item.unit_cost || 0) > 0 ? String(item.unit_cost) : '');
+      setEntryUnitMode('BASE');
       setInvoice('');
       setSupplierId(item.supplier_id || item.supplier?.id || '');
       setErrorMsg(null);
@@ -52,14 +57,34 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
 
   if (!item) return null;
 
+  const packSize = Number(item.pack_size || 1);
+  const purchaseUnit = item.purchase_unit || 'unit';
+  const hasPackUnit = packSize > 0 && purchaseUnit.toLowerCase() !== item.unit.toLowerCase();
+  const activeUnitLabel = entryUnitMode === 'PACK' && hasPackUnit ? purchaseUnit : item.unit;
+
   const currentStock = Number(item.current_stock || 0);
   const currentCost = Number(item.unit_cost || 0);
   const parsedQty = parseFloat(qty) || 0;
   const parsedCost = parseFloat(cost) || 0;
+  const effectiveBaseQty =
+    entryUnitMode === 'PACK' && hasPackUnit ? parsedQty * packSize : parsedQty;
+  const effectiveBaseCost = calculatePackWeightedIncomingCost({
+    entryCost: parsedCost,
+    entryMode: entryUnitMode === 'PACK' && hasPackUnit ? 'PACK' : 'BASE',
+    packSize,
+    yieldPercent: Number(item.yield_percent || 1),
+    isVatExempt: Boolean(item.is_vat_exempt),
+    useNonVatCosting: nonVatCostingEnabled,
+  });
   const hasValidPreview = parsedQty > 0 && parsedCost >= 0;
 
-  const projectedStock = Math.max(0, currentStock) + (parsedQty > 0 ? parsedQty : 0);
-  const projectedMac = calculateWeightedMac(currentStock, currentCost, parsedQty, parsedCost);
+  const projectedStock = Math.max(0, currentStock) + (effectiveBaseQty > 0 ? effectiveBaseQty : 0);
+  const projectedMac = calculateWeightedMac(
+    currentStock,
+    currentCost,
+    effectiveBaseQty,
+    effectiveBaseCost
+  );
   const lineTotal = parsedQty > 0 && parsedCost >= 0 ? parsedQty * parsedCost : 0;
 
   const suggestedQty = calculateSuggestedBuyQty(
@@ -94,6 +119,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
         supplierId: selectedSup?.id || null,
         supplierName: selectedSup?.name || item.supplier?.name || item.supplier_name || undefined,
         invoiceNumber: invoice.trim() || undefined,
+        entryUnit: activeUnitLabel,
       });
 
       toast.success(
@@ -182,11 +208,46 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
           </Pressable>
         )}
 
+        {/* Pack vs Base Unit Toggle */}
+        {hasPackUnit && (
+          <View className="flex-row gap-2">
+            {(['BASE', 'PACK'] as const).map((mode) => {
+              const active = entryUnitMode === mode;
+              const label =
+                mode === 'PACK' ? `${purchaseUnit} (${packSize} ${item.unit})` : item.unit;
+              return (
+                <Pressable
+                  key={mode}
+                  onPress={() => {
+                    setEntryUnitMode(mode);
+                    setCost(
+                      mode === 'PACK' && Number(item.purchase_price_gross || 0) > 0
+                        ? String(item.purchase_price_gross)
+                        : Number(item.unit_cost || 0) > 0
+                          ? String(item.unit_cost)
+                          : ''
+                    );
+                  }}
+                  className={`flex-1 min-h-[48px] rounded-xl border items-center justify-center px-3 ${
+                    active ? 'bg-[#810021] border-[#810021]' : 'bg-white border-[#E2DED6]'
+                  }`}
+                >
+                  <Text
+                    className={`text-base font-bold ${active ? 'text-white' : 'text-[#1A1617]'}`}
+                  >
+                    Receive in {label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+
         {/* Quantity & Unit Cost */}
         <View className="flex-col sm:flex-row gap-3">
           <View className="flex-1">
             <AdminNumberInput
-              label={`Received Qty (${item.unit})`}
+              label={`Received Qty (${activeUnitLabel})`}
               required
               mode="decimal"
               value={qty}
@@ -195,12 +256,12 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
                 setQty(val);
               }}
               placeholder="0.00"
-              suffix={item.unit}
+              suffix={activeUnitLabel}
             />
           </View>
           <View className="flex-1">
             <AdminNumberInput
-              label={`Invoice Cost / ${item.unit}`}
+              label={`Invoice Cost / ${activeUnitLabel}`}
               required
               mode="currency"
               value={cost}
@@ -247,7 +308,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
             <View className="flex-row items-center justify-between">
               <Text className="text-base text-[#78716C]">Updated Moving Avg Cost</Text>
               <Text className="text-base font-bold text-[#810021] tabular-nums">
-                {formatCurrency(projectedMac)}/{item.unit}
+                ₱{projectedMac < 1 ? projectedMac.toFixed(4) : projectedMac.toFixed(2)}/{item.unit}
               </Text>
             </View>
             <View className="flex-row items-center justify-between pt-2 border-t border-[#E2DED6]">

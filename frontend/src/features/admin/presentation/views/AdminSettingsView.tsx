@@ -37,6 +37,8 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
   const [cafeFoodServiceChargeRate, setCafeFoodServiceChargeRate] = useState('10.00');
   const [eventServiceChargeRate, setEventServiceChargeRate] = useState('10.00');
   const [serviceChargeEnabled, setServiceChargeEnabled] = useState(true);
+  const [nonVatCostingEnabled, setNonVatCostingEnabled] = useState(false);
+  const [isRecalculatingCosting, setIsRecalculatingCosting] = useState(false);
 
   // Discounts & Comps State
   const [seniorPwdPercent, setSeniorPwdPercent] = useState('20');
@@ -70,6 +72,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
       setCafeFoodServiceChargeRate((s.cafe_food_service_charge_rate ?? 10).toString());
       setEventServiceChargeRate((s.event_service_charge_rate ?? 10).toString());
       setServiceChargeEnabled(s.service_charge_enabled ?? true);
+      setNonVatCostingEnabled(Boolean((s as any).non_vat_costing_enabled));
 
       if (s.discounts_config) {
         setSeniorPwdPercent((s.discounts_config.senior_pwd_percent ?? 20).toString());
@@ -127,6 +130,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
         cafe_food_service_charge_rate: rate,
         event_service_charge_rate: rate,
         service_charge_enabled: serviceChargeEnabled,
+        non_vat_costing_enabled: nonVatCostingEnabled,
         discounts_config: {
           senior_pwd_percent: parseFloat(seniorPwdPercent) || 20,
           musician_comp_percent: parseFloat(musicianCompPercent) || 100,
@@ -247,6 +251,67 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
                 helperText="Applied to all Food & Beverage items when staff selects With Service Charge at Bill Settlement (Cafe/Event Mode is monitoring-only)."
               />
             </View>
+          </View>
+        </View>
+
+        {/* SECTION 1B: INVENTORY COSTING BASIS */}
+        <View className="rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-5 shadow-xs space-y-3">
+          <View className="flex-row items-center justify-between gap-2 border-b border-stone-100 pb-2.5 flex-wrap">
+            <View className="flex-row items-center gap-2">
+              <Receipt size={18} color="#810021" />
+              <Text className="text-base font-bold text-stone-900">Inventory Costing Formula</Text>
+            </View>
+            <Pressable
+              disabled={isRecalculatingCosting}
+              onPress={async () => {
+                setIsRecalculatingCosting(true);
+                try {
+                  const res = await adminApi.recalculateInventoryCosting(nonVatCostingEnabled);
+                  toast.success(
+                    `Recalculated ${res.updatedCount} inventory items using ${res.nonVatCostingEnabled ? 'Net-of-VAT' : 'Gross'} pricing.`,
+                    { title: 'Costing Recalculated' }
+                  );
+                  onRefresh?.();
+                } catch (err: any) {
+                  toast.error(err?.message || 'Failed to recalculate inventory costing');
+                } finally {
+                  setIsRecalculatingCosting(false);
+                }
+              }}
+              className="min-h-[40px] px-3.5 rounded-xl border border-[#810021] bg-[#810021]/10 items-center justify-center active:opacity-80"
+            >
+              <Text className="text-xs sm:text-sm font-bold text-[#810021]">
+                {isRecalculatingCosting ? 'Recalculating…' : 'Recalculate All Unit Costs'}
+              </Text>
+            </Pressable>
+          </View>
+
+          <View className="flex-row rounded-xl bg-stone-100 p-1">
+            {(
+              [
+                { key: false, label: 'Gross Price ÷ (Pack × Yield) [Default]' },
+                { key: true, label: 'Net-of-VAT Price (÷ 1.12) ÷ (Pack × Yield)' },
+              ] as const
+            ).map((opt) => {
+              const isSel = nonVatCostingEnabled === opt.key;
+              return (
+                <Pressable
+                  key={String(opt.key)}
+                  onPress={() => setNonVatCostingEnabled(opt.key)}
+                  className={`flex-1 min-h-[44px] items-center justify-center rounded-lg px-2 ${
+                    isSel ? 'bg-white shadow-xs' : 'active:bg-stone-200'
+                  }`}
+                >
+                  <Text
+                    className={`text-xs sm:text-sm font-bold text-center ${
+                      isSel ? 'text-[#810021]' : 'text-stone-600'
+                    }`}
+                  >
+                    {opt.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
         </View>
 

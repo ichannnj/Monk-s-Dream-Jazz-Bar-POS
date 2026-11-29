@@ -1,9 +1,9 @@
-import React from 'react';
-import { View, Text, Pressable } from 'react-native';
-import { ChevronDown, Trash2 } from 'lucide-react-native';
-import { AdminInput } from '../../components/AdminInput';
+import React, { useState } from 'react';
+import { View, Text, Pressable, Modal } from 'react-native';
+import { ChevronDown, Trash2, Check } from 'lucide-react-native';
 import { AdminNumberInput } from '../../components/AdminNumberInput';
 import type { InventoryItemAdmin } from '../../../data/admin.api';
+import { getValidRecipeUnitsForItem } from '../inventory/utils/uomConversion';
 
 export interface TempBomLine {
   id?: string;
@@ -30,12 +30,17 @@ export const RecipeBomLineCard: React.FC<RecipeBomLineCardProps> = ({
   onRemove,
   onChange,
 }) => {
+  const [unitPickerOpen, setUnitPickerOpen] = useState(false);
   const currentItem = inventoryItems.find((inv) => inv.id === line.inventoryItemId);
   const lineCost = currentItem
     ? (parseFloat(line.amount) || 0) *
       (parseFloat(line.conversionFactor) || 1) *
       Number(currentItem.unit_cost || 0)
     : 0;
+
+  const unitOptions = getValidRecipeUnitsForItem(currentItem);
+  const rawCost = Number(currentItem?.unit_cost || 0);
+  const formattedUnitCost = rawCost > 0 && rawCost < 1 ? rawCost.toFixed(4) : rawCost.toFixed(2);
 
   return (
     <View className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs space-y-3">
@@ -51,7 +56,7 @@ export const RecipeBomLineCard: React.FC<RecipeBomLineCardProps> = ({
             </Text>
             {currentItem && (
               <Text className="text-base text-stone-500 ml-2">
-                • ₱{Number(currentItem.unit_cost || 0).toFixed(2)} / {currentItem.unit}
+                • ₱{formattedUnitCost} / {currentItem.unit}
               </Text>
             )}
           </View>
@@ -79,13 +84,55 @@ export const RecipeBomLineCard: React.FC<RecipeBomLineCardProps> = ({
         </View>
 
         <View className="w-36">
-          <AdminInput
-            label="Unit"
-            value={line.unit}
-            onChangeText={(v) => onChange(index, 'unit', v)}
-            placeholder="g, L, pcs"
-          />
+          <Text className="text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+            Unit
+          </Text>
+          <Pressable
+            onPress={() => setUnitPickerOpen(true)}
+            className="min-h-[48px] flex-row items-center justify-between rounded-xl border border-stone-300 bg-white px-3.5 active:bg-stone-50"
+          >
+            <Text className="text-base font-semibold text-stone-900">{line.unit || 'pcs'}</Text>
+            <ChevronDown size={16} color="#78716c" />
+          </Pressable>
         </View>
+
+        <Modal
+          visible={unitPickerOpen}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setUnitPickerOpen(false)}
+        >
+          <View className="flex-1 items-center justify-center bg-black/50 p-6">
+            <Pressable className="absolute inset-0" onPress={() => setUnitPickerOpen(false)} />
+            <View className="w-full max-w-xs rounded-2xl bg-white p-4 shadow-2xl z-10 space-y-2">
+              <Text className="text-base font-bold text-stone-900 mb-1">Select Unit</Text>
+              {unitOptions.map((u) => {
+                const active = u === line.unit;
+                return (
+                  <Pressable
+                    key={u}
+                    onPress={() => {
+                      onChange(index, 'unit', u);
+                      setUnitPickerOpen(false);
+                    }}
+                    className={`min-h-[44px] flex-row items-center justify-between rounded-xl px-4 border ${
+                      active ? 'bg-[#810021]/10 border-[#810021]' : 'bg-white border-stone-200'
+                    }`}
+                  >
+                    <Text
+                      className={`text-base font-semibold ${
+                        active ? 'text-[#810021]' : 'text-stone-800'
+                      }`}
+                    >
+                      {u}
+                    </Text>
+                    {active && <Check size={16} color="#810021" />}
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        </Modal>
 
         <View className="w-36 items-end justify-center pt-5">
           <Text className="text-sm text-stone-500">Portion Cost</Text>

@@ -4,8 +4,13 @@ import { Search } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import { PosDropdown, PosDropdownOption } from '@/features/shared';
 import { AdminInput } from '../../../components';
-import { InventoryItemAdmin } from '../../../../data/admin.api';
-import { StockStatusFilter, CATEGORY_FILTERS } from './inventory.types';
+import { InventoryCategoryAdmin, InventoryItemAdmin } from '../../../../data/admin.api';
+import {
+  DepartmentFilter,
+  DEPARTMENT_FILTERS,
+  StockStatusFilter,
+  CATEGORY_FILTERS,
+} from './inventory.types';
 
 interface InventoryStockKpiAndFiltersProps {
   inventory: InventoryItemAdmin[];
@@ -19,6 +24,9 @@ interface InventoryStockKpiAndFiltersProps {
   setSearchQuery: (val: string) => void;
   categoryFilter: string;
   setCategoryFilter: (val: string) => void;
+  departmentFilter: DepartmentFilter;
+  setDepartmentFilter: (val: DepartmentFilter) => void;
+  categories: InventoryCategoryAdmin[];
   filteredCount: number;
 }
 
@@ -34,12 +42,26 @@ export const InventoryStockKpiAndFilters: React.FC<InventoryStockKpiAndFiltersPr
   setSearchQuery,
   categoryFilter,
   setCategoryFilter,
+  departmentFilter,
+  setDepartmentFilter,
+  categories,
   filteredCount,
 }) => {
-  const categoryDropdownOptions: PosDropdownOption<string>[] = CATEGORY_FILTERS.map((f) => ({
-    value: f.key,
-    label: f.label,
-  }));
+  const scopedCategories =
+    departmentFilter === 'ALL'
+      ? categories
+      : categories.filter((c) => c.department === departmentFilter);
+
+  const categoryDropdownOptions: PosDropdownOption<string>[] =
+    scopedCategories.length > 0
+      ? [
+          { value: 'ALL', label: 'All Categories' },
+          ...scopedCategories.map((c) => ({ value: c.id, label: c.name })),
+        ]
+      : CATEGORY_FILTERS.map((f) => ({
+          value: f.key,
+          label: f.label,
+        }));
 
   const statusPills: Array<{ key: StockStatusFilter; label: string; count: number }> = [
     { key: 'ALL', label: 'All', count: inventory.length },
@@ -124,6 +146,34 @@ export const InventoryStockKpiAndFilters: React.FC<InventoryStockKpiAndFiltersPr
             />
           </View>
         </View>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <View className="flex-row items-center gap-2">
+            {DEPARTMENT_FILTERS.filter((d) => d.key !== 'SHARED').map((dept) => {
+              const isActive = departmentFilter === dept.key;
+              return (
+                <Pressable
+                  key={dept.key}
+                  onPress={() => {
+                    setDepartmentFilter(dept.key);
+                    setCategoryFilter('ALL');
+                  }}
+                  className={`min-h-[40px] px-3.5 rounded-xl border flex-row items-center justify-center ${
+                    isActive
+                      ? 'bg-[#1A1617] border-[#1A1617]'
+                      : 'bg-white border-[#E2DED6] active:bg-[#EFECE6]'
+                  }`}
+                >
+                  <Text
+                    className={`text-base font-bold ${isActive ? 'text-white' : 'text-[#1A1617]'}`}
+                  >
+                    {dept.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </ScrollView>
 
         <View className="flex-row items-center justify-between flex-wrap gap-2">
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>

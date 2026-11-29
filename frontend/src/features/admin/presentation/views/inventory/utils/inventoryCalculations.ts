@@ -59,12 +59,116 @@ export function calculateWeightedMac(
   const oldCost = Math.max(0, Number(currentUnitCost || 0));
 
   if (oldStock <= 0) {
-    return Number(safeInvoiceCost.toFixed(2));
+    return Number(safeInvoiceCost.toFixed(4));
   }
 
   const totalValue = oldStock * oldCost + safeQty * safeInvoiceCost;
   const newTotalStock = oldStock + safeQty;
-  return Number((totalValue / newTotalStock).toFixed(2));
+  return Number((totalValue / newTotalStock).toFixed(4));
+}
+
+export const DEFAULT_VARIANCE_TOLERANCE_PERCENT = 2;
+
+export function calculateNonVatPrice(grossPrice: number, isVatExempt: boolean): number {
+  const safeGross = Math.max(0, Number.isFinite(grossPrice) ? grossPrice : 0);
+  if (isVatExempt) return Number(safeGross.toFixed(2));
+  return Number((safeGross / 1.12).toFixed(4));
+}
+
+export function calculateEffectiveYieldQty(packSize: number, yieldPercent: number): number {
+  const safePack = Math.max(0, Number.isFinite(packSize) ? packSize : 0);
+  const safeYield = Math.min(1, Math.max(0, Number.isFinite(yieldPercent) ? yieldPercent : 1));
+  return Number((safePack * safeYield).toFixed(4));
+}
+
+export function calculateYieldAdjustedCostPerUom(params: {
+  grossPrice: number;
+  packSize: number;
+  yieldPercent: number;
+  isVatExempt?: boolean;
+  useNonVatCosting?: boolean;
+}): number {
+  const effectiveYield = calculateEffectiveYieldQty(params.packSize, params.yieldPercent);
+  if (effectiveYield <= 0) return 0;
+  const basisPrice = params.useNonVatCosting
+    ? calculateNonVatPrice(params.grossPrice, Boolean(params.isVatExempt))
+    : Math.max(0, Number.isFinite(params.grossPrice) ? params.grossPrice : 0);
+  return Number((basisPrice / effectiveYield).toFixed(4));
+}
+
+export function calculatePackWeightedIncomingCost(params: {
+  entryCost: number;
+  entryMode: 'BASE' | 'PACK';
+  packSize: number;
+  yieldPercent: number;
+  isVatExempt?: boolean;
+  useNonVatCosting?: boolean;
+}): number {
+  const safeCost = Math.max(0, Number.isFinite(params.entryCost) ? params.entryCost : 0);
+  if (params.entryMode !== 'PACK') {
+    return Number(safeCost.toFixed(4));
+  }
+  return calculateYieldAdjustedCostPerUom({
+    grossPrice: safeCost,
+    packSize: params.packSize,
+    yieldPercent: params.yieldPercent,
+    isVatExempt: params.isVatExempt,
+    useNonVatCosting: params.useNonVatCosting,
+  });
+}
+
+export function calculatePeriodExpectedStock(params: {
+  opening: number;
+  restocks: number;
+  theoreticalUsage: number;
+  waste: number;
+}): number {
+  const opening = Number.isFinite(params.opening) ? params.opening : 0;
+  const restocks = Math.max(0, Number.isFinite(params.restocks) ? params.restocks : 0);
+  const usage = Math.max(0, Number.isFinite(params.theoreticalUsage) ? params.theoreticalUsage : 0);
+  const waste = Math.max(0, Number.isFinite(params.waste) ? params.waste : 0);
+  return Number((opening + restocks - usage - waste).toFixed(3));
+}
+
+export interface StocktakeVarianceResult {
+  varianceQty: number;
+  varianceCost: number;
+  variancePercent: number;
+  exceedsTolerance: boolean;
+}
+
+export function evaluateStocktakeVariance(params: {
+  expectedQty: number;
+  actualQty: number;
+  unitCost: number;
+  tolerancePercent?: number;
+}): StocktakeVarianceResult {
+  const expected = Number.isFinite(params.expectedQty) ? params.expectedQty : 0;
+  const actual = Number.isFinite(params.actualQty) ? params.actualQty : 0;
+  const cost = Math.max(0, Number.isFinite(params.unitCost) ? params.unitCost : 0);
+  const tolerance = Math.max(
+    0,
+    Number.isFinite(params.tolerancePercent)
+      ? Number(params.tolerancePercent)
+      : DEFAULT_VARIANCE_TOLERANCE_PERCENT
+  );
+
+  const varianceQty = Number((actual - expected).toFixed(3));
+  const varianceCost = Number((varianceQty * cost).toFixed(2));
+
+  let variancePercent = 0;
+  if (Math.abs(expected) > 0.0001) {
+    variancePercent = Number(((varianceQty / Math.abs(expected)) * 100).toFixed(2));
+  } else if (Math.abs(varianceQty) > 0.0001) {
+    variancePercent = varianceQty > 0 ? 100 : -100;
+  }
+
+  return {
+    varianceQty,
+    varianceCost,
+    variancePercent,
+    exceedsTolerance: Math.abs(variancePercent) > tolerance,
+  };
 }
 
 export interface ValidationResult {

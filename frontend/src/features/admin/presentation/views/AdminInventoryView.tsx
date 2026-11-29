@@ -64,6 +64,9 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({ inventor
     confirmDeleteSupplier,
     filteredInventory,
     filteredMovements,
+    departmentFilter,
+    setDepartmentFilter,
+    categories,
   } = useInventoryViewController(inventory, onRefresh);
 
   return (
@@ -104,6 +107,9 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({ inventor
             setSearchQuery={setSearchQuery}
             categoryFilter={categoryFilter}
             setCategoryFilter={setCategoryFilter}
+            departmentFilter={departmentFilter}
+            setDepartmentFilter={setDepartmentFilter}
+            categories={categories}
             filteredCount={filteredInventory.length}
           />
 
@@ -189,6 +195,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({ inventor
         onCloseLightbox={() => setLightboxPhoto(null)}
         inventory={inventory}
         suppliers={suppliers}
+        categories={categories}
         onRefreshAll={handleRefreshAll}
       />
     </ScrollView>
