@@ -6,6 +6,7 @@ import { BillSettlementModalProps } from './components/billSettlement.types';
 import { useBillSettlementController } from './components/useBillSettlementController';
 import { BillModalHeaderAndScope } from './components/BillModalHeaderAndScope';
 import { BillSeniorPwdDiscountSection } from './components/BillSeniorPwdDiscountSection';
+import { BillBuyerVatDetailsSection } from './components/BillBuyerVatDetailsSection';
 import { BillServiceChargeSection } from './components/BillServiceChargeSection';
 import { BillPaymentMethodPane } from './components/BillPaymentMethodPane';
 import { BillThermalReceiptMockup } from './components/BillThermalReceiptMockup';
@@ -123,6 +124,8 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
                   setSeniorPwdId={ctrl.setSeniorPwdId}
                   seniorPwdName={ctrl.seniorPwdName}
                   setSeniorPwdName={ctrl.setSeniorPwdName}
+                  beneficiaryTin={ctrl.beneficiaryTin}
+                  setBeneficiaryTin={ctrl.setBeneficiaryTin}
                   seniorItemSelectionMode={ctrl.seniorItemSelectionMode}
                   setSeniorItemSelectionMode={ctrl.setSeniorItemSelectionMode}
                   selectedSeniorItemIds={ctrl.selectedSeniorItemIds}
@@ -132,6 +135,18 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
                   customDiscountMode={ctrl.customDiscountMode}
                   setCustomDiscountMode={ctrl.setCustomDiscountMode}
                   rawItems={ctrl.rawItems}
+                />
+
+                <BillBuyerVatDetailsSection
+                  visible={Boolean(ctrl.birSettings?.bir_accreditation_mode)}
+                  buyerName={ctrl.buyerName}
+                  setBuyerName={ctrl.setBuyerName}
+                  buyerAddress={ctrl.buyerAddress}
+                  setBuyerAddress={ctrl.setBuyerAddress}
+                  buyerTin={ctrl.buyerTin}
+                  setBuyerTin={ctrl.setBuyerTin}
+                  buyerBusinessStyle={ctrl.buyerBusinessStyle}
+                  setBuyerBusinessStyle={ctrl.setBuyerBusinessStyle}
                 />
 
                 <BillServiceChargeSection

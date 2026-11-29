@@ -21,7 +21,8 @@ export interface PricingLineItem {
   categorySlug?: string;
 }
 
-export type DiscountType = 'NONE' | 'SENIOR_CITIZEN' | 'PWD' | 'CUSTOM' | 'PROMO';
+export type DiscountType =
+  'NONE' | 'SENIOR_CITIZEN' | 'PWD' | 'NAAC' | 'SOLO_PARENT' | 'CUSTOM' | 'PROMO';
 
 export interface BillingCalculationOptions {
   /** Monitoring-only tag; does not affect billing or service charge rules */
@@ -39,6 +40,9 @@ export interface BillingCalculationOptions {
   corkageAmount?: number;
   seniorPwdId?: string;
   seniorPwdName?: string;
+  birAccreditationMode?: boolean;
+  taxRegime?: 'VAT' | 'NON_VAT';
+  serviceChargeVatInclusive?: boolean;
 }
 
 export interface BillingCalculationResult {
@@ -95,6 +99,9 @@ export function calculateTabBilling(
     customDiscountAmount = 0,
     customDiscountPercent = 0,
     corkageAmount = 0,
+    birAccreditationMode = false,
+    taxRegime = 'VAT',
+    serviceChargeVatInclusive = true,
   } = options;
 
   let grossSubtotal = 0;
@@ -103,7 +110,12 @@ export function calculateTabBilling(
   let regularItemsGross = 0;
   let seniorItemsGross = 0;
 
-  const isSeniorOrPwd = discountType === 'SENIOR_CITIZEN' || discountType === 'PWD';
+  const isStatutoryExempt =
+    discountType === 'SENIOR_CITIZEN' ||
+    discountType === 'PWD' ||
+    discountType === 'NAAC' ||
+    discountType === 'SOLO_PARENT';
+  const statutoryDiscountRate = discountType === 'SOLO_PARENT' ? 0.1 : 0.2;
 
   // 1. Classify items (F&B vs Door Charge; Senior-tagged vs Regular)
   items.forEach((item) => {
@@ -117,8 +129,8 @@ export function calculateTabBilling(
       fnbItemsGross += lineTotal;
     }
 
-    // Senior/PWD statutory discount: strictly excluded for Door Charge items
-    const isItemSenior = isSeniorOrPwd && Boolean(item.isSeniorDiscounted) && !isDoorCharge;
+    // Senior/PWD/NAAC/Solo Parent statutory discount: strictly excluded for Door Charge items
+    const isItemSenior = isStatutoryExempt && Boolean(item.isSeniorDiscounted) && !isDoorCharge;
     if (isItemSenior) {
       seniorItemsGross += lineTotal;
     } else {
@@ -135,13 +147,17 @@ export function calculateTabBilling(
   // 2. Compute Discounts (Strictly on F&B items; Door Charge & Corkage excluded)
   const seniorVatExemptBase = seniorItemsGross > 0 ? roundPhp(seniorItemsGross / 1.12) : 0;
   const seniorTwentyPercentDiscount =
-    isSeniorOrPwd && seniorVatExemptBase > 0 ? roundPhp(seniorVatExemptBase * 0.2) : 0;
+    isStatutoryExempt && seniorVatExemptBase > 0
+      ? roundPhp(seniorVatExemptBase * statutoryDiscountRate)
+      : 0;
   const seniorPayable = roundPhp(seniorVatExemptBase - seniorTwentyPercentDiscount);
   const seniorVatReliefAmount =
-    isSeniorOrPwd && seniorItemsGross > 0 ? roundPhp(seniorItemsGross - seniorVatExemptBase) : 0;
+    isStatutoryExempt && seniorItemsGross > 0
+      ? roundPhp(seniorItemsGross - seniorVatExemptBase)
+      : 0;
   // Exact gross-to-payable reduction so Items Subtotal - Total Discount + Corkage + SC = Total Due
   const seniorDiscountAmount =
-    isSeniorOrPwd && seniorItemsGross > 0 ? roundPhp(seniorItemsGross - seniorPayable) : 0;
+    isStatutoryExempt && seniorItemsGross > 0 ? roundPhp(seniorItemsGross - seniorPayable) : 0;
 
   let finalCustomDiscount = 0;
   if (discountType === 'CUSTOM' || discountType === 'PROMO') {
@@ -164,19 +180,33 @@ export function calculateTabBilling(
   const serviceCharge =
     effectiveScRate > 0 ? roundPhp(serviceChargeBase * (effectiveScRate / 100)) : 0;
 
-  /* TODO(BIR): Uncomment when BIR VAT-registered
-  const netRegularGross = Math.max(0, regularItemsGross - finalCustomDiscount);
-  const vatableSales = netRegularGross > 0 ? roundPhp(netRegularGross / 1.12) : 0;
-  const vatAmount = netRegularGross > 0 ? roundPhp(netRegularGross - vatableSales) : 0;
-  const vatExemptSales = seniorVatExemptBase;
-  */
-  const vatableSales = 0;
-  const vatAmount = 0;
-  const vatExemptSales = 0;
+  const safeCorkage = Math.max(0, roundPhp(corkageAmount));
+  let vatableSales = 0;
+  let vatAmount = 0;
+  let vatExemptSales = 0;
   const zeroRatedSales = 0;
 
+  if (birAccreditationMode && taxRegime === 'VAT') {
+    const scForRegular =
+      serviceCharge > 0 && serviceChargeVatInclusive && fnbItemsGross > 0
+        ? roundPhp(serviceCharge * (1 - seniorItemsGross / fnbItemsGross))
+        : 0;
+    const scForSeniorExempt =
+      serviceCharge > 0 && serviceChargeVatInclusive && fnbItemsGross > 0
+        ? roundPhp(serviceCharge - scForRegular)
+        : 0;
+    const netRegularGross = Math.max(
+      0,
+      roundPhp(regularItemsGross - finalCustomDiscount + safeCorkage + scForRegular)
+    );
+    vatableSales = netRegularGross > 0 ? roundPhp(netRegularGross / 1.12) : 0;
+    vatAmount = netRegularGross > 0 ? roundPhp(netRegularGross - vatableSales) : 0;
+    vatExemptSales = isStatutoryExempt
+      ? roundPhp(seniorPayable + (scForSeniorExempt > 0 ? roundPhp(scForSeniorExempt / 1.12) : 0))
+      : 0;
+  }
+
   // 4. Compute Final Amount Due
-  const safeCorkage = Math.max(0, roundPhp(corkageAmount));
   const totalAmountDue = Math.max(0, roundPhp(netAfterDiscount + safeCorkage + serviceCharge));
 
   return {

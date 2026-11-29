@@ -37,6 +37,11 @@ export interface SettlementBillingDetails {
   tenderedAmount?: number;
   shouldPrintReceipt?: boolean;
   tenders?: PaymentTender[];
+  buyerName?: string;
+  buyerAddress?: string;
+  buyerTin?: string;
+  buyerBusinessStyle?: string;
+  beneficiaryTin?: string;
 }
 
 export function mapPaymentMethodToDb(
@@ -123,6 +128,11 @@ export async function backgroundSettleTabDb({
         tenders: billingDetails?.tenders
           ? mapTendersToDbPayload(billingDetails.tenders)
           : undefined,
+        buyerName: billingDetails?.buyerName,
+        buyerAddress: billingDetails?.buyerAddress,
+        buyerTin: billingDetails?.buyerTin,
+        buyerBusinessStyle: billingDetails?.buyerBusinessStyle,
+        beneficiaryTin: billingDetails?.beneficiaryTin,
       };
 
       const mutationId = `mut-settle-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`;

@@ -84,12 +84,15 @@ export const createSettlementSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
       const corkageFee =
         billingDetails?.corkageAmount ??
         (targetTab?.hasCorkageFee ? targetTab.corkageAmount || 0 : 0);
-      /* TODO(BIR): Uncomment when BIR VAT-registered
-      const vatableSales = billingDetails?.vatableSales ?? Number((netSubtotal / 1.12).toFixed(2));
-      const vatAmount =
-        billingDetails?.vatAmount ?? Number((netSubtotal - vatableSales).toFixed(2));
-      */
-      const vatAmount = 0;
+      const isBirVat =
+        useVenueStore.getState().birSettings?.bir_accreditation_mode &&
+        useVenueStore.getState().birSettings?.tax_regime === 'VAT';
+      const vatableSales = isBirVat
+        ? (billingDetails?.vatableSales ?? Number((netSubtotal / 1.12).toFixed(2)))
+        : 0;
+      const vatAmount = isBirVat
+        ? (billingDetails?.vatAmount ?? Number((netSubtotal - vatableSales).toFixed(2)))
+        : 0;
       const grandTotal =
         billingDetails?.totalAmountDue !== undefined
           ? billingDetails.totalAmountDue
@@ -217,7 +220,10 @@ export const createSettlementSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
       });
 
       const subtotal = billingDetails?.grossSubtotal ?? billing.grossSubtotal;
-      const tax = 0; // TODO(BIR): billingDetails?.vatAmount ?? billing.vatAmount;
+      const isBirVat =
+        venueState.birSettings?.bir_accreditation_mode &&
+        venueState.birSettings?.tax_regime === 'VAT';
+      const tax = isBirVat ? (billingDetails?.vatAmount ?? billing.vatAmount) : 0;
       const grandTotal = billingDetails?.totalAmountDue ?? billing.totalAmountDue;
       groupGrandTotal = grandTotal;
 
@@ -338,11 +344,15 @@ export const createSettlementSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
       targetOrderRef = targetOrder;
       const subtotal = targetOrder.total || 0;
       const netSubtotal = Math.max(0, subtotal - discountAmount);
-      /* TODO(BIR): Uncomment when BIR VAT-registered
-      const vatableSales = options?.vatableSales ?? Number((netSubtotal / 1.12).toFixed(2));
-      const vatAmount = options?.vatAmount ?? Number((netSubtotal - vatableSales).toFixed(2));
-      */
-      const vatAmount = 0;
+      const isBirVat =
+        useVenueStore.getState().birSettings?.bir_accreditation_mode &&
+        useVenueStore.getState().birSettings?.tax_regime === 'VAT';
+      const vatableSales = isBirVat
+        ? (options?.vatableSales ?? Number((netSubtotal / 1.12).toFixed(2)))
+        : 0;
+      const vatAmount = isBirVat
+        ? (options?.vatAmount ?? Number((netSubtotal - vatableSales).toFixed(2)))
+        : 0;
       const grandTotal =
         options?.totalAmountDue !== undefined ? options.totalAmountDue : netSubtotal;
       grandTotalPaid = grandTotal;

@@ -13,6 +13,8 @@ interface BillSeniorPwdDiscountSectionProps {
   setSeniorPwdId: (id: string) => void;
   seniorPwdName: string;
   setSeniorPwdName: (name: string) => void;
+  beneficiaryTin?: string;
+  setBeneficiaryTin?: (tin: string) => void;
   seniorItemSelectionMode: 'all' | 'select';
   setSeniorItemSelectionMode: (mode: 'all' | 'select') => void;
   selectedSeniorItemIds: Set<string>;
@@ -32,6 +34,8 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
   setSeniorPwdId,
   seniorPwdName,
   setSeniorPwdName,
+  beneficiaryTin = '',
+  setBeneficiaryTin,
   seniorItemSelectionMode,
   setSeniorItemSelectionMode,
   selectedSeniorItemIds,
@@ -103,6 +107,34 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
         </Pressable>
 
         <Pressable
+          onPress={() => setDiscountType('NAAC')}
+          style={[styles.discountPill, discountType === 'NAAC' && styles.discountPillActive]}
+        >
+          <Text
+            style={[
+              styles.discountPillText,
+              discountType === 'NAAC' && styles.discountPillTextActive,
+            ]}
+          >
+            NAAC (20%)
+          </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => setDiscountType('SOLO_PARENT')}
+          style={[styles.discountPill, discountType === 'SOLO_PARENT' && styles.discountPillActive]}
+        >
+          <Text
+            style={[
+              styles.discountPillText,
+              discountType === 'SOLO_PARENT' && styles.discountPillTextActive,
+            ]}
+          >
+            Solo Parent (10%)
+          </Text>
+        </Pressable>
+
+        <Pressable
           onPress={() => setDiscountType('PROMO')}
           style={[styles.discountPill, discountType === 'PROMO' && styles.discountPillActive]}
         >
@@ -117,15 +149,22 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
         </Pressable>
       </View>
 
-      {/* Senior Citizen / PWD Statutory Fields (BIR RR 7-2010) */}
-      {(discountType === 'SENIOR_CITIZEN' || discountType === 'PWD') && (
+      {/* Statutory Beneficiary Fields (BIR RR 7-2010 / RMO 24-2023 Sec. IV.5.n) */}
+      {(discountType === 'SENIOR_CITIZEN' ||
+        discountType === 'PWD' ||
+        discountType === 'NAAC' ||
+        discountType === 'SOLO_PARENT') && (
         <View style={styles.seniorFieldsBox}>
           <View className="flex-row items-center gap-1.5 mb-1">
             <ShieldCheck size={16} color="#810021" />
             <Text style={styles.seniorInputLabel}>
               {discountType === 'SENIOR_CITIZEN'
                 ? 'Senior Citizen OSCA Details'
-                : 'PWD Beneficiary Details'}{' '}
+                : discountType === 'PWD'
+                  ? 'PWD Beneficiary Details'
+                  : discountType === 'NAAC'
+                    ? 'National Athlete / Coach (PNSTM) Details'
+                    : 'Solo Parent Beneficiary Details'}{' '}
               (Mandatory)
             </Text>
           </View>
@@ -133,7 +172,13 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
           <View className="flex-col sm:flex-row gap-2">
             <View className="flex-1">
               <Text className="text-[11px] font-bold text-gray-600 mb-1">
-                {discountType === 'SENIOR_CITIZEN' ? 'OSCA ID Number *' : 'PWD ID Number *'}
+                {discountType === 'SENIOR_CITIZEN'
+                  ? 'OSCA ID Number *'
+                  : discountType === 'PWD'
+                    ? 'PWD ID Number *'
+                    : discountType === 'NAAC'
+                      ? 'PNSTM ID Number *'
+                      : 'Solo Parent ID Number *'}
               </Text>
               <View className="relative justify-center">
                 <TextInput
@@ -183,6 +228,21 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
               </View>
             </View>
           </View>
+
+          {setBeneficiaryTin && (
+            <View className="mt-2">
+              <Text className="text-[11px] font-bold text-gray-600 mb-1">
+                Beneficiary TIN (Optional)
+              </Text>
+              <TextInput
+                value={beneficiaryTin}
+                onChangeText={setBeneficiaryTin}
+                placeholder="e.g. 123-456-789-000"
+                placeholderTextColor="#9ca3af"
+                style={styles.seniorInput}
+              />
+            </View>
+          )}
 
           {/* Scope Selector: All Items on this Tab vs Select Senior Items */}
           {rawItems.length >= 1 && (

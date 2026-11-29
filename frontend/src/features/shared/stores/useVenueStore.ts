@@ -3,6 +3,7 @@ import { supabase } from '../infrastructure/supabase';
 import { toast } from '../toast/useToastStore';
 import { adminApi, getLatest6AmCutoff, getMsUntilNext6Am } from '../../admin/data/admin.api';
 import type { OperatingMode } from '../../admin/data/admin.api';
+import type { BirComplianceSettings } from '@monks/shared';
 
 interface VenueState {
   operatingMode: OperatingMode;
@@ -12,6 +13,7 @@ interface VenueState {
   cafeFoodServiceChargeRate: number;
   eventServiceChargeRate: number;
   serviceChargeEnabled: boolean;
+  birSettings: BirComplianceSettings | null;
   isInitialized: boolean;
   setOperatingMode: (mode: OperatingMode) => Promise<void>;
   fetchVenueSettings: () => Promise<void>;
@@ -26,6 +28,7 @@ export const useVenueStore = create<VenueState>((set, get) => ({
   cafeFoodServiceChargeRate: 10,
   eventServiceChargeRate: 10,
   serviceChargeEnabled: true,
+  birSettings: null,
   isInitialized: false,
 
   setOperatingMode: async (mode: OperatingMode) => {
@@ -44,7 +47,10 @@ export const useVenueStore = create<VenueState>((set, get) => ({
 
   fetchVenueSettings: async () => {
     try {
-      const settings = await adminApi.getVenueSettings();
+      const [settings, birRes] = await Promise.all([
+        adminApi.getVenueSettings(),
+        supabase.from('bir_compliance_settings').select('*').limit(1).maybeSingle(),
+      ]);
       set({
         operatingMode: settings.operating_mode || 'CAFE',
         venueName: settings.venue_name || "Monk's Dream Jazz Bar",
@@ -53,6 +59,7 @@ export const useVenueStore = create<VenueState>((set, get) => ({
         cafeFoodServiceChargeRate: settings.cafe_food_service_charge_rate ?? 10,
         eventServiceChargeRate: settings.event_service_charge_rate ?? 10,
         serviceChargeEnabled: settings.service_charge_enabled ?? true,
+        birSettings: (birRes.data as BirComplianceSettings | null) ?? get().birSettings,
         isInitialized: true,
       });
     } catch (err) {
@@ -99,6 +106,16 @@ export const useVenueStore = create<VenueState>((set, get) => ({
                 serviceChargeEnabled: Boolean(newRow.service_charge_enabled),
               }),
             });
+          }
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'bir_compliance_settings' },
+        (payload) => {
+          const newBir = payload.new as BirComplianceSettings | undefined;
+          if (newBir && newBir.id) {
+            set({ birSettings: newBir });
           }
         }
       )

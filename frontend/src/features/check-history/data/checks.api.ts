@@ -243,66 +243,129 @@ export const checksApi = {
   },
 
   /**
-   * Enqueues a thermal print job for customer receipt reprinting.
+   * Records a BIR-audited reprint (Thermal or Browser/PDF) via record_invoice_reprint RPC.
    */
-  async reprintReceipt(check: SettledCheckItem): Promise<void> {
+  async reprintReceipt(
+    check: SettledCheckItem,
+    channel: 'THERMAL' | 'BROWSER' = 'THERMAL'
+  ): Promise<{ reprintNumber: number; validationSeal?: string }> {
     try {
-      const { error } = await supabase.from('print_jobs').insert({
-        job_type: 'CUSTOMER_RECEIPT',
-        receipt_data: {
-          receiptNumber: check.checkNumber,
-          checkNumber: check.checkNumber,
-          billNumber: check.billNumber,
-          guestName: check.guestName,
-          customerName: check.guestName,
-          tabName: check.guestName,
-          tableLabel: check.tableOrRef,
-          cashierName: check.cashierName,
-          waiterName: check.cashierName,
-          settledAt: check.settledAt,
-          timestamp: check.timestamp || check.settledAt,
-          items: check.items,
-          subtotal: check.subtotal,
-          corkageFee: check.corkageFee || 0,
-          corkageAmount: check.corkageFee || 0,
-          discount: check.discountAmount,
-          discountAmount: check.discountAmount,
-          serviceCharge: check.serviceCharge,
-          vatableSales: check.vatableSales,
-          vatAmount: check.vatAmount,
-          vatExemptSales: check.vatExemptSales || 0,
-          discountType: check.discountType,
-          seniorPwdId: check.seniorPwdId,
-          seniorPwdName: check.seniorPwdName,
-          total: check.total,
-          amount: check.total,
-          tendered: check.total,
-          change: 0,
-          paymentMethod: check.paymentMethod,
-          paymentChannel: check.paymentChannel,
-          referenceNumber: check.referenceNumber,
-          tenders: check.tenders,
-          tenderBreakdown: check.tenders,
-          operatingMode: check.operatingMode || 'CAFE',
-          rawItems: (check.items || []).map((it) => ({
-            name: it.name,
-            quantity: it.quantity,
-            price: it.unitPrice,
-            lineTotal: it.subtotal,
-            notes: it.notes,
-          })),
-          isReprint: true,
-        } as any,
-        status: 'PENDING',
-      });
+      const receiptPayload = {
+        receiptNumber: check.checkNumber,
+        checkNumber: check.checkNumber,
+        billNumber: check.billNumber,
+        guestName: check.guestName,
+        customerName: check.guestName,
+        tabName: check.guestName,
+        tableLabel: check.tableOrRef,
+        cashierName: check.cashierName,
+        waiterName: check.cashierName,
+        settledAt: check.settledAt,
+        timestamp: check.timestamp || check.settledAt,
+        items: check.items,
+        subtotal: check.subtotal,
+        corkageFee: check.corkageFee || 0,
+        corkageAmount: check.corkageFee || 0,
+        discount: check.discountAmount,
+        discountAmount: check.discountAmount,
+        serviceCharge: check.serviceCharge,
+        vatableSales: check.vatableSales,
+        vatAmount: check.vatAmount,
+        vatExemptSales: check.vatExemptSales || 0,
+        discountType: check.discountType,
+        seniorPwdId: check.seniorPwdId,
+        seniorPwdName: check.seniorPwdName,
+        total: check.total,
+        amount: check.total,
+        tendered: check.total,
+        change: 0,
+        paymentMethod: check.paymentMethod,
+        paymentChannel: check.paymentChannel,
+        referenceNumber: check.referenceNumber,
+        tenders: check.tenders,
+        tenderBreakdown: check.tenders,
+        operatingMode: check.operatingMode || 'CAFE',
+        rawItems: (check.items || []).map((it) => ({
+          name: it.name,
+          quantity: it.quantity,
+          price: it.unitPrice,
+          lineTotal: it.subtotal,
+          notes: it.notes,
+        })),
+        isReprint: true,
+      };
 
-      if (error) {
-        console.error('[checksApi] Error enqueuing thermal print job:', error);
-        throw error;
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        check.id
+      );
+      if (isUuid) {
+        const { data, error } = await supabase.rpc(
+          'record_invoice_reprint' as never,
+          {
+            p_payment_id: check.id,
+            p_staff_name: check.cashierName || 'Staff',
+            p_channel: channel,
+            p_receipt_payload: receiptPayload,
+          } as never
+        );
+        if (error) throw error;
+        const res = data as { reprint_number?: number; validation_seal?: string } | null;
+        return {
+          reprintNumber: res?.reprint_number ?? 1,
+          validationSeal: res?.validation_seal,
+        };
       }
+
+      if (channel === 'THERMAL') {
+        const { error } = await supabase.from('print_jobs').insert({
+          job_type: 'CUSTOMER_RECEIPT',
+          receipt_data: receiptPayload as any,
+          status: 'PENDING',
+        });
+        if (error) throw error;
+      }
+      return { reprintNumber: 1 };
     } catch (err) {
       console.error('[checksApi] reprintReceipt exception:', err);
       throw err;
     }
+  },
+
+  /**
+   * Records an immutable post-settlement Void, Refund, or Manual ATP Replacement (ADJ-xxxxxx).
+   */
+  async recordInvoiceAdjustment(params: {
+    paymentId: string;
+    adjustmentType: 'VOID' | 'REFUND' | 'MANUAL_ATP_REPLACEMENT';
+    amount: number;
+    reason: string;
+    managerPin: string;
+    manualAtpInvoiceNo?: string;
+    cashRefundDrawer?: 'main' | 'bar' | null;
+    staffId?: string;
+  }): Promise<{ adjustmentNumber: string; validationSeal: string }> {
+    const { data, error } = await supabase.rpc(
+      'record_invoice_adjustment' as never,
+      {
+        p_payment_id: params.paymentId,
+        p_adjustment_type: params.adjustmentType,
+        p_amount: params.amount,
+        p_reason: params.reason,
+        p_manager_pin: params.managerPin,
+        p_manual_atp_invoice_no: params.manualAtpInvoiceNo || null,
+        p_cash_refund_drawer: params.cashRefundDrawer || null,
+        p_staff_id: params.staffId || null,
+      } as never
+    );
+
+    if (error) {
+      throw new Error(error.message || 'Failed to record invoice adjustment.');
+    }
+
+    const res = data as { adjustment_number: string; validation_seal: string };
+    return {
+      adjustmentNumber: res.adjustment_number,
+      validationSeal: res.validation_seal,
+    };
   },
 };

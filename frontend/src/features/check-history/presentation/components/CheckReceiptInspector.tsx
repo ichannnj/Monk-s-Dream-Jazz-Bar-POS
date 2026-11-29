@@ -10,6 +10,7 @@ export interface CheckReceiptInspectorProps {
   reprintSuccess: boolean;
   onBrowserPrint: () => void;
   onReprintThermal: () => void;
+  onOpenAdjustment?: () => void;
 }
 
 export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
@@ -18,6 +19,7 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
   reprintSuccess,
   onBrowserPrint,
   onReprintThermal,
+  onOpenAdjustment,
 }) => {
   return (
     <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
@@ -65,6 +67,16 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
           </View>
 
           <View className="flex-row items-center gap-2">
+            {onOpenAdjustment && (
+              <Pressable
+                onPress={onOpenAdjustment}
+                className="min-h-[48px] px-4 py-2.5 rounded-xl bg-white border border-stone-300 active:opacity-80 flex-row items-center gap-1.5"
+                accessibilityRole="button"
+                accessibilityLabel="Void or refund invoice"
+              >
+                <Text className="text-sm font-bold text-[#810021]">Void / Refund</Text>
+              </Pressable>
+            )}
             <Pressable
               onPress={onReprintThermal}
               disabled={isReprinting}

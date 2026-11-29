@@ -17,6 +17,8 @@ import { printHtmlElement } from '@/features/shared';
 import { dedupeInFlight } from '@/features/shared/utils/inFlightDedupe';
 import { ChecksFilterToolbar } from './components/ChecksFilterToolbar';
 import { CheckReceiptInspector } from './components/CheckReceiptInspector';
+import { InvoiceAdjustmentModal } from './components/InvoiceAdjustmentModal';
+import { useAuthStore } from '@/features/auth';
 
 export interface ChecksHistoryViewProps {
   startDate?: string;
@@ -53,6 +55,8 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
   const [isReprinting, setIsReprinting] = useState(false);
   const [reprintSuccess, setReprintSuccess] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [isAdjustmentOpen, setIsAdjustmentOpen] = useState(false);
+  const currentUser = useAuthStore((s) => s.currentUser);
 
   const loadChecks = useCallback(async () => {
     try {
@@ -113,10 +117,19 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
     }
   };
 
-  const handleBrowserPrintReceipt = () => {
+  const handleBrowserPrintReceipt = async () => {
     if (Platform.OS !== 'web' || typeof window !== 'undefined') {
+      let reprintTag = '';
+      if (selectedCheck) {
+        try {
+          const res = await checksApi.reprintReceipt(selectedCheck, 'BROWSER');
+          reprintTag = ` [REPRINT #${res.reprintNumber}]`;
+        } catch (err) {
+          console.warn('[ChecksHistoryView] Browser reprint audit log failed:', err);
+        }
+      }
       const checkTitle = selectedCheck
-        ? `Check ${selectedCheck.checkNumber} (${selectedCheck.guestName})`
+        ? `Check ${selectedCheck.checkNumber}${reprintTag} (${selectedCheck.guestName})`
         : 'Official Customer Receipt';
       printHtmlElement('monks-check-receipt-printable', {
         title: `${checkTitle} - Monk's Dream POS`,
@@ -126,6 +139,26 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
     } else {
       toast.info('Browser receipt printing is supported on web desktop view.');
     }
+  };
+
+  const handleSubmitAdjustment = async (params: {
+    adjustmentType: 'VOID' | 'REFUND' | 'MANUAL_ATP_REPLACEMENT';
+    amount: number;
+    reason: string;
+    managerPin: string;
+    manualAtpInvoiceNo?: string;
+    cashRefundDrawer?: 'main' | 'bar' | null;
+  }) => {
+    if (!selectedCheck) return;
+    const res = await checksApi.recordInvoiceAdjustment({
+      paymentId: selectedCheck.id,
+      ...params,
+      staffId: currentUser?.id,
+    });
+    toast.success(`Adjustment ${res.adjustmentNumber} recorded (Seal: ${res.validationSeal})`, {
+      title: 'Invoice Adjustment Issued',
+    });
+    loadChecks();
   };
 
   const handleExportChecksExcel = async () => {
@@ -203,6 +236,7 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
                   reprintSuccess={reprintSuccess}
                   onBrowserPrint={handleBrowserPrintReceipt}
                   onReprintThermal={handleReprintThermal}
+                  onOpenAdjustment={() => setIsAdjustmentOpen(true)}
                 />
               </View>
             </View>
@@ -352,6 +386,13 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
           )}
         </View>
       )}
+
+      <InvoiceAdjustmentModal
+        visible={isAdjustmentOpen}
+        check={selectedCheck}
+        onClose={() => setIsAdjustmentOpen(false)}
+        onSubmit={handleSubmitAdjustment}
+      />
     </View>
   );
 };

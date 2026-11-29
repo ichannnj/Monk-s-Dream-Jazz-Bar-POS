@@ -46,7 +46,7 @@ export function useBillSettlementController({
   onConfirmPayment,
 }: UseBillSettlementParams) {
   const { currentUser } = useAuthStore();
-  const { operatingMode, serviceChargeRate } = useVenueStore();
+  const { operatingMode, serviceChargeRate, birSettings } = useVenueStore();
   const [settlementMode, setSettlementMode] = useState<'single_tab' | 'entire_table'>('single_tab');
   const [selectedTabIndex, setSelectedTabIndex] = useState<number>(activeTab?.tabIndex || 1);
   const [serviceChargeChoice, setServiceChargeChoice] = useState<ServiceChargeChoice>(null);
@@ -65,6 +65,11 @@ export function useBillSettlementController({
   const [discountType, setDiscountType] = useState<DiscountType>('NONE');
   const [seniorPwdId, setSeniorPwdId] = useState<string>('');
   const [seniorPwdName, setSeniorPwdName] = useState<string>('');
+  const [beneficiaryTin, setBeneficiaryTin] = useState<string>('');
+  const [buyerName, setBuyerName] = useState<string>('');
+  const [buyerAddress, setBuyerAddress] = useState<string>('');
+  const [buyerTin, setBuyerTin] = useState<string>('');
+  const [buyerBusinessStyle, setBuyerBusinessStyle] = useState<string>('');
   const [seniorItemSelectionMode, setSeniorItemSelectionMode] = useState<'all' | 'select'>('all');
   const [selectedSeniorItemIds, setSelectedSeniorItemIds] = useState<Set<string>>(new Set());
   const [customDiscountValue, setCustomDiscountValue] = useState<string>('');
@@ -87,6 +92,11 @@ export function useBillSettlementController({
     setDiscountType('NONE');
     setSeniorPwdId('');
     setSeniorPwdName('');
+    setBeneficiaryTin('');
+    setBuyerName('');
+    setBuyerAddress('');
+    setBuyerTin('');
+    setBuyerBusinessStyle('');
     setSeniorItemSelectionMode('all');
     setSelectedSeniorItemIds(new Set());
     setCustomDiscountValue('');
@@ -156,7 +166,11 @@ export function useBillSettlementController({
     return extractRawOrderItems(isTakeout, takeoutOrder, settlementMode, resolvedActiveTab, table);
   }, [isTakeout, takeoutOrder, settlementMode, resolvedActiveTab, table]);
 
-  const isSeniorOrPwd = discountType === 'SENIOR_CITIZEN' || discountType === 'PWD';
+  const isSeniorOrPwd =
+    discountType === 'SENIOR_CITIZEN' ||
+    discountType === 'PWD' ||
+    discountType === 'NAAC' ||
+    discountType === 'SOLO_PARENT';
   const pricingItems: PricingLineItem[] = useMemo(() => {
     return computePricingLineItems(
       rawItems,
@@ -212,6 +226,9 @@ export function useBillSettlementController({
       corkageAmount: isComp ? 0 : tableGroupCorkage,
       seniorPwdId,
       seniorPwdName,
+      birAccreditationMode: Boolean(birSettings?.bir_accreditation_mode),
+      taxRegime: birSettings?.tax_regime ?? 'VAT',
+      serviceChargeVatInclusive: birSettings?.service_charge_vat_inclusive ?? true,
     });
 
     if (isComp) {
@@ -441,6 +458,11 @@ export function useBillSettlementController({
           discountLabel,
           seniorPwdId: seniorPwdId.trim(),
           seniorPwdName: seniorPwdName.trim(),
+          beneficiaryTin: beneficiaryTin.trim() || undefined,
+          buyerName: buyerName.trim() || undefined,
+          buyerAddress: buyerAddress.trim() || undefined,
+          buyerTin: buyerTin.trim() || undefined,
+          buyerBusinessStyle: buyerBusinessStyle.trim() || undefined,
           shouldPrintReceipt,
           tenderedAmount: effectiveTenderedAmount,
           corkageAmount: isComp ? 0 : tableGroupCorkage,
@@ -579,6 +601,17 @@ export function useBillSettlementController({
     setSeniorPwdId,
     seniorPwdName,
     setSeniorPwdName,
+    beneficiaryTin,
+    setBeneficiaryTin,
+    buyerName,
+    setBuyerName,
+    buyerAddress,
+    setBuyerAddress,
+    buyerTin,
+    setBuyerTin,
+    buyerBusinessStyle,
+    setBuyerBusinessStyle,
+    birSettings,
     seniorItemSelectionMode,
     setSeniorItemSelectionMode,
     selectedSeniorItemIds,
