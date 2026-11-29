@@ -46,6 +46,7 @@ export type Product = z.infer<typeof ProductSchema>;
 
 export * from './database.types.js';
 export * from './hlc.js';
+export * from './birCompliance.js';
 
 /**
  * Format an amount in Philippine Peso (PHP) with symbol ₱ and tabular commas.
