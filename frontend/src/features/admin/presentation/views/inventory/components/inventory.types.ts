@@ -1,7 +1,16 @@
-import type { InventoryItemAdmin } from '../../../../data/admin.api';
+import type { InventoryDepartment, InventoryItemAdmin } from '../../../../data/admin.api';
 
 export type InventoryTab = 'stock' | 'grocery' | 'suppliers' | 'activity';
 export type StockStatusFilter = 'ALL' | 'IN_PAR' | 'BELOW_PAR' | 'DEPLETED';
+export type DepartmentFilter = 'ALL' | InventoryDepartment;
+
+export const DEPARTMENT_FILTERS: Array<{ key: DepartmentFilter; label: string }> = [
+  { key: 'ALL', label: 'All Departments' },
+  { key: 'BAR', label: 'Bar' },
+  { key: 'CAFE', label: 'Cafe' },
+  { key: 'KITCHEN', label: 'Kitchen' },
+  { key: 'SHARED', label: 'Shared' },
+];
 
 export interface AdminInventoryViewProps {
   inventory: InventoryItemAdmin[];

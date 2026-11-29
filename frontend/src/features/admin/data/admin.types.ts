@@ -229,8 +229,6 @@ export interface StockMovementAdmin {
   };
 }
 
-export type InventoryDepartment = 'BAR' | 'CAFE' | 'KITCHEN' | 'SHARED';
-
 export type StocktakeVarianceReason =
   | 'OVER_POUR'
   | 'SPILLAGE_BREAKAGE'

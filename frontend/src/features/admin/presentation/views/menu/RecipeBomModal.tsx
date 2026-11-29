@@ -6,6 +6,7 @@ import { adminApi, type ProductAdmin, type InventoryItemAdmin } from '../../../d
 import { AdminModal } from '../../components/AdminModal';
 import { IngredientPickerDialog } from './IngredientPickerDialog';
 import { RecipeBomLineCard, type TempBomLine } from './RecipeBomLineCard';
+import { getUomConversionFactor } from '../inventory/utils/uomConversion';
 
 interface RecipeBomModalProps {
   visible: boolean;
@@ -91,6 +92,20 @@ export const RecipeBomModal: React.FC<RecipeBomModalProps> = ({
           const inv = inventoryItems.find((item) => item.id === value);
           if (inv) {
             updated.unit = inv.unit;
+            updated.conversionFactor = '1';
+          }
+        } else if (field === 'unit') {
+          const inv = inventoryItems.find((item) => item.id === l.inventoryItemId);
+          if (inv) {
+            const factor = getUomConversionFactor(
+              value,
+              inv.unit,
+              inv.pack_size,
+              inv.purchase_unit
+            );
+            if (factor !== null) {
+              updated.conversionFactor = String(Number(factor.toFixed(6)));
+            }
           }
         }
         return updated;
