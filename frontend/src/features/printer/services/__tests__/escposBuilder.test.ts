@@ -246,5 +246,58 @@ describe('ESC/POS Receipt & Bill Statement Generation', () => {
     expect(billText).toContain('-85.71');
     expect(billText).toContain('514.29');
     expect(billText).toContain('574.29');
+    expect(billText).toContain('THIS DOCUMENT IS NOT VALID FOR CLAIM OF INPUT TAX.');
+  });
+
+  it('prints BIR Sales Invoice header, VAT breakdown, validation seal, and accreditation footer when BIR mode is active', () => {
+    const birInvoiceData = {
+      receiptNumber: 'SI-000001-00',
+      documentType: 'SI',
+      isBirOfficial: true,
+      resetCounter: 0,
+      validationSeal: 'A1B2-C3D4-E5F6-0718',
+      isReprint: true,
+      reprintNumber: 2,
+      buyerName: 'ACME JAZZ CORP',
+      buyerTin: '999-888-777-000',
+      vatableSales: 500,
+      vatAmount: 60,
+      vatExemptSales: 0,
+      subtotal: 560,
+      total: 560,
+      paymentMethod: 'CASH',
+      tendered: 600,
+      change: 40,
+      items: [{ productName: 'Craft Cocktail', unitPrice: 560, quantity: 1 }],
+      birProfile: {
+        bir_accreditation_mode: true,
+        tax_regime: 'VAT',
+        principal_doc_type: 'SI',
+        registered_name: "MONK'S DREAM JAZZ BAR CORP.",
+        business_style: "Monk's Dream",
+        business_address: 'Makati City',
+        tin: '123-456-789',
+        branch_code: '00000',
+        min_number: 'MIN-2026-001',
+        machine_serial_no: 'SN-2026-001',
+        supplier_name: "Monk's Dream POS Systems",
+        supplier_tin: '123-456-789',
+        supplier_branch_code: '00000',
+        accreditation_no: 'ACC-2026-001',
+        ptu_no: 'PTU-2026-001',
+      },
+    };
+
+    const text = new TextDecoder().decode(buildReceiptBytes(birInvoiceData, false, '80mm'));
+    expect(text).toContain('*** REPRINT #2 / DUPLICATE ***');
+    expect(text).toContain('*** SALES INVOICE ***');
+    expect(text).toContain('SI #: SI-000001-00');
+    expect(text).toContain('RESET #: 00');
+    expect(text).toContain('VAT REG TIN: 123-456-789-00000');
+    expect(text).toContain('TAX & STATUTORY BREAKDOWN:');
+    expect(text).toContain('BUYER: ACME JAZZ CORP');
+    expect(text).toContain('SEAL: A1B2-C3D4-E5F6-0718');
+    expect(text).toContain('PTU #: PTU-2026-001');
+    expect(text).toContain('THIS SERVES AS A SALES INVOICE');
   });
 });

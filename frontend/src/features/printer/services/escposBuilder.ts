@@ -20,6 +20,7 @@ import {
   sanitizeForEscPos,
 } from './escposFormatters';
 import { aggregateReceiptItems, VENUE_RECEIPT_CONFIG } from './receiptItemAggregator';
+import { SUPPLEMENTARY_INPUT_TAX_DISCLAIMER } from '@monks/shared';
 
 export { EscPosBuilder, ESCPOS };
 export { aggregateReceiptItems, VENUE_RECEIPT_CONFIG };
@@ -39,7 +40,8 @@ export function buildReceiptBytes(
 
   builder.center();
   if (data.isReprint) {
-    builder.bold(true).line('*** REPRINT / DUPLICATE ***').bold(false).line();
+    const reprintNo = Number(data.reprintNumber || 1);
+    builder.bold(true).line(`*** REPRINT #${reprintNo} / DUPLICATE ***`).bold(false).line();
   }
 
   // 1. Bitonal High-Contrast Graphic Logo Lockup (Brand Typography + Jazz Emblem)
@@ -51,14 +53,47 @@ export function buildReceiptBytes(
     builder.bold(true).doubleHeight(true).line("MONK'S DREAM").doubleHeight(false);
   }
 
+  const birProfile = data.birProfile || {};
+  const isBirOfficial = Boolean(data.isBirOfficial || birProfile.bir_accreditation_mode);
+  const docType = String(data.documentType || data.document_type || 'RECEIPT').toUpperCase();
+  const isCompDoc = docType === 'COMP';
+
   // 2. Business Header
-  builder.bold(true).line('Jazz Cafe and Bar').bold(false);
-  builder.line('Craft Cocktails & Fine Jazz');
-  if (is57mm) {
-    builder.line('Mobile: +63 917 833 3445');
-    builder.line('IG/FB: @monksdreamjazz');
+  if (isBirOfficial) {
+    builder
+      .bold(true)
+      .line(sanitizeForEscPos(birProfile.registered_name || "MONK'S DREAM JAZZ BAR & CAFE"))
+      .bold(false);
+    if (birProfile.business_style) {
+      builder.line(sanitizeForEscPos(birProfile.business_style));
+    }
+    builder.line(sanitizeForEscPos(birProfile.business_address || 'Metro Manila, Philippines'));
+    const tinPrefix = birProfile.tax_regime === 'NON_VAT' ? 'NON VAT REG TIN' : 'VAT REG TIN';
+    builder.line(
+      `${tinPrefix}: ${birProfile.tin || '000-000-000'}-${birProfile.branch_code || '00000'}`
+    );
+    builder.line(`MIN: ${birProfile.min_number || 'MIN-PENDING'}`);
+    builder.line(`SN: ${birProfile.machine_serial_no || 'SN-PENDING'}`);
+    builder.line(divider('-', cols));
+    builder
+      .bold(true)
+      .line(
+        isCompDoc
+          ? '*** COMPLIMENTARY SLIP ***'
+          : docType === 'OR'
+            ? '*** OFFICIAL RECEIPT ***'
+            : '*** SALES INVOICE ***'
+      )
+      .bold(false);
   } else {
-    builder.line('Mobile: +63 917 833 3445 | IG/FB: @monksdreamjazz');
+    builder.bold(true).line('Jazz Cafe and Bar').bold(false);
+    builder.line('Craft Cocktails & Fine Jazz');
+    if (is57mm) {
+      builder.line('Mobile: +63 917 833 3445');
+      builder.line('IG/FB: @monksdreamjazz');
+    } else {
+      builder.line('Mobile: +63 917 833 3445 | IG/FB: @monksdreamjazz');
+    }
   }
   builder.line(divider('-', cols));
 
@@ -70,7 +105,11 @@ export function buildReceiptBytes(
     data.checkNumber ||
     `MD-${(data.paymentId || data.id || '001').slice(0, 8).toUpperCase()}`;
 
-  builder.bold(true).line(`RECEIPT #: ${receiptNo}`).bold(false);
+  const docLabel = isCompDoc ? 'COMP #' : isBirOfficial ? `${docType} #` : 'RECEIPT #';
+  builder.bold(true).line(`${docLabel}: ${receiptNo}`).bold(false);
+  if (isBirOfficial && !isCompDoc && data.resetCounter !== undefined) {
+    builder.line(`RESET #: ${String(data.resetCounter).padStart(2, '0')}`);
+  }
   const billNo = data.billNumber || data.bill_number;
   if (billNo) {
     builder.line(`BILL #:    ${billNo}`);
@@ -207,13 +246,25 @@ export function buildReceiptBytes(
       : 'SERVICE CHARGE (NONE):';
   builder.text(padLine(scLabel, formatPhp(serviceCharge), cols));
 
-  /* TODO(BIR): Uncomment Statutory VAT Breakdown once BIR VAT-registered
-  builder.line(divider('-', cols));
-  builder.line('TAX & STATUTORY BREAKDOWN:');
-  builder.text(padLine('  VATable Sales:', formatPhp(toPesos(data.vatableSales || 0)), cols));
-  builder.text(padLine('  12% VAT Amount:', formatPhp(toPesos(data.vatAmount || 0)), cols));
-  builder.text(padLine('  VAT-Exempt Sales:', formatPhp(rawVatExempt), cols));
-  */
+  if (isBirOfficial && !isCompDoc) {
+    builder.line(divider('-', cols));
+    builder.line('TAX & STATUTORY BREAKDOWN:');
+    builder.text(padLine('  VATable Sales:', formatPhp(toPesos(data.vatableSales || 0)), cols));
+    builder.text(padLine('  12% VAT Amount:', formatPhp(toPesos(data.vatAmount || 0)), cols));
+    builder.text(padLine('  VAT-Exempt Sales:', formatPhp(rawVatExempt), cols));
+    builder.text(
+      padLine('  Zero-Rated Sales:', formatPhp(toPesos(data.zeroRatedSales || 0)), cols)
+    );
+  }
+
+  if (isBirOfficial && (data.buyerName || data.buyerTin || data.buyerAddress)) {
+    builder.line(divider('-', cols));
+    builder.line(`BUYER: ${sanitizeForEscPos(data.buyerName || 'CASH CUSTOMER')}`);
+    if (data.buyerTin) builder.line(`TIN:   ${sanitizeForEscPos(data.buyerTin)}`);
+    if (data.buyerBusinessStyle)
+      builder.line(`STYLE: ${sanitizeForEscPos(data.buyerBusinessStyle)}`);
+    if (data.buyerAddress) builder.line(`ADDR:  ${sanitizeForEscPos(data.buyerAddress)}`);
+  }
 
   // Bold Grand Total
   builder.line(divider('=', cols));
@@ -283,30 +334,61 @@ export function buildReceiptBytes(
     }
   }
 
-  // 8. Statutory SC / PWD signature block if discount was granted (retained without tax statutory breakdown)
+  // 8. Statutory SC / PWD / NAAC / Solo Parent signature block
   const seniorId = data.seniorPwdId || data.senior_pwd_id;
   const seniorName = data.seniorPwdName || data.senior_pwd_name;
+  const beneficiaryTin = data.beneficiaryTin || data.beneficiary_tin;
   const discountType = (data.discountType || data.discount_type || '').toUpperCase();
 
-  if (seniorId || discountType === 'SENIOR_CITIZEN' || discountType === 'PWD') {
+  if (
+    seniorId ||
+    discountType === 'SENIOR_CITIZEN' ||
+    discountType === 'PWD' ||
+    discountType === 'NAAC' ||
+    discountType === 'SOLO_PARENT'
+  ) {
     builder.line(divider('-', cols));
-    builder.line(is57mm ? 'SC / PWD ACKNOWLEDGMENT:' : 'SC / PWD BENEFICIARY ACKNOWLEDGMENT:');
+    builder.line(is57mm ? 'BENEFICIARY ACKNOWLEDGMENT:' : 'STATUTORY BENEFICIARY ACKNOWLEDGMENT:');
     if (discountType === 'PWD') {
       builder.line('Type:      PERSON WITH DISABILITY (PWD)');
+    } else if (discountType === 'NAAC') {
+      builder.line('Type:      ATHLETE / COACH (NAAC)');
+    } else if (discountType === 'SOLO_PARENT') {
+      builder.line('Type:      SOLO PARENT (RA 11861)');
     } else {
       builder.line('Type:      SENIOR CITIZEN (OSCA)');
     }
     const idPad = is57mm ? '________________' : '_________________________________';
     const namePad = is57mm ? '________________' : '_________________________________';
     builder.line(`ID Number: ${seniorId || idPad}`);
+    if (beneficiaryTin) {
+      builder.line(`TIN:       ${sanitizeForEscPos(beneficiaryTin)}`);
+    }
     builder.line(`Name:      ${seniorName ? String(seniorName).toUpperCase() : namePad}`);
     builder.line(`Signature: ${idPad}`);
   }
 
-  // 9. Footer
+  // 9. Footer & Validation Seal
   builder.line(divider('-', cols));
   builder.center();
-  builder.bold(true).line('THIS IS NOT AN OFFICIAL RECEIPT').line('YET').bold(false);
+  if (data.validationSeal) {
+    builder.bold(true).line(`SEAL: ${data.validationSeal}`).bold(false);
+  }
+  if (isCompDoc) {
+    builder.bold(true).line(SUPPLEMENTARY_INPUT_TAX_DISCLAIMER).bold(false);
+  } else if (isBirOfficial) {
+    builder.line(sanitizeForEscPos(birProfile.supplier_name || "Monk's Dream POS Systems"));
+    if (birProfile.supplier_address) builder.line(sanitizeForEscPos(birProfile.supplier_address));
+    builder.line(
+      `TIN: ${birProfile.supplier_tin || '000-000-000'}-${birProfile.supplier_branch_code || '00000'}`
+    );
+    builder.line(`ACC #: ${birProfile.accreditation_no || 'ACC-PENDING'}`);
+    builder.line(`PTU #: ${birProfile.ptu_no || 'PTU-PENDING'}`);
+    if (birProfile.ptu_date_issued) builder.line(`DATE ISSUED: ${birProfile.ptu_date_issued}`);
+    builder.bold(true).line('THIS SERVES AS A SALES INVOICE').bold(false);
+  } else {
+    builder.bold(true).line('THIS IS NOT AN OFFICIAL RECEIPT').line('YET').bold(false);
+  }
 
   if (shouldKickDrawer) {
     const tenders = data.tenders || data.tenderBreakdown || data.tender_breakdown;

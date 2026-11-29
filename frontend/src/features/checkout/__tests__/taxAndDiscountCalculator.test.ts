@@ -219,4 +219,47 @@ describe('User-Centered Billing, Service Charge & Discount Engine (Non-BIR VAT M
     expect(promoResult.serviceCharge).toBe(50.0);
     expect(promoResult.totalAmountDue).toBe(1050.0);
   });
+
+  it('computes 12% VAT breakdown, NAAC (20%), and Solo Parent (10%) when BIR mode is active', () => {
+    const items: PricingLineItem[] = [
+      {
+        id: 'item-vat-1',
+        productName: 'Signature Negroni',
+        unitPrice: 448,
+        quantity: 1,
+        stationTarget: 'bar',
+        isSeniorDiscounted: true,
+      },
+    ];
+
+    const regularBir = calculateTabBilling(items, {
+      birAccreditationMode: true,
+      taxRegime: 'VAT',
+      serviceChargeEnabled: false,
+    });
+    expect(regularBir.vatableSales).toBe(400.0);
+    expect(regularBir.vatAmount).toBe(48.0);
+    expect(regularBir.vatExemptSales).toBe(0.0);
+
+    const naacBir = calculateTabBilling(items, {
+      birAccreditationMode: true,
+      taxRegime: 'VAT',
+      discountType: 'NAAC',
+      serviceChargeEnabled: false,
+    });
+    expect(naacBir.vatableSales).toBe(0.0);
+    expect(naacBir.vatAmount).toBe(0.0);
+    expect(naacBir.vatExemptSales).toBe(320.0);
+    expect(naacBir.totalAmountDue).toBe(320.0);
+
+    const soloParentBir = calculateTabBilling(items, {
+      birAccreditationMode: true,
+      taxRegime: 'VAT',
+      discountType: 'SOLO_PARENT',
+      serviceChargeEnabled: false,
+    });
+    expect(soloParentBir.vatableSales).toBe(0.0);
+    expect(soloParentBir.vatExemptSales).toBe(360.0);
+    expect(soloParentBir.totalAmountDue).toBe(360.0);
+  });
 });

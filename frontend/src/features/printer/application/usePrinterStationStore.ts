@@ -24,7 +24,10 @@ import {
   buildReadingSlipBytes,
   buildCashDrawerKickBytes,
 } from '../services/escposBuilder';
-import { buildPayslipVoucherBytes } from '../services/escposSpecialSlips';
+import {
+  buildPayslipVoucherBytes,
+  buildVoidAdjustmentSlipBytes,
+} from '../services/escposSpecialSlips';
 
 export type StationConnectionStatus = 'DISCONNECTED' | 'CONNECTING' | 'CONNECTED' | 'ERROR';
 export type DrawerStatus = 'IDLE' | 'KICKING';
@@ -498,6 +501,11 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
 
         case 'DELIVERY_TAG':
           bytes = buildDeliveryTagBytes(rawData, paperWidth);
+          break;
+
+        case 'VOID_ADJUSTMENT_SLIP':
+          isCashSettlement = false;
+          bytes = buildVoidAdjustmentSlipBytes(rawData, paperWidth);
           break;
 
         case 'X_READING':

@@ -134,6 +134,11 @@ export async function settleTabAndRecordPayment(params: {
     notes?: string;
   }>;
   groupTabIds?: string[];
+  buyerName?: string;
+  buyerAddress?: string;
+  buyerTin?: string;
+  buyerBusinessStyle?: string;
+  beneficiaryTin?: string;
 }) {
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
     params.tabId
@@ -168,6 +173,11 @@ export async function settleTabAndRecordPayment(params: {
       p_should_print_receipt?: boolean;
       p_tenders?: Json | null;
       p_group_tab_ids?: string[] | null;
+      p_buyer_name?: string | null;
+      p_buyer_address?: string | null;
+      p_buyer_tin?: string | null;
+      p_buyer_business_style?: string | null;
+      p_beneficiary_tin?: string | null;
     }
 
     const rpcPayload: SettleTabRpcArgs = {
@@ -195,6 +205,11 @@ export async function settleTabAndRecordPayment(params: {
       p_tenders: params.tenders ? (params.tenders as unknown as Json) : null,
       p_group_tab_ids:
         params.groupTabIds && params.groupTabIds.length > 0 ? params.groupTabIds : null,
+      p_buyer_name: params.buyerName || null,
+      p_buyer_address: params.buyerAddress || null,
+      p_buyer_tin: params.buyerTin || null,
+      p_buyer_business_style: params.buyerBusinessStyle || null,
+      p_beneficiary_tin: params.beneficiaryTin || null,
     };
 
     let { data, error } = await supabase.rpc(

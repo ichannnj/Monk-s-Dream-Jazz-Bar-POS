@@ -5,6 +5,7 @@ import { formatCurrency } from '@monks/shared';
 import { DiscountType } from '../../../utils/taxAndDiscountCalculator';
 import { QrPaymentChannel } from '../../../data/qrPaymentChannels.api';
 import { aggregateReceiptItems, usePrinterStationStore } from '@/features/printer';
+import { useVenueStore } from '@/features/shared';
 import { styles } from '../BillSettlementModal.styles';
 import type { PaymentTender } from '../../../domain/splitTender.types';
 import type { ServiceChargeChoice } from './billSettlement.types';
@@ -342,7 +343,25 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
           <Text style={styles.receiptMeta}>{formatCurrency(serviceCharge)}</Text>
         </View>
 
-        {/* TODO(BIR): Uncomment Statutory VAT Breakdown once BIR VAT-registered */}
+        {useVenueStore.getState().birSettings?.bir_accreditation_mode && (
+          <>
+            <Text style={styles.receiptDivider} numberOfLines={1}>
+              {dividerDash}
+            </Text>
+            <View style={styles.receiptRow}>
+              <Text style={styles.receiptTaxSub}>VATable Sales:</Text>
+              <Text style={styles.receiptTaxSub}>{formatCurrency(billing.vatableSales)}</Text>
+            </View>
+            <View style={styles.receiptRow}>
+              <Text style={styles.receiptTaxSub}>12% VAT Amount:</Text>
+              <Text style={styles.receiptTaxSub}>{formatCurrency(billing.vatAmount)}</Text>
+            </View>
+            <View style={styles.receiptRow}>
+              <Text style={styles.receiptTaxSub}>VAT-Exempt Sales:</Text>
+              <Text style={styles.receiptTaxSub}>{formatCurrency(billing.vatExemptSales)}</Text>
+            </View>
+          </>
+        )}
 
         {/* Bold Grand Total */}
         <Text style={styles.receiptDivider} numberOfLines={1}>

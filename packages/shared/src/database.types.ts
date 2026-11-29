@@ -1348,6 +1348,12 @@ isOneToOne: false
 "reconcile_stale_open_orders":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"record_invoice_adjustment":
+{ Args: { "p_adjustment_type": string,"p_amount": number,"p_cash_refund_drawer"?: string,"p_manager_pin": string,"p_manual_atp_invoice_no"?: string,"p_payment_id": string,"p_reason": string,"p_staff_id"?: string }; Returns: Json
+                           },
+"record_invoice_reprint":
+{ Args: { "p_channel"?: string,"p_payment_id": string,"p_receipt_payload"?: Json,"p_staff_id"?: string,"p_staff_name"?: string }; Returns: Json
+                           },
 "record_payroll_payout":
 { Args: { "p_actor_id"?: string,"p_deduct_cash_drawer"?: boolean,"p_drawer_target"?: string,"p_item_ids": (string)[],"p_notes"?: string,"p_payment_method"?: string,"p_reference"?: string,"p_run_id": string }; Returns: Json
                            },
@@ -1373,7 +1379,7 @@ isOneToOne: false
 { Args: { "p_event_id": string,"p_notes"?: string,"p_staff_id": string }; Returns: Json
                            },
 "settle_tab_and_record_payment":
-{ Args: { "p_amount": number,"p_corkage_amount"?: number,"p_discount_amount"?: number,"p_discount_type"?: string,"p_drawer_target"?: string,"p_group_tab_ids"?: (string)[],"p_keep_open_for_prep"?: boolean,"p_notes"?: string,"p_payment_channel"?: string,"p_payment_method": Database["public"]['Enums']["payment_method"],"p_reference_number"?: string,"p_senior_pwd_id"?: string,"p_senior_pwd_name"?: string,"p_service_charge"?: number,"p_should_print_receipt"?: boolean,"p_staff_id": string,"p_tab_id": string,"p_tendered_amount"?: number,"p_tenders"?: Json,"p_tip_amount"?: number,"p_vat_amount"?: number,"p_vat_exempt_sales"?: number,"p_vatable_sales"?: number }; Returns: Json
+{ Args: { "p_amount": number,"p_beneficiary_tin"?: string,"p_buyer_address"?: string,"p_buyer_business_style"?: string,"p_buyer_name"?: string,"p_buyer_tin"?: string,"p_corkage_amount"?: number,"p_discount_amount"?: number,"p_discount_type"?: string,"p_drawer_target"?: string,"p_group_tab_ids"?: (string)[],"p_keep_open_for_prep"?: boolean,"p_notes"?: string,"p_payment_channel"?: string,"p_payment_method": Database["public"]['Enums']["payment_method"],"p_reference_number"?: string,"p_senior_pwd_id"?: string,"p_senior_pwd_name"?: string,"p_service_charge"?: number,"p_should_print_receipt"?: boolean,"p_staff_id": string,"p_tab_id": string,"p_tendered_amount"?: number,"p_tenders"?: Json,"p_tip_amount"?: number,"p_vat_amount"?: number,"p_vat_exempt_sales"?: number,"p_vatable_sales"?: number }; Returns: Json
                            },
 "submit_stocktake_session":
 { Args: { "p_conducted_by_id": string,"p_items": Json,"p_notes": string }; Returns: Json

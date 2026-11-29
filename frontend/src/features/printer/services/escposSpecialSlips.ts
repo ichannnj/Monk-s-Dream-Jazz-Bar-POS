@@ -13,6 +13,7 @@ import {
   sanitizeForEscPos,
 } from './escposFormatters';
 import { aggregateReceiptItems } from './receiptItemAggregator';
+import { SUPPLEMENTARY_INPUT_TAX_DISCLAIMER } from '@monks/shared';
 
 /**
  * Builds standard 80mm or 57mm ESC/POS Order Runner / Expediter Chit
@@ -107,7 +108,14 @@ export function buildRunnerChitBytes(
     }
   }
 
-  builder.line(divider('=', cols)).center().line("Monk's Dream Jazz Bar - Expediter").cut(true);
+  builder
+    .line(divider('=', cols))
+    .center()
+    .bold(true)
+    .line(SUPPLEMENTARY_INPUT_TAX_DISCLAIMER)
+    .bold(false)
+    .line("Monk's Dream Jazz Bar - Expediter")
+    .cut(true);
 
   return builder.toBytes();
 }
@@ -546,6 +554,7 @@ export function buildBillStatementBytes(
   builder.line('This slip is for order review and billing verification.');
   builder.line('Please present this bill when paying at the till.');
   builder.line(divider('-', cols));
+  builder.bold(true).line(SUPPLEMENTARY_INPUT_TAX_DISCLAIMER).bold(false);
   builder.bold(true).line('THIS IS NOT AN OFFICIAL RECEIPT').line('YET').bold(false);
   builder.cut(true);
 
@@ -611,6 +620,65 @@ export function buildPayslipVoucherBytes(
   builder.line(`STATUS: ${statusLine}`);
   builder.line('');
   builder.line('Received by: ___________________');
+  builder.cut(true);
+
+  return builder.toBytes();
+}
+
+/**
+ * Builds BIR RMO 24-2023 Supplementary Void / Refund / Manual ATP Adjustment Slip.
+ * Conspicuously prints "THIS DOCUMENT IS NOT VALID FOR CLAIM OF INPUT TAX."
+ */
+export function buildVoidAdjustmentSlipBytes(
+  data: any,
+  paperWidth: ThermalPaperWidth = '57mm'
+): Uint8Array {
+  const is57mm = paperWidth === '57mm' || paperWidth === '58mm';
+  const cols = is57mm ? 32 : 48;
+  const builder = new EscPosBuilder();
+  const bir = data.birProfile || {};
+
+  builder.center();
+  if (bir.registered_name) {
+    builder.bold(true).line(sanitizeForEscPos(bir.registered_name)).bold(false);
+  }
+  if (bir.tin) {
+    builder.line(`TIN: ${bir.tin}-${bir.branch_code || '00000'}`);
+  }
+  builder.line(divider('=', cols));
+  builder
+    .bold(true)
+    .line(`*** ${String(data.adjustmentType || 'VOID').replace(/_/g, ' ')} SLIP ***`)
+    .bold(false);
+  builder.line(divider('-', cols));
+
+  builder.left();
+  builder
+    .bold(true)
+    .line(`ADJ #:      ${data.adjustmentNumber || 'ADJ-000001'}`)
+    .bold(false);
+  builder.line(`ORIG DOC #: ${data.originalReceiptNumber || 'N/A'}`);
+  if (data.manualAtpInvoiceNo) {
+    builder.line(`ATP INV #:  ${sanitizeForEscPos(data.manualAtpInvoiceNo)}`);
+  }
+  builder.line(`DATE:       ${data.timestamp || formatDateTime(new Date().toISOString())}`);
+  builder.line(`APPROVER:   ${cleanStaffName(data.approvedByName || 'Manager')}`);
+  builder.line(divider('-', cols));
+  builder.text(padLine('ADJUSTED AMOUNT:', `PHP ${formatPhp(toPesos(data.amount))}`, cols));
+  if (toPesos(data.vatableSales) > 0) {
+    builder.text(padLine('  VATable Sales:', formatPhp(toPesos(data.vatableSales)), cols));
+    builder.text(padLine('  12% VAT:', formatPhp(toPesos(data.vatAmount)), cols));
+  }
+  if (toPesos(data.vatExemptSales) > 0) {
+    builder.text(padLine('  VAT-Exempt:', formatPhp(toPesos(data.vatExemptSales)), cols));
+  }
+  builder.line(`REASON: ${sanitizeForEscPos(data.reason || 'Manager Void')}`);
+  builder.line(divider('-', cols));
+  builder.center();
+  if (data.validationSeal) {
+    builder.bold(true).line(`SEAL: ${data.validationSeal}`).bold(false);
+  }
+  builder.bold(true).line(SUPPLEMENTARY_INPUT_TAX_DISCLAIMER).bold(false);
   builder.cut(true);
 
   return builder.toBytes();
