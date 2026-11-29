@@ -59,6 +59,32 @@ export interface BirSalesBookRow {
   validation_seal: string | null;
 }
 
+export interface TransmissionQueueRow {
+  id: string;
+  event_type: string;
+  document_number: string;
+  terminal_id: string;
+  payload_json: Record<string, unknown>;
+  payload_sha256: string;
+  status: 'PENDING' | 'SENT' | 'FAILED';
+  attempt_count: number;
+  last_error: string | null;
+  sent_at: string | null;
+  receiver_ack_id: string | null;
+  created_at: string;
+}
+
+export interface TransmissionLogRow {
+  id: string;
+  queue_id: string;
+  document_number: string;
+  endpoint_url: string | null;
+  http_status: number | null;
+  ack_id: string | null;
+  response_body: string | null;
+  created_at: string;
+}
+
 export const birComplianceApi = {
   async getBirSettings(): Promise<BirComplianceSettings | null> {
     const { data, error } = await supabase
@@ -163,5 +189,78 @@ export const birComplianceApi = {
       .limit(limit);
     if (error) throw error;
     return (data ?? []) as BirSalesBookRow[];
+  },
+
+  async fetchTransmissionQueue(limit = 80): Promise<TransmissionQueueRow[]> {
+    const { data, error } = await supabase
+      .from('sales_transmission_queue')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return (data ?? []) as TransmissionQueueRow[];
+  },
+
+  async fetchTransmissionLogs(limit = 80): Promise<TransmissionLogRow[]> {
+    const { data, error } = await supabase
+      .from('sales_transmission_logs')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return (data ?? []) as TransmissionLogRow[];
+  },
+
+  async dispatchSandboxPush(queueId?: string): Promise<number> {
+    const { data, error } = await supabase.rpc(
+      'dispatch_twg_sandbox_push' as never,
+      { p_queue_id: queueId || null } as never
+    );
+    if (error) throw new Error(error.message || 'Sandbox push failed.');
+    return Number((data as { dispatched_count?: number } | null)?.dispatched_count || 0);
+  },
+
+  async pushToConfiguredEndpoint(
+    item: TransmissionQueueRow,
+    settings: BirComplianceSettings
+  ): Promise<void> {
+    if (!settings.eis_endpoint_url || settings.eis_demo_mode) {
+      await this.dispatchSandboxPush(item.id);
+      return;
+    }
+    try {
+      const res = await fetch(settings.eis_endpoint_url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(settings.eis_api_key ? { Authorization: `Bearer ${settings.eis_api_key}` } : {}),
+        },
+        body: JSON.stringify(item.payload_json),
+      });
+      const bodyText = await res.text();
+      await supabase.rpc(
+        'mark_transmission_result' as never,
+        {
+          p_queue_id: item.id,
+          p_success: res.ok,
+          p_http_status: res.status,
+          p_ack_id: res.ok ? `HTTP-${res.status}-${item.payload_sha256.slice(0, 8)}` : null,
+          p_response_body: bodyText.slice(0, 500),
+          p_endpoint_url: settings.eis_endpoint_url,
+        } as never
+      );
+    } catch (err: any) {
+      await supabase.rpc(
+        'mark_transmission_result' as never,
+        {
+          p_queue_id: item.id,
+          p_success: false,
+          p_http_status: 0,
+          p_ack_id: null,
+          p_response_body: err?.message || 'Network failure',
+          p_endpoint_url: settings.eis_endpoint_url,
+        } as never
+      );
+    }
   },
 };

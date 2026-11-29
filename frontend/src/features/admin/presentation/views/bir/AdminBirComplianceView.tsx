@@ -14,6 +14,8 @@ import {
   type ActivityLogRow,
   type BirSalesBookRow,
   type EJournalRow,
+  type TransmissionLogRow,
+  type TransmissionQueueRow,
 } from '../../../data/api/birCompliance.api';
 import {
   ActivityLogSubView,
@@ -21,8 +23,9 @@ import {
   EJournalSubView,
   IntegrityVerifierSubView,
 } from './BirComplianceSubViews';
+import { BirTransmissionSubView } from './BirTransmissionSubView';
 
-type BirTab = 'ejournal' | 'activity' | 'integrity' | 'salesbook' | 'profile';
+type BirTab = 'ejournal' | 'activity' | 'integrity' | 'salesbook' | 'transmission' | 'profile';
 
 export const AdminBirComplianceView: React.FC = () => {
   const { currentUser } = useAuthStore();
@@ -41,27 +44,69 @@ export const AdminBirComplianceView: React.FC = () => {
   const [isVerifying, setIsVerifying] = useState(false);
 
   const [salesBook, setSalesBook] = useState<BirSalesBookRow[]>([]);
+  const [txQueue, setTxQueue] = useState<TransmissionQueueRow[]>([]);
+  const [txLogs, setTxLogs] = useState<TransmissionLogRow[]>([]);
+  const [isPushing, setIsPushing] = useState(false);
   const [profile, setProfile] = useState<BirComplianceSettings | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   const loadData = useCallback(async () => {
     try {
-      const [ej, logs, cnt, sb, prof] = await Promise.all([
+      const [ej, logs, cnt, sb, prof, q, qLogs] = await Promise.all([
         birComplianceApi.fetchEJournalEntries({ search: ejSearch, entryType: ejType }),
         birComplianceApi.fetchActivityLogs({ category: actCategory }),
         birComplianceApi.getTerminalCounters(),
         birComplianceApi.fetchBirSalesBook(),
         birComplianceApi.getBirSettings(),
+        birComplianceApi.fetchTransmissionQueue(),
+        birComplianceApi.fetchTransmissionLogs(),
       ]);
       setEJournal(ej);
       setActivityLogs(logs);
       setCounters(cnt);
       setSalesBook(sb);
+      setTxQueue(q);
+      setTxLogs(qLogs);
       if (prof) setProfile(prof);
     } catch (err: any) {
       toast.error(err?.message || 'Failed to load BIR compliance data');
     }
   }, [ejSearch, ejType, actCategory]);
+
+  const handlePushAll = async () => {
+    setIsPushing(true);
+    try {
+      if (!profile?.eis_endpoint_url || profile.eis_demo_mode) {
+        const count = await birComplianceApi.dispatchSandboxPush();
+        toast.success(`TWG Sandbox accepted ${count} pending transmission(s).`);
+      } else {
+        const pending = txQueue.filter((q) => q.status !== 'SENT');
+        for (const item of pending) {
+          await birComplianceApi.pushToConfiguredEndpoint(item, profile);
+        }
+        toast.success(`Dispatched ${pending.length} item(s) to EIS endpoint.`);
+      }
+      await loadData();
+    } catch (err: any) {
+      toast.error(err?.message || 'Push failed');
+    } finally {
+      setIsPushing(false);
+    }
+  };
+
+  const handlePushSingle = async (item: TransmissionQueueRow) => {
+    if (!profile) return;
+    setIsPushing(true);
+    try {
+      await birComplianceApi.pushToConfiguredEndpoint(item, profile);
+      toast.success(`Dispatched ${item.document_number}`);
+      await loadData();
+    } catch (err: any) {
+      toast.error(err?.message || 'Push failed');
+    } finally {
+      setIsPushing(false);
+    }
+  };
 
   useEffect(() => {
     loadData();
@@ -108,6 +153,7 @@ export const AdminBirComplianceView: React.FC = () => {
     { id: 'activity', label: 'Activity Log' },
     { id: 'integrity', label: 'Integrity & Seal' },
     { id: 'salesbook', label: 'BIR Sales Book' },
+    { id: 'transmission', label: 'Transmission & eSales' },
     { id: 'profile', label: 'BIR Profile' },
   ];
 
@@ -176,6 +222,18 @@ export const AdminBirComplianceView: React.FC = () => {
         )}
 
         {activeTab === 'salesbook' && <BirSalesBookSubView rows={salesBook} />}
+
+        {activeTab === 'transmission' && (
+          <BirTransmissionSubView
+            queue={txQueue}
+            logs={txLogs}
+            salesBook={salesBook}
+            profile={profile}
+            isPushing={isPushing}
+            onPushAll={handlePushAll}
+            onPushSingle={handlePushSingle}
+          />
+        )}
 
         {activeTab === 'profile' && profile && (
           <View className="bg-white rounded-2xl border border-stone-200 p-4 space-y-4">

@@ -909,6 +909,40 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"sales_transmission_logs": {
+                  Row: {
+                    "ack_id": string | null,"created_at": string,"document_number": string,"endpoint_url": string | null,"http_status": number | null,"id": string,"queue_id": string | null,"response_body": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ack_id"?: string | null,"created_at"?: string,"document_number": string,"endpoint_url"?: string | null,"http_status"?: number | null,"id"?: string,"queue_id"?: string | null,"response_body"?: string | null
+                  }
+                  Update: {
+                    "ack_id"?: string | null,"created_at"?: string,"document_number"?: string,"endpoint_url"?: string | null,"http_status"?: number | null,"id"?: string,"queue_id"?: string | null,"response_body"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sales_transmission_logs_queue_id_fkey"
+      columns: ["queue_id"]
+isOneToOne: false
+      referencedRelation: "sales_transmission_queue"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sales_transmission_queue": {
+                  Row: {
+                    "attempt_count": number,"created_at": string,"document_number": string,"event_type": string,"id": string,"last_error": string | null,"next_retry_at": string,"payload_json": NonNullable<Json>,"payload_sha256": string,"receiver_ack_id": string | null,"sent_at": string | null,"status": string,"terminal_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempt_count"?: number,"created_at"?: string,"document_number": string,"event_type": string,"id"?: string,"last_error"?: string | null,"next_retry_at"?: string,"payload_json"?: NonNullable<Json>,"payload_sha256": string,"receiver_ack_id"?: string | null,"sent_at"?: string | null,"status"?: string,"terminal_id"?: string
+                  }
+                  Update: {
+                    "attempt_count"?: number,"created_at"?: string,"document_number"?: string,"event_type"?: string,"id"?: string,"last_error"?: string | null,"next_retry_at"?: string,"payload_json"?: NonNullable<Json>,"payload_sha256"?: string,"receiver_ack_id"?: string | null,"sent_at"?: string | null,"status"?: string,"terminal_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"station_status": {
                   Row: {
                     "active_user_id": string | null,"created_at": string,"is_online": boolean,"last_heartbeat": string | null,"name": string,"station_key": string,"updated_at": string
@@ -1286,6 +1320,9 @@ isOneToOne: false
 "dispatch_order_with_selections":
 { Args: { "p_items": Json,"p_order_id": string }; Returns: Json
                            },
+"dispatch_twg_sandbox_push":
+{ Args: { "p_queue_id"?: string }; Returns: Json
+                           },
 "finalize_payroll_run":
 { Args: { "p_actor_id"?: string,"p_allow_unresolved"?: boolean,"p_run_id": string }; Returns: Json
                            },
@@ -1323,6 +1360,9 @@ isOneToOne: false
                            },
 "mark_order_items_ready":
 { Args: { "p_item_ids": (string)[] }; Returns: Json
+                           },
+"mark_transmission_result":
+{ Args: { "p_ack_id"?: string,"p_endpoint_url"?: string,"p_http_status"?: number,"p_queue_id": string,"p_response_body"?: string,"p_success": boolean }; Returns: Json
                            },
 "next_bill_serial":
 { Args: Record<PropertyKey, never>; Returns: string
