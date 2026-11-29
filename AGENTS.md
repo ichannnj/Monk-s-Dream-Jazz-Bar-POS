@@ -2,7 +2,7 @@
 
 > **Core System Context:** [CONTEXT.md](file:///home/ichannnj/orca/Monk-s-Dream-Jazz-Bar-POS/CONTEXT.md) · [PHASES.md](file:///home/ichannnj/orca/Monk-s-Dream-Jazz-Bar-POS/PHASES.md) · [CONTRIBUTING.md](file:///home/ichannnj/orca/Monk-s-Dream-Jazz-Bar-POS/CONTRIBUTING.md)  
 > **Golden Rule:** **NEVER read large files (`REQUIREMENTS.md` [83KB], `mockData.ts` [34KB], `database.types.ts` [30KB]) in full.** Use targeted slicing (`StartLine`/`EndLine`). Target **250–350 LOC max** per file to optimize token budget.
-> **PR Size Invariant:** Keep every Pull Request focused at **400–500 LOC max** (excluding generated lockfiles/migrations where unavoidable); split larger features into stacked vertical-slice PRs.
+> **PR Size Invariant:** Target **200–400 lines of code (LOC)** per Pull Request (excluding lockfiles and generated types); split larger features into sequential, self-contained PR branches off `dev`.
 
 ---
 
@@ -171,6 +171,16 @@ All frontend business logic, views, stores, and API clients live strictly under 
 | **Visual Graphs & Analytics**           | `frontend/src/features/admin/presentation/views/analytics/`                                                                  | Full screen files           |
 | **Readings API & DB Calculations**      | `frontend/src/features/admin/data/readings.api.ts` (with `readings.types.ts`)                                                | Monolithic APIs             |
 | **Database Migrations**                 | `supabase/migrations/` (check latest migration)                                                                              | Full `database.types.ts`    |
+
+---
+
+## 🌿 Git Branching & Pull Request Standard
+
+- **Long-Lived Branches:** `dev` (integration/testing) and `main` (production). **NEVER commit directly to `dev` or `main`** (except explicitly approved planning docs when instructed).
+- **Topic Branches Only:** All implementation work happens on small `feat/*`, `refactor/*`, or `fix/*` branches created off `dev`.
+- **Target PR Size:** **200–400 LOC** per PR (excluding lockfiles and generated types such as `database.types.ts`).
+- **Sequential Vertical-Slice PRs:** Large features must be split into sequential, self-contained PRs (e.g., prep refactor / domain math → DB migrations & types → API services & hooks → UI components → screen wiring & exports), leaving `dev` compiling and passing checks cleanly after every merge.
+- **One PR at a Time:** Always plan first and **stop after completing one PR branch**—never build multiple phases simultaneously in a single branch or session.
 
 ---
 

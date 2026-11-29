@@ -6,6 +6,11 @@ import {
   validateRestockInput,
   validateQuickAdjustInput,
   validateInventoryItemInput,
+  calculateNonVatPrice,
+  calculateEffectiveYieldQty,
+  calculateYieldAdjustedCostPerUom,
+  calculatePeriodExpectedStock,
+  evaluateStocktakeVariance,
 } from '../presentation/views/inventory/utils/inventoryCalculations';
 
 describe('inventoryCalculations', () => {
@@ -90,6 +95,61 @@ describe('inventoryCalculations', () => {
           isEditing: false,
         }).valid
       ).toBe(true);
+    });
+  });
+
+  describe('spreadsheet costing & audit variance', () => {
+    it('computes Non-VAT price for taxable vs VAT-exempt items', () => {
+      expect(calculateNonVatPrice(1299, false)).toBeCloseTo(1159.8214, 4);
+      expect(calculateNonVatPrice(596, true)).toBe(596);
+    });
+
+    it('computes yield-adjusted cost per UOM matching WIP_NOV spreadsheet', () => {
+      // 1800 Blanco: 1299 / (750 * 0.98) = 1299 / 735 = 1.7673
+      expect(calculateEffectiveYieldQty(750, 0.98)).toBe(735);
+      expect(
+        calculateYieldAdjustedCostPerUom({
+          grossPrice: 1299,
+          packSize: 750,
+          yieldPercent: 0.98,
+        })
+      ).toBeCloseTo(1.7673, 4);
+
+      // Smart C+ Lemon: 59.15 / (1000 * 0.98) = 0.0604
+      expect(
+        calculateYieldAdjustedCostPerUom({
+          grossPrice: 59.15,
+          packSize: 1000,
+          yieldPercent: 0.98,
+        })
+      ).toBeCloseTo(0.0604, 4);
+    });
+
+    it('computes period expected stock and evaluates ±2% variance tolerance', () => {
+      const expected = calculatePeriodExpectedStock({
+        opening: 1500,
+        restocks: 750,
+        theoreticalUsage: 600,
+        waste: 50,
+      });
+      expect(expected).toBe(1600);
+
+      const withinTol = evaluateStocktakeVariance({
+        expectedQty: 1600,
+        actualQty: 1580,
+        unitCost: 1.7673,
+      });
+      expect(withinTol.varianceQty).toBe(-20);
+      expect(withinTol.variancePercent).toBe(-1.25);
+      expect(withinTol.exceedsTolerance).toBe(false);
+
+      const overTol = evaluateStocktakeVariance({
+        expectedQty: 1600,
+        actualQty: 1500,
+        unitCost: 1.7673,
+      });
+      expect(overTol.variancePercent).toBe(-6.25);
+      expect(overTol.exceedsTolerance).toBe(true);
     });
   });
 });
