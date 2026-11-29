@@ -10,6 +10,7 @@ export type AdminRoute =
   | 'attendance'
   | 'payroll'
   | 'tables'
+  | 'compliance'
   | 'settings'
   | 'profile';
 

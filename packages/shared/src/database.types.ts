@@ -1399,6 +1399,48 @@ isOneToOne: false
 "update_admin_profile":
 { Args: { "p_display_name": string,"p_email"?: string,"p_job_title"?: string,"p_phone"?: string,"p_user_id": string,"p_username": string }; Returns: Json
                            },
+"update_bir_compliance_settings":
+{ Args: { "p_patch": Json,"p_staff_id"?: string,"p_staff_name"?: string }; Returns: {
+              "accreditation_date_issued": string | null,
+"accreditation_no": string,
+"accreditation_valid_until": string | null,
+"bir_accreditation_mode": boolean,
+"bir_activated_at": string | null,
+"bir_counter_locked": boolean,
+"branch_code": string,
+"business_address": string,
+"business_style": string,
+"eis_api_key": string | null,
+"eis_auto_push": boolean,
+"eis_demo_mode": boolean,
+"eis_endpoint_url": string | null,
+"hdd_serial_no": string,
+"id": string,
+"machine_serial_no": string,
+"min_number": string,
+"principal_doc_type": string,
+"ptu_date_issued": string | null,
+"ptu_no": string,
+"registered_name": string,
+"retention_years": number,
+"service_charge_vat_inclusive": boolean,
+"software_license_no": string,
+"software_version": string,
+"supplier_address": string,
+"supplier_branch_code": string,
+"supplier_name": string,
+"supplier_tin": string,
+"tax_regime": string,
+"terminal_id": string,
+"tin": string,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "bir_compliance_settings"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "update_payroll_run_item_adjustments":
 { Args: { "p_actor_id"?: string,"p_additions_notes"?: string,"p_cash_advance_deduction"?: number,"p_cutoff_bonus"?: number,"p_deductions_notes"?: string,"p_item_id": string,"p_other_additions"?: number,"p_other_deductions"?: number,"p_pagibig_deduction"?: number,"p_philhealth_deduction"?: number,"p_service_charge_share"?: number,"p_sss_deduction"?: number,"p_tax_deduction"?: number }; Returns: Json
                            },

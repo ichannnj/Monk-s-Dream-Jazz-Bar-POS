@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { formatCurrency } from '@monks/shared';
+import { useVenueStore } from '@/features/shared';
 import type { ReadingData } from '../../../../data/readings.api';
 
 interface ReadingDocumentSheetProps {
@@ -130,20 +131,34 @@ export const ReadingDocumentSheet: React.FC<ReadingDocumentSheetProps> = ({
               2. Service Charge &amp; Collections
             </Text>
             <View className="divide-y divide-stone-200">
-              {/* TODO(BIR): Uncomment VATable Sales & 12% VAT once BIR-registered
-              <View className="flex-row justify-between py-1.5">
-                <Text className="text-sm text-stone-600">VATable Sales</Text>
-                <Text className="text-sm font-bold text-stone-900">
-                  {formatCurrency(reading.vatable_sales)}
-                </Text>
-              </View>
-              <View className="flex-row justify-between py-1.5">
-                <Text className="text-sm text-stone-600">12% VAT</Text>
-                <Text className="text-sm font-bold text-stone-900">
-                  {formatCurrency(reading.vat_amount)}
-                </Text>
-              </View>
-              */}
+              {useVenueStore.getState().birSettings?.bir_accreditation_mode && (
+                <>
+                  <View className="flex-row justify-between py-1.5">
+                    <Text className="text-sm text-stone-600">VATable Sales</Text>
+                    <Text className="text-sm font-bold text-stone-900">
+                      {formatCurrency(reading.vatable_sales)}
+                    </Text>
+                  </View>
+                  <View className="flex-row justify-between py-1.5">
+                    <Text className="text-sm text-stone-600">12% VAT</Text>
+                    <Text className="text-sm font-bold text-stone-900">
+                      {formatCurrency(reading.vat_amount)}
+                    </Text>
+                  </View>
+                  <View className="flex-row justify-between py-1.5">
+                    <Text className="text-sm text-stone-600">Old Grand Total</Text>
+                    <Text className="text-sm font-bold text-stone-900">
+                      {formatCurrency(reading.old_grand_total || 0)}
+                    </Text>
+                  </View>
+                  <View className="flex-row justify-between py-1.5">
+                    <Text className="text-sm text-stone-600">New Grand Total</Text>
+                    <Text className="text-sm font-bold text-[#810021]">
+                      {formatCurrency(reading.new_grand_total || 0)}
+                    </Text>
+                  </View>
+                </>
+              )}
               <View className="flex-row justify-between py-1.5">
                 <Text className="text-sm text-stone-600">House Service Charge</Text>
                 <Text className="text-sm font-bold text-stone-900">

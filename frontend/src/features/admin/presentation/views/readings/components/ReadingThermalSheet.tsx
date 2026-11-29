@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { formatCurrency } from '@monks/shared';
+import { formatCurrency, formatResetCounter } from '@monks/shared';
+import { useVenueStore } from '@/features/shared';
 import type { ReadingData } from '../../../../data/readings.api';
 
 interface ReadingThermalSheetProps {
@@ -70,16 +71,40 @@ export const ReadingThermalSheet: React.FC<ReadingThermalSheetProps> = ({
       </View>
 
       <View className="border-b border-dashed border-stone-400 pb-3 mb-3 space-y-1">
-        {/* TODO(BIR): Uncomment VATABLE SALES & 12% VAT once BIR-registered
-        <View className="flex-row justify-between">
-          <Text className="text-xs font-mono">VATABLE SALES</Text>
-          <Text className="text-xs font-mono">{formatCurrency(reading.vatable_sales)}</Text>
-        </View>
-        <View className="flex-row justify-between">
-          <Text className="text-xs font-mono">12% VAT</Text>
-          <Text className="text-xs font-mono">{formatCurrency(reading.vat_amount)}</Text>
-        </View>
-        */}
+        {useVenueStore.getState().birSettings?.bir_accreditation_mode && (
+          <>
+            <View className="flex-row justify-between">
+              <Text className="text-xs font-mono">VATABLE SALES</Text>
+              <Text className="text-xs font-mono">{formatCurrency(reading.vatable_sales)}</Text>
+            </View>
+            <View className="flex-row justify-between">
+              <Text className="text-xs font-mono">12% VAT</Text>
+              <Text className="text-xs font-mono">{formatCurrency(reading.vat_amount)}</Text>
+            </View>
+            <View className="flex-row justify-between">
+              <Text className="text-xs font-mono">VAT-EXEMPT SALES</Text>
+              <Text className="text-xs font-mono">{formatCurrency(reading.vat_exempt_sales)}</Text>
+            </View>
+            <View className="flex-row justify-between border-t border-stone-200 pt-1">
+              <Text className="text-xs font-mono">OLD GRAND TOTAL</Text>
+              <Text className="text-xs font-mono font-bold">
+                {formatCurrency(reading.old_grand_total || 0)}
+              </Text>
+            </View>
+            <View className="flex-row justify-between">
+              <Text className="text-xs font-mono font-bold">NEW GRAND TOTAL</Text>
+              <Text className="text-xs font-mono font-bold">
+                {formatCurrency(reading.new_grand_total || 0)}
+              </Text>
+            </View>
+            <View className="flex-row justify-between">
+              <Text className="text-xs font-mono">RESET COUNTER</Text>
+              <Text className="text-xs font-mono">
+                {formatResetCounter(reading.reset_counter || 0)}
+              </Text>
+            </View>
+          </>
+        )}
         <View className="flex-row justify-between">
           <Text className="text-xs font-mono">SERVICE CHARGE</Text>
           <Text className="text-xs font-mono">{formatCurrency(reading.service_charge)}</Text>
