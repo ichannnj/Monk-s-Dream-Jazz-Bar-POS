@@ -5,9 +5,11 @@ import { Package, ArrowRight } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { PosDropdown, type PosDropdownOption } from '@/features/shared';
+import { useVenueStore } from '@/features/shared/stores/useVenueStore';
 import { adminApi, type InventoryItemAdmin, type SupplierAdmin } from '../../../data/admin.api';
 import { AdminModal, AdminInput, AdminNumberInput } from '../../components';
 import {
+  calculatePackWeightedIncomingCost,
   calculateSuggestedBuyQty,
   calculateWeightedMac,
   validateRestockInput,
@@ -28,6 +30,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const nonVatCostingEnabled = useVenueStore((s) => s.nonVatCostingEnabled);
   const [qty, setQty] = useState('');
   const [cost, setCost] = useState('');
   const [entryUnitMode, setEntryUnitMode] = useState<'BASE' | 'PACK'>('BASE');
@@ -65,10 +68,14 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
   const parsedCost = parseFloat(cost) || 0;
   const effectiveBaseQty =
     entryUnitMode === 'PACK' && hasPackUnit ? parsedQty * packSize : parsedQty;
-  const effectiveBaseCost =
-    entryUnitMode === 'PACK' && hasPackUnit && packSize > 0
-      ? parsedCost / (packSize * Number(item.yield_percent || 1))
-      : parsedCost;
+  const effectiveBaseCost = calculatePackWeightedIncomingCost({
+    entryCost: parsedCost,
+    entryMode: entryUnitMode === 'PACK' && hasPackUnit ? 'PACK' : 'BASE',
+    packSize,
+    yieldPercent: Number(item.yield_percent || 1),
+    isVatExempt: Boolean(item.is_vat_exempt),
+    useNonVatCosting: nonVatCostingEnabled,
+  });
   const hasValidPreview = parsedQty > 0 && parsedCost >= 0;
 
   const projectedStock = Math.max(0, currentStock) + (effectiveBaseQty > 0 ? effectiveBaseQty : 0);
@@ -254,7 +261,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
           </View>
           <View className="flex-1">
             <AdminNumberInput
-              label={`Invoice Cost / ${item.unit}`}
+              label={`Invoice Cost / ${activeUnitLabel}`}
               required
               mode="currency"
               value={cost}
@@ -301,7 +308,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
             <View className="flex-row items-center justify-between">
               <Text className="text-base text-[#78716C]">Updated Moving Avg Cost</Text>
               <Text className="text-base font-bold text-[#810021] tabular-nums">
-                {formatCurrency(projectedMac)}/{item.unit}
+                ₱{projectedMac < 1 ? projectedMac.toFixed(4) : projectedMac.toFixed(2)}/{item.unit}
               </Text>
             </View>
             <View className="flex-row items-center justify-between pt-2 border-t border-[#E2DED6]">

@@ -3,7 +3,14 @@ import { View, Text, Pressable } from 'react-native';
 import { PackagePlus } from 'lucide-react-native';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { PosDropdown, type PosDropdownOption } from '@/features/shared';
-import { adminApi, type InventoryItemAdmin, type SupplierAdmin } from '../../../data/admin.api';
+import { useVenueStore } from '@/features/shared/stores/useVenueStore';
+import {
+  adminApi,
+  type InventoryCategoryAdmin,
+  type InventoryDepartment,
+  type InventoryItemAdmin,
+  type SupplierAdmin,
+} from '../../../data/admin.api';
 import {
   uploadInventoryReferenceImage,
   cleanupInventoryImageObject,
@@ -13,7 +20,12 @@ import { AdminModal } from '../../components/AdminModal';
 import { AdminInput } from '../../components/AdminInput';
 import { AdminNumberInput } from '../../components/AdminNumberInput';
 import { InventoryPhotoField } from './components/InventoryPhotoField';
-import { validateInventoryItemInput } from './utils/inventoryCalculations';
+import { CostingPreviewCard } from './components/CostingPreviewCard';
+import {
+  calculateNonVatPrice,
+  calculateYieldAdjustedCostPerUom,
+  validateInventoryItemInput,
+} from './utils/inventoryCalculations';
 
 interface InventoryItemModalProps {
   visible: boolean;
@@ -21,6 +33,7 @@ interface InventoryItemModalProps {
   onSuccess: () => void;
   item?: InventoryItemAdmin | null;
   suppliers: SupplierAdmin[];
+  categories?: InventoryCategoryAdmin[];
 }
 
 const INVENTORY_CATEGORIES = [
@@ -35,7 +48,19 @@ const INVENTORY_CATEGORIES = [
   { key: 'PACKAGING', label: 'Packaging & Disposables' },
 ];
 
-const STANDARD_UNITS = ['kg', 'g', 'L', 'ml', 'pcs', 'bottle', 'shot'];
+const STANDARD_UNITS = ['kg', 'g', 'L', 'ml', 'pcs', 'bottle', 'can', 'shot'];
+const PURCHASE_UNITS: PosDropdownOption<string>[] = [
+  'bottle',
+  'can',
+  'pack',
+  'bag',
+  'box',
+  'case',
+  'kg',
+  'L',
+  'pcs',
+  'unit',
+].map((u) => ({ value: u, label: u }));
 
 export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
   visible,
@@ -43,15 +68,26 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
   onSuccess,
   item,
   suppliers,
+  categories = [],
 }) => {
+  const nonVatCostingEnabled = useVenueStore((s) => s.nonVatCostingEnabled);
   const [sku, setSku] = useState('');
   const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [brand, setBrand] = useState('');
+  const [department, setDepartment] = useState<InventoryDepartment>('BAR');
+  const [categoryId, setCategoryId] = useState<string>('');
   const [category, setCategory] = useState('COFFEE_TEA');
   const [currentStock, setCurrentStock] = useState('0');
   const [unit, setUnit] = useState('kg');
+  const [purchaseUnit, setPurchaseUnit] = useState('pack');
   const [minAlertLevel, setMinAlertLevel] = useState('5');
   const [targetStockLevel, setTargetStockLevel] = useState('');
   const [unitCost, setUnitCost] = useState('0');
+  const [purchasePriceGross, setPurchasePriceGross] = useState('0');
+  const [purchasePriceNetVat, setPurchasePriceNetVat] = useState('0');
+  const [packSize, setPackSize] = useState('1');
+  const [yieldPercent, setYieldPercent] = useState('1');
   const [supplierId, setSupplierId] = useState<string>('');
   const [groceryNote, setGroceryNote] = useState('');
   const [imageUrl, setImageUrl] = useState('');
@@ -69,9 +105,14 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
     if (item) {
       setSku(item.sku);
       setName(item.name);
+      setDescription(item.description || '');
+      setBrand(item.brand || '');
+      setDepartment(item.department || 'BAR');
+      setCategoryId(item.category_id || '');
       setCategory(item.category);
       setCurrentStock(String(item.current_stock ?? 0));
       setUnit(item.unit);
+      setPurchaseUnit(item.purchase_unit || 'pack');
       setMinAlertLevel(String(item.min_alert_level ?? 0));
       setTargetStockLevel(
         item.target_stock_level !== null && item.target_stock_level !== undefined
@@ -79,28 +120,70 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
           : ''
       );
       setUnitCost(String(item.unit_cost ?? 0));
+      setPurchasePriceGross(String(item.purchase_price_gross ?? 0));
+      setPurchasePriceNetVat(String(item.purchase_price_net_vat ?? 0));
+      setPackSize(String(item.pack_size ?? 1));
+      setYieldPercent(String(item.yield_percent ?? 1));
       setSupplierId(item.supplier_id || (item.supplier?.id ?? ''));
       setGroceryNote(item.grocery_note || '');
       setImageUrl(item.reference_image_url || '');
     } else {
       setSku('');
       setName('');
+      setDescription('');
+      setBrand('');
+      setDepartment('BAR');
+      setCategoryId(categories[0]?.id || '');
       setCategory('COFFEE_TEA');
       setCurrentStock('0');
       setUnit('kg');
+      setPurchaseUnit('pack');
       setMinAlertLevel('5');
       setTargetStockLevel('');
       setUnitCost('0');
+      setPurchasePriceGross('0');
+      setPurchasePriceNetVat('0');
+      setPackSize('1');
+      setYieldPercent('1');
       setSupplierId(suppliers[0]?.id || '');
       setGroceryNote('');
       setImageUrl('');
     }
   }, [item, suppliers, visible]);
 
-  const categoryOptions: PosDropdownOption<string>[] = INVENTORY_CATEGORIES.map((c) => ({
-    value: c.key,
-    label: c.label,
-  }));
+  const recalculateCosting = (grossStr: string, packStr: string, yieldStr: string) => {
+    const gross = Number(grossStr);
+    const pack = Number(packStr);
+    const yld = Number(yieldStr);
+    const isExempt = Boolean(item?.is_vat_exempt);
+    if (Number.isFinite(gross) && gross >= 0) {
+      setPurchasePriceNetVat(String(calculateNonVatPrice(gross, isExempt)));
+      if (Number.isFinite(pack) && pack > 0 && Number.isFinite(yld) && yld > 0) {
+        setUnitCost(
+          String(
+            calculateYieldAdjustedCostPerUom({
+              grossPrice: gross,
+              packSize: pack,
+              yieldPercent: yld,
+              isVatExempt: isExempt,
+              useNonVatCosting: nonVatCostingEnabled,
+            })
+          )
+        );
+      }
+    }
+  };
+
+  const categoryOptions: PosDropdownOption<string>[] =
+    categories.length > 0
+      ? categories.map((c) => ({
+          value: c.id,
+          label: `${c.name} (${c.department})`,
+        }))
+      : INVENTORY_CATEGORIES.map((c) => ({
+          value: c.key,
+          label: c.label,
+        }));
 
   const supplierOptions: PosDropdownOption<string>[] = [
     { value: '', label: 'No Assigned Supplier' },
@@ -166,11 +249,21 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
         await adminApi.updateInventoryItem(item.id, {
           sku: sku.trim().toUpperCase(),
           name: name.trim(),
+          item_name: name.trim(),
+          description: description.trim() || null,
+          brand: brand.trim() || null,
+          department,
           category: category as any,
+          category_id: categoryId || null,
           unit: unit.trim(),
+          purchase_unit: purchaseUnit.trim() || 'pack',
           min_alert_level: par,
           target_stock_level: target,
           unit_cost: cost,
+          purchase_price_gross: Number(purchasePriceGross) || 0,
+          purchase_price_net_vat: Number(purchasePriceNetVat) || 0,
+          pack_size: Number(packSize) > 0 ? Number(packSize) : 1,
+          yield_percent: Number(yieldPercent) > 0 ? Number(yieldPercent) : 1,
           supplier_id: supplierId || null,
           supplier_name: selectedSupplier?.name || null,
           reference_image_url: finalImageUrl,
@@ -182,11 +275,21 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
         const created = await adminApi.createInventoryItem({
           sku: sku.trim().toUpperCase(),
           name: name.trim(),
+          item_name: name.trim(),
+          description: description.trim() || null,
+          brand: brand.trim() || null,
+          department,
           category: category as any,
+          category_id: categoryId || null,
           unit: unit.trim(),
+          purchase_unit: purchaseUnit.trim() || 'pack',
           min_alert_level: par,
           target_stock_level: target,
           unit_cost: cost,
+          purchase_price_gross: Number(purchasePriceGross) || 0,
+          purchase_price_net_vat: Number(purchasePriceNetVat) || 0,
+          pack_size: Number(packSize) > 0 ? Number(packSize) : 1,
+          yield_percent: Number(yieldPercent) > 0 ? Number(yieldPercent) : 1,
           current_stock: stock,
           supplier_id: supplierId || null,
           supplier_name: selectedSupplier?.name || null,
@@ -276,9 +379,30 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                 setErrorMsg(null);
                 setSku(v);
               }}
-              placeholder="DRY-001"
+              placeholder="BAR-001 or KITCHEN-001"
               autoCapitalize="characters"
               className="font-bold uppercase"
+              clearable
+            />
+          </View>
+        </View>
+
+        <View className="flex-col sm:flex-row gap-3">
+          <View className="flex-1">
+            <AdminInput
+              label="Brand"
+              value={brand}
+              onChangeText={setBrand}
+              placeholder="e.g. Arla, Monin, 1800"
+              clearable
+            />
+          </View>
+          <View className="flex-1">
+            <AdminInput
+              label="Description / Variant"
+              value={description}
+              onChangeText={setDescription}
+              placeholder="e.g. 1800 Blanco, block, 1L carton"
               clearable
             />
           </View>
@@ -306,28 +430,44 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
           </View>
         </View>
 
-        {/* Unit Selector */}
-        <View>
-          <Text className="text-base font-semibold text-[#1A1617] mb-2">Measurement Unit</Text>
-          <View className="flex-row flex-wrap gap-2">
-            {STANDARD_UNITS.map((u) => {
-              const isSel = unit === u;
-              return (
-                <Pressable
-                  key={u}
-                  onPress={() => setUnit(u)}
-                  className={`min-h-[48px] min-w-[56px] px-4 items-center justify-center rounded-xl border ${
-                    isSel ? 'bg-[#810021] border-[#810021]' : 'bg-white border-[#E2DED6]'
-                  }`}
-                >
-                  <Text
-                    className={`text-base font-bold ${isSel ? 'text-white' : 'text-[#1A1617]'}`}
+        {/* Unit Selector & Purchase Unit */}
+        <View className="flex-col sm:flex-row gap-3">
+          <View className="flex-1">
+            <Text className="text-base font-semibold text-[#1A1617] mb-2">
+              Base Measurement Unit
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {STANDARD_UNITS.map((u) => {
+                const isSel = unit === u;
+                return (
+                  <Pressable
+                    key={u}
+                    onPress={() => {
+                      setUnit(u);
+                      recalculateCosting(purchasePriceGross, packSize, yieldPercent);
+                    }}
+                    className={`min-h-[48px] min-w-[56px] px-4 items-center justify-center rounded-xl border ${
+                      isSel ? 'bg-[#810021] border-[#810021]' : 'bg-white border-[#E2DED6]'
+                    }`}
                   >
-                    {u}
-                  </Text>
-                </Pressable>
-              );
-            })}
+                    <Text
+                      className={`text-base font-bold ${isSel ? 'text-white' : 'text-[#1A1617]'}`}
+                    >
+                      {u}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+          <View className="w-full sm:w-44">
+            <Text className="text-base font-semibold text-[#1A1617] mb-2">Purchase Unit</Text>
+            <PosDropdown
+              mode="select"
+              options={PURCHASE_UNITS}
+              value={purchaseUnit}
+              onChange={setPurchaseUnit}
+            />
           </View>
         </View>
 
@@ -378,6 +518,67 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
             />
           </View>
         </View>
+
+        <View className="flex-col sm:flex-row gap-3">
+          <View className="flex-1">
+            <AdminNumberInput
+              label="Purchase Price (Gross ₱)"
+              mode="currency"
+              value={purchasePriceGross}
+              onChangeText={(v) => {
+                setPurchasePriceGross(v);
+                recalculateCosting(v, packSize, yieldPercent);
+              }}
+              placeholder="0.00"
+            />
+          </View>
+          <View className="flex-1">
+            <AdminNumberInput
+              label="Non-VAT Price (₱)"
+              mode="currency"
+              value={purchasePriceNetVat}
+              onChangeText={setPurchasePriceNetVat}
+              placeholder="0.00"
+            />
+          </View>
+        </View>
+
+        <View className="flex-col sm:flex-row gap-3">
+          <View className="flex-1">
+            <AdminNumberInput
+              label={`Pack Size / Weight (${unit})`}
+              mode="decimal"
+              value={packSize}
+              onChangeText={(v) => {
+                setPackSize(v);
+                recalculateCosting(purchasePriceGross, v, yieldPercent);
+              }}
+              placeholder="1"
+              suffix={unit}
+            />
+          </View>
+          <View className="flex-1">
+            <AdminNumberInput
+              label="Yield Factor (0.01 - 1.00)"
+              mode="decimal"
+              value={yieldPercent}
+              onChangeText={(v) => {
+                setYieldPercent(v);
+                recalculateCosting(purchasePriceGross, packSize, v);
+              }}
+              placeholder="1.00"
+            />
+          </View>
+        </View>
+
+        <CostingPreviewCard
+          grossPrice={Number(purchasePriceGross) || 0}
+          packSize={Number(packSize) > 0 ? Number(packSize) : 1}
+          yieldPercent={Number(yieldPercent) > 0 ? Number(yieldPercent) : 1}
+          baseUom={unit}
+          isVatExempt={Boolean(item?.is_vat_exempt)}
+          useNonVatCosting={nonVatCostingEnabled}
+        />
 
         {/* Grocery Reference Photo & Note */}
         <View className="pt-2 border-t border-[#E2DED6] gap-4">

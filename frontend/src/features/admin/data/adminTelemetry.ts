@@ -114,7 +114,7 @@ export const adminTelemetryService = {
         bounds.benchmarkStart
           ? financialSummaryApi.getFinancialSummary(benchmarkBounds, 'ALL', 'ALL')
           : Promise.resolve(undefined),
-        financialSummaryApi.getActualCogs(bounds, 'ALL'),
+        financialSummaryApi.getActualCogs(bounds, 'ALL', 'ALL'),
       ]);
 
       const payments = (paymentsRes.data || []) as unknown as PaymentRow[];

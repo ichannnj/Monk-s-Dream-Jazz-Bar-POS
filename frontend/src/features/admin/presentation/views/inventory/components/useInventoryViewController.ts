@@ -220,13 +220,21 @@ export function useInventoryViewController(inventory: InventoryItemAdmin[], onRe
       const matchesSearch =
         !q ||
         item.name.toLowerCase().includes(q) ||
+        (item.item_name || '').toLowerCase().includes(q) ||
+        (item.description || '').toLowerCase().includes(q) ||
+        (item.brand || '').toLowerCase().includes(q) ||
         item.sku.toLowerCase().includes(q) ||
-        (item.supplier?.name || '').toLowerCase().includes(q);
-      const matchesCat = categoryFilter === 'ALL' || item.category === categoryFilter;
+        (item.supplier?.name || item.supplier_name || '').toLowerCase().includes(q) ||
+        (item.grocery_note || '').toLowerCase().includes(q);
+      const matchesDept = departmentFilter === 'ALL' || item.department === departmentFilter;
+      const matchesCat =
+        categoryFilter === 'ALL' ||
+        item.category_id === categoryFilter ||
+        item.category === categoryFilter;
       const matchesStatus = stockStatusFilter === 'ALL' || status === stockStatusFilter;
-      return matchesSearch && matchesCat && matchesStatus;
+      return matchesSearch && matchesDept && matchesCat && matchesStatus;
     });
-  }, [inventory, searchQuery, categoryFilter, stockStatusFilter]);
+  }, [inventory, searchQuery, departmentFilter, categoryFilter, stockStatusFilter]);
 
   const filteredMovements = useMemo(() => {
     if (ledgerTypeFilter === 'ALL') return movements;

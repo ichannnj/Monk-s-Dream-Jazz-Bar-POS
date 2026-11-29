@@ -69,6 +69,7 @@ const WEIGHT_TO_G: Record<string, number> = {
 };
 
 const PACK_UNITS = new Set(['bottle', 'pack', 'can', 'bag', 'box', 'case', 'unit']);
+const COUNT_UNITS = new Set(['pcs', 'bottle', 'can', 'unit', 'shot']);
 
 /**
  * Normalizes UOM strings (e.g. "grams" -> "g", "L" -> "l", "Bottles" -> "bottle").
@@ -96,6 +97,11 @@ export function getUomConversionFactor(
 
   if (from === to) return 1;
 
+  // Count-to-count conversion (e.g. bottle <-> pcs, can <-> pcs) for 1:1 count items
+  if (COUNT_UNITS.has(from) && COUNT_UNITS.has(to)) {
+    return 1;
+  }
+
   const normalizedPurchase = purchaseUnit ? normalizeUom(purchaseUnit) : null;
   const validPack = Number(packSize) > 0 ? Number(packSize) : null;
 
@@ -116,6 +122,36 @@ export function getUomConversionFactor(
   }
 
   return null;
+}
+
+/**
+ * Returns strictly dimensionally compatible recipe units for an inventory item.
+ */
+export function getValidRecipeUnitsForItem(
+  item?: {
+    unit?: string | null;
+    purchase_unit?: string | null;
+    pack_size?: number | null;
+  } | null
+): string[] {
+  const baseRaw = item?.unit || 'pcs';
+  const base = normalizeUom(baseRaw);
+  const opts = new Set<string>();
+
+  if (base in VOLUME_TO_ML) {
+    ['ml', 'oz', 'cl', 'l', 'tsp', 'tbsp', 'dash'].forEach((u) => opts.add(u));
+  } else if (base in WEIGHT_TO_G) {
+    ['g', 'kg'].forEach((u) => opts.add(u));
+  } else {
+    opts.add(baseRaw);
+    if (base !== 'pcs') opts.add('pcs');
+  }
+
+  if (item?.purchase_unit && Number(item.pack_size || 0) > 0) {
+    opts.add(item.purchase_unit);
+  }
+
+  return Array.from(opts);
 }
 
 /**

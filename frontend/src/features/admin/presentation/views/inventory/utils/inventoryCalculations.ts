@@ -96,6 +96,27 @@ export function calculateYieldAdjustedCostPerUom(params: {
   return Number((basisPrice / effectiveYield).toFixed(4));
 }
 
+export function calculatePackWeightedIncomingCost(params: {
+  entryCost: number;
+  entryMode: 'BASE' | 'PACK';
+  packSize: number;
+  yieldPercent: number;
+  isVatExempt?: boolean;
+  useNonVatCosting?: boolean;
+}): number {
+  const safeCost = Math.max(0, Number.isFinite(params.entryCost) ? params.entryCost : 0);
+  if (params.entryMode !== 'PACK') {
+    return Number(safeCost.toFixed(4));
+  }
+  return calculateYieldAdjustedCostPerUom({
+    grossPrice: safeCost,
+    packSize: params.packSize,
+    yieldPercent: params.yieldPercent,
+    isVatExempt: params.isVatExempt,
+    useNonVatCosting: params.useNonVatCosting,
+  });
+}
+
 export function calculatePeriodExpectedStock(params: {
   opening: number;
   restocks: number;

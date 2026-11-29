@@ -123,8 +123,20 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                         </View>
                         <Text className="text-base text-[#78716C]" numberOfLines={1}>
                           {item.sku}
+                          {item.inventory_category?.name
+                            ? ` • ${item.inventory_category.name}`
+                            : ''}
+                          {item.brand ? ` • ${item.brand}` : ''}
+                          {item.supplier?.name || item.supplier_name
+                            ? ` • ${item.supplier?.name || item.supplier_name}`
+                            : ''}
                           {recipeCount > 0 ? ` • ${recipeCount} recipes` : ''}
                         </Text>
+                        {(item.grocery_note || '').includes('[ESTIMATED]') && (
+                          <Text className="text-sm font-semibold text-[#810021]" numberOfLines={1}>
+                            Est. Cost (Verify Invoice)
+                          </Text>
+                        )}
                       </View>
                     </View>
 

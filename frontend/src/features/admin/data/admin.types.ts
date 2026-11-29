@@ -11,6 +11,7 @@ export interface VenueSettings {
   vat_inclusive?: boolean;
   service_charge_rate?: number;
   service_charge_enabled?: boolean;
+  non_vat_costing_enabled?: boolean;
   cafe_food_service_charge_rate?: number;
   event_service_charge_rate?: number;
   discounts_config?: {

@@ -34,13 +34,24 @@ export const RecipeBomModal: React.FC<RecipeBomModalProps> = ({
       setSelectedVariantId(null);
       const filtered = (product.ingredients || []).filter((b: any) => !b.variant_id);
       setLines(
-        filtered.map((b) => ({
-          id: b.id,
-          inventoryItemId: b.inventory_item_id,
-          amount: b.amount.toString(),
-          unit: b.unit,
-          conversionFactor: b.conversion_factor ? b.conversion_factor.toString() : '1',
-        }))
+        filtered.map((b) => {
+          const inv = inventoryItems.find((item) => item.id === b.inventory_item_id);
+          const derivedFactor = inv
+            ? getUomConversionFactor(b.unit, inv.unit, inv.pack_size, inv.purchase_unit)
+            : null;
+          return {
+            id: b.id,
+            inventoryItemId: b.inventory_item_id,
+            amount: b.amount.toString(),
+            unit: b.unit,
+            conversionFactor:
+              derivedFactor !== null
+                ? String(Number(derivedFactor.toFixed(6)))
+                : b.conversion_factor
+                  ? b.conversion_factor.toString()
+                  : '1',
+          };
+        })
       );
     } else {
       setLines([]);
@@ -139,6 +150,22 @@ export const RecipeBomModal: React.FC<RecipeBomModalProps> = ({
         toast.error('Recipe amount must be greater than 0', { title: 'Validation Error' });
         return;
       }
+      const inv = inventoryItems.find((item) => item.id === line.inventoryItemId);
+      if (inv) {
+        const factor = getUomConversionFactor(
+          line.unit,
+          inv.unit,
+          inv.pack_size,
+          inv.purchase_unit
+        );
+        if (factor === null) {
+          toast.error(
+            `Unit "${line.unit}" is not compatible with "${inv.name}" (${inv.unit}). Please select a valid unit.`,
+            { title: 'Invalid Unit' }
+          );
+          return;
+        }
+      }
     }
 
     setIsSubmitting(true);
@@ -167,12 +194,19 @@ export const RecipeBomModal: React.FC<RecipeBomModalProps> = ({
     }
   };
 
-  const filteredPickerItems = inventoryItems.filter(
-    (item) =>
-      item.name.toLowerCase().includes(ingredientSearch.toLowerCase()) ||
-      item.category.toLowerCase().includes(ingredientSearch.toLowerCase()) ||
-      item.sku.toLowerCase().includes(ingredientSearch.toLowerCase())
-  );
+  const q = ingredientSearch.trim().toLowerCase();
+  const filteredPickerItems = inventoryItems.filter((item) => {
+    if (!q) return true;
+    return (
+      item.name.toLowerCase().includes(q) ||
+      (item.item_name ?? '').toLowerCase().includes(q) ||
+      (item.brand ?? '').toLowerCase().includes(q) ||
+      (item.description ?? '').toLowerCase().includes(q) ||
+      (item.inventory_category?.name ?? '').toLowerCase().includes(q) ||
+      (item.category ?? '').toLowerCase().includes(q) ||
+      (item.sku ?? '').toLowerCase().includes(q)
+    );
+  });
 
   if (!product) return null;
 

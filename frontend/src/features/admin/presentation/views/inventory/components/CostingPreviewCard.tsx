@@ -12,6 +12,7 @@ interface CostingPreviewCardProps {
   yieldPercent: number;
   baseUom: string;
   isVatExempt: boolean;
+  useNonVatCosting?: boolean;
 }
 
 export const CostingPreviewCard: React.FC<CostingPreviewCardProps> = ({
@@ -20,6 +21,7 @@ export const CostingPreviewCard: React.FC<CostingPreviewCardProps> = ({
   yieldPercent,
   baseUom,
   isVatExempt,
+  useNonVatCosting = false,
 }) => {
   const nonVatPrice = calculateNonVatPrice(grossPrice, isVatExempt);
   const yieldInUom = calculateEffectiveYieldQty(packSize, yieldPercent);
@@ -28,6 +30,7 @@ export const CostingPreviewCard: React.FC<CostingPreviewCardProps> = ({
     packSize,
     yieldPercent,
     isVatExempt,
+    useNonVatCosting,
   });
 
   return (

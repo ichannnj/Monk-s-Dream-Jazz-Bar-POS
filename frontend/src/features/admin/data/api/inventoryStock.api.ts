@@ -53,7 +53,9 @@ export const inventoryStockApi = {
     const [itemsRes, recipesRes] = await Promise.all([
       supabase
         .from('inventory_items')
-        .select('*, suppliers(id, name, contact_person, phone)')
+        .select(
+          '*, suppliers(id, name, contact_person, phone), inventory_categories(id, slug, name, department, sort_order, is_active)'
+        )
         .order('name', { ascending: true }),
       supabase.from('product_ingredients').select('inventory_item_id, products(id, name, auto_86)'),
     ]);
@@ -80,6 +82,7 @@ export const inventoryStockApi = {
     return (itemsRes.data || []).map((row: any) => ({
       ...row,
       supplier: row.suppliers,
+      inventory_category: row.inventory_categories || null,
       linked_recipes: recipeMap.get(row.id) || [],
     })) as InventoryItemAdmin[];
   },
@@ -87,9 +90,21 @@ export const inventoryStockApi = {
   async createInventoryItem(item: {
     sku: string;
     name: string;
+    item_name?: string | null;
+    description?: string | null;
+    brand?: string | null;
+    department?: string;
     category: any;
+    category_id?: string | null;
     current_stock: number;
     unit: string;
+    purchase_unit?: string;
+    pack_size?: number;
+    yield_percent?: number;
+    is_vat_exempt?: boolean;
+    purchase_price_gross?: number;
+    purchase_price_net_vat?: number;
+    last_purchase_cost?: number;
     min_alert_level: number;
     target_stock_level?: number | null;
     unit_cost: number;
@@ -103,9 +118,21 @@ export const inventoryStockApi = {
       .insert({
         sku: item.sku,
         name: item.name,
+        item_name: item.item_name ?? item.name,
+        description: item.description ?? null,
+        brand: item.brand ?? null,
+        department: item.department ?? 'SHARED',
         category: item.category,
+        category_id: item.category_id ?? null,
         current_stock: item.current_stock,
         unit: item.unit,
+        purchase_unit: item.purchase_unit ?? 'pack',
+        pack_size: item.pack_size ?? 1,
+        yield_percent: item.yield_percent ?? 1,
+        is_vat_exempt: item.is_vat_exempt ?? false,
+        purchase_price_gross: item.purchase_price_gross ?? 0,
+        purchase_price_net_vat: item.purchase_price_net_vat ?? 0,
+        last_purchase_cost: item.last_purchase_cost ?? item.purchase_price_gross ?? 0,
         min_alert_level: item.min_alert_level,
         target_stock_level: item.target_stock_level ?? null,
         unit_cost: item.unit_cost,
@@ -115,13 +142,16 @@ export const inventoryStockApi = {
         reference_image_storage_path: item.reference_image_storage_path ?? null,
         grocery_note: item.grocery_note ?? null,
       })
-      .select('*, suppliers(id, name, contact_person, phone)')
+      .select(
+        '*, suppliers(id, name, contact_person, phone), inventory_categories(id, slug, name, department, sort_order, is_active)'
+      )
       .single();
 
     if (error) throw error;
     return {
       ...(data as any),
       supplier: (data as any).suppliers,
+      inventory_category: (data as any).inventory_categories || null,
       linked_recipes: [],
     } as InventoryItemAdmin;
   },
@@ -131,8 +161,20 @@ export const inventoryStockApi = {
     updates: Partial<{
       sku: string;
       name: string;
+      item_name: string | null;
+      description: string | null;
+      brand: string | null;
+      department: string;
       category: any;
+      category_id: string | null;
       unit: string;
+      purchase_unit: string;
+      pack_size: number;
+      yield_percent: number;
+      is_vat_exempt: boolean;
+      purchase_price_gross: number;
+      purchase_price_net_vat: number;
+      last_purchase_cost: number;
       min_alert_level: number;
       target_stock_level: number | null;
       unit_cost: number;

@@ -12,6 +12,7 @@ interface VenueState {
   cafeFoodServiceChargeRate: number;
   eventServiceChargeRate: number;
   serviceChargeEnabled: boolean;
+  nonVatCostingEnabled: boolean;
   isInitialized: boolean;
   setOperatingMode: (mode: OperatingMode) => Promise<void>;
   fetchVenueSettings: () => Promise<void>;
@@ -26,6 +27,7 @@ export const useVenueStore = create<VenueState>((set, get) => ({
   cafeFoodServiceChargeRate: 10,
   eventServiceChargeRate: 10,
   serviceChargeEnabled: true,
+  nonVatCostingEnabled: false,
   isInitialized: false,
 
   setOperatingMode: async (mode: OperatingMode) => {
@@ -53,6 +55,7 @@ export const useVenueStore = create<VenueState>((set, get) => ({
         cafeFoodServiceChargeRate: settings.cafe_food_service_charge_rate ?? 10,
         eventServiceChargeRate: settings.event_service_charge_rate ?? 10,
         serviceChargeEnabled: settings.service_charge_enabled ?? true,
+        nonVatCostingEnabled: Boolean((settings as any).non_vat_costing_enabled),
         isInitialized: true,
       });
     } catch (err) {
@@ -97,6 +100,9 @@ export const useVenueStore = create<VenueState>((set, get) => ({
               }),
               ...(newRow.service_charge_enabled !== undefined && {
                 serviceChargeEnabled: Boolean(newRow.service_charge_enabled),
+              }),
+              ...(newRow.non_vat_costing_enabled !== undefined && {
+                nonVatCostingEnabled: Boolean(newRow.non_vat_costing_enabled),
               }),
             });
           }

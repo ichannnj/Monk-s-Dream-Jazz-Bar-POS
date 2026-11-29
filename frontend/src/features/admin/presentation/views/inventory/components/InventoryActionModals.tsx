@@ -1,6 +1,10 @@
 import React from 'react';
 import { ConfirmationModal } from '@/features/shared/ui/ConfirmationModal';
-import { InventoryItemAdmin, SupplierAdmin } from '../../../../data/admin.api';
+import {
+  InventoryCategoryAdmin,
+  InventoryItemAdmin,
+  SupplierAdmin,
+} from '../../../../data/admin.api';
 import { RestockIntakeModal } from '../RestockIntakeModal';
 import { InventoryItemModal } from '../InventoryItemModal';
 import { SupplierModal } from '../SupplierModal';
@@ -35,6 +39,7 @@ interface InventoryActionModalsProps {
   onCloseLightbox: () => void;
   inventory: InventoryItemAdmin[];
   suppliers: SupplierAdmin[];
+  categories: InventoryCategoryAdmin[];
   onRefreshAll: () => void;
 }
 
@@ -64,6 +69,7 @@ export const InventoryActionModals: React.FC<InventoryActionModalsProps> = ({
   onCloseLightbox,
   inventory,
   suppliers,
+  categories,
   onRefreshAll,
 }) => {
   return (
@@ -89,6 +95,7 @@ export const InventoryActionModals: React.FC<InventoryActionModalsProps> = ({
         onSuccess={onRefreshAll}
         item={editingItem}
         suppliers={suppliers}
+        categories={categories}
       />
 
       <SupplierModal

@@ -120,4 +120,19 @@ export const venueSettingsApi = {
     if (error) throw error;
     realtimeGateway.broadcastPosSync('venue_settings_updated');
   },
+
+  async recalculateInventoryCosting(useNonVat?: boolean): Promise<{
+    nonVatCostingEnabled: boolean;
+    updatedCount: number;
+  }> {
+    const { data, error } = await (supabase.rpc as any)('recalculate_inventory_costing', {
+      p_use_non_vat: useNonVat ?? null,
+    });
+    if (error) throw error;
+    realtimeGateway.broadcastPosSync('inventory_costing_recalculated');
+    return {
+      nonVatCostingEnabled: Boolean(data?.nonVatCostingEnabled),
+      updatedCount: Number(data?.updatedCount ?? 0),
+    };
+  },
 };
