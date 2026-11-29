@@ -30,6 +30,7 @@ import { AdminTransactionsView } from './views/AdminTransactionsView';
 import { AdminSettingsView } from './views/AdminSettingsView';
 import { AdminTableLayoutView } from './views/AdminTableLayoutView';
 import { AdminProfileView } from './views/AdminProfileView';
+import { AdminBirComplianceView } from './views/bir/AdminBirComplianceView';
 import { AdminEventsView } from '@/features/events';
 import { ManagerModeSwitchModal } from '@/features/floor/presentation/ManagerModeSwitchModal';
 
@@ -254,6 +255,8 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
         return <AdminTransactionsView analytics={analytics} onRefresh={loadData} />;
       case 'tables':
         return <AdminTableLayoutView />;
+      case 'compliance':
+        return <AdminBirComplianceView />;
       case 'settings':
         return <AdminSettingsView onRefresh={loadData} />;
       case 'profile':

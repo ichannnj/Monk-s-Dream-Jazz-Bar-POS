@@ -38,6 +38,16 @@ export interface ReadingData {
   first_receipt_no: string;
   last_receipt_no: string;
   notes?: string;
+  old_grand_total?: number;
+  new_grand_total?: number;
+  reset_counter?: number;
+  void_refund_total?: number;
+  void_refund_count?: number;
+  comp_total?: number;
+  comp_count?: number;
+  pre_settlement_void_count?: number;
+  pre_settlement_void_total?: number;
+  validation_seal?: string;
 }
 
 export interface ZReadingRecord {
