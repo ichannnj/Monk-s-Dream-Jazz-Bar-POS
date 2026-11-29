@@ -367,20 +367,19 @@ export function buildBillStatementBytes(
 
   // 2. Business Header
   builder.bold(true).line('Jazz Cafe and Bar').bold(false);
-  builder.line('Craft Cocktails & Fine Jazz');
   if (is57mm) {
-    builder.line('Mobile: +63 917 833 3445');
-    builder.line('IG/FB: @monksdreamjazz');
+    builder.line('Mobile: +63 976 362 9048');
+    builder.line('IG/FB: @monksdreamph');
   } else {
-    builder.line('Mobile: +63 917 833 3445 | IG/FB: @monksdreamjazz');
+    builder.line('Mobile: +63 976 362 9048 | IG/FB: @monksdreamph');
   }
   builder.line(divider('-', cols));
 
   // 3. Bill Statement Banner
   builder
     .bold(true)
-    .line('*** BILL STATEMENT / GUEST CHECK ***')
-    .line('*** UNPAID - PLEASE PAY AT CASHIER ***')
+    .line('*** BILL STATEMENT ***')
+    .line('*** PLEASE PAY AT CASHIER ***')
     .bold(false)
     .line(divider('=', cols));
 
@@ -403,13 +402,13 @@ export function buildBillStatementBytes(
     const tabStr = data.tabName || data.customerName || data.guestName || 'Main Tab';
     if (is57mm) {
       builder.line(`TABLE:   ${tableStr}`);
-      builder.line(`TAB:     ${tabStr}`);
+      builder.line(`CUSTOMER:     ${tabStr}`);
     } else {
-      builder.line(`TABLE:   ${tableStr.padEnd(16)} TAB: ${tabStr}`);
+      builder.line(`TABLE:   ${tableStr.padEnd(16)} CUSTOMER: ${tabStr}`);
     }
   } else {
     const tabStr = data.tabName || data.customerName || data.guestName || 'Takeout / Counter';
-    builder.line(`TAB:     ${tabStr}`);
+    builder.line(`CUSTOMER:     ${tabStr}`);
   }
 
   const staff = cleanStaffName(
@@ -542,11 +541,9 @@ export function buildBillStatementBytes(
   // 8. Instructions & Closing (Tax statutory breakdown temporarily suppressed for non-BIR POS)
   builder.line(divider('-', cols));
   builder.center();
-  builder.bold(true).line('*** UNPAID - PLEASE PAY AT CASHIER ***').bold(false);
-  builder.line('This slip is for order review and billing verification.');
-  builder.line('Please present this bill when paying at the till.');
+  builder.bold(true).line('*** PLEASE PAY AT CASHIER ***').bold(false);
   builder.line(divider('-', cols));
-  builder.bold(true).line('THIS IS NOT AN OFFICIAL RECEIPT').line('YET').bold(false);
+  builder.bold(true).line('THIS IS NOT AN OFFICIAL RECEIPT').line('YET :>').bold(false);
   builder.cut(true);
 
   return builder.toBytes();

@@ -53,12 +53,11 @@ export function buildReceiptBytes(
 
   // 2. Business Header
   builder.bold(true).line('Jazz Cafe and Bar').bold(false);
-  builder.line('Craft Cocktails & Fine Jazz');
   if (is57mm) {
-    builder.line('Mobile: +63 917 833 3445');
-    builder.line('IG/FB: @monksdreamjazz');
+    builder.line('Mobile: +63 976 362 9048');
+    builder.line('IG: @monksdreamph');
   } else {
-    builder.line('Mobile: +63 917 833 3445 | IG/FB: @monksdreamjazz');
+    builder.line('Mobile: +63 976 362 9048 | IG: @monksdreamph');
   }
   builder.line(divider('-', cols));
 
@@ -82,13 +81,13 @@ export function buildReceiptBytes(
     const tabStr = data.tabName || data.customerName || data.guestName || 'Main Tab';
     if (is57mm) {
       builder.line(`TABLE:   ${tableStr}`);
-      builder.line(`TAB:     ${tabStr}`);
+      builder.line(`CUSTOMER:     ${tabStr}`);
     } else {
-      builder.line(`TABLE:   ${tableStr.padEnd(16)} TAB: ${tabStr}`);
+      builder.line(`TABLE:   ${tableStr.padEnd(16)} CUSTOMER: ${tabStr}`);
     }
   } else {
     const tabStr = data.tabName || data.customerName || data.guestName || 'Takeout / Counter';
-    builder.line(`TAB:     ${tabStr}`);
+    builder.line(`CUSTOMER:     ${tabStr}`);
   }
 
   const staff = cleanStaffName(data.cashierName || data.waiterName || data.staff_name);
@@ -306,7 +305,7 @@ export function buildReceiptBytes(
   // 9. Footer
   builder.line(divider('-', cols));
   builder.center();
-  builder.bold(true).line('THIS IS NOT AN OFFICIAL RECEIPT').line('YET').bold(false);
+  builder.bold(true).line('THIS IS NOT AN OFFICIAL RECEIPT').line('YET :>').bold(false);
 
   if (shouldKickDrawer) {
     const tenders = data.tenders || data.tenderBreakdown || data.tender_breakdown;
