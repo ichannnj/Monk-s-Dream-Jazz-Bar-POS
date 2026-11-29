@@ -51,13 +51,37 @@ export interface LinkedRecipeSummary {
   auto_86: boolean;
 }
 
+export type InventoryDepartment = 'BAR' | 'CAFE' | 'KITCHEN' | 'SHARED';
+
+export interface InventoryCategoryAdmin {
+  id: string;
+  slug: string;
+  name: string;
+  department: InventoryDepartment;
+  sort_order: number;
+  is_active: boolean;
+}
+
 export interface InventoryItemAdmin {
   id: string;
   sku: string;
   name: string;
+  item_name?: string | null;
+  description?: string | null;
+  brand?: string | null;
   category: string;
+  category_id?: string | null;
+  inventory_category?: InventoryCategoryAdmin | null;
+  department?: InventoryDepartment;
   current_stock: number;
   unit: string;
+  purchase_unit?: string;
+  pack_size?: number;
+  yield_percent?: number;
+  is_vat_exempt?: boolean;
+  purchase_price_gross?: number;
+  purchase_price_net_vat?: number;
+  last_purchase_cost?: number;
   min_alert_level: number;
   target_stock_level?: number | null;
   unit_cost: number;
@@ -205,13 +229,57 @@ export interface StockMovementAdmin {
   };
 }
 
+export type InventoryDepartment = 'BAR' | 'CAFE' | 'KITCHEN' | 'SHARED';
+
+export type StocktakeVarianceReason =
+  | 'OVER_POUR'
+  | 'SPILLAGE_BREAKAGE'
+  | 'UNLOGGED_COMP'
+  | 'SPOILAGE_EXPIRED'
+  | 'COUNT_ERROR'
+  | 'SHRINKAGE_THEFT'
+  | 'OTHER';
+
+export interface StocktakeItemAdmin {
+  id: string;
+  session_id: string;
+  inventory_item_id: string;
+  expected_quantity: number;
+  actual_quantity: number;
+  variance_quantity: number;
+  unit_cost: number;
+  variance_cost: number;
+  opening_quantity?: number;
+  restock_quantity?: number;
+  theoretical_usage_quantity?: number;
+  waste_quantity?: number;
+  pack_count?: number;
+  remainder_quantity?: number;
+  variance_percent?: number;
+  variance_reason?: StocktakeVarianceReason | string | null;
+  notes?: string | null;
+  inventory_item?: {
+    name: string;
+    sku: string;
+    unit: string;
+    purchase_unit?: string;
+    pack_size?: number;
+  };
+}
+
 export interface StocktakeSessionAdmin {
   id: string;
   conducted_by_id: string | null;
+  department?: InventoryDepartment | null;
   notes: string | null;
-  status: string;
+  status: 'DRAFT' | 'IN_REVIEW' | 'COMPLETED' | string;
   total_variance_cost: number;
+  variance_tolerance_percent?: number;
+  period_start_at?: string | null;
+  period_end_at?: string | null;
   created_at: string;
+  updated_at?: string;
+  items?: StocktakeItemAdmin[];
 }
 
 export interface WasteLogAdmin {
@@ -220,6 +288,9 @@ export interface WasteLogAdmin {
   quantity: number;
   cost_lost: number;
   reason: string;
+  entry_unit?: string | null;
+  entry_quantity?: number | null;
+  notes?: string | null;
   reported_by_id: string | null;
   created_at: string;
   inventory_item?: {
