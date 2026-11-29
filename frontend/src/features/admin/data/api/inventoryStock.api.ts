@@ -162,6 +162,7 @@ export const inventoryStockApi = {
     supplierId?: string | null;
     supplierName?: string;
     invoiceNumber?: string;
+    entryUnit?: string;
   }) {
     const { data, error } = await (supabase.rpc as any)('intake_inventory_restock', {
       p_inventory_item_id: params.inventoryItemId,
@@ -170,6 +171,7 @@ export const inventoryStockApi = {
       p_supplier_name: params.supplierName || null,
       p_invoice_number: params.invoiceNumber || null,
       p_supplier_id: params.supplierId || null,
+      p_entry_unit: params.entryUnit || null,
     });
 
     if (error) throw error;
@@ -206,12 +208,16 @@ export const inventoryStockApi = {
     quantity: number;
     reason: any;
     reportedById?: string;
+    entryUnit?: string;
+    notes?: string;
   }) {
     const { data, error } = await (supabase.rpc as any)('log_inventory_waste', {
       p_inventory_item_id: params.inventoryItemId,
       p_quantity: params.quantity,
       p_reason: params.reason,
       p_reported_by_id: params.reportedById || null,
+      p_entry_unit: params.entryUnit || null,
+      p_notes: params.notes || null,
     });
 
     if (error) throw error;

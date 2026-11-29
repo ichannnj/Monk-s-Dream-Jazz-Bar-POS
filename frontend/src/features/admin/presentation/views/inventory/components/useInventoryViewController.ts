@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { toast } from '@/features/shared/toast/useToastStore';
 import {
   adminApi,
+  type InventoryCategoryAdmin,
   type InventoryItemAdmin,
   type SupplierAdmin,
   type StockMovementAdmin,
@@ -11,18 +12,21 @@ import {
 import { cleanupInventoryImageObject } from '../../../../data/api/inventoryImage.service';
 import { useWindowVisibilitySync } from '@/features/shared';
 import { realtimeGateway } from '@/features/shared/infrastructure/realtime';
-import { InventoryTab, StockStatusFilter } from './inventory.types';
+import { DepartmentFilter, InventoryTab, StockStatusFilter } from './inventory.types';
 import { getStockStatus } from '../utils/inventoryCalculations';
 import type { PhotoLightboxData } from './PhotoLightboxModal';
 
 export function useInventoryViewController(inventory: InventoryItemAdmin[], onRefresh: () => void) {
   const [activeTab, setActiveTab] = useState<InventoryTab>('stock');
   const [searchQuery, setSearchQuery] = useState('');
+  const [departmentFilter, setDepartmentFilter] = useState<DepartmentFilter>('ALL');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [stockStatusFilter, setStockStatusFilter] = useState<StockStatusFilter>('ALL');
   const [ledgerTypeFilter, setLedgerTypeFilter] = useState<string>('ALL');
 
+  const [categories, setCategories] = useState<InventoryCategoryAdmin[]>([]);
   const [suppliers, setSuppliers] = useState<SupplierAdmin[]>([]);
+  const [selectedAuditSessionId, setSelectedAuditSessionId] = useState<string | null>(null);
   const [movements, setMovements] = useState<StockMovementAdmin[]>([]);
   const [stocktakeSessions, setStocktakeSessions] = useState<StocktakeSessionAdmin[]>([]);
   const [wasteLogs, setWasteLogs] = useState<WasteLogAdmin[]>([]);
@@ -92,16 +96,18 @@ export function useInventoryViewController(inventory: InventoryItemAdmin[], onRe
   const loadSupportingData = useCallback(async () => {
     setIsLoadingSupporting(true);
     try {
-      const [supsRes, movsRes, auditsRes, wasteRes] = await Promise.allSettled([
+      const [supsRes, movsRes, auditsRes, wasteRes, catsRes] = await Promise.allSettled([
         adminApi.getSuppliers(),
         adminApi.getStockMovements(80),
         adminApi.getStocktakeSessions(25),
         adminApi.getWasteLogs(40),
+        adminApi.getInventoryCategories(),
       ]);
       if (supsRes.status === 'fulfilled') setSuppliers(supsRes.value);
       if (movsRes.status === 'fulfilled') setMovements(movsRes.value);
       if (auditsRes.status === 'fulfilled') setStocktakeSessions(auditsRes.value);
       if (wasteRes.status === 'fulfilled') setWasteLogs(wasteRes.value);
+      if (catsRes.status === 'fulfilled') setCategories(catsRes.value);
     } catch {
       toast.error('Failed to load inventory records', { title: 'Load Error' });
     } finally {
@@ -275,6 +281,11 @@ export function useInventoryViewController(inventory: InventoryItemAdmin[], onRe
     requestDeleteItem,
     confirmDeleteItem,
     confirmDeleteSupplier,
+    departmentFilter,
+    setDepartmentFilter,
+    categories,
+    selectedAuditSessionId,
+    setSelectedAuditSessionId,
     filteredInventory,
     filteredMovements,
   };

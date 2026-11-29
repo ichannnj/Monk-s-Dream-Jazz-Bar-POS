@@ -35,13 +35,21 @@ export function exportInventoryValuationToExcel(
       return `
       <Row ss:Height="20">
         <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.sku)}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.name)}</Data></Cell>
+        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.department || 'SHARED')}</Data></Cell>
         <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.category)}</Data></Cell>
+        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.item_name || item.name)}</Data></Cell>
+        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.description || '')}</Data></Cell>
+        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.brand || '')}</Data></Cell>
         <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.supplier?.name || item.supplier_name || 'Direct')}</Data></Cell>
-        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${item.current_stock}</Data></Cell>
+        <Cell ss:StyleID="${currStyle}"><Data ss:Type="Number">${Number(item.purchase_price_gross || 0)}</Data></Cell>
+        <Cell ss:StyleID="${currStyle}"><Data ss:Type="Number">${Number(item.purchase_price_net_vat || 0)}</Data></Cell>
         <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.unit)}</Data></Cell>
-        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${item.min_alert_level}</Data></Cell>
+        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${Number(item.pack_size || 1)}</Data></Cell>
+        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${Number(item.yield_percent || 1)}</Data></Cell>
+        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${Number((Number(item.pack_size || 1) * Number(item.yield_percent || 1)).toFixed(4))}</Data></Cell>
         <Cell ss:StyleID="${currStyle}"><Data ss:Type="Number">${item.unit_cost}</Data></Cell>
+        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${item.current_stock}</Data></Cell>
+        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${item.min_alert_level}</Data></Cell>
         <Cell ss:StyleID="${currStyle}"><Data ss:Type="Number">${lineTotal}</Data></Cell>
         <Cell ss:StyleID="${isLowStock ? 'VarianceDiscrepancy' : 'VarianceBalanced'}">
           <Data ss:Type="String">${isLowStock ? 'REORDER LOW' : 'OPTIMAL'}</Data>
