@@ -93,6 +93,7 @@ export const createHydrationSlice = (set: OrderStoreSet, get: OrderStoreGet) => 
           )
         `
           )
+          .eq('tabs.status', 'OPEN')
           .order('table_number', { ascending: true });
 
         if (fullRes.error && fullRes.error.message?.includes('order_item_variant_selections')) {
@@ -156,6 +157,7 @@ export const createHydrationSlice = (set: OrderStoreSet, get: OrderStoreGet) => 
             )
           `
             )
+            .eq('tabs.status', 'OPEN')
             .order('table_number', { ascending: true });
           dbTables = fallbackRes.data;
           error = fallbackRes.error;
@@ -175,7 +177,7 @@ export const createHydrationSlice = (set: OrderStoreSet, get: OrderStoreGet) => 
         const allOpenDbTabIds = new Set<string>();
         dbTables.forEach((dt: any) => {
           (dt.tabs || []).forEach((tb: any) => {
-            if (tb.id) allOpenDbTabIds.add(tb.id);
+            if (tb.id && tb.status === 'OPEN') allOpenDbTabIds.add(tb.id);
           });
         });
 

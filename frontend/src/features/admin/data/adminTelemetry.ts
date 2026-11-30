@@ -35,7 +35,13 @@ export const adminTelemetryService = {
 
       type PaymentRow = Pick<
         Tables<'payments'>,
-        'id' | 'amount' | 'payment_method' | 'operating_mode' | 'created_at' | 'tab_id'
+        | 'id'
+        | 'amount'
+        | 'service_charge'
+        | 'payment_method'
+        | 'operating_mode'
+        | 'created_at'
+        | 'tab_id'
       > & {
         tabs?: Pick<Tables<'tabs'>, 'order_channel' | 'operating_mode'> | null;
       };
@@ -64,7 +70,7 @@ export const adminTelemetryService = {
       let paymentsQuery = supabase
         .from('payments')
         .select(
-          'id, amount, payment_method, operating_mode, created_at, tab_id, tabs(order_channel, operating_mode)'
+          'id, amount, service_charge, payment_method, operating_mode, created_at, tab_id, tabs(order_channel, operating_mode)'
         );
       if (bounds.startDate) paymentsQuery = paymentsQuery.gte('created_at', bounds.startDate);
       if (bounds.endDate) paymentsQuery = paymentsQuery.lt('created_at', bounds.endDate);
@@ -237,8 +243,7 @@ export const adminTelemetryService = {
           Number(
             (
               salesMetrics.liveSalesTotal -
-              salesMetrics.vatAmount -
-              salesMetrics.serviceCharge -
+              /* TODO(BIR): salesMetrics.vatAmount - */
               cogsSummary.actualCogs -
               totalPayrollExpense
             ).toFixed(2)

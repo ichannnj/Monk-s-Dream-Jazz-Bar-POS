@@ -24,7 +24,7 @@ export function computeSalesBreakdownAndVelocity(
   const hourlyBucket = new Map<number, number>();
 
   for (const p of payments) {
-    const amt = Number(p.amount) || 0;
+    const amt = (Number(p.amount) || 0) - (Number(p.service_charge) || 0);
     hourlyBucket.set(
       toManilaHour(p.created_at),
       (hourlyBucket.get(toManilaHour(p.created_at)) || 0) + amt
