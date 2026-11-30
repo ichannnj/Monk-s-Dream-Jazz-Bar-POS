@@ -53,7 +53,7 @@ describe('ESC/POS Receipt & Bill Statement Generation', () => {
     expect(text).toContain('SERVICE CHARGE (NONE):');
 
     // Header mobile number check
-    expect(text).toContain('+63 917 833 3445');
+    expect(text).toContain('+63 976 362 9048');
 
     // Non-BIR provisional receipt assertions
     expect(text).not.toContain('MODE:');
@@ -81,9 +81,9 @@ describe('ESC/POS Receipt & Bill Statement Generation', () => {
     expect(bytes.length).toBeGreaterThan(0);
 
     const text = new TextDecoder().decode(bytes);
-    expect(text).toContain('BILL STATEMENT / GUEST CHECK');
-    expect(text).toContain('UNPAID - PLEASE PAY AT CASHIER');
-    expect(text).toContain('+63 917 833 3445');
+    expect(text).toContain('*** BILL STATEMENT ***');
+    expect(text).toContain('*** PLEASE PAY AT CASHIER ***');
+    expect(text).toContain('+63 976 362 9048');
     expect(text).toContain('Cortado');
     expect(text).toContain('Truffle Mushroom');
 
@@ -132,7 +132,7 @@ describe('ESC/POS Receipt & Bill Statement Generation', () => {
     const text57 = new TextDecoder().decode(bytes57);
 
     expect(text57).toContain('Jazz Cafe and Bar');
-    expect(text57).toContain('+63 917 833 3445');
+    expect(text57).toContain('+63 976 362 9048');
     expect(text57).toContain('RECEIPT #: MD-57MM-001');
     expect(text57).not.toContain('MODE:');
     expect(text57).not.toContain('TAX & STATUTORY');
