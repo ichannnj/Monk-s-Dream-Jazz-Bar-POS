@@ -181,12 +181,25 @@ export const createHydrationSlice = (set: OrderStoreSet, get: OrderStoreGet) => 
           });
         });
 
+        const pendingOfflineTabIds = new Set<string>();
+        loadDurableQueue().forEach((item) => {
+          if (item.type === 'create_order' || item.type === 'transfer_table') {
+            const tabId = item.payload?.tabId;
+            if (typeof tabId === 'string' && tabId.length > 0) {
+              pendingOfflineTabIds.add(tabId);
+            } else if (item.type === 'create_order' && item.payload?.tableId) {
+              pendingOfflineTabIds.add(`tab-${item.payload.tableId}-${item.payload.tabIndex || 1}`);
+            }
+          }
+        });
+
         const nowMs = Date.now();
         const mappedTables: TableItem[] = mapHydratedTables(
           dbTables,
           get().tables,
           allOpenDbTabIds,
-          nowMs
+          nowMs,
+          pendingOfflineTabIds
         );
 
         let nonDineInTabs: any[] | null = null;
