@@ -9,6 +9,7 @@
 
 ```
 Monk-s-Dream-Jazz-Bar-POS/
+├── docs/                           # Architecture specs, research notes & design mockups
 ├── phases/                         # Modular implementation blueprints & specs
 │   ├── phase-1-data-models-and-seeding.md
 │   ├── phase-2-realtime-gateway-depletion.md
@@ -19,32 +20,40 @@ Monk-s-Dream-Jazz-Bar-POS/
 │
 ├── supabase/                       # Supabase BaaS (Database, Auth, Realtime)
 │   ├── config.toml                 # Local Supabase ports & service definitions
-│   ├── migrations/                 # PostgreSQL schema DDL & stored procedures
-│   └── seed.sql                    # Initial staff PINs, table layout, recipes & menu items
+│   ├── migrations/                 # PostgreSQL schema DDL, RLS policies & RPCs
+│   └── seed.sql                    # Initial staff credentials, table layout, recipes & menu
 │
-├── frontend/                       # React Native (Expo SDK 52) Tablet Application
-│   ├── App.tsx                     # Entry point & role-based screen switcher
+├── frontend/                       # React Native (Expo SDK 57 / React 19) POS Application
+│   ├── App.tsx                     # Entry point, URL mode router (?mode=printer|timeclock|events) & role switcher
 │   └── src/
 │       ├── features/               # Feature-first domain modules (4 layers each)
-│       │   ├── auth/               # screens/LoginScreen, application/useAuthStore, data/auth.api
-│       │   ├── floor/              # FloorGridView, TableCard, TableFilterBar, data/resolver
-│       │   ├── table-service/      # TableActionModal, TableTransferModal, OpenTabModal
-│       │   ├── orders/             # OrderEntryModal, useOrderStore, data/orders.api
-│       │   ├── checkout/           # BillSettlementModal, application/settlement.slice
-│       │   ├── check-history/      # ChecksHistoryView, check inspection
-│       │   ├── takeout/            # NewTakeoutModal, TakeoutQueueCard
-│       │   ├── delivery/           # OnlineDeliveryModal, OnlineDeliveryCard
-│       │   ├── cash-drawer/        # CashDrawerModalView, ledger, drawer metrics
-│       │   ├── menu/               # data/menu.api, domain/menu.types, data/menu.mock
-│       │   ├── kds/                # UnifiedKdsScreen, barista/, kitchen/, foh-runner/
+│       │   ├── admin/              # Back-office: Dashboard, Sales, Readings (X/Y/Z), Staff, Attendance/Payroll, Profile
 │       │   ├── alerts/             # SharedAlertsView, station notification bells
-│       │   ├── chat/               # SharedChatView, inter-station messaging
-│       │   └── shared/             # ui/ConfirmationModal, navigation/Sidebar, toast/, infrastructure/
+│       │   ├── auth/               # LoginScreen (Staff PIN / Admin Password), TimeclockKioskScreen, Inactivity Watchdog
+│       │   ├── cash-drawer/        # CashDrawerModalView, ledger, drawer metrics
+│       │   ├── chat/               # SharedChatView, station-isolated channels & universal DMs
+│       │   ├── check-history/      # ChecksHistoryView, inline/split check inspection
+│       │   ├── checkout/           # BillSettlementModal, BillServiceChargeSection, settlement.slice
+│       │   ├── delivery/           # OnlineDeliveryModal, OnlineDeliveryCard
+│       │   ├── events/             # Cafe/Event mode, door charges & event terminal
+│       │   ├── floor/              # FloorWorkspaceView, TableCard, TableFilterBar, data/resolver
+│       │   ├── inventory/          # Stock audit, recipe depletion & waste tracking
+│       │   ├── kds/                # UnifiedKdsScreen, barista/, kitchen/, foh-runner/
+│       │   ├── menu/               # data/menu.api, domain/menu.types, data/menu.mock
+│       │   ├── orders/             # OrderEntryModal, OrderModifierModal, useOrderStore, data/orders.api
+│       │   ├── printer/            # HardwarePrintStationScreen, WebUSB/WebSerial ESC/POS engine
+│       │   ├── shared/             # ConfirmationModal, Sidebar, toast/, virtual keyboard hooks, supabase.ts
+│       │   ├── table-service/      # TableActionModal, TableItemTransferModal, OpenTableTabModal
+│       │   └── takeout/            # NewTakeoutModal, TakeoutQueueCard
+│       ├── test/                   # Vitest React Native / SVG test shims
 │       └── types/                  # Shared floor domain contracts & legacy type aliases
 │
-└── packages/                       # Shared Monorepo Packages
-    ├── shared/src/index.ts         # Zod schemas, DB types (database.types.ts), HLC clocks
-    └── printing/src/index.ts       # Linux USB ESC/POS driver & receipt byte generator
+├── packages/                       # Shared Monorepo Packages
+│   ├── shared/src/                 # @monks/shared — Zod schemas, database.types.ts, HLC clocks, tax/discount calculators
+│   ├── printing/src/               # @monks/printing — Linux USB ESC/POS driver & receipt byte generator
+│   └── desktop/                    # @monks/desktop — Electron Windows desktop wrapper with native hardware drivers
+│
+└── scripts/                        # Automation, DB lint, printer daemon, test runners & Graphify sync
 ```
 
 ---
@@ -53,9 +62,10 @@ Monk-s-Dream-Jazz-Bar-POS/
 
 ### Prerequisites
 
-- **Node.js:** v20.x or higher
-- **Package Manager:** `pnpm` (v9+)
+- **Node.js:** v20.x or higher (CI uses Node 22)
+- **Package Manager:** `pnpm` (repo pinned to `pnpm@12.11.2`)
 - **Supabase CLI:** `npx supabase`
+- **Optional:** [Doppler CLI](https://docs.doppler.com/) for synced environment secrets (`doppler.yaml`)
 
 ### Installation
 
@@ -72,7 +82,7 @@ pnpm install
 
 ## 🛠️ Essential Terminal Commands
 
-### 1. Database & Supabase BaaS
+### 1. Database, Environments & Secrets
 
 ```bash
 # Set up local Supabase development environment & Docker containers
@@ -89,43 +99,66 @@ pnpm supabase:reset
 pnpm env:local
 pnpm env:cloud
 
-# Push migrations to Supabase Cloud Postgres
-npx supabase db push
+# Or pull environment secrets via Doppler
+pnpm doppler:login
+pnpm doppler:setup
+pnpm doppler:pull:dev
 
-# Auto-generate TypeScript definitions from the database schema
+# Push migrations to Supabase Cloud Postgres
+pnpm supabase:push
+
+# Auto-generate TypeScript definitions from the linked database schema
 pnpm supabase:types
 ```
 
-### 2. Frontend Development
+### 2. Frontend, Desktop & Hardware Printing
 
 ```bash
-# Start the Expo development server (Web preview on port 8081)
+# Start the Expo web preview
 pnpm --filter @monks/frontend web
 
-# Run Expo for tablet development builds
+# Run Expo for tablet/native development builds
 pnpm --filter @monks/frontend start
+
+# Run all workspace dev tasks via Turborepo (or with Doppler secrets)
+pnpm dev
+pnpm doppler:run
+
+# Run the Electron Windows desktop wrapper
+pnpm --filter @monks/desktop start
+
+# Start the Linux thermal printer daemon (see scripts/start-windows-printer-bridge.bat on Windows)
+pnpm printer:daemon
 ```
 
-### 3. Build & Quality Verification Guardrails
+> **Standalone Station Modes:** In the web app, append `?mode=printer` for the Hardware Print & Cash Drawer Station, `?mode=timeclock` for the Universal Staff Timeclock Kiosk, or `?mode=events` for the Event Door Terminal.
+
+### 3. Testing, Build & Quality Verification Guardrails
 
 ```bash
-# 1. Static Analysis & Linting (ESLint 9 Flat Config)
+# 1. Unit Tests (Vitest)
+pnpm test                    # Run Vitest suite across frontend and packages
+
+# 2. Static Analysis & Linting (ESLint 9 Flat Config)
 pnpm lint                    # Check entire monorepo
+pnpm lint:quiet              # Errors only
 pnpm lint:fix                # Auto-fix linting issues
 
-# 2. Type Checking (Turborepo)
-pnpm typecheck               # Verify TypeScript types across all workspaces
+# 3. Type Checking (Turborepo / Workspace)
+pnpm typecheck               # Build @monks/shared and verify TypeScript types across all workspaces
 
-# 3. Code Formatting (Prettier)
+# 4. Code Formatting (Prettier)
 pnpm format:check            # Verify formatting
 pnpm format                  # Auto-format all code and markdown
 
-# 4. Supabase BaaS & Database Guardrails
+# 5. Supabase BaaS & Database Guardrails
 pnpm db:lint                 # Validate SQL migrations (mandatory RLS & search_path)
 pnpm db:types:check          # Ensure database.types.ts matches migrations
 
-# 5. Monorepo Build Verification
-pnpm build                   # Turbo cached build across all packages
+# 6. Monorepo Build & Knowledge Graph Sync
+pnpm build                   # Build @monks/shared, @monks/printing, and @monks/frontend
+pnpm build:render            # Production web build script (Render / static hosting)
+pnpm sync:knowledge          # Regenerate graphify-out/ after code changes
 ```
 
 ---
@@ -136,22 +169,23 @@ pnpm build                   # Turbo cached build across all packages
    - Always import domain models and schemas directly from canonical `features/<domain>` or `@monks/shared`.
    - Never re-create barrel facade layers outside of `src/features/`.
 2. **React Native & NativeWind v4 Mandate:**
-   - The frontend is built for touchscreen tablets using React Native primitives (`View`, `Text`, `Pressable`, `TextInput`, `ScrollView`).
-   - Web DOM elements (`<div>`, `<span>`, `<button>`, `<input>`) are **strictly prohibited** and blocked by ESLint.
-   - Styling uses NativeWind v4 (`className="..."`). Typography floor: all text must be $\ge$ 16px (`text-base` or larger). Touch targets must be min 48px (`min-h-[48px] min-w-[48px]`).
+   - The frontend is built for touchscreen tablets and touch PCs using React Native primitives (`View`, `Text`, `Pressable`, `TextInput`, `ScrollView`).
+   - Web DOM elements (`<div>`, `<span>`, `<button>`, `<input>`) are **strictly prohibited** in `frontend/` and blocked by ESLint.
+   - Styling uses NativeWind v4 (`className="..."`). Touch & anti-zoom floor: all text inputs must enforce `font-size >= 16px` (`text-base` or larger) and touch targets must be at least `48px` (`min-h-[48px] min-w-[48px]`).
 3. **Role-Based Conditional Navigation:**
-   - Navigation is handled through role-based conditional switching inside [frontend/App.tsx](file:///home/ichannnj/Documents/Commisions/Monk-s-Dream-Jazz-Bar-POS/frontend/App.tsx) based on `currentUser.role` in `useAuthStore`.
+   - Navigation is handled through role-based conditional switching and standalone `?mode=` routing inside [frontend/App.tsx](file:///home/ichannnj/orca/Monk-s-Dream-Jazz-Bar-POS/frontend/App.tsx) based on `currentUser.role` in `useAuthStore`.
    - **DO NOT** introduce Expo Router or create a `src/app/` directory.
 4. **Supabase BaaS & Database Guardrails:**
-   - Every `CREATE TABLE` migration must have `ENABLE ROW LEVEL SECURITY;`.
+   - Every `CREATE TABLE` migration must include `ENABLE ROW LEVEL SECURITY;`.
    - Every `SECURITY DEFINER` function must explicitly set `SET search_path = public;`.
-   - Client credentials in `frontend/src/features/shared/infrastructure/supabase.ts` are validated at startup with Zod.
+   - Client credentials in [supabase.ts](file:///home/ichannnj/orca/Monk-s-Dream-Jazz-Bar-POS/frontend/src/features/shared/infrastructure/supabase.ts) are validated at startup with Zod.
 5. **Git Hooks & CI Automation:**
-   - **Pre-commit:** Husky runs `lint-staged` (Prettier + ESLint fix on staged files).
+   - **Pre-commit:** Husky runs `lint-staged` (Prettier + ESLint fix on staged `.ts/.tsx/.js/.jsx`, Prettier on `.json/.md`).
    - **Pre-push:** Runs `pnpm typecheck`, `pnpm build`, and `pnpm db:lint`.
-   - **CI:** GitHub Actions validates all checks in parallel on PRs and pushes to `main`.
+   - **CI:** GitHub Actions (`.github/workflows/ci.yml`) runs `lint`, `typecheck`, `build`, `db:lint`, `db:types:check`, and `format:check` via manual `workflow_dispatch`.
 6. **Preserve Documentation & Comments:**
-   - Maintain all existing comments, docstrings, and Diátaxis documentation structure across all commits.
+   - Maintain all existing comments, docstrings, and documentation structure across commits.
+   - Keep `graphify-out/` updated via `pnpm sync:knowledge` whenever code files are added, modified, or refactored.
 7. **Feature-First 4-Layer Taxonomy & 250–350 LOC Standard:**
    - To preserve token efficiency and ensure clean separation of concerns, all logic under `frontend/src/features/<domain>/` is organized into 4 explicit layers:
      - `presentation/`: React Native screens, modals, components, and local UI state hooks.
@@ -159,18 +193,22 @@ pnpm build                   # Turbo cached build across all packages
      - `domain/`: Business rules, formulas, calculations, and local domain types.
      - `data/`: Supabase queries/RPCs (`*.api.ts`), database resolvers, and realtime handlers.
    - All source files strictly target **250–350 lines of code max**.
-   - Refer to [AGENTS.md](file:///home/ichannnj/Documents/Commisions/Monk-s-Dream-Jazz-Bar-POS/AGENTS.md) for the active Repository Architecture & Task-to-File Fast Router.
+   - Refer to [AGENTS.md](file:///home/ichannnj/orca/Monk-s-Dream-Jazz-Bar-POS/AGENTS.md) for the active Repository Architecture, Staff PIN Matrix, and Task-to-File Fast Router.
 
 ---
 
 ## 🌿 Git & Pull Request Guidelines
 
-- **Branch Naming:** `feat/<phase-or-feature>`, `fix/<issue-name>`, `refactor/<scope>`.
+- **Branching & Merge Flow:**
+  - Create every PR on a dedicated branch off `dev` (`git checkout -b <type>/<name>`), merge into `dev`, and then merge `dev` into `main`.
+  - **PR Size Invariant:** Target **200–400 LOC max** per PR (excluding lockfiles and generated types); split larger features into sequential, self-contained PR branches off `dev`.
+- **Branch Naming:** `feat/<phase-or-feature>`, `fix/<issue-name>`, `refactor/<scope>`, `docs/<topic>`.
 - **Commit Messages:** Follow conventional commits:
   - `feat(kds): add station buzzout timer badge`
   - `fix(depletion): prevent double decrement on order update`
-  - `docs(context): document corkage fee calculation`
+  - `docs(contributing): update setup and architecture guide`
 - **Pre-PR / Pre-Commit Verification Steps:**
+  - [ ] `pnpm test` passes all Vitest unit tests.
   - [ ] `pnpm typecheck` passes with zero errors across all workspaces.
   - [ ] `pnpm lint:quiet` passes with zero errors.
   - [ ] `pnpm db:lint` passes all migration security checks.
@@ -181,7 +219,7 @@ pnpm build                   # Turbo cached build across all packages
 
 ## 📚 Cross References
 
-- Business Domain & Venue Rules: [CONTEXT.md](file:///home/ichannnj/Documents/Commisions/Monk-s-Dream-Jazz-Bar-POS/CONTEXT.md)
-- Agent Operating Guidelines & Router: [AGENTS.md](file:///home/ichannnj/Documents/Commisions/Monk-s-Dream-Jazz-Bar-POS/AGENTS.md)
-- Phased Implementation Blueprint: [PHASES.md](file:///home/ichannnj/Documents/Commisions/Monk-s-Dream-Jazz-Bar-POS/PHASES.md)
-- Master Venue Requirements: [REQUIREMENTS.md](file:///home/ichannnj/Documents/Commisions/Monk-s-Dream-Jazz-Bar-POS/REQUIREMENTS.md)
+- Business Domain & Venue Rules: [CONTEXT.md](file:///home/ichannnj/orca/Monk-s-Dream-Jazz-Bar-POS/CONTEXT.md)
+- Agent Operating Guidelines & Router: [AGENTS.md](file:///home/ichannnj/orca/Monk-s-Dream-Jazz-Bar-POS/AGENTS.md)
+- Phased Implementation Blueprint: [PHASES.md](file:///home/ichannnj/orca/Monk-s-Dream-Jazz-Bar-POS/PHASES.md)
+- Master Venue Requirements: [REQUIREMENTS.md](file:///home/ichannnj/orca/Monk-s-Dream-Jazz-Bar-POS/REQUIREMENTS.md)
