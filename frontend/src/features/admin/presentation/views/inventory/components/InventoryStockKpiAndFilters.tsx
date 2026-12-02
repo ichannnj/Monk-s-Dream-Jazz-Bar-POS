@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { Search } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
-import { PosDropdown, PosDropdownOption } from '@/features/shared';
+import { FEATURE_FLAGS, PosDropdown, PosDropdownOption } from '@/features/shared';
 import { AdminInput } from '../../../components';
 import { InventoryCategoryAdmin, InventoryItemAdmin } from '../../../../data/admin.api';
 import {
@@ -75,16 +75,18 @@ export const InventoryStockKpiAndFilters: React.FC<InventoryStockKpiAndFiltersPr
       {/* Quiet Ledger Summary Strip (2x2 mobile, 4-col desktop, single 1px border) */}
       <View className="rounded-2xl border border-[#E2DED6] bg-white overflow-hidden">
         <View className="flex-row flex-wrap">
-          <View className="w-1/2 lg:w-1/4 p-4 border-b lg:border-b-0 border-r border-[#E2DED6]">
-            <Text className="text-base font-semibold text-[#78716C]">Stock Value</Text>
-            <Text className="text-xl font-extrabold text-[#1A1617] tabular-nums mt-1">
-              {formatCurrency(totalValuation)}
-            </Text>
-          </View>
+          {FEATURE_FLAGS.COSTING_ENABLED && (
+            <View className="w-1/2 lg:w-1/4 p-4 border-b lg:border-b-0 border-r border-[#E2DED6]">
+              <Text className="text-base font-semibold text-[#78716C]">Stock Value</Text>
+              <Text className="text-xl font-extrabold text-[#1A1617] tabular-nums mt-1">
+                {formatCurrency(totalValuation)}
+              </Text>
+            </View>
+          )}
 
           <Pressable
             onPress={() => setStockStatusFilter(stockStatusFilter === 'IN_PAR' ? 'ALL' : 'IN_PAR')}
-            className={`w-1/2 lg:w-1/4 p-4 border-b lg:border-b-0 lg:border-r border-[#E2DED6] ${
+            className={`${FEATURE_FLAGS.COSTING_ENABLED ? 'w-1/2 lg:w-1/4 border-b lg:border-b-0 lg:border-r' : 'w-1/3 border-r'} p-4 border-[#E2DED6] ${
               stockStatusFilter === 'IN_PAR' ? 'bg-[#EFECE6]' : 'bg-white'
             }`}
           >
@@ -98,7 +100,7 @@ export const InventoryStockKpiAndFilters: React.FC<InventoryStockKpiAndFiltersPr
             onPress={() =>
               setStockStatusFilter(stockStatusFilter === 'BELOW_PAR' ? 'ALL' : 'BELOW_PAR')
             }
-            className={`w-1/2 lg:w-1/4 p-4 border-r border-[#E2DED6] ${
+            className={`${FEATURE_FLAGS.COSTING_ENABLED ? 'w-1/2 lg:w-1/4' : 'w-1/3'} p-4 border-r border-[#E2DED6] ${
               stockStatusFilter === 'BELOW_PAR' ? 'bg-[#EFECE6]' : 'bg-white'
             }`}
           >
@@ -112,7 +114,7 @@ export const InventoryStockKpiAndFilters: React.FC<InventoryStockKpiAndFiltersPr
             onPress={() =>
               setStockStatusFilter(stockStatusFilter === 'DEPLETED' ? 'ALL' : 'DEPLETED')
             }
-            className={`w-1/2 lg:w-1/4 p-4 ${
+            className={`${FEATURE_FLAGS.COSTING_ENABLED ? 'w-1/2 lg:w-1/4' : 'w-1/3'} p-4 ${
               stockStatusFilter === 'DEPLETED' ? 'bg-[#EFECE6]' : 'bg-white'
             }`}
           >

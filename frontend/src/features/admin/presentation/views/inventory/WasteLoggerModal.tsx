@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { Trash2, Search } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
+import { FEATURE_FLAGS } from '@/features/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { adminApi, type InventoryItemAdmin } from '../../../data/admin.api';
 import { AdminModal } from '../../components/AdminModal';
@@ -82,7 +83,9 @@ export const WasteLoggerModal: React.FC<WasteLoggerModalProps> = ({
       });
 
       toast.success(
-        `Logged ${qtyNum} ${selectedItem?.unit} of ${selectedItem?.name} (${formatCurrency(costLost)} loss)`,
+        FEATURE_FLAGS.COSTING_ENABLED
+          ? `Logged ${qtyNum} ${selectedItem?.unit} of ${selectedItem?.name} (${formatCurrency(costLost)} loss)`
+          : `Logged ${qtyNum} ${selectedItem?.unit} of ${selectedItem?.name}`,
         { title: 'Waste Recorded' }
       );
       onSuccess();

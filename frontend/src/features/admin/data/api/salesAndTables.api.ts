@@ -1,4 +1,5 @@
 import { supabase } from '@/features/shared/infrastructure/supabase';
+import { FEATURE_FLAGS } from '@/features/shared';
 import { realtimeGateway } from '@/features/shared/infrastructure/realtime';
 import { toBusinessDate, toManilaHour } from '@/features/shared/utils/businessDay';
 import type {
@@ -40,7 +41,14 @@ export const salesAndTablesApi = {
     const [paymentsRes, summary, cogsSummary] = await Promise.all([
       query,
       financialSummaryApi.getFinancialSummary(bounds, station, mode),
-      financialSummaryApi.getActualCogs(bounds, station, mode),
+      FEATURE_FLAGS.COSTING_ENABLED
+        ? financialSummaryApi.getActualCogs(bounds, station, mode)
+        : Promise.resolve({
+            actualCogs: 0,
+            costedLineCount: 0,
+            uncostedLineCount: 0,
+            isComplete: true,
+          }),
     ]);
 
     if (paymentsRes.error) {

@@ -21,7 +21,7 @@ import { RecipeBomCostingTab } from './menu/RecipeBomCostingTab';
 import { CategoryListTab } from './menu/CategoryListTab';
 import { ModifierGroupListTab } from './menu/ModifierGroupListTab';
 import { AdminInput } from '../components/AdminInput';
-import { PosDropdown, PosDropdownOption } from '@/features/shared';
+import { FEATURE_FLAGS, PosDropdown, PosDropdownOption } from '@/features/shared';
 import { useAdminRecipesController, type MenuTab } from './menu/useAdminRecipesController';
 
 interface AdminRecipesViewProps {
@@ -89,9 +89,11 @@ export const AdminRecipesView: React.FC<AdminRecipesViewProps> = ({ products, on
     },
     {
       value: 'bom',
-      label: 'Recipe BOM & Costing',
+      label: FEATURE_FLAGS.COSTING_ENABLED ? 'Recipe BOM & Costing' : 'Recipe BOM & Depletion',
       icon: Layers,
-      description: 'Bill of Materials ingredient depletion & live COGS',
+      description: FEATURE_FLAGS.COSTING_ENABLED
+        ? 'Bill of Materials ingredient depletion & live COGS'
+        : 'Bill of Materials ingredient depletion mapping',
     },
   ];
 

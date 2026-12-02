@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, Modal } from 'react-native';
 import { ChevronDown, Trash2, Check } from 'lucide-react-native';
+import { FEATURE_FLAGS } from '@/features/shared';
 import { AdminNumberInput } from '../../components/AdminNumberInput';
 import type { InventoryItemAdmin } from '../../../data/admin.api';
 import { getValidRecipeUnitsForItem } from '../inventory/utils/uomConversion';
@@ -54,7 +55,7 @@ export const RecipeBomLineCard: React.FC<RecipeBomLineCardProps> = ({
             <Text className="text-base font-bold text-stone-900">
               {currentItem ? currentItem.name : 'Select Raw Ingredient...'}
             </Text>
-            {currentItem && (
+            {FEATURE_FLAGS.COSTING_ENABLED && currentItem && (
               <Text className="text-base text-stone-500 ml-2">
                 • ₱{formattedUnitCost} / {currentItem.unit}
               </Text>
@@ -134,10 +135,12 @@ export const RecipeBomLineCard: React.FC<RecipeBomLineCardProps> = ({
           </View>
         </Modal>
 
-        <View className="w-36 items-end justify-center pt-5">
-          <Text className="text-sm text-stone-500">Portion Cost</Text>
-          <Text className="text-base font-bold text-stone-900">₱{lineCost.toFixed(2)}</Text>
-        </View>
+        {FEATURE_FLAGS.COSTING_ENABLED && (
+          <View className="w-36 items-end justify-center pt-5">
+            <Text className="text-sm text-stone-500">Portion Cost</Text>
+            <Text className="text-base font-bold text-stone-900">₱{lineCost.toFixed(2)}</Text>
+          </View>
+        )}
       </View>
     </View>
   );

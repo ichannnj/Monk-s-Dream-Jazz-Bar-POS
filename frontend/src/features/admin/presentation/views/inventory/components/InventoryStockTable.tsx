@@ -3,6 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { Image } from 'expo-image';
 import { Package, Sliders, Plus, Edit, Trash2 } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
+import { FEATURE_FLAGS } from '@/features/shared';
 import { InventoryItemAdmin } from '../../../../data/admin.api';
 import { getStockStatus } from '../utils/inventoryCalculations';
 import type { PhotoLightboxData } from './PhotoLightboxModal';
@@ -70,18 +71,20 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
         <View>
           {/* Desktop Table Header */}
           <View className="hidden lg:flex flex-row items-center bg-[#EFECE6] border-b border-[#E2DED6] px-5 py-3.5">
-            <View className="w-[34%]">
+            <View className={FEATURE_FLAGS.COSTING_ENABLED ? 'w-[34%]' : 'w-[42%]'}>
               <Text className="text-base font-bold text-[#1A1617]">Item</Text>
             </View>
-            <View className="w-[20%]">
+            <View className={FEATURE_FLAGS.COSTING_ENABLED ? 'w-[20%]' : 'w-[24%]'}>
               <Text className="text-base font-bold text-[#1A1617]">Par Level</Text>
             </View>
-            <View className="w-[15%]">
+            <View className={FEATURE_FLAGS.COSTING_ENABLED ? 'w-[15%]' : 'w-[17%]'}>
               <Text className="text-base font-bold text-[#1A1617]">On-Hand</Text>
             </View>
-            <View className="w-[14%]">
-              <Text className="text-base font-bold text-[#1A1617]">Value</Text>
-            </View>
+            {FEATURE_FLAGS.COSTING_ENABLED && (
+              <View className="w-[14%]">
+                <Text className="text-base font-bold text-[#1A1617]">Value</Text>
+              </View>
+            )}
             <View className="w-[17%] items-end">
               <Text className="text-base font-bold text-[#1A1617]">Actions</Text>
             </View>
@@ -104,7 +107,9 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                 <View key={item.id} className="p-4 lg:px-5 lg:py-4">
                   {/* Desktop Row */}
                   <View className="hidden lg:flex flex-row items-center">
-                    <View className="w-[34%] pr-4 flex-row items-center gap-3">
+                    <View
+                      className={`${FEATURE_FLAGS.COSTING_ENABLED ? 'w-[34%]' : 'w-[42%]'} pr-4 flex-row items-center gap-3`}
+                    >
                       {renderThumb(item)}
                       <View className="flex-1 min-w-0">
                         <View className="flex-row items-center gap-2 flex-wrap">
@@ -132,15 +137,21 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                             : ''}
                           {recipeCount > 0 ? ` • ${recipeCount} recipes` : ''}
                         </Text>
-                        {(item.grocery_note || '').includes('[ESTIMATED]') && (
-                          <Text className="text-sm font-semibold text-[#810021]" numberOfLines={1}>
-                            Est. Cost (Verify Invoice)
-                          </Text>
-                        )}
+                        {FEATURE_FLAGS.COSTING_ENABLED &&
+                          (item.grocery_note || '').includes('[ESTIMATED]') && (
+                            <Text
+                              className="text-sm font-semibold text-[#810021]"
+                              numberOfLines={1}
+                            >
+                              Est. Cost (Verify Invoice)
+                            </Text>
+                          )}
                       </View>
                     </View>
 
-                    <View className="w-[20%] pr-4">
+                    <View
+                      className={FEATURE_FLAGS.COSTING_ENABLED ? 'w-[20%] pr-4' : 'w-[24%] pr-4'}
+                    >
                       <View className="flex-row items-center justify-between mb-1.5">
                         <Text className="text-base text-[#78716C] tabular-nums">
                           Par {minAlert} {item.unit}
@@ -167,7 +178,9 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                       </View>
                     </View>
 
-                    <View className="w-[15%] pr-4">
+                    <View
+                      className={FEATURE_FLAGS.COSTING_ENABLED ? 'w-[15%] pr-4' : 'w-[17%] pr-4'}
+                    >
                       <Text
                         className={`text-base font-extrabold tabular-nums ${
                           isCritical
@@ -181,14 +194,16 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                       </Text>
                     </View>
 
-                    <View className="w-[14%] pr-4">
-                      <Text className="text-base font-bold text-[#1A1617] tabular-nums">
-                        {formatCurrency(itemValuation)}
-                      </Text>
-                      <Text className="text-base text-[#78716C] tabular-nums">
-                        {formatCurrency(unitCost)}/{item.unit}
-                      </Text>
-                    </View>
+                    {FEATURE_FLAGS.COSTING_ENABLED && (
+                      <View className="w-[14%] pr-4">
+                        <Text className="text-base font-bold text-[#1A1617] tabular-nums">
+                          {formatCurrency(itemValuation)}
+                        </Text>
+                        <Text className="text-base text-[#78716C] tabular-nums">
+                          {formatCurrency(unitCost)}/{item.unit}
+                        </Text>
+                      </View>
+                    )}
 
                     <View className="w-[17%] flex-row items-center justify-end gap-1.5">
                       <Pressable
@@ -245,7 +260,9 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                           ) : null}
                         </View>
                         <Text className="text-base text-[#78716C] tabular-nums">
-                          {item.sku} • {formatCurrency(itemValuation)}
+                          {FEATURE_FLAGS.COSTING_ENABLED
+                            ? `${item.sku} • ${formatCurrency(itemValuation)}`
+                            : item.sku}
                         </Text>
                       </View>
 

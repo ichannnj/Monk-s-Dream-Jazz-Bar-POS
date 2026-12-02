@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Check, AlertTriangle, Wine, Utensils, FolderPlus } from 'lucide-react-native';
-import { PosDropdown, type PosDropdownOption } from '@/features/shared';
+import { FEATURE_FLAGS, PosDropdown, type PosDropdownOption } from '@/features/shared';
 import { AdminInput } from '../../../components/AdminInput';
 import { AdminNumberInput } from '../../../components/AdminNumberInput';
 import { CategoryAdmin } from '../../../../data/admin.api';
@@ -92,35 +92,37 @@ export const MenuItemBasicInfoSection: React.FC<MenuItemBasicInfoSectionProps> =
         </View>
       </View>
 
-      <Pressable
-        onPress={onToggleOutsideFood}
-        className={`min-h-[48px] flex-row items-center justify-between rounded-xl p-4 border transition-all ${
-          isResoldOutsideFood
-            ? 'bg-amber-50 border-amber-300'
-            : 'bg-stone-50 border-stone-200 active:bg-stone-100'
-        }`}
-      >
-        <View className="flex-row items-center space-x-3">
-          <AlertTriangle size={22} color={isResoldOutsideFood ? '#b45309' : '#78716c'} />
-          <View className="ml-2">
-            <Text className="text-base font-bold text-stone-900">
-              Resold Outside Food (+20% Fixed Markup)
-            </Text>
-            <Text className="text-base text-stone-500">
-              Mandatory formula: Selling Price = Vendor Cost × 1.20
-            </Text>
-          </View>
-        </View>
-        <View
-          className={`h-6 w-6 rounded-md items-center justify-center border ${
-            isResoldOutsideFood ? 'bg-[#810021] border-[#810021]' : 'bg-white border-stone-400'
+      {FEATURE_FLAGS.COSTING_ENABLED && (
+        <Pressable
+          onPress={onToggleOutsideFood}
+          className={`min-h-[48px] flex-row items-center justify-between rounded-xl p-4 border transition-all ${
+            isResoldOutsideFood
+              ? 'bg-amber-50 border-amber-300'
+              : 'bg-stone-50 border-stone-200 active:bg-stone-100'
           }`}
         >
-          {isResoldOutsideFood && <Check size={16} color="#F7F5F2" />}
-        </View>
-      </Pressable>
+          <View className="flex-row items-center space-x-3">
+            <AlertTriangle size={22} color={isResoldOutsideFood ? '#b45309' : '#78716c'} />
+            <View className="ml-2">
+              <Text className="text-base font-bold text-stone-900">
+                Resold Outside Food (+20% Fixed Markup)
+              </Text>
+              <Text className="text-base text-stone-500">
+                Mandatory formula: Selling Price = Vendor Cost × 1.20
+              </Text>
+            </View>
+          </View>
+          <View
+            className={`h-6 w-6 rounded-md items-center justify-center border ${
+              isResoldOutsideFood ? 'bg-[#810021] border-[#810021]' : 'bg-white border-stone-400'
+            }`}
+          >
+            {isResoldOutsideFood && <Check size={16} color="#F7F5F2" />}
+          </View>
+        </Pressable>
+      )}
 
-      {isResoldOutsideFood ? (
+      {FEATURE_FLAGS.COSTING_ENABLED && isResoldOutsideFood ? (
         <View className="flex-col sm:flex-row gap-3">
           <View className="flex-1">
             <AdminNumberInput

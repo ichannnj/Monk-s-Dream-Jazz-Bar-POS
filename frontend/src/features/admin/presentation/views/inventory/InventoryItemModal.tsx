@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { PackagePlus } from 'lucide-react-native';
 import { toast } from '@/features/shared/toast/useToastStore';
-import { PosDropdown, type PosDropdownOption } from '@/features/shared';
+import { FEATURE_FLAGS, PosDropdown, type PosDropdownOption } from '@/features/shared';
 import { useVenueStore } from '@/features/shared/stores/useVenueStore';
 import {
   adminApi,
@@ -496,15 +496,17 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
         </View>
 
         <View className="flex-col sm:flex-row gap-3">
-          <View className="flex-1">
-            <AdminNumberInput
-              label={`Unit Cost (₱ / ${unit})`}
-              mode="currency"
-              value={unitCost}
-              onChangeText={setUnitCost}
-              placeholder="0.00"
-            />
-          </View>
+          {FEATURE_FLAGS.COSTING_ENABLED && (
+            <View className="flex-1">
+              <AdminNumberInput
+                label={`Unit Cost (₱ / ${unit})`}
+                mode="currency"
+                value={unitCost}
+                onChangeText={setUnitCost}
+                placeholder="0.00"
+              />
+            </View>
+          )}
           <View className="flex-1">
             <AdminNumberInput
               label={`On-Hand Stock (${unit})`}
@@ -519,29 +521,31 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
           </View>
         </View>
 
-        <View className="flex-col sm:flex-row gap-3">
-          <View className="flex-1">
-            <AdminNumberInput
-              label="Purchase Price (Gross ₱)"
-              mode="currency"
-              value={purchasePriceGross}
-              onChangeText={(v) => {
-                setPurchasePriceGross(v);
-                recalculateCosting(v, packSize, yieldPercent);
-              }}
-              placeholder="0.00"
-            />
+        {FEATURE_FLAGS.COSTING_ENABLED && (
+          <View className="flex-col sm:flex-row gap-3">
+            <View className="flex-1">
+              <AdminNumberInput
+                label="Purchase Price (Gross ₱)"
+                mode="currency"
+                value={purchasePriceGross}
+                onChangeText={(v) => {
+                  setPurchasePriceGross(v);
+                  recalculateCosting(v, packSize, yieldPercent);
+                }}
+                placeholder="0.00"
+              />
+            </View>
+            <View className="flex-1">
+              <AdminNumberInput
+                label="Non-VAT Price (₱)"
+                mode="currency"
+                value={purchasePriceNetVat}
+                onChangeText={setPurchasePriceNetVat}
+                placeholder="0.00"
+              />
+            </View>
           </View>
-          <View className="flex-1">
-            <AdminNumberInput
-              label="Non-VAT Price (₱)"
-              mode="currency"
-              value={purchasePriceNetVat}
-              onChangeText={setPurchasePriceNetVat}
-              placeholder="0.00"
-            />
-          </View>
-        </View>
+        )}
 
         <View className="flex-col sm:flex-row gap-3">
           <View className="flex-1">
@@ -557,28 +561,32 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
               suffix={unit}
             />
           </View>
-          <View className="flex-1">
-            <AdminNumberInput
-              label="Yield Factor (0.01 - 1.00)"
-              mode="decimal"
-              value={yieldPercent}
-              onChangeText={(v) => {
-                setYieldPercent(v);
-                recalculateCosting(purchasePriceGross, packSize, v);
-              }}
-              placeholder="1.00"
-            />
-          </View>
+          {FEATURE_FLAGS.COSTING_ENABLED && (
+            <View className="flex-1">
+              <AdminNumberInput
+                label="Yield Factor (0.01 - 1.00)"
+                mode="decimal"
+                value={yieldPercent}
+                onChangeText={(v) => {
+                  setYieldPercent(v);
+                  recalculateCosting(purchasePriceGross, packSize, v);
+                }}
+                placeholder="1.00"
+              />
+            </View>
+          )}
         </View>
 
-        <CostingPreviewCard
-          grossPrice={Number(purchasePriceGross) || 0}
-          packSize={Number(packSize) > 0 ? Number(packSize) : 1}
-          yieldPercent={Number(yieldPercent) > 0 ? Number(yieldPercent) : 1}
-          baseUom={unit}
-          isVatExempt={Boolean(item?.is_vat_exempt)}
-          useNonVatCosting={nonVatCostingEnabled}
-        />
+        {FEATURE_FLAGS.COSTING_ENABLED && (
+          <CostingPreviewCard
+            grossPrice={Number(purchasePriceGross) || 0}
+            packSize={Number(packSize) > 0 ? Number(packSize) : 1}
+            yieldPercent={Number(yieldPercent) > 0 ? Number(yieldPercent) : 1}
+            baseUom={unit}
+            isVatExempt={Boolean(item?.is_vat_exempt)}
+            useNonVatCosting={nonVatCostingEnabled}
+          />
+        )}
 
         {/* Grocery Reference Photo & Note */}
         <View className="pt-2 border-t border-[#E2DED6] gap-4">

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { FileSpreadsheet, Plus, Building2, ClipboardCheck, Trash2 } from 'lucide-react-native';
+import { FEATURE_FLAGS } from '@/features/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { InventoryItemAdmin } from '../../../../data/admin.api';
 import { exportInventoryValuationToExcel } from '../../../../utils/readingExcelExport';
@@ -41,9 +42,14 @@ export const InventoryHeaderAndTabs: React.FC<InventoryHeaderAndTabsProps> = ({
   const handleExport = () => {
     try {
       exportInventoryValuationToExcel(inventory, categoryFilter);
-      toast.success('Inventory valuation exported to Excel (.xls)', {
-        title: 'Excel Export Ready',
-      });
+      toast.success(
+        FEATURE_FLAGS.COSTING_ENABLED
+          ? 'Inventory valuation exported to Excel (.xls)'
+          : 'Inventory stock exported to Excel (.xls)',
+        {
+          title: 'Excel Export Ready',
+        }
+      );
     } catch {
       toast.error('Failed to export inventory spreadsheet', { title: 'Export Error' });
     }
@@ -60,7 +66,11 @@ export const InventoryHeaderAndTabs: React.FC<InventoryHeaderAndTabsProps> = ({
             onPress={handleExport}
             className="min-h-[48px] flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white px-4 active:opacity-80"
             accessibilityRole="button"
-            accessibilityLabel="Export inventory valuation to Excel"
+            accessibilityLabel={
+              FEATURE_FLAGS.COSTING_ENABLED
+                ? 'Export inventory valuation to Excel'
+                : 'Export inventory stock to Excel'
+            }
           >
             <FileSpreadsheet size={18} color="#810021" />
             <Text className="ml-2 text-base font-bold text-[#1A1617]">Export</Text>

@@ -3,7 +3,7 @@ import { View, Text, Pressable } from 'react-native';
 import { ClipboardCheck, Search, CheckCircle2 } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
-import { PosDropdown, type PosDropdownOption } from '@/features/shared';
+import { FEATURE_FLAGS, PosDropdown, type PosDropdownOption } from '@/features/shared';
 import { adminApi, type InventoryItemAdmin } from '../../../data/admin.api';
 import { AdminModal } from '../../components/AdminModal';
 import { AdminInput } from '../../components/AdminInput';
@@ -191,18 +191,20 @@ export const StocktakeAuditModal: React.FC<StocktakeAuditModalProps> = ({
             Discrepancies: <Text className="font-extrabold">{varianceItemCount}</Text> /{' '}
             {rows.length}
           </Text>
-          <Text
-            className={`text-base font-extrabold tabular-nums ${
-              totalVarianceCost < 0
-                ? 'text-[#b32638]'
-                : totalVarianceCost > 0
-                  ? 'text-[#10b981]'
-                  : 'text-[#1A1617]'
-            }`}
-          >
-            Net Variance: {totalVarianceCost < 0 ? '-' : '+'}
-            {formatCurrency(Math.abs(totalVarianceCost))}
-          </Text>
+          {FEATURE_FLAGS.COSTING_ENABLED && (
+            <Text
+              className={`text-base font-extrabold tabular-nums ${
+                totalVarianceCost < 0
+                  ? 'text-[#b32638]'
+                  : totalVarianceCost > 0
+                    ? 'text-[#10b981]'
+                    : 'text-[#1A1617]'
+              }`}
+            >
+              Net Variance: {totalVarianceCost < 0 ? '-' : '+'}
+              {formatCurrency(Math.abs(totalVarianceCost))}
+            </Text>
+          )}
         </View>
 
         {/* Notes + Filters */}
@@ -285,7 +287,9 @@ export const StocktakeAuditModal: React.FC<StocktakeAuditModalProps> = ({
                           {row.name}
                         </Text>
                         <Text className="text-base text-[#78716C] tabular-nums">
-                          {row.sku} • {formatCurrency(row.unit_cost)}/{row.unit}
+                          {FEATURE_FLAGS.COSTING_ENABLED
+                            ? `${row.sku} • ${formatCurrency(row.unit_cost)}/${row.unit}`
+                            : row.sku}
                         </Text>
                       </View>
 

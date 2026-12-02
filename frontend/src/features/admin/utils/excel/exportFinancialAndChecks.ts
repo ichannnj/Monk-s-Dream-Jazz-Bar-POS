@@ -7,6 +7,7 @@ import type {
 import type { SettledCheckItem } from '@/features/check-history/domain/check.types';
 import type { VenueEvent } from '@/features/events/domain/event.types';
 import type { SalesTrendsReport } from '../../domain/trends.types';
+import { FEATURE_FLAGS } from '@/features/shared';
 import { formatMoney, escapeXml, triggerDownload, EXCEL_STYLES } from './excelXmlCore';
 
 export function exportFinancialOverviewToExcel(
@@ -73,14 +74,18 @@ export function exportFinancialOverviewToExcel(
         <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Average Ticket Size</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${avg}</Data></Cell>
       </Row>
-      <Row ss:Height="20">
+      ${
+        FEATURE_FLAGS.COSTING_ENABLED
+          ? `<Row ss:Height="20">
         <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Cost of Goods Sold (COGS)</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${cogs}</Data></Cell>
       </Row>
       <Row ss:Height="24">
         <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">Estimated Net Yield</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="TotalCurrency"><Data ss:Type="Number">${net}</Data></Cell>
-      </Row>
+      </Row>`
+          : ''
+      }
       <Row ss:Height="12"/>
 
       <!-- Section 2: Operating Mode Split -->
