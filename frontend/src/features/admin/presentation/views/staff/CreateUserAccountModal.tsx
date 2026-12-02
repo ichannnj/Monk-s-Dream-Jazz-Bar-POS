@@ -239,28 +239,12 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
             />
           </View>
           <View className="flex-1">
-            {role === 'admin' ? (
-              <View className="rounded-xl border border-stone-200 bg-stone-50 p-3 justify-center min-h-[50px]">
-                <Text className="text-xs font-bold uppercase tracking-wider text-stone-500">
-                  Payroll Status
-                </Text>
-                <Text className="text-sm font-bold text-stone-900 mt-0.5">
-                  Exempt · Salary / Management
-                </Text>
-                <Text className="text-xs text-stone-500 mt-0.5">
-                  Admin accounts do not receive daily shift payroll
-                </Text>
-              </View>
-            ) : (
-              <AdminNumberInput
-                label="Base Daily Shift Rate"
-                mode="currency"
-                value={baseDailyRate}
-                onChangeText={setBaseDailyRate}
-                placeholder="645.00"
-                helperText="PH Minimum Wage baseline: ₱645.00 / shift"
-              />
-            )}
+            <AdminInput
+              label="Job Title / Designation (Optional)"
+              placeholder="e.g. Head Bartender"
+              value={jobTitle}
+              onChangeText={setJobTitle}
+            />
           </View>
         </View>
 

@@ -3,34 +3,23 @@ import type { VenueSettings } from '../../../data/admin.types';
 export interface OvertimePolicy {
   standardShiftHours: number;
   graceMinutes: number;
-  rateMode: 'MULTIPLIER' | 'FLAT_HOURLY';
-  multiplier: number;
-  flatHourlyRate: number;
 }
 
 export interface ComputedShiftOvertime {
   totalHours: number;
   regularHours: number;
   overtimeHours: number;
-  overtimeRateApplied: number;
-  overtimePay: number;
 }
 
 export const DEFAULT_OVERTIME_POLICY: OvertimePolicy = {
-  standardShiftHours: 8,
+  standardShiftHours: 9,
   graceMinutes: 15,
-  rateMode: 'MULTIPLIER',
-  multiplier: 1.25,
-  flatHourlyRate: 100,
 };
 
 export function extractOvertimePolicy(settings?: Partial<VenueSettings> | null): OvertimePolicy {
   return {
-    standardShiftHours: Number(settings?.standard_shift_hours ?? 8) || 8,
+    standardShiftHours: Number(settings?.standard_shift_hours ?? 9) || 9,
     graceMinutes: Number(settings?.overtime_grace_minutes ?? 15) || 0,
-    rateMode: settings?.overtime_rate_mode === 'FLAT_HOURLY' ? 'FLAT_HOURLY' : 'MULTIPLIER',
-    multiplier: Number(settings?.overtime_multiplier ?? 1.25) || 1.25,
-    flatHourlyRate: Number(settings?.overtime_flat_hourly_rate ?? 100) || 0,
   };
 }
 
@@ -44,44 +33,19 @@ export function computeHoursBetweenIso(startIso?: string | null, endIso?: string
 
 export function computeShiftOvertime(params: {
   hoursWorked: number;
-  baseDailyPay: number;
-  isAdmin: boolean;
-  userOtOverride?: number | null;
   policy?: OvertimePolicy;
 }): ComputedShiftOvertime {
   const totalHours = Math.max(0, Math.round((params.hoursWorked || 0) * 100) / 100);
-  if (params.isAdmin) {
-    return {
-      totalHours,
-      regularHours: totalHours,
-      overtimeHours: 0,
-      overtimeRateApplied: 0,
-      overtimePay: 0,
-    };
-  }
-
   const policy = params.policy || DEFAULT_OVERTIME_POLICY;
   const stdHours = Math.max(1, policy.standardShiftHours);
-
-  let rate: number;
-  if (params.userOtOverride != null && params.userOtOverride >= 0) {
-    rate = Math.round(params.userOtOverride * 100) / 100;
-  } else if (policy.rateMode === 'FLAT_HOURLY') {
-    rate = Math.round(policy.flatHourlyRate * 100) / 100;
-  } else {
-    rate = Math.round((params.baseDailyPay / stdHours) * policy.multiplier * 100) / 100;
-  }
 
   const excessMins = (totalHours - stdHours) * 60;
   if (excessMins > policy.graceMinutes) {
     const overtimeHours = Math.round((totalHours - stdHours) * 100) / 100;
-    const overtimePay = Math.round(overtimeHours * rate * 100) / 100;
     return {
       totalHours,
       regularHours: stdHours,
       overtimeHours,
-      overtimeRateApplied: rate,
-      overtimePay,
     };
   }
 
@@ -89,8 +53,6 @@ export function computeShiftOvertime(params: {
     totalHours,
     regularHours: totalHours,
     overtimeHours: 0,
-    overtimeRateApplied: rate,
-    overtimePay: 0,
   };
 }
 

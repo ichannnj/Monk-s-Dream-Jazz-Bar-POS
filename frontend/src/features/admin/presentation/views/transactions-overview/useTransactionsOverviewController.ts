@@ -92,7 +92,6 @@ export function useTransactionsOverviewController(
   const orderCount = Number(effectiveAnalytics?.orderCount || 0);
   const averageTicket = Number(effectiveAnalytics?.averageTicket || 0);
   const totalCogs = Number(effectiveAnalytics?.totalCogs || 0);
-  const totalLaborExpense = Number(effectiveAnalytics?.totalLaborExpense || 0);
   const estimatedNetProfit = Number(effectiveAnalytics?.estimatedNetProfit || 0);
   const profitMargin = grossSales > 0 ? Math.round((estimatedNetProfit / grossSales) * 100) : 0;
   const cogsMargin = grossSales > 0 ? Math.round((totalCogs / grossSales) * 100) : 0;
@@ -301,7 +300,6 @@ export function useTransactionsOverviewController(
     orderCount,
     averageTicket,
     totalCogs,
-    totalLaborExpense,
     estimatedNetProfit,
     profitMargin,
     cogsMargin,

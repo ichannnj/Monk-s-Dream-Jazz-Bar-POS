@@ -15,7 +15,6 @@ import { catalogModifiersApi } from './api/catalogModifiers.api';
 import { inventoryStockApi } from './api/inventoryStock.api';
 import { inventoryAuditApi } from './api/inventoryAudit.api';
 import { attendancePayrollApi } from './api/attendancePayroll.api';
-import { payrollRunsApi } from './api/payrollRuns.api';
 import { staffRosterApi } from './api/staffRoster.api';
 import { salesAndTablesApi } from './api/salesAndTables.api';
 
@@ -33,7 +32,6 @@ export const adminApi = {
   ...inventoryStockApi,
   ...inventoryAuditApi,
   ...attendancePayrollApi,
-  ...payrollRunsApi,
   ...staffRosterApi,
   ...salesAndTablesApi,
 };

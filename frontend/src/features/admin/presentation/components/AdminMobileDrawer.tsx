@@ -82,7 +82,6 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
   const reportItems: NavItem[] = [
     { id: 'sales', label: 'Sales & Transactions', icon: Receipt },
     { id: 'attendance', label: 'Attendance', icon: Clock },
-    { id: 'payroll', label: 'Payroll', icon: Wallet },
     { id: 'settings', label: 'Venue Settings', icon: Settings },
     { id: 'profile', label: 'My Profile & Security', icon: Shield },
   ];

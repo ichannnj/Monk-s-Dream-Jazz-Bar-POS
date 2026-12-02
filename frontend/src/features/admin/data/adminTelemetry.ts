@@ -54,12 +54,9 @@ export const adminTelemetryService = {
         | 'is_present'
         | 'shift_status'
         | 'clock_in_at'
+        | 'hours_worked'
         | 'overtime_hours'
-        | 'overtime_pay'
         | 'needs_review'
-        | 'base_daily_pay'
-        | 'addon_pay'
-        | 'total_day_pay'
       >;
 
       type StaffRow = Pick<
@@ -80,7 +77,7 @@ export const adminTelemetryService = {
       let attendanceQuery = supabase
         .from('attendance_records')
         .select(
-          'id, user_id, date, is_present, shift_status, clock_in_at, overtime_hours, overtime_pay, needs_review, base_daily_pay, addon_pay, total_day_pay'
+          'id, user_id, date, is_present, shift_status, clock_in_at, hours_worked, overtime_hours, needs_review'
         );
       if (bounds.businessStartDate) {
         attendanceQuery = attendanceQuery.gte('date', bounds.businessStartDate);
@@ -133,9 +130,6 @@ export const adminTelemetryService = {
       const totalActiveStaffCount = activeStaffRows.length;
       const staffById = new Map(activeStaffRows.map((s) => [s.id, s]));
       const presentRows = attendanceRows.filter((r) => r.is_present);
-      const eligiblePresentRows = presentRows.filter(
-        (r) => staffById.get(r.user_id)?.role !== 'admin'
-      );
       const presentStaffCount = presentRows.length;
       const clockedInStaffCount = attendanceRows.filter(
         (r) => r.shift_status === 'CLOCKED_IN' && !r.needs_review
@@ -160,24 +154,16 @@ export const adminTelemetryService = {
           };
         });
 
-      const basePayrollTotal = eligiblePresentRows.reduce(
-        (sum, r) => sum + (Number(r.base_daily_pay) || 0),
-        0
-      );
-      const overtimePayrollTotal = eligiblePresentRows.reduce(
-        (sum, r) => sum + (Number(r.overtime_pay) || 0),
-        0
-      );
-      const overtimeHoursTotal = eligiblePresentRows.reduce(
+      const totalHoursLogged = presentRows.reduce((sum, r) => {
+        let hrs = Number(r.hours_worked || 0);
+        if (r.shift_status === 'CLOCKED_IN' && r.clock_in_at) {
+          const elapsed = Math.max(0, (Date.now() - new Date(r.clock_in_at).getTime()) / 3600000);
+          hrs = Math.round((hrs + elapsed) * 10) / 10;
+        }
+        return sum + hrs;
+      }, 0);
+      const overtimeHoursTotal = presentRows.reduce(
         (sum, r) => sum + (Number(r.overtime_hours) || 0),
-        0
-      );
-      const bonusPayrollTotal = eligiblePresentRows.reduce(
-        (sum, r) => sum + (Number(r.addon_pay) || 0),
-        0
-      );
-      const totalPayrollExpense = eligiblePresentRows.reduce(
-        (sum, r) => sum + (Number(r.total_day_pay) || 0),
         0
       );
 
@@ -228,26 +214,12 @@ export const adminTelemetryService = {
         cardSales: salesMetrics.cardSales,
         deliverySales: salesMetrics.deliverySales || 0,
 
-        totalPayrollExpense,
-        basePayrollTotal,
-        overtimePayrollTotal,
+        totalHoursLogged,
         overtimeHoursTotal,
-        bonusPayrollTotal,
-        laborCostPercent:
-          salesMetrics.liveSalesTotal > 0
-            ? Number(((totalPayrollExpense / salesMetrics.liveSalesTotal) * 100).toFixed(1))
-            : 0,
         estimatedCogs: cogsSummary.actualCogs,
         estimatedNetProfit: Math.max(
           0,
-          Number(
-            (
-              salesMetrics.liveSalesTotal -
-              /* TODO(BIR): salesMetrics.vatAmount - */
-              cogsSummary.actualCogs -
-              totalPayrollExpense
-            ).toFixed(2)
-          )
+          Number((salesMetrics.liveSalesTotal - cogsSummary.actualCogs).toFixed(2))
         ),
         clockedInStaffCount,
         completedShiftsCount,
@@ -304,10 +276,8 @@ export const adminTelemetryService = {
         digitalSales: 0,
         cardSales: 0,
         deliverySales: 0,
-        totalPayrollExpense: 0,
-        basePayrollTotal: 0,
-        bonusPayrollTotal: 0,
-        laborCostPercent: 0,
+        totalHoursLogged: 0,
+        overtimeHoursTotal: 0,
         estimatedCogs: 0,
         estimatedNetProfit: 0,
         clockedInStaffCount: 0,
