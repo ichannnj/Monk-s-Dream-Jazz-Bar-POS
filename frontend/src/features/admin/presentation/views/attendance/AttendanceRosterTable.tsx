@@ -41,7 +41,8 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
 
               const initials =
                 (item.staff.display_name || '')
-                  .split(' ')
+                  .replace(/[^a-zA-Z\s]/g, '')
+                  .split(/\s+/)
                   .filter(Boolean)
                   .map((n) => n[0])
                   .slice(0, 2)
@@ -142,31 +143,16 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                     </View>
                   </View>
 
-                  {/* Right: Shift Pay & Actions */}
+                  {/* Right: Hours Logged & Actions */}
                   <View className="flex-row items-center justify-between md:justify-end gap-2.5 pt-2 md:pt-0 border-t border-stone-100 md:border-t-0">
                     <View className="items-start md:items-end mr-1">
-                      {item.staff.role === 'admin' ? (
-                        <View className="rounded-full bg-stone-100 border border-stone-200 px-2 py-0.5">
-                          <Text className="text-[10px] font-bold text-stone-600">
-                            Payroll Exempt
-                          </Text>
-                        </View>
-                      ) : (
-                        <>
-                          <Text className="text-sm font-black text-stone-900">
-                            ₱{item.totalDayPay.toFixed(2)}
-                          </Text>
-                          {item.overtimePay > 0 && (
-                            <Text className="text-xs font-bold text-[#810021]">
-                              +₱{item.overtimePay.toFixed(2)} OT ({item.overtimeHours.toFixed(1)}h)
-                            </Text>
-                          )}
-                          {item.addonPay > 0 && (
-                            <Text className="text-xs font-semibold text-stone-600">
-                              +₱{item.addonPay.toFixed(2)} Bonus
-                            </Text>
-                          )}
-                        </>
+                      <Text className="text-sm font-black text-stone-900">
+                        {item.isPresent ? `${item.hoursWorked.toFixed(1)}h` : '—'}
+                      </Text>
+                      {item.isPresent && item.overtimeHours > 0 && (
+                        <Text className="text-xs font-bold text-[#810021]">
+                          +{item.overtimeHours.toFixed(1)}h OT
+                        </Text>
                       )}
                     </View>
 
@@ -181,8 +167,6 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                                 date: dateRange.start,
                                 isPresent: true,
                                 shiftStatus: 'CLOCKED_IN',
-                                baseDailyPay: item.baseDailyPay,
-                                addonPay: item.addonPay,
                               });
                               toast.success(`Clocked in ${item.staff.display_name}`);
                               loadData();
@@ -190,7 +174,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                               toast.error(err?.message || 'Clock-in failed');
                             }
                           }}
-                          className="h-8 px-2.5 flex-row items-center justify-center rounded-lg bg-stone-900 active:bg-stone-800"
+                          className="h-8 px-2.5 flex-row items-center justify-center rounded-lg bg-[#810021] active:bg-[#600018]"
                         >
                           <CheckCircle2 size={13} color="#F7F5F2" />
                           <Text className="ml-1 text-xs font-bold text-white">Clock In</Text>
@@ -204,8 +188,6 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                                 date: dateRange.start,
                                 isPresent: true,
                                 shiftStatus: 'COMPLETED',
-                                baseDailyPay: item.baseDailyPay,
-                                addonPay: item.addonPay,
                               });
                               toast.success(`Completed shift for ${item.staff.display_name}`);
                               loadData();
@@ -227,8 +209,6 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                                 date: dateRange.start,
                                 isPresent: true,
                                 shiftStatus: 'CLOCKED_IN',
-                                baseDailyPay: item.baseDailyPay,
-                                addonPay: item.addonPay,
                               });
                               toast.success(`Resumed shift for ${item.staff.display_name}`);
                               loadData();
@@ -256,14 +236,9 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                             shiftStatus: item.shiftStatus,
                             clockInLocal: toManilaDateTimeLocal(item.clockInAt),
                             clockOutLocal: toManilaDateTimeLocal(item.clockOutAt),
-                            baseDailyPay: String(item.baseDailyPay.toFixed(2)),
-                            overtimePay: String(item.overtimePay.toFixed(2)),
-                            overtimeOverride: item.overtimeOverride,
-                            addonPay: String(item.addonPay.toFixed(2)),
                             notes: item.notes,
                             editReason: item.editReason || '',
                             needsReview: item.needsReview,
-                            userOtOverride: item.staff.overtime_hourly_rate_override ?? null,
                           });
                         }}
                         className={`h-8 px-2.5 flex-row items-center justify-center rounded-lg border ${
@@ -301,7 +276,8 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
           {multiDayAggregates.map((item) => {
             const initials =
               (item.staff.display_name || '')
-                .split(' ')
+                .replace(/[^a-zA-Z\s]/g, '')
+                .split(/\s+/)
                 .filter(Boolean)
                 .map((n) => n[0])
                 .slice(0, 2)
@@ -309,57 +285,77 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                 .toUpperCase() || 'ST';
 
             return (
-              <View
-                key={item.staff.id}
-                className="flex-col sm:flex-row sm:items-center justify-between border-b border-stone-100 py-2.5 gap-2"
-              >
-                <View className="flex-row items-center space-x-2.5">
-                  <View className="h-8 w-8 items-center justify-center rounded-lg bg-stone-100 border border-stone-200">
-                    <Text className="text-xs font-black text-stone-700">{initials}</Text>
-                  </View>
-                  <View className="ml-2">
-                    <Text className="text-sm font-bold text-stone-900">
-                      {item.staff.display_name}
-                    </Text>
-                    <Text className="text-xs text-stone-500">
-                      {item.staff.job_title || item.staff.role}
-                    </Text>
-                  </View>
-                </View>
-
-                <View className="flex-row items-center justify-between sm:justify-end gap-4 flex-wrap">
-                  <View className="items-start sm:items-end">
-                    <Text className="text-xs font-bold text-stone-700">
-                      {item.shiftsWorked} shifts ({item.hoursLogged.toFixed(1)}h)
-                    </Text>
-                  </View>
-
-                  {item.staff.role === 'admin' ? (
-                    <View className="items-start sm:items-end min-w-[80px]">
-                      <View className="rounded-full bg-stone-100 border border-stone-200 px-2 py-0.5">
-                        <Text className="text-[10px] font-bold text-stone-600">Payroll Exempt</Text>
-                      </View>
+              <View key={item.staff.id} className="border-b border-stone-100 py-3 gap-2">
+                <View className="flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <View className="flex-row items-center space-x-2.5">
+                    <View className="h-8 w-8 items-center justify-center rounded-lg bg-stone-100 border border-stone-200">
+                      <Text className="text-xs font-black text-stone-700">{initials}</Text>
                     </View>
-                  ) : (
-                    <>
-                      <View className="items-start sm:items-end">
-                        <Text className="text-xs text-stone-500">
-                          Base: ₱{item.basePaySum.toFixed(2)}
-                          {item.overtimePaySum > 0
-                            ? ` · +₱${item.overtimePaySum.toFixed(2)} OT (${item.overtimeHoursSum.toFixed(1)}h)`
-                            : ''}
-                          {item.bonusSum > 0 ? ` · +₱${item.bonusSum.toFixed(2)} Bonus` : ''}
-                        </Text>
-                      </View>
+                    <View className="ml-2">
+                      <Text className="text-sm font-bold text-stone-900">
+                        {item.staff.display_name}
+                      </Text>
+                      <Text className="text-xs text-stone-500">
+                        {item.staff.job_title || item.staff.role}
+                      </Text>
+                    </View>
+                  </View>
 
-                      <View className="items-start sm:items-end min-w-[80px]">
-                        <Text className="text-base font-black text-[#810021]">
-                          ₱{item.totalPaySum.toFixed(2)}
+                  <View className="flex-row items-center justify-between sm:justify-end gap-4 flex-wrap">
+                    <View className="items-start sm:items-end">
+                      <Text className="text-xs font-bold text-stone-700">
+                        {item.shiftsWorked} shifts
+                      </Text>
+                    </View>
+
+                    <View className="items-start sm:items-end">
+                      <Text className="text-xs text-stone-500">
+                        Reg: {item.regularHoursSum.toFixed(1)}h
+                        {item.overtimeHoursSum > 0
+                          ? ` · OT: ${item.overtimeHoursSum.toFixed(1)}h`
+                          : ''}
+                      </Text>
+                    </View>
+
+                    <View className="items-start sm:items-end min-w-[70px]">
+                      <Text className="text-base font-black text-[#810021]">
+                        {item.hoursLogged.toFixed(1)}h
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+
+                {item.dailyBreakdown.length > 0 && (
+                  <View className="flex-row flex-wrap gap-1.5 pl-10">
+                    {item.dailyBreakdown.map((d) => (
+                      <View
+                        key={d.date}
+                        className={`rounded-lg border px-2 py-1 ${
+                          d.isPresent
+                            ? d.overtimeHours > 0
+                              ? 'border-[#810021]/30 bg-[#EFECE6]'
+                              : 'border-stone-200 bg-stone-50'
+                            : 'border-stone-100 bg-white opacity-60'
+                        }`}
+                      >
+                        <Text className="text-[10px] font-semibold text-stone-500">
+                          {d.shortLabel}
+                        </Text>
+                        <Text
+                          className={`text-xs font-bold ${
+                            d.isPresent
+                              ? d.overtimeHours > 0
+                                ? 'text-[#810021]'
+                                : 'text-stone-900'
+                              : 'text-stone-400'
+                          }`}
+                        >
+                          {d.isPresent ? `${d.hoursWorked.toFixed(1)}h` : '—'}
                         </Text>
                       </View>
-                    </>
-                  )}
-                </View>
+                    ))}
+                  </View>
+                )}
               </View>
             );
           })}

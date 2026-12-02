@@ -261,87 +261,13 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
           </View>
         )}
 
-        <View className="flex-col sm:flex-row gap-4">
-          <View className="flex-1">
-            <AdminInput
-              label="Job Title / Designation"
-              placeholder="e.g. Head Bartender, Dishwasher, Sound Tech"
-              value={jobTitle}
-              onChangeText={setJobTitle}
-              leftElement={<Briefcase size={16} color="#78716c" />}
-            />
-          </View>
-          <View className="flex-1">
-            {isAdmin ? (
-              <View className="rounded-xl border border-stone-200 bg-stone-50 p-3 justify-center min-h-[50px]">
-                <Text className="text-xs font-bold uppercase tracking-wider text-stone-500">
-                  Payroll Status
-                </Text>
-                <Text className="text-sm font-bold text-stone-900 mt-0.5">
-                  Exempt · Salary / Management
-                </Text>
-                <Text className="text-xs text-stone-500 mt-0.5">
-                  Admin accounts do not receive daily shift payroll
-                </Text>
-              </View>
-            ) : (
-              <View className="space-y-3">
-                <AdminNumberInput
-                  label="Base Daily Shift Rate"
-                  mode="currency"
-                  value={baseDailyRate}
-                  onChangeText={setBaseDailyRate}
-                  helperText="Adjustable per role (PH Min Wage baseline: ₱645.00)"
-                />
-                <AdminNumberInput
-                  label="Custom OT Hourly Rate (Optional)"
-                  mode="currency"
-                  value={overtimeRateOverride}
-                  onChangeText={setOvertimeRateOverride}
-                  placeholder="Use venue policy"
-                  helperText="Leave blank to use venue Overtime Policy"
-                />
-              </View>
-            )}
-          </View>
-        </View>
-
-        {/* Role-Based Base Pay Quick Tiers (Non-Admin only) */}
-        {!isAdmin && (
-          <View>
-            <Text className="mb-1.5 text-xs font-semibold text-stone-500">
-              Quick Role Base Pay Tiers
-            </Text>
-            <View className="flex-row flex-wrap gap-2">
-              {[
-                { label: '₱645 (Min Wage)', value: '645.00' },
-                { label: '₱700 (Barista/Floor)', value: '700.00' },
-                { label: '₱750 (Cashier)', value: '750.00' },
-                { label: '₱850 (Bartender/Tech)', value: '850.00' },
-                { label: '₱1,000 (Head Chef)', value: '1000.00' },
-              ].map((tier) => {
-                const isSelected = parseFloat(baseDailyRate) === parseFloat(tier.value);
-                return (
-                  <Pressable
-                    key={tier.value}
-                    onPress={() => setBaseDailyRate(tier.value)}
-                    className={`rounded-xl border px-3 py-1.5 ${
-                      isSelected
-                        ? 'border-[#810021] bg-[#810021]'
-                        : 'border-stone-200 bg-stone-100 active:bg-stone-200'
-                    }`}
-                  >
-                    <Text
-                      className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-stone-700'}`}
-                    >
-                      {tier.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-        )}
+        <AdminInput
+          label="Job Title / Designation"
+          placeholder="e.g. Head Bartender, Dishwasher, Sound Tech"
+          value={jobTitle}
+          onChangeText={setJobTitle}
+          leftElement={<Briefcase size={16} color="#78716c" />}
+        />
 
         {/* Administrator Password Reset Section */}
         {isAdmin && (
@@ -405,8 +331,8 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
           <View className="flex-1 pr-4">
             <Text className="text-base font-bold text-stone-900">Active Roster Status</Text>
             <Text className="text-xs text-stone-500">
-              Inactive staff are hidden from active shift logins while preserving historical payroll
-              records.
+              Inactive staff are hidden from active shift logins while preserving historical
+              attendance records.
             </Text>
           </View>
           <Pressable

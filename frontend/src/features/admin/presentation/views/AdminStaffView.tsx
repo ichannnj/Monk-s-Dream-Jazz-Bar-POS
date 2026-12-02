@@ -13,7 +13,7 @@ import {
   Briefcase,
 } from 'lucide-react-native';
 import { toast } from '@/features/shared/toast/useToastStore';
-import { adminApi, PH_MINIMUM_WAGE_DAILY, type StaffMemberAdmin } from '../../data/admin.api';
+import { adminApi, type StaffMemberAdmin } from '../../data/admin.api';
 import { AdminInput } from '../components';
 import { CreateUserAccountModal } from './staff/CreateUserAccountModal';
 import { CreateNonWorkflowStaffModal } from './staff/CreateNonWorkflowStaffModal';
@@ -323,12 +323,9 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
                         )}
                       </View>
 
-                      {/* Clean Subtitle: Username, Base Daily Rate, Phone */}
+                      {/* Clean Subtitle: Username, Account Type, Phone */}
                       <Text className="text-base text-stone-500 mt-0.5 truncate">
-                        @{member.username} ·{' '}
-                        {isAdmin
-                          ? 'Payroll Exempt'
-                          : `₱${Number(member.base_daily_rate || PH_MINIMUM_WAGE_DAILY).toFixed(2)}/day`}
+                        @{member.username} · {isPosUser ? 'POS Account' : 'Support Staff'}
                         {member.phone ? ` · ${member.phone}` : ''}
                       </Text>
                     </View>

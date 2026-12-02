@@ -46,7 +46,7 @@ export const AttendanceDatePickerModal: React.FC<AttendanceDatePickerModalProps>
       visible={visible}
       onClose={onClose}
       title="Select Attendance Date"
-      subtitle="Choose any business date to inspect shifts and payroll"
+      subtitle="Choose any business date to inspect shifts and hours"
       icon={<Calendar size={22} color="#810021" />}
       size="md"
     >

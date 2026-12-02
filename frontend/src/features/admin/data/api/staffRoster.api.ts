@@ -10,27 +10,9 @@ import {
 
 export const staffRosterApi = {
   async getStaffRoster(): Promise<StaffMemberAdmin[]> {
-    const normalizeRoster = (rows: any[]): StaffMemberAdmin[] => {
-      return rows.map((row) => {
-        if (row.role === 'admin') {
-          return { ...row, base_daily_rate: 0 };
-        }
-        const rawRate = parseFloat(String(row.base_daily_rate ?? 0));
-        if (isNaN(rawRate) || rawRate <= 200) {
-          supabase
-            .from('users')
-            .update({ base_daily_rate: PH_MINIMUM_WAGE_DAILY })
-            .eq('id', row.id)
-            .then(() => {});
-          return { ...row, base_daily_rate: PH_MINIMUM_WAGE_DAILY };
-        }
-        return row;
-      });
-    };
-
     const { data, error } = await (supabase.from('users') as any)
       .select(
-        'id, username, display_name, role, job_title, is_workflow_staff, base_daily_rate, overtime_hourly_rate_override, email, phone, avatar_url, is_active, created_at'
+        'id, username, display_name, role, job_title, is_workflow_staff, email, phone, avatar_url, is_active, created_at'
       )
       .order('is_workflow_staff', { ascending: false })
       .order('display_name', { ascending: true });
@@ -39,14 +21,14 @@ export const staffRosterApi = {
       const fallback = await supabase
         .from('users')
         .select(
-          'id, username, display_name, role, is_workflow_staff, base_daily_rate, email, phone, avatar_url, is_active, created_at'
+          'id, username, display_name, role, is_workflow_staff, email, phone, avatar_url, is_active, created_at'
         )
         .order('is_workflow_staff', { ascending: false })
         .order('display_name', { ascending: true });
       if (fallback.error) throw fallback.error;
-      return normalizeRoster(fallback.data || []);
+      return (fallback.data || []) as StaffMemberAdmin[];
     }
-    return normalizeRoster(data || []);
+    return (data || []) as StaffMemberAdmin[];
   },
 
   async createStaffUser(payload: CreateStaffUserPayload): Promise<StaffMemberAdmin> {
@@ -61,7 +43,7 @@ export const staffRosterApi = {
     }
 
     const isRoleAdmin = payload.role === 'admin';
-    const effectiveBaseRate = isRoleAdmin ? 0 : payload.base_daily_rate;
+    const effectiveBaseRate = 0;
 
     if (isRoleAdmin && payload.password) {
       const { data: rpcRes, error: rpcErr } = await (supabase.rpc as any)(
@@ -151,7 +133,7 @@ export const staffRosterApi = {
       role: 'waiter',
       job_title: cleanTitle || 'Venue Staff',
       is_workflow_staff: false,
-      base_daily_rate: payload.base_daily_rate,
+      base_daily_rate: 0,
       email: payload.email?.trim() || null,
       phone: payload.phone?.trim() || null,
       avatar_url: payload.avatar_url?.trim() || null,

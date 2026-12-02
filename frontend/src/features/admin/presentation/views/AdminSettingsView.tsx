@@ -348,62 +348,6 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
               />
             </View>
           </View>
-
-          <View className="pt-1">
-            <Text className="mb-2 text-sm font-bold text-stone-700">Overtime Fee Calculation</Text>
-            <View className="flex-row rounded-xl bg-stone-100 p-1">
-              {(
-                [
-                  { key: 'MULTIPLIER', label: 'Hourly Multiplier (e.g. 1.25x)' },
-                  { key: 'FLAT_HOURLY', label: 'Flat Hourly Fee (₱/hr)' },
-                ] as const
-              ).map((opt) => {
-                const isSel = overtimeRateMode === opt.key;
-                return (
-                  <Pressable
-                    key={opt.key}
-                    onPress={() => setOvertimeRateMode(opt.key)}
-                    className={`flex-1 min-h-[44px] items-center justify-center rounded-lg px-2 ${
-                      isSel ? 'bg-white shadow-xs' : 'active:bg-stone-200'
-                    }`}
-                  >
-                    <Text
-                      className={`text-sm font-bold ${isSel ? 'text-[#810021]' : 'text-stone-600'}`}
-                    >
-                      {opt.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-
-          <View className="flex-col md:flex-row gap-4 pt-1">
-            {overtimeRateMode === 'MULTIPLIER' ? (
-              <View className="flex-1">
-                <AdminNumberInput
-                  label="Overtime Multiplier"
-                  mode="decimal"
-                  value={overtimeMultiplier}
-                  onChangeText={setOvertimeMultiplier}
-                  placeholder="1.25"
-                  suffix="x"
-                  helperText={`On ₱645/day ÷ ${parseFloat(standardShiftHours) || 8}h = ₱${((645 / Math.max(parseFloat(standardShiftHours) || 8, 1)) * (parseFloat(overtimeMultiplier) || 1.25)).toFixed(2)}/hr OT`}
-                />
-              </View>
-            ) : (
-              <View className="flex-1">
-                <AdminNumberInput
-                  label="Flat Overtime Hourly Fee"
-                  mode="currency"
-                  value={overtimeFlatHourlyRate}
-                  onChangeText={setOvertimeFlatHourlyRate}
-                  placeholder="100.00"
-                  helperText="Fixed ₱/hour paid for all overtime hours"
-                />
-              </View>
-            )}
-          </View>
         </View>
 
         {/* SECTION 2: DISCOUNTS & OPERATIONAL COMPS */}

@@ -63,6 +63,8 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
     { value: 'specific_day', label: 'Pick Specific Day...', icon: Calendar },
     { value: 'this_week', label: 'This Week (WTD)', icon: Clock },
     { value: 'select_week', label: 'Pick Specific Week...', icon: Calendar },
+    { value: '1st_half', label: '1st–15th of Month', icon: Calendar },
+    { value: '2nd_half', label: '16th–End of Month', icon: Calendar },
     { value: 'this_month', label: 'This Month (MTD)', icon: Calendar },
     { value: 'select_month', label: 'Pick Specific Month...', icon: Calendar },
     { value: 'all', label: 'All-Time History', icon: FileText },
@@ -84,7 +86,7 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
       <View className="mb-5 flex-col md:flex-row md:items-center justify-between gap-3">
         <View className="flex-row items-center gap-2.5">
           <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
-            Attendance &amp; Payroll
+            Staff Attendance
           </Text>
           <View className="rounded-full bg-white border border-stone-200 px-2.5 py-0.5">
             <Text className="text-xs font-bold text-[#810021]">{dateRange.label}</Text>
@@ -99,7 +101,7 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
               <Pressable
                 onPress={handleOpenPrintModal}
                 className="h-10 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50 shadow-xs"
-                accessibilityLabel="Print Attendance & Payroll Report"
+                accessibilityLabel="Print Attendance Timesheet"
               >
                 <Printer size={15} color="#1A1617" />
                 <Text className="ml-1.5 text-xs font-bold text-stone-800">Print</Text>
@@ -132,7 +134,7 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
               className="h-10 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50 shadow-xs"
             >
               <Clock size={15} color="#810021" />
-              <Text className="ml-1.5 text-xs font-bold text-[#810021]">OT Fee Policy</Text>
+              <Text className="ml-1.5 text-xs font-bold text-[#810021]">Shift &amp; OT Policy</Text>
             </Pressable>
           )}
 
@@ -148,10 +150,34 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
         </View>
       </View>
 
-      {/* Date Stepper & Filter Controls */}
-      <View className="mb-4 flex-col sm:flex-row items-stretch sm:items-center gap-2.5 rounded-2xl border border-stone-200/80 bg-white p-2.5 shadow-xs">
-        {/* Period Selector with inline day stepper */}
-        <View className="flex-row items-center gap-2 flex-wrap">
+      {/* Quick Timeframe Segmented Bar (1-Tap Admin Presets) */}
+      <View className="mb-3 flex-row flex-wrap items-center gap-1.5 rounded-2xl border border-stone-200/80 bg-white p-1.5 shadow-xs">
+        {(
+          [
+            { key: 'today', label: 'Today' },
+            { key: 'this_week', label: 'This Week' },
+            { key: '1st_half', label: '1st–15th' },
+            { key: '2nd_half', label: '16th–End' },
+            { key: 'this_month', label: 'This Month' },
+          ] as const
+        ).map((tab) => {
+          const active = period === tab.key;
+          return (
+            <Pressable
+              key={tab.key}
+              onPress={() => setPeriod(tab.key)}
+              className={`min-h-[40px] px-3.5 rounded-xl items-center justify-center ${
+                active ? 'bg-[#810021]' : 'bg-transparent active:bg-stone-100'
+              }`}
+            >
+              <Text className={`text-xs font-bold ${active ? 'text-white' : 'text-stone-700'}`}>
+                {tab.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+
+        <View className="ml-auto">
           <PosDropdown
             options={periodOptions}
             value={period}
@@ -168,67 +194,67 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
                 setIsDatePickerModalOpen(true);
               }
             }}
-            prefixLabel="Period:"
+            prefixLabel="More:"
             sheetTitle="Select Timeframe"
-            className="w-full sm:w-56"
+            className="min-w-[190px]"
           />
-
-          {dateRange.isSingleDay && (
-            <View className="flex-row items-center gap-1">
-              <Pressable
-                onPress={() => handleStepDay(-1)}
-                className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-stone-100 active:bg-stone-200"
-                accessibilityLabel="Previous day"
-              >
-                <ChevronLeft size={20} color="#44403c" />
-              </Pressable>
-
-              <Pressable
-                onPress={() => {
-                  setDatePickerMode('day');
-                  setIsDatePickerModalOpen(true);
-                }}
-                className="min-h-[48px] px-3.5 flex-row items-center justify-center rounded-xl bg-stone-50 border border-stone-200 active:bg-stone-100"
-              >
-                <Calendar size={16} color="#810021" />
-                <Text className="ml-1.5 text-base font-bold text-stone-800">{dateRange.start}</Text>
-              </Pressable>
-
-              <Pressable
-                onPress={() => handleStepDay(1)}
-                disabled={dateRange.start >= todayStr}
-                className={`min-h-[48px] min-w-[48px] items-center justify-center rounded-xl ${
-                  dateRange.start >= todayStr
-                    ? 'bg-stone-50 opacity-40 cursor-not-allowed'
-                    : 'bg-stone-100 active:bg-stone-200'
-                }`}
-                accessibilityLabel="Next day"
-              >
-                <ChevronRight size={20} color="#44403c" />
-              </Pressable>
-            </View>
-          )}
         </View>
+      </View>
 
-        {/* Filter & Search */}
-        <View className="flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          <PosDropdown
-            options={statusFilterOptions}
-            value={statusFilter}
-            onChange={setStatusFilter}
-            prefixLabel="Filter:"
-            sheetTitle="Filter Records"
-            className="w-full sm:w-44"
-          />
+      {/* Date Stepper, Filter & Search Row (Zero Truncation) */}
+      <View className="mb-4 flex-col sm:flex-row items-stretch sm:items-center gap-2.5 rounded-2xl border border-stone-200/80 bg-white p-2.5 shadow-xs">
+        {dateRange.isSingleDay && (
+          <View className="flex-row items-center gap-1">
+            <Pressable
+              onPress={() => handleStepDay(-1)}
+              className="min-h-[44px] min-w-[44px] items-center justify-center rounded-xl bg-stone-100 active:bg-stone-200"
+              accessibilityLabel="Previous day"
+            >
+              <ChevronLeft size={18} color="#44403c" />
+            </Pressable>
 
-          <View className="flex-1">
-            <AdminInput
-              placeholder="Search staff..."
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              leftElement={<Search size={18} color="#78716c" />}
-            />
+            <Pressable
+              onPress={() => {
+                setDatePickerMode('day');
+                setIsDatePickerModalOpen(true);
+              }}
+              className="min-h-[44px] px-3.5 flex-row items-center justify-center rounded-xl bg-[#EFECE6] border border-stone-200 active:bg-stone-200"
+            >
+              <Calendar size={15} color="#810021" />
+              <Text className="ml-1.5 text-sm font-bold text-stone-900">{dateRange.start}</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => handleStepDay(1)}
+              disabled={dateRange.start >= todayStr}
+              className={`min-h-[44px] min-w-[44px] items-center justify-center rounded-xl ${
+                dateRange.start >= todayStr
+                  ? 'bg-stone-50 opacity-40 cursor-not-allowed'
+                  : 'bg-stone-100 active:bg-stone-200'
+              }`}
+              accessibilityLabel="Next day"
+            >
+              <ChevronRight size={18} color="#44403c" />
+            </Pressable>
           </View>
+        )}
+
+        <PosDropdown
+          options={statusFilterOptions}
+          value={statusFilter}
+          onChange={setStatusFilter}
+          prefixLabel="Filter:"
+          sheetTitle="Filter Records"
+          className="w-full sm:w-56"
+        />
+
+        <View className="flex-1">
+          <AdminInput
+            placeholder="Search staff by name, role, or @username..."
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            leftElement={<Search size={18} color="#78716c" />}
+          />
         </View>
       </View>
     </>

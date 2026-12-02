@@ -103,7 +103,7 @@ export const CreateNonWorkflowStaffModal: React.FC<CreateNonWorkflowStaffModalPr
       visible={visible}
       onClose={onClose}
       title="Add Venue Staff (Non-User of App)"
-      subtitle="Register support, security, kitchen utility, or sound personnel for payroll & attendance"
+      subtitle="Register support, security, kitchen utility, or sound personnel for timeclock attendance"
       icon={<Users size={20} color="#6d28d9" />}
       size="lg"
       footer={
@@ -137,7 +137,7 @@ export const CreateNonWorkflowStaffModal: React.FC<CreateNonWorkflowStaffModalPr
           </Text>
           <Text className="mt-0.5 text-sm text-purple-800">
             This staff member cannot log into POS/KDS order screens, but punches in and out on the
-            Timeclock Kiosk using their Staff ID and 4-digit PIN for shift payroll tracking.
+            Timeclock Kiosk using their Staff ID and 4-digit PIN for shift time tracking.
           </Text>
         </View>
 
@@ -178,29 +178,15 @@ export const CreateNonWorkflowStaffModal: React.FC<CreateNonWorkflowStaffModalPr
           </View>
         </View>
 
-        <View className="flex-col sm:flex-row gap-4">
-          <View className="flex-1">
-            <AdminInput
-              label="Job Title / Designation"
-              required
-              placeholder="e.g. Dishwasher, Bouncer, Sound Tech"
-              value={jobTitle}
-              onChangeText={setJobTitle}
-              leftElement={<Briefcase size={16} color="#78716c" />}
-              helperText="Select a preset above or type a custom job title"
-            />
-          </View>
-          <View className="flex-1">
-            <AdminNumberInput
-              label="Base Daily Shift Rate"
-              mode="currency"
-              value={baseDailyRate}
-              onChangeText={setBaseDailyRate}
-              placeholder="645.00"
-              helperText="PH Minimum Wage baseline: ₱645.00 / shift"
-            />
-          </View>
-        </View>
+        <AdminInput
+          label="Job Title / Designation"
+          required
+          placeholder="e.g. Dishwasher, Bouncer, Sound Tech"
+          value={jobTitle}
+          onChangeText={setJobTitle}
+          leftElement={<Briefcase size={16} color="#78716c" />}
+          helperText="Select a preset above or type a custom job title"
+        />
 
         <View className="flex-col sm:flex-row gap-4">
           <View className="flex-1">

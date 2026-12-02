@@ -37,22 +37,8 @@ export const salesAndTablesApi = {
       query = query.lt('created_at', filterOptions.endDate);
     }
 
-    let attendanceQuery = (supabase.from as any)('attendance_records').select(
-      'total_day_pay, is_present, date'
-    );
-    if (filterOptions.startDate) {
-      attendanceQuery = attendanceQuery.gte('date', toBusinessDate(filterOptions.startDate));
-    }
-    if (filterOptions.endDate) {
-      attendanceQuery = attendanceQuery.lte(
-        'date',
-        toBusinessDate(new Date(filterOptions.endDate).getTime() - 1)
-      );
-    }
-
-    const [paymentsRes, attendanceRes, summary, cogsSummary] = await Promise.all([
+    const [paymentsRes, summary, cogsSummary] = await Promise.all([
       query,
-      attendanceQuery.eq('is_present', true),
       financialSummaryApi.getFinancialSummary(bounds, station, mode),
       financialSummaryApi.getActualCogs(bounds, station, mode),
     ]);
@@ -61,12 +47,6 @@ export const salesAndTablesApi = {
       console.error('[salesAndTablesApi.getSalesOverview] DB query error:', paymentsRes.error);
       throw paymentsRes.error;
     }
-
-    const attendanceRows = (attendanceRes.data || []) as any[];
-    const totalLaborExpense = attendanceRows.reduce(
-      (sum, row) => sum + (Number(row.total_day_pay) || 0),
-      0
-    );
 
     const channelBreakdown: Record<string, { sales: number; count: number }> = {
       CAFE_AREA: { sales: 0, count: 0 },
@@ -128,18 +108,10 @@ export const salesAndTablesApi = {
       grossSales: summary.grossSales,
       orderCount,
       averageTicket,
-      totalLaborExpense,
       totalCogs: cogsSummary.actualCogs,
       estimatedNetProfit: Math.max(
         0,
-        Number(
-          (
-            summary.netSales -
-            /* TODO(BIR): summary.vatAmount - */
-            cogsSummary.actualCogs -
-            totalLaborExpense
-          ).toFixed(2)
-        )
+        Number((summary.netSales - cogsSummary.actualCogs).toFixed(2))
       ),
       channelBreakdown,
       tenderBreakdown: {

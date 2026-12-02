@@ -332,7 +332,7 @@ export interface CreateStaffUserPayload {
   pin: string;
   role: StaffRoleType;
   job_title?: string | null;
-  base_daily_rate: number;
+  base_daily_rate?: number;
   email?: string | null;
   phone?: string | null;
   avatar_url?: string | null;
@@ -344,7 +344,7 @@ export interface CreateNonWorkflowStaffPayload {
   job_title: string;
   username?: string;
   pin?: string;
-  base_daily_rate: number;
+  base_daily_rate?: number;
   email?: string | null;
   phone?: string | null;
   avatar_url?: string | null;
@@ -412,7 +412,6 @@ export interface SalesAnalyticsOverview {
   grossSales: number;
   orderCount: number;
   averageTicket: number;
-  totalLaborExpense: number;
   totalCogs: number;
   estimatedNetProfit: number;
   channelBreakdown: Record<string, { sales: number; count: number }>;

@@ -1,9 +1,6 @@
-import {
-  AttendanceRecordAdmin,
-  StaffMemberAdmin,
-  PH_MINIMUM_WAGE_DAILY,
-} from '../../../data/admin.api';
+import { AttendanceRecordAdmin, StaffMemberAdmin } from '../../../data/admin.api';
 import { SingleDayStaffItem, MultiDayAggregateItem, ShiftStatusFilter } from './attendance.types';
+import { enumerateDatesInRange } from './attendanceDateUtils';
 
 export function computeSingleDayStaffList(
   staffRoster: StaffMemberAdmin[],
@@ -23,16 +20,6 @@ export function computeSingleDayStaffList(
         ? (rec.shift_status as any) || (rec.is_present ? 'CLOCKED_IN' : 'ABSENT')
         : 'ABSENT';
 
-      const isAdmin = staff.role === 'admin';
-      const baseDailyPay = isAdmin
-        ? 0.0
-        : rec
-          ? rec.base_daily_pay
-          : parseFloat(String(staff.base_daily_rate)) || PH_MINIMUM_WAGE_DAILY;
-      const addonPay = isAdmin ? 0.0 : rec ? rec.addon_pay : 0.0;
-      const overtimePay = isAdmin ? 0.0 : rec ? Number(rec.overtime_pay || 0) : 0.0;
-      const totalDayPay = isPresent && !isAdmin ? baseDailyPay + overtimePay + addonPay : 0.0;
-
       let computedHours = Number(rec?.hours_worked || 0);
       if (shiftStatus === 'CLOCKED_IN' && rec?.clock_in_at) {
         const inMillis = new Date(rec.clock_in_at).getTime();
@@ -41,6 +28,10 @@ export function computeSingleDayStaffList(
       } else if (shiftStatus === 'COMPLETED' && computedHours === 0) {
         computedHours = 8.0;
       }
+
+      const overtimeHours = Number(rec?.overtime_hours || 0);
+      const regularHours =
+        Number(rec?.regular_hours || 0) || Math.max(0, computedHours - overtimeHours);
 
       return {
         staff,
@@ -51,17 +42,12 @@ export function computeSingleDayStaffList(
         clockInAt: rec?.clock_in_at || null,
         clockOutAt: rec?.clock_out_at || null,
         hoursWorked: computedHours,
-        regularHours: Number(rec?.regular_hours || 0),
-        overtimeHours: Number(rec?.overtime_hours || 0),
-        overtimePay,
-        overtimeOverride: Boolean(rec?.overtime_override),
+        regularHours,
+        overtimeHours,
         needsReview: Boolean(rec?.needs_review),
         reviewReason: rec?.review_reason || null,
         editedAt: rec?.edited_at || null,
         editReason: rec?.edit_reason || null,
-        baseDailyPay,
-        addonPay,
-        totalDayPay,
         notes: rec?.notes || '',
       };
     });
@@ -96,19 +82,42 @@ export function computeMultiDayAggregates(
   staffRoster: StaffMemberAdmin[],
   attendanceRecords: AttendanceRecordAdmin[],
   statusFilter: ShiftStatusFilter,
-  searchQuery: string
+  searchQuery: string,
+  startDate?: string,
+  endDate?: string
 ): MultiDayAggregateItem[] {
+  const dates = startDate && endDate ? enumerateDatesInRange(startDate, endDate, 31) : [];
+  const recByUserDate = new Map<string, AttendanceRecordAdmin>();
+  attendanceRecords.forEach((rec) => {
+    recByUserDate.set(`${rec.user_id}::${rec.date}`, rec);
+  });
+
+  const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const map = new Map<string, MultiDayAggregateItem>();
   staffRoster.forEach((s) => {
+    const dailyBreakdown = dates.map((d) => {
+      const [y, m, day] = d.split('-').map(Number);
+      const dt = new Date(y, m - 1, day);
+      const rec = recByUserDate.get(`${s.id}::${d}`);
+      const isPresent = Boolean(rec?.is_present);
+      const hoursWorked = isPresent ? Number(rec?.hours_worked || 0) : 0;
+      const overtimeHours = isPresent ? Number(rec?.overtime_hours || 0) : 0;
+      return {
+        date: d,
+        shortLabel: `${DAY_NAMES[dt.getDay()]} ${day}`,
+        hoursWorked,
+        overtimeHours,
+        isPresent,
+      };
+    });
+
     map.set(s.id, {
       staff: s,
       shiftsWorked: 0,
       hoursLogged: 0,
+      regularHoursSum: 0,
       overtimeHoursSum: 0,
-      overtimePaySum: 0,
-      basePaySum: 0,
-      bonusSum: 0,
-      totalPaySum: 0,
+      dailyBreakdown,
     });
   });
 
@@ -116,16 +125,13 @@ export function computeMultiDayAggregates(
     if (!rec.is_present) return;
     const existing = map.get(rec.user_id);
     if (existing) {
-      const isAdmin = existing.staff.role === 'admin';
+      const hrs = Number(rec.hours_worked || 8.0);
+      const ot = Number(rec.overtime_hours || 0);
+      const reg = Number(rec.regular_hours || 0) || Math.max(0, hrs - ot);
       existing.shiftsWorked += 1;
-      existing.hoursLogged += Number(rec.hours_worked || 8.0);
-      if (!isAdmin) {
-        existing.overtimeHoursSum += Number(rec.overtime_hours || 0);
-        existing.overtimePaySum += Number(rec.overtime_pay || 0);
-        existing.basePaySum += Number(rec.base_daily_pay || 0);
-        existing.bonusSum += Number(rec.addon_pay || 0);
-        existing.totalPaySum += Number(rec.total_day_pay || 0);
-      }
+      existing.hoursLogged += hrs;
+      existing.regularHoursSum += reg;
+      existing.overtimeHoursSum += ot;
     }
   });
 

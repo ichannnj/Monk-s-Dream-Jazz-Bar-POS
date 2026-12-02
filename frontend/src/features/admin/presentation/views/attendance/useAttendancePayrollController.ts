@@ -130,45 +130,54 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
 
   const multiDayAggregates = useMemo(() => {
     if (dateRange.isSingleDay) return [];
-    return computeMultiDayAggregates(staffRoster, attendanceRecords, statusFilter, searchQuery);
-  }, [dateRange.isSingleDay, staffRoster, attendanceRecords, statusFilter, searchQuery]);
+    return computeMultiDayAggregates(
+      staffRoster,
+      attendanceRecords,
+      statusFilter,
+      searchQuery,
+      dateRange.start,
+      dateRange.end
+    );
+  }, [
+    dateRange.isSingleDay,
+    dateRange.start,
+    dateRange.end,
+    staffRoster,
+    attendanceRecords,
+    statusFilter,
+    searchQuery,
+  ]);
 
   const adminUserIds = useMemo(() => {
     return new Set(staffRoster.filter((s) => s.role === 'admin').map((s) => s.id));
   }, [staffRoster]);
 
   const periodTotals: AttendancePeriodTotals = useMemo(() => {
-    const presentCount = attendanceRecords.filter((r) => r.is_present).length;
+    const presentRecords = attendanceRecords.filter((r) => r.is_present);
+    const presentCount = presentRecords.length;
     const clockedInCount = attendanceRecords.filter((r) => r.shift_status === 'CLOCKED_IN').length;
     const completedCount = attendanceRecords.filter((r) => r.shift_status === 'COMPLETED').length;
     const needsReviewCount = attendanceRecords.filter((r) => Boolean(r.needs_review)).length;
-    const eligibleRecords = attendanceRecords.filter(
-      (r) => r.is_present && !adminUserIds.has(r.user_id)
+    const totalHoursLogged = presentRecords.reduce(
+      (sum, r) => sum + Number(r.hours_worked || 0),
+      0
     );
-    const overtimeHoursTotal = eligibleRecords.reduce(
+    const overtimeHoursTotal = presentRecords.reduce(
       (sum, r) => sum + Number(r.overtime_hours || 0),
       0
     );
-    const overtimePayTotal = eligibleRecords.reduce(
-      (sum, r) => sum + Number(r.overtime_pay || 0),
-      0
-    );
-    const baseTotal = eligibleRecords.reduce((sum, r) => sum + Number(r.base_daily_pay || 0), 0);
-    const bonusTotal = eligibleRecords.reduce((sum, r) => sum + Number(r.addon_pay || 0), 0);
-    const grandTotal = eligibleRecords.reduce((sum, r) => sum + Number(r.total_day_pay || 0), 0);
+    const regularHoursTotal = Math.max(0, totalHoursLogged - overtimeHoursTotal);
 
     return {
       presentCount,
       clockedInCount,
       completedCount,
       needsReviewCount,
+      totalHoursLogged,
+      regularHoursTotal,
       overtimeHoursTotal,
-      overtimePayTotal,
-      baseTotal,
-      bonusTotal,
-      grandTotal,
     };
-  }, [attendanceRecords, adminUserIds]);
+  }, [attendanceRecords]);
 
   const handleStepDay = (step: -1 | 1) => {
     const current = new Date(dateRange.start + 'T00:00:00');
@@ -229,20 +238,6 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
 
   const handleSaveRecord = async () => {
     if (!editingRecord) return;
-    const isTargetAdmin = staffRoster.find((s) => s.id === editingRecord.userId)?.role === 'admin';
-    const parsedBase = isTargetAdmin ? 0 : parseFloat(editingRecord.baseDailyPay);
-    const parsedAddon = isTargetAdmin ? 0 : parseFloat(editingRecord.addonPay || '0');
-
-    if (!isTargetAdmin && (isNaN(parsedBase) || parsedBase < 0)) {
-      toast.error('Please enter a valid base daily shift rate', { title: 'Validation Error' });
-      return;
-    }
-    if (!isTargetAdmin && (isNaN(parsedAddon) || parsedAddon < 0)) {
-      toast.error('Please enter a valid OT / bonus amount', { title: 'Validation Error' });
-      return;
-    }
-
-    const parsedOtPay = isTargetAdmin ? 0 : parseFloat(editingRecord.overtimePay || '0');
     const clockInIso = editingRecord.isPresent
       ? manilaDateTimeLocalToIso(editingRecord.clockInLocal)
       : null;
@@ -268,16 +263,12 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
         date: editingRecord.date,
         isPresent: editingRecord.isPresent,
         shiftStatus: editingRecord.shiftStatus,
-        baseDailyPay: isTargetAdmin ? 0 : parsedBase,
-        addonPay: isTargetAdmin ? 0 : parsedAddon,
         notes: editingRecord.notes.trim() || undefined,
         clockInAt: clockInIso,
         clockOutAt: clockOutIso,
-        overtimePay: editingRecord.overtimeOverride ? parsedOtPay : null,
-        overtimeOverride: editingRecord.overtimeOverride,
         clearReview: true,
         editedBy: currentUser?.id || null,
-        editReason: editingRecord.editReason.trim() || 'Admin shift adjustment',
+        editReason: editingRecord.editReason.trim() || 'Admin shift time adjustment',
       });
 
       toast.success(`Updated attendance for ${editingRecord.displayName}`, {
@@ -293,48 +284,40 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
 
   const exportItems: AttendanceExportItem[] = useMemo(() => {
     return dateRange.isSingleDay
-      ? filteredSingleDayList.map((item) => {
-          const isAdmin = item.staff.role === 'admin';
-          return {
-            name: item.staff.display_name,
-            username: item.staff.username,
-            role: item.staff.job_title || item.staff.role,
-            isPosUser: item.staff.is_workflow_staff,
-            status:
-              item.shiftStatus === 'CLOCKED_IN'
-                ? isAdmin
-                  ? 'Clocked In (Exempt)'
-                  : 'Clocked In'
-                : item.shiftStatus === 'COMPLETED'
-                  ? isAdmin
-                    ? 'Completed (Exempt)'
-                    : 'Completed'
-                  : 'Absent',
-            clockIn: item.clockInAt ? new Date(item.clockInAt).toLocaleTimeString() : null,
-            clockOut: item.clockOutAt ? new Date(item.clockOutAt).toLocaleTimeString() : null,
-            hoursWorked: item.hoursWorked,
-            basePay: isAdmin ? 0 : item.baseDailyPay,
-            addonPay: isAdmin ? 0 : item.overtimePay + item.addonPay,
-            totalPay: isAdmin ? 0 : item.totalDayPay,
-            notes: item.notes,
-          };
-        })
-      : multiDayAggregates.map((item) => {
-          const isAdmin = item.staff.role === 'admin';
-          return {
-            name: item.staff.display_name,
-            username: item.staff.username,
-            role: item.staff.job_title || item.staff.role,
-            isPosUser: item.staff.is_workflow_staff,
-            status: isAdmin
-              ? `${item.shiftsWorked} shifts (Exempt)`
-              : `${item.shiftsWorked} shifts`,
-            hoursWorked: item.hoursLogged,
-            basePay: isAdmin ? 0 : item.basePaySum,
-            addonPay: isAdmin ? 0 : item.overtimePaySum + item.bonusSum,
-            totalPay: isAdmin ? 0 : item.totalPaySum,
-          };
-        });
+      ? filteredSingleDayList.map((item) => ({
+          name: item.staff.display_name,
+          username: item.staff.username,
+          role: item.staff.job_title || item.staff.role,
+          isPosUser: item.staff.is_workflow_staff,
+          status:
+            item.shiftStatus === 'CLOCKED_IN'
+              ? 'Clocked In'
+              : item.shiftStatus === 'COMPLETED'
+                ? 'Completed'
+                : 'Absent',
+          clockIn: item.clockInAt ? new Date(item.clockInAt).toLocaleTimeString() : null,
+          clockOut: item.clockOutAt ? new Date(item.clockOutAt).toLocaleTimeString() : null,
+          regularHours: item.regularHours,
+          overtimeHours: item.overtimeHours,
+          hoursWorked: item.hoursWorked,
+          notes: item.notes,
+        }))
+      : multiDayAggregates.map((item) => ({
+          name: item.staff.display_name,
+          username: item.staff.username,
+          role: item.staff.job_title || item.staff.role,
+          isPosUser: item.staff.is_workflow_staff,
+          status: `${item.shiftsWorked} shifts`,
+          regularHours: item.regularHoursSum,
+          overtimeHours: item.overtimeHoursSum,
+          hoursWorked: item.hoursLogged,
+          dailyHours: item.dailyBreakdown.map((d) => ({
+            date: d.date,
+            label: d.shortLabel,
+            hoursWorked: d.hoursWorked,
+            isPresent: d.isPresent,
+          })),
+        }));
   }, [dateRange.isSingleDay, filteredSingleDayList, multiDayAggregates]);
 
   const handleExportExcel = () => {
@@ -343,10 +326,7 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
         dateRangeLabel: dateRange.label,
         isSingleDay: dateRange.isSingleDay,
         items: exportItems,
-        totals: {
-          ...periodTotals,
-          bonusTotal: periodTotals.overtimePayTotal + periodTotals.bonusTotal,
-        },
+        totals: periodTotals,
       });
 
       toast.success('Attendance report exported to Excel (.xls)', {

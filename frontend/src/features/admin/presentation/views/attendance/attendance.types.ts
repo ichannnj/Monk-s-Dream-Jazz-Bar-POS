@@ -6,6 +6,8 @@ export type PeriodFilter =
   | 'specific_day'
   | 'this_week'
   | 'select_week'
+  | '1st_half'
+  | '2nd_half'
   | 'this_month'
   | 'select_month'
   | 'all';
@@ -39,27 +41,28 @@ export interface SingleDayStaffItem {
   hoursWorked: number;
   regularHours: number;
   overtimeHours: number;
-  overtimePay: number;
-  overtimeOverride: boolean;
   needsReview: boolean;
   reviewReason: string | null;
   editedAt: string | null;
   editReason: string | null;
-  baseDailyPay: number;
-  addonPay: number;
-  totalDayPay: number;
   notes: string;
+}
+
+export interface DailyHoursEntry {
+  date: string;
+  shortLabel: string;
+  hoursWorked: number;
+  overtimeHours: number;
+  isPresent: boolean;
 }
 
 export interface MultiDayAggregateItem {
   staff: StaffMemberAdmin;
   shiftsWorked: number;
   hoursLogged: number;
+  regularHoursSum: number;
   overtimeHoursSum: number;
-  overtimePaySum: number;
-  basePaySum: number;
-  bonusSum: number;
-  totalPaySum: number;
+  dailyBreakdown: DailyHoursEntry[];
 }
 
 export interface EditingRecordState {
@@ -72,14 +75,9 @@ export interface EditingRecordState {
   shiftStatus: 'CLOCKED_IN' | 'COMPLETED' | 'ABSENT';
   clockInLocal: string;
   clockOutLocal: string;
-  baseDailyPay: string;
-  overtimePay: string;
-  overtimeOverride: boolean;
-  addonPay: string;
   notes: string;
   editReason: string;
   needsReview?: boolean;
-  userOtOverride?: number | null;
 }
 
 export interface AttendancePeriodTotals {
@@ -87,9 +85,7 @@ export interface AttendancePeriodTotals {
   clockedInCount: number;
   completedCount: number;
   needsReviewCount: number;
+  totalHoursLogged: number;
+  regularHoursTotal: number;
   overtimeHoursTotal: number;
-  overtimePayTotal: number;
-  baseTotal: number;
-  bonusTotal: number;
-  grandTotal: number;
 }

@@ -18,20 +18,20 @@ export interface AttendanceExportItem {
   status: string;
   clockIn?: string | null;
   clockOut?: string | null;
+  regularHours: number;
+  overtimeHours: number;
   hoursWorked: number;
-  basePay: number;
-  addonPay: number;
-  totalPay: number;
   notes?: string | null;
+  dailyHours?: Array<{ date: string; label: string; hoursWorked: number; isPresent: boolean }>;
 }
 
 export interface AttendanceExportTotals {
   presentCount: number;
   clockedInCount: number;
   completedCount: number;
-  baseTotal: number;
-  bonusTotal: number;
-  grandTotal: number;
+  totalHoursLogged: number;
+  regularHoursTotal: number;
+  overtimeHoursTotal: number;
 }
 
 export function exportAttendancePayrollToExcel(params: {
@@ -41,11 +41,19 @@ export function exportAttendancePayrollToExcel(params: {
   totals: AttendanceExportTotals;
 }): void {
   const { dateRangeLabel, isSingleDay, items, totals } = params;
+  const dateCols = !isSingleDay && items[0]?.dailyHours ? items[0].dailyHours : [];
 
   const rows = items
-    .map((item, idx) => {
-      const rowBg = idx % 2 === 0 ? '' : ' ss:StyleID="DataLabel"';
-      const isExempt = item.status.includes('Exempt') || item.role.toLowerCase().includes('admin');
+    .map((item) => {
+      const dailyCells = dateCols
+        .map((_, idx) => {
+          const d = item.dailyHours?.[idx];
+          return d && d.isPresent
+            ? `<Cell ss:StyleID="DataNumber"><Data ss:Type="Number">${d.hoursWorked.toFixed(1)}</Data></Cell>`
+            : `<Cell ss:StyleID="DataLabel"><Data ss:Type="String">—</Data></Cell>`;
+        })
+        .join('');
+
       return `
       <Row ss:Height="20">
         <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(item.name)}</Data></Cell>
@@ -59,28 +67,17 @@ export function exportAttendancePayrollToExcel(params: {
         <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${item.clockIn ? escapeXml(item.clockIn) : '—'}</Data></Cell>
         <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${item.clockOut ? escapeXml(item.clockOut) : '—'}</Data></Cell>
         `
-            : ''
+            : dailyCells
         }
+        <Cell ss:StyleID="DataNumber"><Data ss:Type="Number">${item.regularHours.toFixed(1)}</Data></Cell>
+        <Cell ss:StyleID="DataNumber"><Data ss:Type="Number">${item.overtimeHours.toFixed(1)}</Data></Cell>
         <Cell ss:StyleID="DataNumber"><Data ss:Type="Number">${item.hoursWorked.toFixed(1)}</Data></Cell>
-        ${
-          isExempt
-            ? `
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">Exempt</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">—</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">Exempt</Data></Cell>
-        `
-            : `
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${item.basePay}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${item.addonPay}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${item.totalPay}</Data></Cell>
-        `
-        }
         <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(item.notes || '—')}</Data></Cell>
       </Row>`;
     })
     .join('');
 
-  const colCount = isSingleDay ? 12 : 10;
+  const colCount = (isSingleDay ? 11 : 9) + dateCols.length;
 
   const xml = `<?xml version="1.0"?>
 <?mso-application progid="Excel.Sheet"?>
@@ -90,23 +87,22 @@ export function exportAttendancePayrollToExcel(params: {
  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
  xmlns:html="http://www.w3.org/TR/REC-html40">
   ${EXCEL_STYLES}
-  <Worksheet ss:Name="Attendance &amp; Payroll">
+  <Worksheet ss:Name="Staff Attendance">
     <Table>
       <Column ss:Width="160"/>
       <Column ss:Width="110"/>
       <Column ss:Width="130"/>
       <Column ss:Width="110"/>
       <Column ss:Width="120"/>
-      ${isSingleDay ? '<Column ss:Width="90"/><Column ss:Width="90"/>' : ''}
-      <Column ss:Width="80"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="110"/>
+      ${isSingleDay ? '<Column ss:Width="90"/><Column ss:Width="90"/>' : dateCols.map(() => '<Column ss:Width="65"/>').join('')}
+      <Column ss:Width="90"/>
+      <Column ss:Width="90"/>
+      <Column ss:Width="90"/>
       <Column ss:Width="180"/>
 
       <Row ss:Height="30">
         <Cell ss:MergeAcross="${colCount - 1}" ss:StyleID="TitleBanner">
-          <Data ss:Type="String">MONK'S DREAM JAZZ BAR &amp; BISTRO — ATTENDANCE &amp; PAYROLL REPORT</Data>
+          <Data ss:Type="String">MONK'S DREAM JAZZ BAR &amp; BISTRO — STAFF ATTENDANCE TIMESHEET</Data>
         </Cell>
       </Row>
       <Row ss:Height="22">
@@ -128,12 +124,16 @@ export function exportAttendancePayrollToExcel(params: {
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Clock In</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Clock Out</Data></Cell>
         `
-            : ''
+            : dateCols
+                .map(
+                  (d) =>
+                    `<Cell ss:StyleID="TableHeader"><Data ss:Type="String">${escapeXml(d.label)}</Data></Cell>`
+                )
+                .join('')
         }
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Hours</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Base Pay</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">OT / Bonus</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Total Pay</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Regular (h)</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Overtime (h)</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Total (h)</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Notes</Data></Cell>
       </Row>
 
@@ -141,13 +141,12 @@ export function exportAttendancePayrollToExcel(params: {
 
       <Row ss:Height="8"/>
       <Row ss:Height="22">
-        <Cell ss:MergeAcross="${isSingleDay ? 6 : 4}" ss:StyleID="TotalLabel">
+        <Cell ss:MergeAcross="${(isSingleDay ? 6 : 4) + dateCols.length}" ss:StyleID="TotalLabel">
           <Data ss:Type="String">TOTALS (Staff Present: ${totals.presentCount})</Data>
         </Cell>
-        <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">—</Data></Cell>
-        <Cell ss:StyleID="TotalCurrency"><Data ss:Type="Number">${totals.baseTotal}</Data></Cell>
-        <Cell ss:StyleID="TotalCurrency"><Data ss:Type="Number">${totals.bonusTotal}</Data></Cell>
-        <Cell ss:StyleID="TotalCurrency"><Data ss:Type="Number">${totals.grandTotal}</Data></Cell>
+        <Cell ss:StyleID="TotalNumber"><Data ss:Type="Number">${totals.regularHoursTotal.toFixed(1)}</Data></Cell>
+        <Cell ss:StyleID="TotalNumber"><Data ss:Type="Number">${totals.overtimeHoursTotal.toFixed(1)}</Data></Cell>
+        <Cell ss:StyleID="TotalNumber"><Data ss:Type="Number">${totals.totalHoursLogged.toFixed(1)}</Data></Cell>
         <Cell ss:StyleID="TotalLabel"><Data ss:Type="String"></Data></Cell>
       </Row>
 
