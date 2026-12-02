@@ -10,6 +10,7 @@ import { BarTicket, BarItemLine } from '../barista/types';
 import { KdsModals } from './components/KdsModals';
 import { KdsVoidModal } from './components/KdsVoidModal';
 import { KdsToolbar } from './components/KdsToolbar';
+import { DualStationBoard, DualStationQueue } from './components/DualStationBoard';
 import { SharedChatView } from '../../../chat/presentation/SharedChatView';
 import { useChatStore } from '../../../chat';
 import { SharedAlertsView } from '../../../alerts/presentation/SharedAlertsView';
@@ -31,6 +32,7 @@ export interface UnifiedKdsScreenProps {
   defaultStaffInitials: string;
   chatSenderRole: string;
   chatDefaultChannel: 'bar' | 'kitchen';
+  allowDualStation?: boolean;
 }
 
 export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
@@ -42,6 +44,7 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
   defaultStaffInitials,
   chatSenderRole,
   chatDefaultChannel,
+  allowDualStation = false,
 }) => {
   const { isMobile } = useResponsive();
 
@@ -58,6 +61,8 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
     setAudioChimes,
     stationFilter,
     setStationFilter,
+    dualStationMode,
+    setDualStationMode,
     isAvailabilityModalOpen,
     setIsAvailabilityModalOpen,
     isOutOfStockListModalOpen,
@@ -72,7 +77,7 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
     handleSendSubstitutionRequest,
     handleForceUnblock,
     handleSelectSidebarTab,
-  } = useKdsWorkstationController({ stationTarget, stationName });
+  } = useKdsWorkstationController({ stationTarget, stationName, allowDualStation });
 
   const {
     inventory,
@@ -80,7 +85,7 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
     outOfStockItems,
     handleToggleAvailability,
     handleUpdateStockCount,
-  } = useKdsStock({ stationTarget });
+  } = useKdsStock({ stationTarget, includeKitchen: dualStationMode });
 
   const {
     allTickets,
@@ -99,22 +104,46 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
     handleVoidTicket,
   } = useKdsTickets({ stationTarget, inventory });
 
-  useKdsArrivals({ newTickets, cancelledTickets, audioChimes, stationName });
+  const kitchenTickets = useKdsTickets({ stationTarget: 'kitchen', inventory });
+
+  useKdsArrivals({
+    newTickets,
+    cancelledTickets,
+    audioChimes,
+    stationName: dualStationMode ? 'Cafe & Bar' : stationName,
+  });
+
+  useKdsArrivals({
+    newTickets: dualStationMode ? kitchenTickets.newTickets : [],
+    cancelledTickets: dualStationMode ? kitchenTickets.cancelledTickets : [],
+    audioChimes: dualStationMode && audioChimes,
+    stationName: 'Kitchen',
+  });
 
   const [voidModalTicket, setVoidModalTicket] = React.useState<BarTicket | null>(null);
   const [voidModalItem, setVoidModalItem] = React.useState<BarItemLine | null>(null);
+  const [voidModalStation, setVoidModalStation] = React.useState<'bar' | 'kitchen'>(stationTarget);
   const [isVoidModalOpen, setIsVoidModalOpen] = React.useState(false);
 
   const handleConfirmVoid = async (reason: string) => {
+    const voidItemFn =
+      dualStationMode && voidModalStation === 'kitchen'
+        ? kitchenTickets.handleVoidItem
+        : handleVoidItem;
+    const voidTicketFn =
+      dualStationMode && voidModalStation === 'kitchen'
+        ? kitchenTickets.handleVoidTicket
+        : handleVoidTicket;
+
     if (voidModalItem) {
-      await handleVoidItem(
+      await voidItemFn(
         voidModalItem.id,
         reason,
         voidModalTicket?.tableId,
         voidModalTicket?.tabIndex
       );
     } else if (voidModalTicket) {
-      await handleVoidTicket(voidModalTicket, reason);
+      await voidTicketFn(voidModalTicket, reason);
     }
   };
 
@@ -130,6 +159,62 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
       .join('')
       .slice(0, 2)
       .toUpperCase() || defaultStaffInitials;
+
+  const combinedActiveCount = dualStationMode
+    ? activeTicketsCount + kitchenTickets.activeTicketsCount
+    : activeTicketsCount;
+
+  const barDualQueue: DualStationQueue = {
+    newTickets,
+    preparingTickets,
+    readyTickets,
+    activeTicketsCount,
+    onStartTicket: handleStartTicket,
+    onReadyTicket: handleReadyTicket,
+    onDismissReadyTicket: handleDismissReadyTicket,
+    onDismissTicket: handleDismissTicket,
+    onRecallTicket: handleRecallTicket,
+    onToggleItem: handleToggleItem,
+    onViewFohStatus: (ticket) => setFohModalTicket(ticket),
+    onVoidTicket: (ticket) => {
+      setVoidModalStation('bar');
+      setVoidModalTicket(ticket);
+      setVoidModalItem(null);
+      setIsVoidModalOpen(true);
+    },
+    onVoidItem: (ticket, item) => {
+      setVoidModalStation('bar');
+      setVoidModalTicket(ticket);
+      setVoidModalItem(item);
+      setIsVoidModalOpen(true);
+    },
+  };
+
+  const kitchenDualQueue: DualStationQueue = {
+    newTickets: kitchenTickets.newTickets,
+    preparingTickets: kitchenTickets.preparingTickets,
+    readyTickets: kitchenTickets.readyTickets,
+    activeTicketsCount: kitchenTickets.activeTicketsCount,
+    onStartTicket: kitchenTickets.handleStartTicket,
+    onReadyTicket: kitchenTickets.handleReadyTicket,
+    onDismissReadyTicket: kitchenTickets.handleDismissReadyTicket,
+    onDismissTicket: kitchenTickets.handleDismissTicket,
+    onRecallTicket: kitchenTickets.handleRecallTicket,
+    onToggleItem: kitchenTickets.handleToggleItem,
+    onViewFohStatus: (ticket) => setFohModalTicket(ticket),
+    onVoidTicket: (ticket) => {
+      setVoidModalStation('kitchen');
+      setVoidModalTicket(ticket);
+      setVoidModalItem(null);
+      setIsVoidModalOpen(true);
+    },
+    onVoidItem: (ticket, item) => {
+      setVoidModalStation('kitchen');
+      setVoidModalTicket(ticket);
+      setVoidModalItem(item);
+      setIsVoidModalOpen(true);
+    },
+  };
 
   return (
     <View style={[styles.screenContainer, isMobile && styles.screenContainerMobile]}>
@@ -158,11 +243,7 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
         <AttendanceClockInReminderBanner />
         <AnimatedFadeTransition transitionKey={activeSidebarTab}>
           {activeSidebarTab === 'tables' && stationTarget !== 'kitchen' ? (
-            <FloorWorkspaceView
-              autoStartStation={stationTarget}
-              staffName={staffDisplayName}
-              staffInitials={staffInitials}
-            />
+            <FloorWorkspaceView staffName={staffDisplayName} staffInitials={staffInitials} />
           ) : activeSidebarTab === 'checks' ? (
             <ChecksHistoryView />
           ) : activeSidebarTab === 'drawer' && stationTarget !== 'kitchen' ? (
@@ -179,97 +260,104 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
           ) : (
             <>
               <KdsToolbar
-                stationName={stationName}
+                stationName={dualStationMode ? 'Cafe & Bar | Kitchen' : stationName}
                 isOnline={isOnline}
                 staffName={staffDisplayName}
                 staffInitials={staffInitials}
                 onStaffPress={() => setIsSettingsModalOpen(true)}
-                stationSubtitle={stationSubtitle}
-                activeTicketsCount={activeTicketsCount}
+                stationSubtitle={
+                  dualStationMode ? 'Combined Bar, Cafe & Kitchen Display' : stationSubtitle
+                }
+                activeTicketsCount={combinedActiveCount}
                 outOfStockCount={outOfStockItems.length}
                 newCount={newTickets.length}
                 preparingCount={preparingTickets.length}
                 readyCount={readyTickets.length}
                 mobileStage={mobileStage}
                 onMobileStageChange={setMobileStage}
+                hideMobileStageDropdown={dualStationMode}
                 onOpenAvailability={() => setIsAvailabilityModalOpen(true)}
                 onOpenOutOfStockList={() => setIsOutOfStockListModalOpen(true)}
                 onOpenStockAdjust={() => setIsStockModalOpen(true)}
               />
 
-              {/* 3. Kanban Board */}
-              <View style={styles.kanbanBoard}>
-                {(!isMobile || mobileStage === 'new') && (
-                  <BaristaKanbanColumn
-                    stage="new"
-                    title="New"
-                    count={newTickets.length}
-                    tickets={newTickets}
-                    overflowCount={newTickets.length > 2 ? newTickets.length - 1 : 0}
-                    onStartTicket={handleStartTicket}
-                    onDismissTicket={handleDismissTicket}
-                    onViewFohStatus={(ticket) => setFohModalTicket(ticket)}
-                    onToggleItem={handleToggleItem}
-                    onVoidTicket={(ticket) => {
-                      setVoidModalTicket(ticket);
-                      setVoidModalItem(null);
-                      setIsVoidModalOpen(true);
-                    }}
-                    onVoidItem={(ticket, item) => {
-                      setVoidModalTicket(ticket);
-                      setVoidModalItem(item);
-                      setIsVoidModalOpen(true);
-                    }}
-                  />
-                )}
+              {/* 3. Board: Dual-Station Split View (CAFE & BAR | KITCHEN) or 3-Column Kanban */}
+              {dualStationMode ? (
+                <DualStationBoard barQueue={barDualQueue} kitchenQueue={kitchenDualQueue} />
+              ) : (
+                <View style={styles.kanbanBoard}>
+                  {(!isMobile || mobileStage === 'new') && (
+                    <BaristaKanbanColumn
+                      stage="new"
+                      title="New"
+                      count={newTickets.length}
+                      tickets={newTickets}
+                      overflowCount={newTickets.length > 2 ? newTickets.length - 1 : 0}
+                      onStartTicket={handleStartTicket}
+                      onDismissTicket={handleDismissTicket}
+                      onViewFohStatus={(ticket) => setFohModalTicket(ticket)}
+                      onToggleItem={handleToggleItem}
+                      onVoidTicket={(ticket) => {
+                        setVoidModalTicket(ticket);
+                        setVoidModalItem(null);
+                        setIsVoidModalOpen(true);
+                      }}
+                      onVoidItem={(ticket, item) => {
+                        setVoidModalTicket(ticket);
+                        setVoidModalItem(item);
+                        setIsVoidModalOpen(true);
+                      }}
+                    />
+                  )}
 
-                {(!isMobile || mobileStage === 'preparing') && (
-                  <BaristaKanbanColumn
-                    stage="preparing"
-                    title="Preparing"
-                    count={preparingTickets.length}
-                    tickets={preparingTickets}
-                    overflowCount={preparingTickets.length > 2 ? preparingTickets.length - 1 : 1}
-                    onReadyTicket={handleReadyTicket}
-                    onDismissTicket={handleDismissTicket}
-                    onReadyBlockedPress={(ticket) => setFohModalTicket(ticket)}
-                    onToggleItem={handleToggleItem}
-                    onVoidTicket={(ticket) => {
-                      setVoidModalTicket(ticket);
-                      setVoidModalItem(null);
-                      setIsVoidModalOpen(true);
-                    }}
-                    onVoidItem={(ticket, item) => {
-                      setVoidModalTicket(ticket);
-                      setVoidModalItem(item);
-                      setIsVoidModalOpen(true);
-                    }}
-                  />
-                )}
+                  {(!isMobile || mobileStage === 'preparing') && (
+                    <BaristaKanbanColumn
+                      stage="preparing"
+                      title="Preparing"
+                      count={preparingTickets.length}
+                      tickets={preparingTickets}
+                      overflowCount={preparingTickets.length > 2 ? preparingTickets.length - 1 : 1}
+                      onReadyTicket={handleReadyTicket}
+                      onDismissTicket={handleDismissTicket}
+                      onReadyBlockedPress={(ticket) => setFohModalTicket(ticket)}
+                      onToggleItem={handleToggleItem}
+                      onVoidTicket={(ticket) => {
+                        setVoidModalTicket(ticket);
+                        setVoidModalItem(null);
+                        setIsVoidModalOpen(true);
+                      }}
+                      onVoidItem={(ticket, item) => {
+                        setVoidModalTicket(ticket);
+                        setVoidModalItem(item);
+                        setIsVoidModalOpen(true);
+                      }}
+                    />
+                  )}
 
-                {(!isMobile || mobileStage === 'ready') && (
-                  <BaristaKanbanColumn
-                    stage="ready"
-                    title="Ready"
-                    count={readyTickets.length}
-                    tickets={readyTickets}
-                    overflowCount={readyTickets.length > 2 ? 1 : 0}
-                    onRecallTicket={handleRecallTicket}
-                    onDismissTicket={handleDismissReadyTicket}
-                    onToggleItem={handleToggleItem}
-                    onVoidTicket={(ticket) => {
-                      setVoidModalTicket(ticket);
-                      setVoidModalItem(null);
-                      setIsVoidModalOpen(true);
-                    }}
-                    onVoidItem={(ticket, item) => {
-                      setVoidModalTicket(ticket);
-                      setVoidModalItem(item);
-                      setIsVoidModalOpen(true);
-                    }}
-                  />
-                )}
-              </View>
+                  {(!isMobile || mobileStage === 'ready') && (
+                    <BaristaKanbanColumn
+                      stage="ready"
+                      title="Ready"
+                      count={readyTickets.length}
+                      tickets={readyTickets}
+                      overflowCount={readyTickets.length > 2 ? 1 : 0}
+                      onRecallTicket={handleRecallTicket}
+                      onDismissTicket={handleDismissReadyTicket}
+                      onToggleItem={handleToggleItem}
+                      onVoidTicket={(ticket) => {
+                        setVoidModalTicket(ticket);
+                        setVoidModalItem(null);
+                        setIsVoidModalOpen(true);
+                      }}
+                      onVoidItem={(ticket, item) => {
+                        setVoidModalTicket(ticket);
+                        setVoidModalItem(item);
+                        setIsVoidModalOpen(true);
+                      }}
+                    />
+                  )}
+                </View>
+              )}
             </>
           )}
         </AnimatedFadeTransition>
@@ -321,6 +409,8 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
         onToggleAudio={setAudioChimes}
         stationFilter={stationFilter}
         onToggleBarFilter={setStationFilter}
+        dualStationMode={dualStationMode}
+        onToggleDualStationMode={allowDualStation ? setDualStationMode : undefined}
         onClockOut={() => {
           toast.info(`${stationName} locked.`, { title: 'Clocked Out' });
           logout();

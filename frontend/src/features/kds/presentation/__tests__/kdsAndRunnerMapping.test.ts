@@ -145,4 +145,61 @@ describe('KDS Ticket Mapper Stage & Partial Delivery Regressions', () => {
     expect(tickets).toHaveLength(1);
     expect(tickets[0].stage).toBe('preparing');
   });
+
+  it('splits mixed-station dine-in round cleanly into independent bar and kitchen tickets', () => {
+    const tables: TableItem[] = [
+      {
+        id: 'tbl-3',
+        code: 'T-03',
+        area: 'indoor',
+        capacity: 4,
+        status: 'waiting_for_items',
+        activeTabs: [1],
+        totalAmount: 530,
+        tabs: [
+          {
+            id: 'tab-uuid-3',
+            tabIndex: 1,
+            guestName: 'Ella',
+            status: 'open',
+            totalAmount: 530,
+            openedAt: '10:05 PM',
+            items: [
+              {
+                id: 'b-1',
+                productId: 'p-1',
+                productName: 'Iced Latte',
+                stationTarget: 'bar',
+                unitPrice: 180,
+                quantity: 1,
+                status: 'preparing',
+                roundNumber: 1,
+              },
+              {
+                id: 'k-1',
+                productId: 'p-2',
+                productName: 'Carbonara',
+                stationTarget: 'kitchen',
+                unitPrice: 350,
+                quantity: 1,
+                status: 'pending',
+                roundNumber: 1,
+              },
+            ],
+          },
+        ],
+      },
+    ];
+
+    const barTickets = mapDineInTableTickets(tables, 'bar', []);
+    const kitchenTickets = mapDineInTableTickets(tables, 'kitchen', []);
+
+    expect(barTickets).toHaveLength(1);
+    expect(barTickets[0].stage).toBe('preparing');
+    expect(barTickets[0].items.map((i) => i.productName)).toEqual(['Iced Latte']);
+
+    expect(kitchenTickets).toHaveLength(1);
+    expect(kitchenTickets[0].stage).toBe('new');
+    expect(kitchenTickets[0].items.map((i) => i.productName)).toEqual(['Carbonara']);
+  });
 });

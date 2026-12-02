@@ -42,11 +42,12 @@ export interface BarTicket {
 export interface StockInventoryItem {
   id: string;
   name: string;
-  category: 'beer' | 'wine' | 'spirits' | 'coffee' | 'water' | 'garnishes';
+  category: 'beer' | 'wine' | 'spirits' | 'coffee' | 'water' | 'garnishes' | string;
   unit: string;
   inStockCount: number;
   lowStockThreshold: number;
   is86: boolean;
+  stationTarget?: 'bar' | 'kitchen';
 }
 
 export interface BarProductStock {
@@ -55,4 +56,5 @@ export interface BarProductStock {
   category: string;
   is86: boolean;
   stockCount?: number;
+  stationTarget?: 'bar' | 'kitchen';
 }

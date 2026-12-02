@@ -12,6 +12,7 @@ export const BaristaKdsScreen: React.FC = () => {
       defaultStaffInitials="TM"
       chatSenderRole="Bar Staff"
       chatDefaultChannel="bar"
+      allowDualStation
     />
   );
 };

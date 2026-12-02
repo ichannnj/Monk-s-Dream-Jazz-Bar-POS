@@ -36,6 +36,8 @@ export interface KdsModalsProps {
   onToggleAudio: (chimes: boolean) => void;
   stationFilter: boolean;
   onToggleBarFilter: (filter: boolean) => void;
+  dualStationMode?: boolean;
+  onToggleDualStationMode?: (enabled: boolean) => void;
   onClockOut: () => void;
   stationTarget?: 'bar' | 'kitchen';
 }
@@ -65,6 +67,8 @@ export const KdsModals: React.FC<KdsModalsProps> = ({
   onToggleAudio,
   stationFilter,
   onToggleBarFilter,
+  dualStationMode,
+  onToggleDualStationMode,
   onClockOut,
   stationTarget = 'bar',
 }) => {
@@ -111,6 +115,8 @@ export const KdsModals: React.FC<KdsModalsProps> = ({
         onToggleAudio={onToggleAudio}
         barOnlyFilter={stationFilter}
         onToggleBarFilter={onToggleBarFilter}
+        dualStationMode={dualStationMode}
+        onToggleDualStationMode={onToggleDualStationMode}
         onClockOut={onClockOut}
       />
     </>
