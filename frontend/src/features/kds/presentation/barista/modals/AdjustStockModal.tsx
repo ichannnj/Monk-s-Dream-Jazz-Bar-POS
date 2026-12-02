@@ -16,6 +16,16 @@ export const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
   inventory,
   onUpdateCount,
 }) => {
+  const [stationFilter, setStationFilter] = React.useState<'all' | 'bar' | 'kitchen'>('all');
+  const hasKitchen = inventory.some((i) => i.stationTarget === 'kitchen');
+  const hasBar = inventory.some((i) => i.stationTarget !== 'kitchen');
+  const showStationTabs = hasKitchen && hasBar;
+
+  const filteredInventory = inventory.filter((item) => {
+    if (!showStationTabs || stationFilter === 'all') return true;
+    return (item.stationTarget || 'bar') === stationFilter;
+  });
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
@@ -28,7 +38,9 @@ export const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
           {/* Header */}
           <View style={styles.headerRow}>
             <View>
-              <Text style={styles.modalTitle}>Adjust Bar Stock</Text>
+              <Text style={styles.modalTitle}>
+                {showStationTabs ? 'Adjust Station Stock' : 'Adjust Bar Stock'}
+              </Text>
               <Text style={styles.modalSubtitle}>
                 Live inventory on-hand & automatic depletion threshold safeguards
               </Text>
@@ -38,9 +50,48 @@ export const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
             </Pressable>
           </View>
 
+          {/* Station Filter Chips */}
+          {showStationTabs ? (
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+              {(
+                [
+                  { key: 'all', label: 'All Stations' },
+                  { key: 'bar', label: 'Cafe & Bar' },
+                  { key: 'kitchen', label: 'Kitchen' },
+                ] as const
+              ).map((tab) => {
+                const active = stationFilter === tab.key;
+                return (
+                  <Pressable
+                    key={tab.key}
+                    onPress={() => setStationFilter(tab.key)}
+                    style={{
+                      paddingHorizontal: 12,
+                      paddingVertical: 6,
+                      borderRadius: 10,
+                      backgroundColor: active ? '#810021' : '#EFECE6',
+                      borderWidth: 1,
+                      borderColor: active ? '#810021' : '#E2DED6',
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontWeight: '800',
+                        color: active ? '#F7F5F2' : '#1A1617',
+                      }}
+                    >
+                      {tab.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
+
           {/* Items */}
           <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
-            {inventory.map((item) => {
+            {filteredInventory.map((item) => {
               const isLow = item.inStockCount <= item.lowStockThreshold;
               const isZero = item.inStockCount <= 0;
 

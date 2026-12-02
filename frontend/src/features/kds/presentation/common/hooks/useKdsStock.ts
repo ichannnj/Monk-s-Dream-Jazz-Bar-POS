@@ -9,6 +9,7 @@ import { BarProductStock } from '../../barista/modals/OutOfStockModal';
 
 interface UseKdsStockProps {
   stationTarget: 'bar' | 'kitchen';
+  includeKitchen?: boolean;
 }
 
 const KITCHEN_CATEGORIES = new Set([
@@ -32,7 +33,7 @@ const BAR_CATEGORIES = new Set([
   'non_alcoholic',
 ]);
 
-export function useKdsStock({ stationTarget }: UseKdsStockProps) {
+export function useKdsStock({ stationTarget, includeKitchen = false }: UseKdsStockProps) {
   const [inventory, setInventory] = useState<StockInventoryItem[]>([]);
   const [menuProducts, setMenuProducts] = useState<BarProductStock[]>([]);
   const addAlert = useOrderStore((state) => state.addAlert);
@@ -40,72 +41,94 @@ export function useKdsStock({ stationTarget }: UseKdsStockProps) {
   // Load real inventory items & station products from DB
   const loadDbStock = useCallback(async () => {
     try {
+      const prodQuery = supabase
+        .from('products')
+        .select('id, name, station_target, is_available, auto_86')
+        .order('name');
+
       const [invRes, prodRes] = await Promise.all([
         supabase
           .from('inventory_items')
           .select('id, name, category, unit, current_stock, min_alert_level')
           .order('name'),
-        supabase
-          .from('products')
-          .select('id, name, station_target, is_available, auto_86')
-          .eq('station_target', stationTarget)
-          .order('name'),
+        includeKitchen
+          ? prodQuery.in('station_target', ['bar', 'kitchen'])
+          : prodQuery.eq('station_target', stationTarget),
       ]);
 
       if (invRes.data && invRes.data.length > 0) {
-        const allowedCats = stationTarget === 'kitchen' ? KITCHEN_CATEGORIES : BAR_CATEGORIES;
-        const filteredInv = invRes.data.filter((item: any) =>
-          allowedCats.has((item.category || '').toLowerCase())
-        );
+        const filteredInv = invRes.data.filter((item: any) => {
+          const cat = (item.category || '').toLowerCase();
+          if (includeKitchen) {
+            return BAR_CATEGORIES.has(cat) || KITCHEN_CATEGORIES.has(cat);
+          }
+          const allowedCats = stationTarget === 'kitchen' ? KITCHEN_CATEGORIES : BAR_CATEGORIES;
+          return allowedCats.has(cat);
+        });
         setInventory(
-          filteredInv.map((item: any) => ({
-            id: item.id,
-            name: item.name,
-            category: (
+          filteredInv.map((item: any) => {
+            const cat = (
               item.category || (stationTarget === 'kitchen' ? 'produce' : 'spirits')
-            ).toLowerCase(),
-            unit: item.unit,
-            inStockCount: parseFloat(item.current_stock) || 0,
-            lowStockThreshold: parseFloat(item.min_alert_level) || 0,
-            is86: (parseFloat(item.current_stock) || 0) <= 0,
-          }))
+            ).toLowerCase();
+            const itemStation: 'bar' | 'kitchen' = KITCHEN_CATEGORIES.has(cat) ? 'kitchen' : 'bar';
+            return {
+              id: item.id,
+              name: item.name,
+              category: cat,
+              unit: item.unit,
+              inStockCount: parseFloat(item.current_stock) || 0,
+              lowStockThreshold: parseFloat(item.min_alert_level) || 0,
+              is86: (parseFloat(item.current_stock) || 0) <= 0,
+              stationTarget: itemStation,
+            };
+          })
         );
       }
 
       if (prodRes.data && prodRes.data.length > 0) {
         setMenuProducts(
-          prodRes.data.map((p: any) => ({
-            id: p.id,
-            name: p.name,
-            category: stationTarget === 'kitchen' ? 'kitchen' : 'bar',
-            is86: p.auto_86 || !p.is_available,
-          }))
+          prodRes.data.map((p: any) => {
+            const target: 'bar' | 'kitchen' = p.station_target === 'kitchen' ? 'kitchen' : 'bar';
+            return {
+              id: p.id,
+              name: p.name,
+              category: target,
+              is86: p.auto_86 || !p.is_available,
+              stationTarget: target,
+            };
+          })
         );
       } else {
         // Local fallback from SEED_MENU_ITEMS
-        const fallbackStationItems = SEED_MENU_ITEMS.filter(
-          (i) => i.stationTarget === stationTarget
+        const fallbackStationItems = SEED_MENU_ITEMS.filter((i) =>
+          includeKitchen
+            ? i.stationTarget === 'bar' || i.stationTarget === 'kitchen'
+            : i.stationTarget === stationTarget
         ).map((i) => ({
           id: i.id,
           name: i.name,
           category: i.category,
           is86: Boolean(i.auto86 || !i.isAvailable),
+          stationTarget: (i.stationTarget === 'kitchen' ? 'kitchen' : 'bar') as 'bar' | 'kitchen',
         }));
         setMenuProducts(fallbackStationItems);
       }
     } catch (err) {
       console.warn(`Failed to load inventory from DB for ${stationTarget}:`, err);
-      const fallbackStationItems = SEED_MENU_ITEMS.filter(
-        (i) => i.stationTarget === stationTarget
+      const fallbackStationItems = SEED_MENU_ITEMS.filter((i) =>
+        includeKitchen
+          ? i.stationTarget === 'bar' || i.stationTarget === 'kitchen'
+          : i.stationTarget === stationTarget
       ).map((i) => ({
         id: i.id,
         name: i.name,
         category: i.category,
         is86: Boolean(i.auto86 || !i.isAvailable),
+        stationTarget: (i.stationTarget === 'kitchen' ? 'kitchen' : 'bar') as 'bar' | 'kitchen',
       }));
       setMenuProducts(fallbackStationItems);
     }
-  }, [stationTarget]);
+  }, [stationTarget, includeKitchen]);
 
   useEffect(() => {
     loadDbStock();
@@ -128,6 +151,7 @@ export function useKdsStock({ stationTarget }: UseKdsStockProps) {
       category: inv.category,
       is86: inv.is86,
       stockCount: inv.inStockCount,
+      stationTarget: inv.stationTarget,
     }));
 
     // Avoid duplicate names

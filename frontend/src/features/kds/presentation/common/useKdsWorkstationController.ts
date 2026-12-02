@@ -10,11 +10,28 @@ import { KdsStageFilter } from './components/KdsToolbar';
 export interface UseKdsWorkstationControllerProps {
   stationTarget: 'bar' | 'kitchen';
   stationName: string;
+  allowDualStation?: boolean;
+}
+
+const DUAL_STATION_STORAGE_KEY = 'pos_kds_dual_station_mode';
+
+function readInitialDualStationMode(allowDualStation?: boolean): boolean {
+  if (!allowDualStation) return false;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const saved = window.localStorage.getItem(DUAL_STATION_STORAGE_KEY);
+      if (saved !== null) return saved === 'true';
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return true;
 }
 
 export function useKdsWorkstationController({
   stationTarget,
   stationName,
+  allowDualStation = false,
 }: UseKdsWorkstationControllerProps) {
   const { currentUser, logout, isOnline, setIsOnline } = useAuthStore();
   const alerts = useOrderStore((state) => state.alerts);
@@ -24,6 +41,20 @@ export function useKdsWorkstationController({
   const [mobileStage, setMobileStage] = useState<KdsStageFilter>('new');
   const [audioChimes, setAudioChimes] = useState(true);
   const [stationFilter, setStationFilter] = useState(true);
+  const [dualStationMode, setDualStationModeState] = useState<boolean>(() =>
+    readInitialDualStationMode(allowDualStation)
+  );
+
+  const setDualStationMode = (enabled: boolean) => {
+    setDualStationModeState(enabled);
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(DUAL_STATION_STORAGE_KEY, String(enabled));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
   const [isOutOfStockListModalOpen, setIsOutOfStockListModalOpen] = useState(false);
@@ -34,14 +65,20 @@ export function useKdsWorkstationController({
   // Heartbeat tracking to report real station online status to PostgreSQL
   useEffect(() => {
     const stationKey = stationTarget === 'kitchen' ? 'kitchen' : 'bar';
+    const keysToReport =
+      dualStationMode && stationTarget === 'bar' ? ['bar', 'kitchen'] : [stationKey];
 
     const sendHeartbeat = async (online: boolean) => {
       try {
-        await (supabase.rpc as any)('report_station_heartbeat', {
-          p_station_key: stationKey,
-          p_user_id: (currentUser?.id || null) as any,
-          p_is_online: online,
-        });
+        await Promise.all(
+          keysToReport.map((key) =>
+            (supabase.rpc as any)('report_station_heartbeat', {
+              p_station_key: key,
+              p_user_id: (currentUser?.id || null) as any,
+              p_is_online: online,
+            })
+          )
+        );
       } catch (e) {
         console.warn('Failed to report station heartbeat:', e);
       }
@@ -57,7 +94,7 @@ export function useKdsWorkstationController({
     } else {
       sendHeartbeat(false);
     }
-  }, [stationTarget, currentUser?.role, currentUser?.id, isOnline]);
+  }, [stationTarget, dualStationMode, currentUser?.role, currentUser?.id, isOnline]);
 
   const unreadAlertCount = alerts.filter((a) => !a.isRead).length;
 
@@ -102,6 +139,8 @@ export function useKdsWorkstationController({
     setAudioChimes,
     stationFilter,
     setStationFilter,
+    dualStationMode,
+    setDualStationMode,
     isAvailabilityModalOpen,
     setIsAvailabilityModalOpen,
     isOutOfStockListModalOpen,

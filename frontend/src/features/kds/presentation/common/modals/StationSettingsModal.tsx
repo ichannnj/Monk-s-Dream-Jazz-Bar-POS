@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable, Switch, StyleSheet, Modal } from 'react-native';
-import { X, LogOut, Volume2, Wifi, Filter } from 'lucide-react-native';
+import { X, LogOut, Volume2, Wifi, Filter, Columns2 } from 'lucide-react-native';
 
 interface StationSettingsModalProps {
   visible: boolean;
@@ -13,6 +13,8 @@ interface StationSettingsModalProps {
   barOnlyFilter?: boolean;
   onToggleFilter?: (val: boolean) => void;
   onToggleBarFilter?: (val: boolean) => void;
+  dualStationMode?: boolean;
+  onToggleDualStationMode?: (val: boolean) => void;
   onClockOut: () => void;
   stationName?: string;
   filterLabel?: string;
@@ -30,6 +32,8 @@ export const StationSettingsModal: React.FC<StationSettingsModalProps> = ({
   barOnlyFilter,
   onToggleFilter,
   onToggleBarFilter,
+  dualStationMode,
+  onToggleDualStationMode,
   onClockOut,
   stationName = 'Station KDS',
   filterLabel = 'Filter Station Items Only',
@@ -92,6 +96,27 @@ export const StationSettingsModal: React.FC<StationSettingsModalProps> = ({
                 thumbColor={audioChimes ? '#701a31' : '#f4f3f4'}
               />
             </View>
+
+            {onToggleDualStationMode ? (
+              <View style={styles.settingRow}>
+                <View style={styles.iconCircle}>
+                  <Columns2 size={18} color="#810021" />
+                </View>
+                <View style={styles.textCol}>
+                  <Text style={styles.settingTitle}>Combined Cafe/Bar + Kitchen Board</Text>
+                  <Text style={styles.settingDesc}>
+                    Show Cafe & Bar and Kitchen tickets side-by-side (disable once Kitchen has its
+                    own device)
+                  </Text>
+                </View>
+                <Switch
+                  value={Boolean(dualStationMode)}
+                  onValueChange={onToggleDualStationMode}
+                  trackColor={{ false: '#d1d5db', true: '#fbcfe8' }}
+                  thumbColor={dualStationMode ? '#810021' : '#f4f3f4'}
+                />
+              </View>
+            ) : null}
 
             <View style={styles.settingRow}>
               <View style={styles.iconCircle}>

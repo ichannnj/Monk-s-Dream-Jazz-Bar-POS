@@ -27,6 +27,7 @@ export interface KdsToolbarProps {
   readyCount?: number;
   mobileStage?: KdsStageFilter;
   onMobileStageChange?: (stage: KdsStageFilter) => void;
+  hideMobileStageDropdown?: boolean;
   onOpenAvailability: () => void;
   onOpenOutOfStockList: () => void;
   onOpenStockAdjust: () => void;
@@ -45,6 +46,7 @@ export const KdsToolbar: React.FC<KdsToolbarProps> = ({
   readyCount = 0,
   mobileStage = 'new',
   onMobileStageChange,
+  hideMobileStageDropdown = false,
   onOpenAvailability,
   onOpenOutOfStockList,
   onOpenStockAdjust,
@@ -105,7 +107,7 @@ export const KdsToolbar: React.FC<KdsToolbarProps> = ({
   };
 
   return (
-    <View className="bg-white rounded-2xl border border-stone-200/90 px-4 py-3 mb-3 flex-row flex-wrap items-center justify-between gap-3 shadow-xs">
+    <View className="bg-white rounded-2xl border border-stone-200/90 px-4 py-2.5 mb-2.5 flex-row flex-wrap items-center justify-between gap-2.5 shadow-xs">
       {/* Left: Station Title + Online Badge + Active Ticket Pill */}
       <View className="flex-row items-center flex-wrap gap-2.5">
         <Text className="text-xl font-extrabold text-stone-900 tracking-tight">{stationName}</Text>
@@ -132,7 +134,7 @@ export const KdsToolbar: React.FC<KdsToolbarProps> = ({
 
       {/* Right: Mobile Stage Selector + Stock & 86 Dropdown + Staff Button */}
       <View className="flex-row items-center flex-wrap gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
-        {isMobile && onMobileStageChange ? (
+        {isMobile && !hideMobileStageDropdown && onMobileStageChange ? (
           <PosDropdown
             options={stageOptions}
             value={mobileStage}

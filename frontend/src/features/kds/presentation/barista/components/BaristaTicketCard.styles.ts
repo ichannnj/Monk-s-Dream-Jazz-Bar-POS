@@ -102,7 +102,11 @@ const baseStyles = StyleSheet.create({
   titleGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    flexWrap: 'wrap',
+    flex: 1,
+    flexShrink: 1,
+    gap: 6,
+    marginRight: 8,
   },
   orderNumber: {
     fontSize: 17,
@@ -114,6 +118,7 @@ const baseStyles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: '#4b5563',
+    flexShrink: 1,
   },
   timePill: {
     paddingHorizontal: 9,

@@ -8,6 +8,7 @@ export interface BarProductStock {
   category: string;
   is86: boolean;
   stockCount?: number;
+  stationTarget?: 'bar' | 'kitchen';
 }
 
 export interface OutOfStockModalProps {
@@ -41,15 +42,27 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
   stationTarget = 'bar',
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const reasons = stationTarget === 'kitchen' ? KITCHEN_REASONS : BAR_REASONS;
+  const [stationFilter, setStationFilter] = useState<'all' | 'bar' | 'kitchen'>('all');
+  const hasKitchenItems = products.some((p) => p.stationTarget === 'kitchen');
+  const hasBarItems = products.some((p) => p.stationTarget !== 'kitchen');
+  const showStationTabs = hasKitchenItems && hasBarItems;
+
+  const reasons =
+    stationFilter === 'kitchen' || stationTarget === 'kitchen' ? KITCHEN_REASONS : BAR_REASONS;
   const [selectedReason, setSelectedReason] = useState(reasons[0]);
 
-  const searchPlaceholder =
-    stationTarget === 'kitchen'
+  const searchPlaceholder = showStationTabs
+    ? 'Search any drink, coffee, pasta, or dish...'
+    : stationTarget === 'kitchen'
       ? 'Search kitchen dish, pasta, pizza, or ingredient...'
       : 'Search beverage, cocktail, or bar item...';
 
-  const filtered = products.filter((p) => p.name.toLowerCase().includes(searchQuery.toLowerCase()));
+  const filtered = products.filter((p) => {
+    const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+    if (!matchesSearch) return false;
+    if (!showStationTabs || stationFilter === 'all') return true;
+    return (p.stationTarget || 'bar') === stationFilter;
+  });
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -85,6 +98,34 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
             />
           </View>
 
+          {/* Station Filter Chips (when both Bar & Kitchen items are loaded) */}
+          {showStationTabs ? (
+            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+              {(
+                [
+                  { key: 'all', label: 'All Stations' },
+                  { key: 'bar', label: 'Cafe & Bar' },
+                  { key: 'kitchen', label: 'Kitchen' },
+                ] as const
+              ).map((tab) => (
+                <Pressable
+                  key={tab.key}
+                  onPress={() => setStationFilter(tab.key)}
+                  style={[styles.reasonPill, stationFilter === tab.key && styles.reasonPillActive]}
+                >
+                  <Text
+                    style={[
+                      styles.reasonText,
+                      stationFilter === tab.key && styles.reasonTextActive,
+                    ]}
+                  >
+                    {tab.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+
           {/* Reason Pills */}
           <View style={styles.reasonSection}>
             <Text style={styles.reasonLabel}>REASON FOR UNAVAILABILITY</Text>
@@ -116,6 +157,9 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
                 <View style={styles.productInfo}>
                   <Text style={styles.productName}>{item.name}</Text>
                   <Text style={styles.productMeta}>
+                    {showStationTabs
+                      ? `${item.stationTarget === 'kitchen' ? '🍳 KITCHEN' : '☕ BAR'} · `
+                      : ''}
                     {item.category.toUpperCase()} · In Stock: {item.stockCount ?? 12}
                   </Text>
                 </View>
