@@ -175,7 +175,7 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
           </Text>
         </View>
       ) : (
-        <View className="flex-1 flex-col md:flex-row">
+        <View className="flex-1 flex-col md:flex-row min-h-0">
           {/* If on narrow screen (<900px) and detail is open, show inline receipt inspector without popup modals */}
           {!isWideScreen && isDetailOpen && selectedCheck ? (
             <View className="flex-1 bg-[#EFECE6]">
@@ -209,7 +209,7 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
           ) : (
             <>
               {/* Left Column: Checks List */}
-              <View className="w-full md:w-5/12 lg:w-4/12 border-r border-stone-200/80 bg-white">
+              <View className="flex-1 md:flex-none w-full md:w-5/12 lg:w-4/12 border-r border-stone-200/80 bg-white min-h-0">
                 <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
                   {checks.length === 0 ? (
                     <View className="p-8 items-center justify-center">
