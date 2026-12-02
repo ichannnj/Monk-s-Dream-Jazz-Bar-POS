@@ -49,15 +49,15 @@ describe('Event Billing, ESC/POS Receipts & Cashless Reprint Regressions', () =>
 
     // Gross = 600 (Door Charge) + 550 (Food) = 1150
     expect(result.grossSubtotal).toBe(1150);
-    // Food SC only (10% of 550 = 55; Door Charge = 0 SC)
-    expect(result.serviceCharge).toBe(55);
+    // SC applies to Food + Door Charge (10% of 1150 = 115)
+    expect(result.serviceCharge).toBe(115);
     // Senior deduction on 550 food -> payable = 392.86, full deduction = 157.14
     expect(result.seniorTwentyPercentDiscount).toBe(98.21);
     expect(result.seniorDiscountAmount).toBe(157.14);
     expect(result.vatExemptSales).toBe(0);
     expect(result.corkageAmount).toBe(110);
-    // Total = 600 (door) + 392.86 (senior food) + 55 (SC) + 110 (corkage) = 1157.86
-    expect(result.totalAmountDue).toBe(1157.86);
+    // Total = 600 (door) + 392.86 (senior food) + 115 (SC) + 110 (corkage) = 1217.86
+    expect(result.totalAmountDue).toBe(1217.86);
   });
 
   it('preserves explicit zero total on COMP receipts without falling back to gross subtotal', () => {

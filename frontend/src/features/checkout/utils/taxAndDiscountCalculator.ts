@@ -2,8 +2,9 @@
  * Philippine Pricing, Service Charge, and Discount Engine
  * - Operating mode (CAFE | EVENT) is strictly for monitoring/reporting and does NOT alter SC.
  * - Service Charge (when enabled at settlement) applies uniformly to ALL F&B items
- *   (Kitchen + Bar/Coffee, Dine-In and Takeout) on original gross menu prices before discounts.
- * - Event Door Charge and Corkage Fee are excluded from Service Charge and Discounts.
+ *   (Kitchen + Bar/Coffee, Dine-In and Takeout) and Event Door Charge on original gross
+ *   menu prices before discounts.
+ * - Corkage Fee is excluded from Service Charge and Discounts; Event Door Charge is excluded from Discounts.
  * - Senior Citizen / PWD retains internal 2-step (/ 1.12 then 20%) math while VAT/tax
  *   displays are commented out prior to BIR registration.
  */
@@ -158,9 +159,9 @@ export function calculateTabBilling(
   const totalDiscountAmount = roundPhp(seniorDiscountAmount + finalCustomDiscount);
   const netAfterDiscount = Math.max(0, roundPhp(grossSubtotal - totalDiscountAmount));
 
-  // 3. Service Charge: User-centered choice at settlement; applies to ALL F&B items on original gross
+  // 3. Service Charge: User-centered choice at settlement; applies to ALL F&B items + Door Charge on original gross
   const effectiveScRate = serviceChargeEnabled ? Math.max(0, serviceChargeRate) : 0;
-  const serviceChargeBase = effectiveScRate > 0 ? fnbItemsGross : 0;
+  const serviceChargeBase = effectiveScRate > 0 ? grossSubtotal : 0;
   const serviceCharge =
     effectiveScRate > 0 ? roundPhp(serviceChargeBase * (effectiveScRate / 100)) : 0;
 
