@@ -237,7 +237,7 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
         style={[
           styles.mainContent,
           isMobile && styles.mainContentMobile,
-          (activeSidebarTab === 'chat' || activeSidebarTab === 'tables') && styles.mainContentFlush,
+          activeSidebarTab === 'chat' && styles.mainContentFlush,
         ]}
       >
         <AttendanceClockInReminderBanner />
