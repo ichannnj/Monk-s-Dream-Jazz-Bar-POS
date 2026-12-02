@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Layers } from 'lucide-react-native';
+import { FEATURE_FLAGS } from '@/features/shared';
 import type { ProductAdmin } from '../../../data/admin.api';
 
 interface RecipeBomCostingTabProps {
@@ -41,16 +42,20 @@ export const RecipeBomCostingTab: React.FC<RecipeBomCostingTabProps> = ({
                       Price:{' '}
                       <Text className="font-bold text-stone-800">₱{numPrice.toFixed(2)}</Text>
                     </Text>
-                    <Text className="text-stone-300 text-xs">•</Text>
-                    <Text className="text-xs text-stone-500 font-medium">
-                      COGS: <Text className="font-bold text-[#810021]">₱{cogs.toFixed(2)}</Text>
-                    </Text>
-                    <Text className="text-stone-300 text-xs">•</Text>
-                    <View className="rounded-md bg-stone-100 border border-stone-200 px-2 py-0.5">
-                      <Text className="text-xs font-bold text-stone-700">
-                        {margin.toFixed(1)}% Margin
-                      </Text>
-                    </View>
+                    {FEATURE_FLAGS.COSTING_ENABLED && (
+                      <>
+                        <Text className="text-stone-300 text-xs">•</Text>
+                        <Text className="text-xs text-stone-500 font-medium">
+                          COGS: <Text className="font-bold text-[#810021]">₱{cogs.toFixed(2)}</Text>
+                        </Text>
+                        <Text className="text-stone-300 text-xs">•</Text>
+                        <View className="rounded-md bg-stone-100 border border-stone-200 px-2 py-0.5">
+                          <Text className="text-xs font-bold text-stone-700">
+                            {margin.toFixed(1)}% Margin
+                          </Text>
+                        </View>
+                      </>
+                    )}
                   </View>
                 </View>
 

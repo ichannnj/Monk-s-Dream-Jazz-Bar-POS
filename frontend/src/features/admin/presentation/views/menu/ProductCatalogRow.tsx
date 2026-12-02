@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Image } from 'expo-image';
 import { Wine, Utensils, Layers, Edit } from 'lucide-react-native';
+import { FEATURE_FLAGS } from '@/features/shared';
 import type { ProductAdmin } from '../../../data/admin.api';
 
 interface ProductCatalogRowProps {
@@ -115,7 +116,9 @@ export const ProductCatalogRow: React.FC<ProductCatalogRowProps> = ({
         <Pressable
           onPress={() => onOpenBom(prod)}
           className="min-h-[44px] min-w-[44px] sm:min-h-[48px] sm:min-w-[48px] items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50"
-          accessibilityLabel="Recipe BOM & Costing"
+          accessibilityLabel={
+            FEATURE_FLAGS.COSTING_ENABLED ? 'Recipe BOM & Costing' : 'Recipe BOM & Depletion'
+          }
         >
           <Layers size={18} color="#810021" />
         </Pressable>

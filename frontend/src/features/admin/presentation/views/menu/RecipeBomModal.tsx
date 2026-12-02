@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { Plus, Layers, DollarSign } from 'lucide-react-native';
 import { toast } from '@/features/shared/toast/useToastStore';
+import { FEATURE_FLAGS } from '@/features/shared';
 import { adminApi, type ProductAdmin, type InventoryItemAdmin } from '../../../data/admin.api';
 import { AdminModal } from '../../components/AdminModal';
 import { IngredientPickerDialog } from './IngredientPickerDialog';
@@ -182,7 +183,9 @@ export const RecipeBomModal: React.FC<RecipeBomModalProps> = ({
       );
 
       toast.success(
-        `Updated BOM for "${product.name}". Calculated cost: ₱${totalCogs.toFixed(2)} (${grossMargin.toFixed(1)}% margin).`,
+        FEATURE_FLAGS.COSTING_ENABLED
+          ? `Updated BOM for "${product.name}". Calculated cost: ₱${totalCogs.toFixed(2)} (${grossMargin.toFixed(1)}% margin).`
+          : `Updated recipe depletion for "${product.name}".`,
         { title: 'Recipe Saved' }
       );
       onSuccess();
@@ -236,7 +239,11 @@ export const RecipeBomModal: React.FC<RecipeBomModalProps> = ({
       <AdminModal
         visible={visible}
         onClose={onClose}
-        title="Recipe & Costing Breakdown"
+        title={
+          FEATURE_FLAGS.COSTING_ENABLED
+            ? 'Recipe & Costing Breakdown'
+            : 'Recipe & Depletion Breakdown'
+        }
         subtitle={`${product.name} • Price: ₱${basePrice.toFixed(2)}`}
         icon={<Layers size={22} color="#810021" />}
         size="xl"
@@ -244,31 +251,35 @@ export const RecipeBomModal: React.FC<RecipeBomModalProps> = ({
       >
         <View className="space-y-4">
           {/* Live COGS Metric Bar */}
-          <View className="flex-row items-center justify-between bg-stone-100 p-4 rounded-xl border border-stone-200">
-            <View className="flex-row items-center space-x-2">
-              <DollarSign size={20} color="#810021" />
-              <Text className="text-base font-medium text-stone-700 ml-1.5">
-                Calculated Cost (COGS):
-              </Text>
-              <Text className="text-lg font-bold text-[#810021] ml-1">₱{totalCogs.toFixed(2)}</Text>
-            </View>
-            <View className="flex-row items-center space-x-2">
-              <Text className="text-base font-medium text-stone-700">Gross Margin:</Text>
-              <View
-                className={`rounded-lg px-3 py-1 ml-1.5 ${
-                  grossMargin >= 70 ? 'bg-emerald-100' : 'bg-amber-100'
-                }`}
-              >
-                <Text
-                  className={`text-base font-extrabold ${
-                    grossMargin >= 70 ? 'text-emerald-800' : 'text-amber-800'
-                  }`}
-                >
-                  {grossMargin.toFixed(1)}%
+          {FEATURE_FLAGS.COSTING_ENABLED && (
+            <View className="flex-row items-center justify-between bg-stone-100 p-4 rounded-xl border border-stone-200">
+              <View className="flex-row items-center space-x-2">
+                <DollarSign size={20} color="#810021" />
+                <Text className="text-base font-medium text-stone-700 ml-1.5">
+                  Calculated Cost (COGS):
+                </Text>
+                <Text className="text-lg font-bold text-[#810021] ml-1">
+                  ₱{totalCogs.toFixed(2)}
                 </Text>
               </View>
+              <View className="flex-row items-center space-x-2">
+                <Text className="text-base font-medium text-stone-700">Gross Margin:</Text>
+                <View
+                  className={`rounded-lg px-3 py-1 ml-1.5 ${
+                    grossMargin >= 70 ? 'bg-emerald-100' : 'bg-amber-100'
+                  }`}
+                >
+                  <Text
+                    className={`text-base font-extrabold ${
+                      grossMargin >= 70 ? 'text-emerald-800' : 'text-amber-800'
+                    }`}
+                  >
+                    {grossMargin.toFixed(1)}%
+                  </Text>
+                </View>
+              </View>
             </View>
-          </View>
+          )}
 
           {/* Variant Scope Selector */}
           {product?.variants && product.variants.length > 0 && (

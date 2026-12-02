@@ -9,6 +9,7 @@ import {
   Coffee,
   Sparkles,
 } from 'lucide-react-native';
+import { FEATURE_FLAGS } from '@/features/shared';
 import type { SalesAnalyticsOverview } from '../../../data/admin.api';
 import { type ModeFilter, type StationOption } from './transactionsOverview.types';
 
@@ -70,8 +71,10 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
         </View>
       </View>
 
-      {/* Top Executive KPI Grid (2x2 on small tablets, 4x1 on desktop) */}
-      <View className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+      {/* Top Executive KPI Grid */}
+      <View
+        className={`grid grid-cols-1 sm:grid-cols-2 ${FEATURE_FLAGS.COSTING_ENABLED ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-3 mb-5`}
+      >
         {/* Gross Revenue */}
         <View className="rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
           <View className="flex-row items-center justify-between mb-1">
@@ -91,22 +94,24 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
         </View>
 
         {/* Net Estimated Profit */}
-        <View className="rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
-          <View className="flex-row items-center justify-between mb-1">
-            <Text className="text-xs font-bold text-stone-500">Net Profit</Text>
-            <View className="w-7 h-7 rounded-lg bg-stone-100 border border-stone-200 items-center justify-center print-hidden">
-              <TrendingUp size={14} color="#810021" />
+        {FEATURE_FLAGS.COSTING_ENABLED && (
+          <View className="rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
+            <View className="flex-row items-center justify-between mb-1">
+              <Text className="text-xs font-bold text-stone-500">Net Profit</Text>
+              <View className="w-7 h-7 rounded-lg bg-stone-100 border border-stone-200 items-center justify-center print-hidden">
+                <TrendingUp size={14} color="#810021" />
+              </View>
             </View>
+            <Text className="text-xl sm:text-2xl font-black text-[#810021] tracking-tight">
+              ₱
+              {estimatedNetProfit.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+            </Text>
+            <Text className="text-xs font-bold text-[#810021] mt-1">{profitMargin}% margin</Text>
           </View>
-          <Text className="text-xl sm:text-2xl font-black text-[#810021] tracking-tight">
-            ₱
-            {estimatedNetProfit.toLocaleString('en-US', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </Text>
-          <Text className="text-xs font-bold text-[#810021] mt-1">{profitMargin}% margin</Text>
-        </View>
+        )}
 
         {/* Settled Orders */}
         <View className="rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">

@@ -8,6 +8,7 @@ import {
   Trash2,
 } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
+import { FEATURE_FLAGS } from '@/features/shared';
 import type {
   StockMovementAdmin,
   StocktakeSessionAdmin,
@@ -230,18 +231,22 @@ export const InventoryMovementsAndAuditSection: React.FC<
                         {new Date(session.created_at).toLocaleString()}
                       </Text>
                     </View>
-                    <Text
-                      className={`text-base font-extrabold tabular-nums ${
-                        variance < 0
-                          ? 'text-[#b32638]'
-                          : variance > 0
-                            ? 'text-[#10b981]'
-                            : 'text-[#1A1617]'
-                      }`}
-                    >
-                      {variance < 0 ? '-' : '+'}
-                      {formatCurrency(Math.abs(variance))}
-                    </Text>
+                    {FEATURE_FLAGS.COSTING_ENABLED ? (
+                      <Text
+                        className={`text-base font-extrabold tabular-nums ${
+                          variance < 0
+                            ? 'text-[#b32638]'
+                            : variance > 0
+                              ? 'text-[#10b981]'
+                              : 'text-[#1A1617]'
+                        }`}
+                      >
+                        {variance < 0 ? '-' : '+'}
+                        {formatCurrency(Math.abs(variance))}
+                      </Text>
+                    ) : (
+                      <Text className="text-base font-semibold text-[#78716C]">Completed</Text>
+                    )}
                   </View>
                 );
               })}
@@ -279,9 +284,11 @@ export const InventoryMovementsAndAuditSection: React.FC<
                     <Text className="text-base font-extrabold text-[#b32638] tabular-nums">
                       -{Number(log.quantity || 0).toFixed(2)} {log.inventory_item?.unit}
                     </Text>
-                    <Text className="text-base text-[#78716C] tabular-nums">
-                      Loss: {formatCurrency(log.cost_lost)}
-                    </Text>
+                    {FEATURE_FLAGS.COSTING_ENABLED && (
+                      <Text className="text-base text-[#78716C] tabular-nums">
+                        Loss: {formatCurrency(log.cost_lost)}
+                      </Text>
+                    )}
                   </View>
                 </View>
               ))}

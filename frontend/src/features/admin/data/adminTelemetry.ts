@@ -1,4 +1,5 @@
 import { supabase } from '@/features/shared/infrastructure/supabase';
+import { FEATURE_FLAGS } from '@/features/shared';
 import type { Tables } from '@monks/shared';
 import type { DashboardTelemetry, TimeframeFilter } from '../domain/admin.types';
 import { getTimeframeBounds, formatHour } from './telemetry/timeframeBounds';
@@ -117,7 +118,14 @@ export const adminTelemetryService = {
         bounds.benchmarkStart
           ? financialSummaryApi.getFinancialSummary(benchmarkBounds, 'ALL', 'ALL')
           : Promise.resolve(undefined),
-        financialSummaryApi.getActualCogs(bounds, 'ALL', 'ALL'),
+        FEATURE_FLAGS.COSTING_ENABLED
+          ? financialSummaryApi.getActualCogs(bounds, 'ALL', 'ALL')
+          : Promise.resolve({
+              actualCogs: 0,
+              costedLineCount: 0,
+              uncostedLineCount: 0,
+              isComplete: true,
+            }),
       ]);
 
       const payments = (paymentsRes.data || []) as unknown as PaymentRow[];

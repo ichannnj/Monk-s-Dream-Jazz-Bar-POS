@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Users, ArrowRight, Clock, TrendingUp } from 'lucide-react-native';
+import { FEATURE_FLAGS } from '@/features/shared';
 import type { DashboardTelemetry, AdminRoute } from '../../../domain/admin.types';
 import { TimeframeOption } from './useAdminDashboardController';
 
@@ -105,29 +106,31 @@ export const DashboardLaborAndPayrollSection: React.FC<DashboardLaborAndPayrollS
         </View>
 
         {/* Card 4: Estimated Net Profit (Sales - COGS) */}
-        <View className="flex-1 min-w-[200px] rounded-xl border border-stone-200/80 bg-[#EFECE6] p-4 justify-between">
-          <View>
-            <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-semibold text-stone-500">Net Profit (Est.)</Text>
-              <TrendingUp size={14} color="#810021" />
+        {FEATURE_FLAGS.COSTING_ENABLED && (
+          <View className="flex-1 min-w-[200px] rounded-xl border border-stone-200/80 bg-[#EFECE6] p-4 justify-between">
+            <View>
+              <View className="flex-row items-center justify-between">
+                <Text className="text-xs font-semibold text-stone-500">Net Profit (Est.)</Text>
+                <TrendingUp size={14} color="#810021" />
+              </View>
+              <Text
+                className={`mt-2 text-xl font-black ${(telemetry.estimatedNetProfit ?? 0) >= 0 ? 'text-stone-900' : 'text-[#810021]'}`}
+              >
+                ₱
+                {Number(telemetry.estimatedNetProfit || 0).toLocaleString('en-US', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </Text>
             </View>
-            <Text
-              className={`mt-2 text-xl font-black ${(telemetry.estimatedNetProfit ?? 0) >= 0 ? 'text-stone-900' : 'text-[#810021]'}`}
-            >
-              ₱
-              {Number(telemetry.estimatedNetProfit || 0).toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </Text>
+            <View className="mt-3 pt-2 border-t border-stone-200/80 flex-row items-center justify-between text-xs">
+              <Text className="text-xs text-stone-500">COGS</Text>
+              <Text className="text-xs text-stone-700 font-medium">
+                ₱{Number(telemetry.estimatedCogs || 0).toLocaleString()}
+              </Text>
+            </View>
           </View>
-          <View className="mt-3 pt-2 border-t border-stone-200/80 flex-row items-center justify-between text-xs">
-            <Text className="text-xs text-stone-500">COGS</Text>
-            <Text className="text-xs text-stone-700 font-medium">
-              ₱{Number(telemetry.estimatedCogs || 0).toLocaleString()}
-            </Text>
-          </View>
-        </View>
+        )}
       </View>
 
       {/* Live On-Shift Roster & Missed Clock-Out Review Strip */}
