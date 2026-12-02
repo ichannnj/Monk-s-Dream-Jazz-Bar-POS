@@ -13,7 +13,8 @@ export const mapHydratedTables = (
   dbTables: any[],
   currentTables: TableItem[],
   allOpenDbTabIds: Set<string>,
-  nowMs: number
+  nowMs: number,
+  pendingOfflineTabIds: Set<string> = new Set()
 ): TableItem[] => {
   return dbTables.map((dbt: any) => {
     const rawTabs = dbt.tabs || [];
@@ -90,14 +91,16 @@ export const mapHydratedTables = (
         .flatMap((t) => t.tabs || [])
         .find((lt) => lt.id === tb.id);
 
-      // Protect in-flight local items from being momentarily wiped before Supabase write finishes
-      const effectiveLineItems =
-        lineItems.length === 0 &&
+      // Protect in-flight local items (Rounds 1..N) from being momentarily wiped before Supabase write finishes
+      const dbItemIds = new Set(lineItems.map((li) => li.id));
+      const pendingInFlightItems =
         localTabMatch &&
         localTabMatch.items.length > 0 &&
         (hasPendingTabWrite(tb.id) || hasPendingTabWrite(dbt.id))
-          ? localTabMatch.items
-          : lineItems;
+          ? localTabMatch.items.filter((li) => !dbItemIds.has(li.id))
+          : [];
+      const effectiveLineItems =
+        pendingInFlightItems.length > 0 ? [...lineItems, ...pendingInFlightItems] : lineItems;
 
       const effectiveActiveItems = effectiveLineItems.filter((i) => i.status !== 'cancelled');
       const itemsSum = effectiveActiveItems.reduce(
@@ -150,12 +153,7 @@ export const mapHydratedTables = (
           lt.status === 'open' &&
           !customerTabs.some((ct) => ct.id === lt.id) &&
           !allOpenDbTabIds.has(lt.id) &&
-          (hasPendingTabWrite(lt.id) ||
-            hasPendingTabWrite(dbt.id) ||
-            lt.id.startsWith('tab-') ||
-            lt.id.startsWith('to-') ||
-            lt.id.startsWith('od-') ||
-            (lt.items && lt.items.length > 0))
+          (hasPendingTabWrite(lt.id) || pendingOfflineTabIds.has(lt.id))
       )
       .map((lt) => {
         if (!usedIndices.has(lt.tabIndex)) {
