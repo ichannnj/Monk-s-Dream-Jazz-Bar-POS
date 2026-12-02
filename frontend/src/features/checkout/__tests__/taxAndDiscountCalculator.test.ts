@@ -200,9 +200,9 @@ describe('User-Centered Billing, Service Charge & Discount Engine (Non-BIR VAT M
     expect(seniorResult.grossSubtotal).toBe(1100.0);
     expect(seniorResult.fnbItemsGross).toBe(500.0);
     expect(seniorResult.doorChargeGross).toBe(600.0);
-    expect(seniorResult.serviceCharge).toBe(50.0); // 10% ONLY on 500 Beer Bucket
+    expect(seniorResult.serviceCharge).toBe(110.0); // 10% on 500 Beer Bucket + 600 Door Charge
     expect(seniorResult.seniorDiscountAmount).toBe(0.0);
-    expect(seniorResult.totalAmountDue).toBe(1150.0);
+    expect(seniorResult.totalAmountDue).toBe(1210.0);
 
     const promoResult = calculateTabBilling(items, {
       operatingMode: 'EVENT',
@@ -213,10 +213,10 @@ describe('User-Centered Billing, Service Charge & Discount Engine (Non-BIR VAT M
       serviceChargeRate: 10,
     });
 
-    // 20% promo applies ONLY to 500 Beer Bucket (-100), SC = 10% of 500 (+50)
+    // 20% promo applies ONLY to 500 Beer Bucket (-100), SC = 10% of 1100 (+110)
     expect(promoResult.customDiscountAmount).toBe(100.0);
     expect(promoResult.netAfterDiscount).toBe(1000.0);
-    expect(promoResult.serviceCharge).toBe(50.0);
-    expect(promoResult.totalAmountDue).toBe(1050.0);
+    expect(promoResult.serviceCharge).toBe(110.0);
+    expect(promoResult.totalAmountDue).toBe(1110.0);
   });
 });

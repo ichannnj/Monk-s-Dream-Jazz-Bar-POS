@@ -2,7 +2,8 @@
 
 > **Core System Context:** [CONTEXT.md](file:///home/ichannnj/orca/Monk-s-Dream-Jazz-Bar-POS/CONTEXT.md) · [PHASES.md](file:///home/ichannnj/orca/Monk-s-Dream-Jazz-Bar-POS/PHASES.md) · [CONTRIBUTING.md](file:///home/ichannnj/orca/Monk-s-Dream-Jazz-Bar-POS/CONTRIBUTING.md)  
 > **Golden Rule:** **NEVER read large files (`REQUIREMENTS.md` [83KB], `mockData.ts` [34KB], `database.types.ts` [30KB]) in full.** Use targeted slicing (`StartLine`/`EndLine`). Target **250–350 LOC max** per file to optimize token budget.
-> **PR Size Invariant:** Target **200–400 lines of code (LOC)** per Pull Request (excluding lockfiles and generated types); split larger features into sequential, self-contained PR branches off `dev`.
+> **PR Size Invariant:** Target **200–400 lines of code (LOC) max** per Pull Request (excluding lockfiles and generated types); split larger features into sequential, self-contained PR branches off `dev`.
+> **Branching & PR Flow:** Every PR must be created on a dedicated branch off `dev` (`git checkout -b <type>/<name>`), merged into `dev`, and then `dev` is merged into `main`.
 
 ---
 

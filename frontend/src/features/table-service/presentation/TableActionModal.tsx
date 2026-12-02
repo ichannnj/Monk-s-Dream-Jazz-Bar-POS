@@ -271,7 +271,7 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
     await upsertTabDoorCharge(table.id, selectedTabIndex, 0, 0, todayEvent?.id || undefined);
   };
 
-  const handlePrintCustomerBill = async (previewWithServiceCharge = false) => {
+  const handlePrintCustomerBill = async (previewWithServiceCharge = true) => {
     if (isPrintingBill || !currentTab) return;
     try {
       setIsPrintingBill(true);
