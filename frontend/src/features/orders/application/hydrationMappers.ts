@@ -13,7 +13,8 @@ export const mapHydratedTables = (
   dbTables: any[],
   currentTables: TableItem[],
   allOpenDbTabIds: Set<string>,
-  nowMs: number
+  nowMs: number,
+  pendingOfflineTabIds: Set<string> = new Set()
 ): TableItem[] => {
   return dbTables.map((dbt: any) => {
     const rawTabs = dbt.tabs || [];
@@ -152,12 +153,7 @@ export const mapHydratedTables = (
           lt.status === 'open' &&
           !customerTabs.some((ct) => ct.id === lt.id) &&
           !allOpenDbTabIds.has(lt.id) &&
-          (hasPendingTabWrite(lt.id) ||
-            hasPendingTabWrite(dbt.id) ||
-            lt.id.startsWith('tab-') ||
-            lt.id.startsWith('to-') ||
-            lt.id.startsWith('od-') ||
-            (lt.items && lt.items.length > 0))
+          (hasPendingTabWrite(lt.id) || pendingOfflineTabIds.has(lt.id))
       )
       .map((lt) => {
         if (!usedIndices.has(lt.tabIndex)) {

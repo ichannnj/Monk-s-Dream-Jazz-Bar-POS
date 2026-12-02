@@ -86,11 +86,13 @@ export const createRealtimeSlice = (set: OrderStoreSet, get: OrderStoreGet) => {
         },
 
         onTabChange: (payload) => {
-          if (payload.new) {
-            const tabId = payload.new.id;
+          const record = payload.new || payload.old;
+          if (record?.id) {
+            const tabId = record.id;
             const isClosedOrBilled =
-              payload.new.status === 'BILLED' || payload.new.status === 'CLOSED';
-            const isPrepaid = Boolean(payload.new.is_prepaid);
+              payload.eventType === 'DELETE' ||
+              (payload.new?.status && payload.new.status !== 'OPEN');
+            const isPrepaid = Boolean(payload.new?.is_prepaid);
 
             set((state) => ({
               tables: state.tables.map((t) => {
