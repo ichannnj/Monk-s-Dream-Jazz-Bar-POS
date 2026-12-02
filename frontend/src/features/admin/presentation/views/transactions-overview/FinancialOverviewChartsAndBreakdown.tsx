@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { Coffee, Wine, ShoppingBag, Bike, Layers } from 'lucide-react-native';
+import { FEATURE_FLAGS } from '@/features/shared';
 import { HourlySalesVelocityChart } from '../analytics/HourlySalesVelocityChart';
 import { PaymentTenderMixBar } from '../analytics/PaymentTenderMixBar';
 import type { SalesAnalyticsOverview } from '../../../data/admin.api';
@@ -169,52 +170,54 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
       </View>
 
       {/* Financial Breakdown & Margin Cards */}
-      <View className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 print-avoid-break">
-        <View className="rounded-xl border border-stone-200/90 bg-white p-4 shadow-xs">
-          <Text className="text-xs font-bold text-stone-500">Gross Sales Revenue</Text>
-          <Text className="text-xl sm:text-2xl font-black text-stone-900 mt-1">
-            ₱
-            {grossSales.toLocaleString('en-US', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </Text>
-          <View className="mt-2.5 pt-2 border-t border-stone-100 flex-row items-center justify-between">
-            <Text className="text-xs text-stone-500">Settled Transactions</Text>
-            <Text className="text-xs font-bold text-stone-800">{orderCount} tabs</Text>
+      {FEATURE_FLAGS.COSTING_ENABLED && (
+        <View className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 print-avoid-break">
+          <View className="rounded-xl border border-stone-200/90 bg-white p-4 shadow-xs">
+            <Text className="text-xs font-bold text-stone-500">Gross Sales Revenue</Text>
+            <Text className="text-xl sm:text-2xl font-black text-stone-900 mt-1">
+              ₱
+              {grossSales.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+            </Text>
+            <View className="mt-2.5 pt-2 border-t border-stone-100 flex-row items-center justify-between">
+              <Text className="text-xs text-stone-500">Settled Transactions</Text>
+              <Text className="text-xs font-bold text-stone-800">{orderCount} tabs</Text>
+            </View>
           </View>
-        </View>
 
-        <View className="rounded-xl border border-stone-200/90 bg-white p-4 shadow-xs">
-          <Text className="text-xs font-bold text-stone-500">Cost of Goods Sold (COGS)</Text>
-          <Text className="text-xl sm:text-2xl font-black text-stone-900 mt-1">
-            ₱
-            {totalCogs.toLocaleString('en-US', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </Text>
-          <View className="mt-2.5 pt-2 border-t border-stone-100 flex-row items-center justify-between">
-            <Text className="text-xs text-stone-500">Ingredients baseline</Text>
-            <Text className="text-xs font-bold text-stone-700">{cogsMargin}% of sales</Text>
+          <View className="rounded-xl border border-stone-200/90 bg-white p-4 shadow-xs">
+            <Text className="text-xs font-bold text-stone-500">Cost of Goods Sold (COGS)</Text>
+            <Text className="text-xl sm:text-2xl font-black text-stone-900 mt-1">
+              ₱
+              {totalCogs.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+            </Text>
+            <View className="mt-2.5 pt-2 border-t border-stone-100 flex-row items-center justify-between">
+              <Text className="text-xs text-stone-500">Ingredients baseline</Text>
+              <Text className="text-xs font-bold text-stone-700">{cogsMargin}% of sales</Text>
+            </View>
           </View>
-        </View>
 
-        <View className="rounded-xl border border-stone-200/90 bg-white p-4 shadow-xs">
-          <Text className="text-xs font-bold text-stone-500">Net Estimated Profit</Text>
-          <Text className="text-xl sm:text-2xl font-black text-[#810021] mt-1">
-            ₱
-            {estimatedNetProfit.toLocaleString('en-US', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </Text>
-          <View className="mt-2.5 pt-2 border-t border-stone-100 flex-row items-center justify-between">
-            <Text className="text-xs text-stone-500">Estimated Net Margin</Text>
-            <Text className="text-xs font-bold text-[#810021]">{profitMargin}% net</Text>
+          <View className="rounded-xl border border-stone-200/90 bg-white p-4 shadow-xs">
+            <Text className="text-xs font-bold text-stone-500">Net Estimated Profit</Text>
+            <Text className="text-xl sm:text-2xl font-black text-[#810021] mt-1">
+              ₱
+              {estimatedNetProfit.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+            </Text>
+            <View className="mt-2.5 pt-2 border-t border-stone-100 flex-row items-center justify-between">
+              <Text className="text-xs text-stone-500">Estimated Net Margin</Text>
+              <Text className="text-xs font-bold text-[#810021]">{profitMargin}% net</Text>
+            </View>
           </View>
         </View>
-      </View>
+      )}
 
       {/* Print Sign-off Trailer */}
       <View className="mt-8 pt-6 border-t border-stone-300 print-only print-avoid-break">

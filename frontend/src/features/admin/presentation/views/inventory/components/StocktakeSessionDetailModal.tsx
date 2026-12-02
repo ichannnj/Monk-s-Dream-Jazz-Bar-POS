@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView } from 'react-native';
 import { ClipboardCheck } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
+import { FEATURE_FLAGS } from '@/features/shared';
 import {
   adminApi,
   type StocktakeItemAdmin,
@@ -56,16 +57,18 @@ export const StocktakeSessionDetailModal: React.FC<StocktakeSessionDetailModalPr
       <View className="gap-3">
         {session && (
           <View className="flex-row flex-wrap gap-3 rounded-xl bg-[#EFECE6] p-3.5 border border-[#E2DED6]">
-            <View className="flex-1 min-w-[140px]">
-              <Text className="text-base text-[#706864]">Total Variance Cost</Text>
-              <Text
-                className={`text-lg font-extrabold tabular-nums ${
-                  session.total_variance_cost < 0 ? 'text-[#810021]' : 'text-[#1A1617]'
-                }`}
-              >
-                {formatCurrency(session.total_variance_cost)}
-              </Text>
-            </View>
+            {FEATURE_FLAGS.COSTING_ENABLED && (
+              <View className="flex-1 min-w-[140px]">
+                <Text className="text-base text-[#706864]">Total Variance Cost</Text>
+                <Text
+                  className={`text-lg font-extrabold tabular-nums ${
+                    session.total_variance_cost < 0 ? 'text-[#810021]' : 'text-[#1A1617]'
+                  }`}
+                >
+                  {formatCurrency(session.total_variance_cost)}
+                </Text>
+              </View>
+            )}
             <View className="flex-1 min-w-[140px]">
               <Text className="text-base text-[#706864]">Counted Items</Text>
               <Text className="text-lg font-extrabold text-[#1A1617] tabular-nums">
@@ -94,8 +97,10 @@ export const StocktakeSessionDetailModal: React.FC<StocktakeSessionDetailModalPr
                       }`}
                     >
                       {line.variance_quantity >= 0 ? '+' : ''}
-                      {Number(line.variance_quantity).toFixed(2)} {line.inventory_item?.unit || ''}{' '}
-                      ({formatCurrency(line.variance_cost)})
+                      {Number(line.variance_quantity).toFixed(2)} {line.inventory_item?.unit || ''}
+                      {FEATURE_FLAGS.COSTING_ENABLED
+                        ? ` (${formatCurrency(line.variance_cost)})`
+                        : ''}
                     </Text>
                   </View>
                   <Text className="text-base text-[#706864] tabular-nums">

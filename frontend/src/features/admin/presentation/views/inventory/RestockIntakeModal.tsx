@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { Package, ArrowRight } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
-import { PosDropdown, type PosDropdownOption } from '@/features/shared';
+import { FEATURE_FLAGS, PosDropdown, type PosDropdownOption } from '@/features/shared';
 import { useVenueStore } from '@/features/shared/stores/useVenueStore';
 import { adminApi, type InventoryItemAdmin, type SupplierAdmin } from '../../../data/admin.api';
 import { AdminModal, AdminInput, AdminNumberInput } from '../../components';
@@ -102,7 +102,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
   ];
 
   const handleSubmit = async () => {
-    const check = validateRestockInput(qty, cost);
+    const check = validateRestockInput(qty, FEATURE_FLAGS.COSTING_ENABLED ? cost : '0');
     if (!check.valid) {
       setErrorMsg(check.error || 'Please check quantity and unit cost.');
       return;
@@ -112,10 +112,13 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
     setIsSubmitting(true);
     try {
       const selectedSup = suppliers.find((s) => s.id === supplierId);
+      const effectiveInvoiceUnitCost = FEATURE_FLAGS.COSTING_ENABLED
+        ? parseFloat(cost)
+        : Number(item.unit_cost || 0);
       await adminApi.restockDelivery({
         inventoryItemId: item.id,
         quantity: parseFloat(qty),
-        invoiceUnitCost: parseFloat(cost),
+        invoiceUnitCost: effectiveInvoiceUnitCost,
         supplierId: selectedSup?.id || null,
         supplierName: selectedSup?.name || item.supplier?.name || item.supplier_name || undefined,
         invoiceNumber: invoice.trim() || undefined,
@@ -123,7 +126,9 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
       });
 
       toast.success(
-        `Added ${parseFloat(qty)} ${item.unit} of ${item.name}. New MAC: ${formatCurrency(projectedMac)}/${item.unit}`,
+        FEATURE_FLAGS.COSTING_ENABLED
+          ? `Added ${parseFloat(qty)} ${item.unit} of ${item.name}. New MAC: ${formatCurrency(projectedMac)}/${item.unit}`
+          : `Added ${parseFloat(qty)} ${activeUnitLabel} of ${item.name}.`,
         { title: 'Delivery Recorded' }
       );
       onSuccess();
@@ -188,7 +193,8 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
               {item.name}
             </Text>
             <Text className="text-base text-[#78716C] tabular-nums">
-              On-hand: {currentStock.toFixed(2)} {item.unit} • MAC: {formatCurrency(currentCost)}
+              On-hand: {currentStock.toFixed(2)} {item.unit}
+              {FEATURE_FLAGS.COSTING_ENABLED ? ` • MAC: ${formatCurrency(currentCost)}` : ''}
             </Text>
           </View>
         </View>
@@ -259,19 +265,21 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
               suffix={activeUnitLabel}
             />
           </View>
-          <View className="flex-1">
-            <AdminNumberInput
-              label={`Invoice Cost / ${activeUnitLabel}`}
-              required
-              mode="currency"
-              value={cost}
-              onChangeText={(val) => {
-                setErrorMsg(null);
-                setCost(val);
-              }}
-              placeholder="0.00"
-            />
-          </View>
+          {FEATURE_FLAGS.COSTING_ENABLED && (
+            <View className="flex-1">
+              <AdminNumberInput
+                label={`Invoice Cost / ${activeUnitLabel}`}
+                required
+                mode="currency"
+                value={cost}
+                onChangeText={(val) => {
+                  setErrorMsg(null);
+                  setCost(val);
+                }}
+                placeholder="0.00"
+              />
+            </View>
+          )}
         </View>
 
         {/* Supplier & Invoice Ref */}
@@ -305,18 +313,23 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
                 {projectedStock.toFixed(2)} {item.unit}
               </Text>
             </View>
-            <View className="flex-row items-center justify-between">
-              <Text className="text-base text-[#78716C]">Updated Moving Avg Cost</Text>
-              <Text className="text-base font-bold text-[#810021] tabular-nums">
-                ₱{projectedMac < 1 ? projectedMac.toFixed(4) : projectedMac.toFixed(2)}/{item.unit}
-              </Text>
-            </View>
-            <View className="flex-row items-center justify-between pt-2 border-t border-[#E2DED6]">
-              <Text className="text-base font-semibold text-[#1A1617]">Delivery Total</Text>
-              <Text className="text-lg font-extrabold text-[#1A1617] tabular-nums">
-                {formatCurrency(lineTotal)}
-              </Text>
-            </View>
+            {FEATURE_FLAGS.COSTING_ENABLED && (
+              <>
+                <View className="flex-row items-center justify-between">
+                  <Text className="text-base text-[#78716C]">Updated Moving Avg Cost</Text>
+                  <Text className="text-base font-bold text-[#810021] tabular-nums">
+                    ₱{projectedMac < 1 ? projectedMac.toFixed(4) : projectedMac.toFixed(2)}/
+                    {item.unit}
+                  </Text>
+                </View>
+                <View className="flex-row items-center justify-between pt-2 border-t border-[#E2DED6]">
+                  <Text className="text-base font-semibold text-[#1A1617]">Delivery Total</Text>
+                  <Text className="text-lg font-extrabold text-[#1A1617] tabular-nums">
+                    {formatCurrency(lineTotal)}
+                  </Text>
+                </View>
+              </>
+            )}
           </View>
         )}
 

@@ -64,23 +64,21 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
   const isLandscape = width > height && width >= 700;
   const isCompactHeight = height < 520;
   const [selectedChannelId, setSelectedChannelId] = useState<string>('');
-  const [previewWithSc, setPreviewWithSc] = useState<boolean>(false);
+  const [previewWithSc, setPreviewWithSc] = useState<boolean>(true);
 
   const displayItems = useMemo(() => aggregateReceiptItems(rawItems), [rawItems]);
 
-  const eligibleFnbGross = useMemo(() => {
+  const serviceChargeBaseGross = useMemo(() => {
     return roundPhp(
-      (rawItems || [])
-        .filter((it) => !isDoorChargeItem(it))
-        .reduce(
-          (sum, it) => sum + Number(it.unitPrice ?? it.price ?? 0) * Number(it.quantity ?? 1),
-          0
-        )
+      (rawItems || []).reduce(
+        (sum, it) => sum + Number(it.unitPrice ?? it.price ?? 0) * Number(it.quantity ?? 1),
+        0
+      )
     );
   }, [rawItems]);
 
   const effectiveServiceCharge = previewWithSc
-    ? roundPhp(eligibleFnbGross * (Math.max(0, serviceChargeRate) / 100))
+    ? roundPhp(serviceChargeBaseGross * (Math.max(0, serviceChargeRate) / 100))
     : serviceCharge;
 
   const effectiveGrandTotal = previewWithSc

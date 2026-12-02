@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, ScrollView, Modal } from 'react-native';
 import { X, Search, Check } from 'lucide-react-native';
+import { FEATURE_FLAGS } from '@/features/shared';
 import { AdminInput } from '../../components/AdminInput';
 import type { InventoryItemAdmin } from '../../../data/admin.api';
 
@@ -81,13 +82,15 @@ export const IngredientPickerDialog: React.FC<IngredientPickerDialogProps> = ({
                       </Text>
                     </View>
                     <View className="flex-row items-center space-x-2">
-                      <Text className="text-base font-extrabold text-[#810021]">
-                        ₱
-                        {Number(inv.unit_cost || 0) > 0 && Number(inv.unit_cost || 0) < 1
-                          ? Number(inv.unit_cost).toFixed(4)
-                          : Number(inv.unit_cost || 0).toFixed(2)}
-                        /{inv.unit}
-                      </Text>
+                      {FEATURE_FLAGS.COSTING_ENABLED && (
+                        <Text className="text-base font-extrabold text-[#810021]">
+                          ₱
+                          {Number(inv.unit_cost || 0) > 0 && Number(inv.unit_cost || 0) < 1
+                            ? Number(inv.unit_cost).toFixed(4)
+                            : Number(inv.unit_cost || 0).toFixed(2)}
+                          /{inv.unit}
+                        </Text>
+                      )}
                       {isSelected && <Check size={18} color="#810021" />}
                     </View>
                   </Pressable>

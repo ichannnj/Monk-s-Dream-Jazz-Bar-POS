@@ -7,6 +7,7 @@ import type {
 import type { SettledCheckItem } from '@/features/check-history/domain/check.types';
 import type { VenueEvent } from '@/features/events/domain/event.types';
 import type { SalesTrendsReport } from '../../domain/trends.types';
+import { FEATURE_FLAGS } from '@/features/shared';
 import { formatMoney, escapeXml, triggerDownload, EXCEL_STYLES } from './excelXmlCore';
 
 export function exportInventoryValuationToExcel(
@@ -15,6 +16,83 @@ export function exportInventoryValuationToExcel(
 ): void {
   const filtered =
     categoryFilter === 'ALL' ? items : items.filter((i) => i.category === categoryFilter);
+
+  if (!FEATURE_FLAGS.COSTING_ENABLED) {
+    let reorderAlertCount = 0;
+    const stockRows = filtered
+      .map((item, idx) => {
+        const isZebra = idx % 2 === 1;
+        const labelStyle = isZebra ? 'DataLabelZebra' : 'DataLabel';
+        const numStyle = isZebra ? 'DataNumberZebra' : 'DataNumber';
+        const isLowStock = item.current_stock <= item.min_alert_level;
+        if (isLowStock) reorderAlertCount++;
+
+        return `
+      <Row ss:Height="20">
+        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.sku)}</Data></Cell>
+        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.item_name || item.name)}</Data></Cell>
+        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.category)}</Data></Cell>
+        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.supplier?.name || item.supplier_name || 'Direct')}</Data></Cell>
+        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${item.current_stock}</Data></Cell>
+        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.unit)}</Data></Cell>
+        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${item.min_alert_level}</Data></Cell>
+        <Cell ss:StyleID="${isLowStock ? 'VarianceDiscrepancy' : 'VarianceBalanced'}">
+          <Data ss:Type="String">${isLowStock ? 'REORDER LOW' : 'OPTIMAL'}</Data>
+        </Cell>
+      </Row>`;
+      })
+      .join('');
+
+    const stockXml = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  ${EXCEL_STYLES}
+  <Worksheet ss:Name="Inventory Stock">
+    <Table ss:DefaultColumnWidth="90" ss:DefaultRowHeight="20">
+      <Column ss:Width="90"/>
+      <Column ss:Width="200"/>
+      <Column ss:Width="120"/>
+      <Column ss:Width="150"/>
+      <Column ss:Width="95"/>
+      <Column ss:Width="65"/>
+      <Column ss:Width="95"/>
+      <Column ss:Width="110"/>
+
+      <Row ss:Height="30">
+        <Cell ss:MergeAcross="7" ss:StyleID="TitleBanner">
+          <Data ss:Type="String">MONK'S DREAM JAZZ BAR &amp; BISTRO — INVENTORY STOCK LEVELS</Data>
+        </Cell>
+      </Row>
+      <Row ss:Height="22">
+        <Cell ss:MergeAcross="7" ss:StyleID="SubtitleBanner">
+          <Data ss:Type="String">Category Scope: ${escapeXml(categoryFilter)} • Exported on ${new Date().toLocaleString()} • Total SKUs: ${filtered.length} • Reorder Alerts: ${reorderAlertCount}</Data>
+        </Cell>
+      </Row>
+      <Row ss:Height="10"/>
+
+      <Row ss:Height="24">
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">SKU Code</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Ingredient / Item Name</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Category</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Supplier / Vendor</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Current Stock</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">UOM</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Par Level</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Stock Health</Data></Cell>
+      </Row>
+
+      ${stockRows}
+    </Table>
+  </Worksheet>
+</Workbook>`;
+
+    const stockFilename = `INVENTORY_STOCK_${new Date().toISOString().slice(0, 10)}.xls`;
+    triggerDownload(stockXml, stockFilename);
+    return;
+  }
 
   let totalValue = 0;
   let reorderAlertCount = 0;
@@ -134,6 +212,80 @@ export function exportInventoryValuationToExcel(
  * Company-Grade Menu Catalog & Recipe BOM Food Costing Excel Export
  */
 export function exportMenuCatalogToExcel(products: ProductAdmin[]): void {
+  if (!FEATURE_FLAGS.COSTING_ENABLED) {
+    const depletionRows = products
+      .map((prod, idx) => {
+        const isZebra = idx % 2 === 1;
+        const labelStyle = isZebra ? 'DataLabelZebra' : 'DataLabel';
+        const currStyle = isZebra ? 'DataCurrencyZebra' : 'DataCurrency';
+        const stationLabel =
+          prod.station_target === 'bar'
+            ? 'Bar Station'
+            : prod.station_target === 'cafe'
+              ? 'Cafe / Barista'
+              : 'Kitchen Station';
+
+        return `
+      <Row ss:Height="20">
+        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(prod.name)}</Data></Cell>
+        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(prod.categories?.name || 'Unassigned')}</Data></Cell>
+        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(stationLabel)}</Data></Cell>
+        <Cell ss:StyleID="${currStyle}"><Data ss:Type="Number">${prod.base_price}</Data></Cell>
+        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${prod.ingredients?.length || 0} item(s)</Data></Cell>
+        <Cell ss:StyleID="${prod.auto_86 ? 'VarianceDiscrepancy' : 'VarianceBalanced'}">
+          <Data ss:Type="String">${prod.auto_86 ? '86 (SOLD OUT)' : 'ACTIVE'}</Data>
+        </Cell>
+      </Row>`;
+      })
+      .join('');
+
+    const depletionXml = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  ${EXCEL_STYLES}
+  <Worksheet ss:Name="Menu &amp; Recipe Depletion">
+    <Table ss:DefaultColumnWidth="90" ss:DefaultRowHeight="20">
+      <Column ss:Width="200"/>
+      <Column ss:Width="130"/>
+      <Column ss:Width="110"/>
+      <Column ss:Width="105"/>
+      <Column ss:Width="110"/>
+      <Column ss:Width="110"/>
+
+      <Row ss:Height="30">
+        <Cell ss:MergeAcross="5" ss:StyleID="TitleBanner">
+          <Data ss:Type="String">MONK'S DREAM JAZZ BAR &amp; BISTRO — MENU &amp; RECIPE DEPLETION</Data>
+        </Cell>
+      </Row>
+      <Row ss:Height="22">
+        <Cell ss:MergeAcross="5" ss:StyleID="SubtitleBanner">
+          <Data ss:Type="String">Menu Catalog &amp; Ingredient Depletion Mapping • Exported on ${new Date().toLocaleString()} • Products: ${products.length}</Data>
+        </Cell>
+      </Row>
+      <Row ss:Height="10"/>
+
+      <Row ss:Height="24">
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Product Name</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Category</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Destination Station</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Menu Selling Price</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">BOM Ingredients</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Status</Data></Cell>
+      </Row>
+
+      ${depletionRows}
+    </Table>
+  </Worksheet>
+</Workbook>`;
+
+    const depletionFilename = `MENU_RECIPE_DEPLETION_${new Date().toISOString().slice(0, 10)}.xls`;
+    triggerDownload(depletionXml, depletionFilename);
+    return;
+  }
+
   let totalRevenuePotential = 0;
   let totalBOMCostPotential = 0;
 
