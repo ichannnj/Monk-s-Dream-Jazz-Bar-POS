@@ -292,7 +292,7 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
                                   ) : null}
                                 </View>
                                 <Text className="text-base text-stone-500 font-medium mt-0.5">
-                                  {chk.tableOrRef} · {chk.timestamp}
+                                  {chk.tableOrRef} · {new Date(chk.settledAt).toLocaleDateString()}
                                 </Text>
                               </View>
                             </View>

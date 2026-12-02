@@ -303,6 +303,7 @@ export const PH_MINIMUM_WAGE_DAILY = 645.0;
 
 export type StaffRoleType =
   | 'admin'
+  | 'accountant'
   | 'cashier'
   | 'waiter'
   | 'station_bar'

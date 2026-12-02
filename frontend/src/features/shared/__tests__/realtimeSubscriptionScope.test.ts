@@ -98,4 +98,19 @@ describe('getRealtimeSubscriptionPlan', () => {
     expect(plan.subscribeChat).toBe(false);
     expect(plan.trackPresence).toBe(false);
   });
+
+  it('scopes accountant sessions to orders and venue settings without chat, presence, or events', () => {
+    const plan = getRealtimeSubscriptionPlan({
+      currentUser: { id: 'usr_acc_001', role: 'accountant' },
+      searchString: '',
+    });
+
+    expect(plan.subscribeOrders).toBe(true);
+    expect(plan.subscribeVenueSettings).toBe(true);
+    expect(plan.subscribeChat).toBe(false);
+    expect(plan.loadInitialChat).toBe(false);
+    expect(plan.trackPresence).toBe(false);
+    expect(plan.subscribeEvents).toBe(false);
+    expect(plan.loadEvents).toBe(false);
+  });
 });

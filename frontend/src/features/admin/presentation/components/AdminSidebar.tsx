@@ -38,6 +38,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   onSwitchToFloor,
 }) => {
   const { currentUser } = useAuthStore();
+  const isAccountant = (currentUser?.role || '').toLowerCase() === 'accountant';
   const staffName = currentUser?.displayName || 'Dana Cruz';
   const staffInitials =
     staffName
@@ -71,7 +72,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     if (onSwitchToFloor) {
       onSwitchToFloor();
     } else {
-      onRouteChange('dashboard');
+      onRouteChange(isAccountant ? 'sales' : 'dashboard');
     }
   };
 
@@ -89,12 +90,17 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     { id: 'staff', label: 'Staff Roster', icon: Users },
   ];
 
-  const reportItems: NavItem[] = [
-    { id: 'sales', label: 'Sales & Transactions', icon: Receipt },
-    { id: 'attendance', label: 'Attendance', icon: Clock },
-    { id: 'settings', label: 'Venue Settings', icon: Settings },
-    { id: 'profile', label: 'My Profile & Security', icon: Shield },
-  ];
+  const reportItems: NavItem[] = isAccountant
+    ? [
+        { id: 'sales', label: 'Sales & Transactions', icon: Receipt },
+        { id: 'attendance', label: 'Attendance', icon: Clock },
+      ]
+    : [
+        { id: 'sales', label: 'Sales & Transactions', icon: Receipt },
+        { id: 'attendance', label: 'Attendance', icon: Clock },
+        { id: 'settings', label: 'Venue Settings', icon: Settings },
+        { id: 'profile', label: 'My Profile & Security', icon: Shield },
+      ];
 
   const renderNavGroup = (title: string, items: NavItem[]) => (
     <View className="mb-4">
@@ -173,16 +179,21 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 8 }}
       >
-        {renderNavGroup('Operations', operationsItems)}
-        {renderNavGroup('Manage', manageItems)}
+        {!isAccountant && renderNavGroup('Operations', operationsItems)}
+        {!isAccountant && renderNavGroup('Manage', manageItems)}
         {renderNavGroup('Reports', reportItems)}
       </ScrollView>
 
       {/* Dynamic Staff Profile Footer - strictly pinned and fixed */}
       <Pressable
-        onPress={() => onRouteChange('profile')}
-        className="border-t border-white/15 pt-3 pb-1 mt-2 flex-shrink-0 active:opacity-85"
-        accessibilityLabel="Navigate to My Profile & Security"
+        onPress={isAccountant ? undefined : () => onRouteChange('profile')}
+        disabled={isAccountant}
+        className={`border-t border-white/15 pt-3 pb-1 mt-2 flex-shrink-0 ${
+          isAccountant ? '' : 'active:opacity-85'
+        }`}
+        accessibilityLabel={
+          isAccountant ? 'Accountant Profile' : 'Navigate to My Profile & Security'
+        }
       >
         <View className="flex-row items-center px-1 py-1">
           <View className="h-9 w-9 items-center justify-center rounded-full bg-black/30 border border-white/25 flex-shrink-0">

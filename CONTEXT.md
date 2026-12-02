@@ -37,6 +37,7 @@
 | Role                | Login Credential / Floor Override                          | Primary Responsibilities                                                    |
 | ------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
 | **Admin / Manager** | `MonksDream9999!` (Password) / `9999` (Floor Override PIN) | Full access: recipe builder, stock audit, shift payroll, system settings    |
+| **Accountant**      | `@Nette08` (Password, Username: `Nette`)                   | Read-only Sales, Receipts, X/Y/Z Readings & DTR Attendance Audit            |
 | **Cashier**         | `1111` (PIN)                                               | Register, takeout queue, third-party delivery intake, bill settlement       |
 | **Floor Waiter**    | `2222` (PIN)                                               | Floor table ordering, customer named tabs, table moves & transfers          |
 | **Bartender**       | `3333` (PIN)                                               | Bar KDS tablet (`station_bar`): cocktails, liquor, wine prep                |

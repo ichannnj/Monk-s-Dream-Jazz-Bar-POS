@@ -30,7 +30,7 @@ interface AdminMobileDrawerProps {
   onRouteChange: (route: AdminRoute) => void;
   unreadChatCount?: number;
   operatingMode: 'CAFE' | 'EVENT';
-  onToggleOperatingMode: () => void;
+  onToggleOperatingMode?: () => void;
   onSwitchToFloor?: () => void;
 }
 
@@ -52,6 +52,7 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
   onSwitchToFloor,
 }) => {
   const { currentUser, logout } = useAuthStore();
+  const isAccountant = (currentUser?.role || '').toLowerCase() === 'accountant';
   const staffName = currentUser?.displayName || 'Dana Cruz';
   const staffInitials =
     staffName
@@ -79,12 +80,17 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
     { id: 'staff', label: 'Staff Roster', icon: Users },
   ];
 
-  const reportItems: NavItem[] = [
-    { id: 'sales', label: 'Sales & Transactions', icon: Receipt },
-    { id: 'attendance', label: 'Attendance', icon: Clock },
-    { id: 'settings', label: 'Venue Settings', icon: Settings },
-    { id: 'profile', label: 'My Profile & Security', icon: Shield },
-  ];
+  const reportItems: NavItem[] = isAccountant
+    ? [
+        { id: 'sales', label: 'Sales & Transactions', icon: Receipt },
+        { id: 'attendance', label: 'Attendance', icon: Clock },
+      ]
+    : [
+        { id: 'sales', label: 'Sales & Transactions', icon: Receipt },
+        { id: 'attendance', label: 'Attendance', icon: Clock },
+        { id: 'settings', label: 'Venue Settings', icon: Settings },
+        { id: 'profile', label: 'My Profile & Security', icon: Shield },
+      ];
 
   const handleSelectRoute = (route: AdminRoute) => {
     onRouteChange(route);
@@ -178,11 +184,14 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
               </Pressable>
             </View>
 
-            {/* Staff Card (Clickable to Profile) */}
+            {/* Staff Card (Clickable to Profile for Admin only) */}
             <Pressable
-              onPress={() => handleSelectRoute('profile')}
-              className="mb-5 flex-row items-center rounded-xl bg-white/10 p-3 border border-white/15 active:bg-white/20"
-              accessibilityLabel="View Profile & Security"
+              onPress={isAccountant ? undefined : () => handleSelectRoute('profile')}
+              disabled={isAccountant}
+              className={`mb-5 flex-row items-center rounded-xl bg-white/10 p-3 border border-white/15 ${
+                isAccountant ? '' : 'active:bg-white/20'
+              }`}
+              accessibilityLabel={isAccountant ? 'Accountant Profile' : 'View Profile & Security'}
             >
               <View className="h-11 w-11 items-center justify-center rounded-full bg-black/30 border border-white/25">
                 <Text className="text-base font-black text-white">{staffInitials}</Text>
@@ -195,8 +204,8 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
 
             {/* Scrollable Nav Items */}
             <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-              {renderNavGroup('Operations', operationsItems)}
-              {renderNavGroup('Manage', manageItems)}
+              {!isAccountant && renderNavGroup('Operations', operationsItems)}
+              {!isAccountant && renderNavGroup('Manage', manageItems)}
               {renderNavGroup('Reports', reportItems)}
             </ScrollView>
           </View>
@@ -204,21 +213,23 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
           {/* Bottom Actions Footer */}
           <View className="border-t border-white/15 pt-4 space-y-2.5">
             {/* Operating Mode Switcher */}
-            <Pressable
-              onPress={onToggleOperatingMode}
-              className={`min-h-[48px] flex-row items-center justify-center rounded-xl px-4 py-2.5 active:opacity-85 ${
-                operatingMode === 'EVENT' ? 'bg-amber-600' : 'bg-sky-600'
-              }`}
-            >
-              {operatingMode === 'EVENT' ? (
-                <Flame size={20} color="#F7F5F2" />
-              ) : (
-                <Sun size={20} color="#F7F5F2" />
-              )}
-              <Text className="ml-2 text-base font-bold text-white">
-                {operatingMode === 'EVENT' ? 'Switch to Cafe Mode' : 'Switch to Event Mode'}
-              </Text>
-            </Pressable>
+            {onToggleOperatingMode && (
+              <Pressable
+                onPress={onToggleOperatingMode}
+                className={`min-h-[48px] flex-row items-center justify-center rounded-xl px-4 py-2.5 active:opacity-85 ${
+                  operatingMode === 'EVENT' ? 'bg-amber-600' : 'bg-sky-600'
+                }`}
+              >
+                {operatingMode === 'EVENT' ? (
+                  <Flame size={20} color="#F7F5F2" />
+                ) : (
+                  <Sun size={20} color="#F7F5F2" />
+                )}
+                <Text className="ml-2 text-base font-bold text-white">
+                  {operatingMode === 'EVENT' ? 'Switch to Cafe Mode' : 'Switch to Event Mode'}
+                </Text>
+              </Pressable>
+            )}
 
             {/* Switch to Floor Workspace POS */}
             {onSwitchToFloor && (

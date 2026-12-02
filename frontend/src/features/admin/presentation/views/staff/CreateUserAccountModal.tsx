@@ -34,6 +34,11 @@ export const POS_SYSTEM_ROLES: { value: StaffRoleType; label: string; desc: stri
   { value: 'station_bar', label: 'Bar Station', desc: 'Cocktail & beverage prep queue' },
   { value: 'station_cafe', label: 'Cafe Station', desc: 'Espresso, coffee & pastry queue' },
   { value: 'station_food', label: 'Kitchen Station', desc: 'Food & culinary prep queue' },
+  {
+    value: 'accountant',
+    label: 'Accountant',
+    desc: 'Read-only sales, receipts & DTR attendance audit',
+  },
   { value: 'admin', label: 'Manager / Admin', desc: 'Full back-office & POS oversight' },
 ];
 
@@ -103,22 +108,23 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
       toast.error('Staff ID / Username is required for POS login', { title: 'Validation Error' });
       return;
     }
-    if (!/^\d{4}$/.test(pin.trim())) {
+    const isPasswordRole = role === 'admin' || role === 'accountant';
+    if (role !== 'accountant' && !/^\d{4}$/.test(pin.trim())) {
       toast.error('A 4-digit numeric PIN is required for POS login', {
         title: 'Invalid PIN',
       });
       return;
     }
 
-    if (role === 'admin' && adminPassword.length < 8) {
-      toast.error('Admin accounts require an initial password of at least 8 characters', {
+    if (isPasswordRole && adminPassword.length < 8) {
+      toast.error('Back-Office accounts require an initial password of at least 8 characters', {
         title: 'Password Required',
       });
       return;
     }
 
-    const parsedRate = role === 'admin' ? 0 : parseFloat(baseDailyRate);
-    if (role !== 'admin' && (isNaN(parsedRate) || parsedRate < 0)) {
+    const parsedRate = isPasswordRole ? 0 : parseFloat(baseDailyRate);
+    if (!isPasswordRole && (isNaN(parsedRate) || parsedRate < 0)) {
       toast.error('Please enter a valid daily shift rate', { title: 'Validation Error' });
       return;
     }
@@ -128,13 +134,15 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
       await adminApi.createStaffUser({
         display_name: displayName.trim(),
         username: username.trim(),
-        pin: pin.trim(),
+        pin: role === 'accountant' ? '' : pin.trim(),
         role,
-        job_title: jobTitle.trim() || (role === 'admin' ? 'Administrator' : null),
-        base_daily_rate: role === 'admin' ? 0 : parsedRate,
+        job_title:
+          jobTitle.trim() ||
+          (role === 'admin' ? 'Administrator' : role === 'accountant' ? 'Accountant' : null),
+        base_daily_rate: isPasswordRole ? 0 : parsedRate,
         phone: phone.trim() || null,
         email: email.trim() || null,
-        password: role === 'admin' ? adminPassword : null,
+        password: isPasswordRole ? adminPassword : null,
       });
 
       toast.success(
@@ -221,23 +229,25 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
         </View>
 
         <View className="flex-col sm:flex-row gap-4">
-          <View className="flex-1">
-            <AdminInput
-              label={role === 'admin' ? '4-Digit Manager Override PIN' : '4-Digit Security PIN'}
-              required
-              keyboardType="number-pad"
-              maxLength={4}
-              placeholder="e.g. 4321"
-              value={pin}
-              onChangeText={handlePinChange}
-              leftElement={<KeyRound size={16} color="#810021" />}
-              helperText={
-                role === 'admin'
-                  ? `${pin.length}/4 digits — For Floor POS overrides & supervisor approvals`
-                  : `${pin.length}/4 digits — Required for POS login`
-              }
-            />
-          </View>
+          {role !== 'accountant' && (
+            <View className="flex-1">
+              <AdminInput
+                label={role === 'admin' ? '4-Digit Manager Override PIN' : '4-Digit Security PIN'}
+                required
+                keyboardType="number-pad"
+                maxLength={4}
+                placeholder="e.g. 4321"
+                value={pin}
+                onChangeText={handlePinChange}
+                leftElement={<KeyRound size={16} color="#810021" />}
+                helperText={
+                  role === 'admin'
+                    ? `${pin.length}/4 digits — For Floor POS overrides & supervisor approvals`
+                    : `${pin.length}/4 digits — Required for POS login`
+                }
+              />
+            </View>
+          )}
           <View className="flex-1">
             <AdminInput
               label="Job Title / Designation (Optional)"
@@ -248,12 +258,15 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
           </View>
         </View>
 
-        {role === 'admin' && (
+        {(role === 'admin' || role === 'accountant') && (
           <View className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 space-y-2">
             <View className="flex-row items-center gap-2">
               <Lock size={16} color="#b45309" />
               <Text className="text-base font-bold text-amber-900">
-                Initial Administrator Password <Text className="text-rose-600 font-bold">*</Text>
+                {role === 'accountant'
+                  ? 'Initial Accountant Password'
+                  : 'Initial Administrator Password'}{' '}
+                <Text className="text-rose-600 font-bold">*</Text>
               </Text>
             </View>
             <View className="flex-row items-center rounded-xl border border-amber-300 bg-white px-3.5 h-[50px]">

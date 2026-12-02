@@ -8,14 +8,15 @@
 
 ## 🔑 Core Domain Invariants & Staff PIN Matrix
 
-| Role                      | PIN / Override                                             | Responsibilities                                          | Station Destination    |
-| ------------------------- | ---------------------------------------------------------- | --------------------------------------------------------- | ---------------------- |
-| **Admin / Manager**       | `MonksDream9999!` (Password) / `9999` (Floor Override PIN) | Full access, recipe builder, inventory audit, settings    | All screens            |
-| **Cashier**               | `1111`                                                     | Counter intake, takeout/delivery, settlement, cash drawer | Floor POS              |
-| **Floor Waiter / Server** | `2222`                                                     | Floor table ordering, FOH pass delivery, tabs & transfers | Floor POS (Tables/FOH) |
-| **Bartender**             | `3333`                                                     | Cocktails, liquor, beer, wine prep                        | `station:bar`          |
-| **Barista**               | `4444`                                                     | Artisan espresso, coffee, pour-overs, teas, cold drinks   | `station:bar`          |
-| **Kitchen Chef**          | `5555`                                                     | Hot food, pasta, pizza, appetizers, desserts              | `station:kitchen`      |
+| Role                      | PIN / Override                                             | Responsibilities                                          | Station Destination                 |
+| ------------------------- | ---------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------- |
+| **Admin / Manager**       | `MonksDream9999!` (Password) / `9999` (Floor Override PIN) | Full access, recipe builder, inventory audit, settings    | All screens                         |
+| **Accountant**            | `@Nette08` (Password, Username: `Nette`)                   | Read-only Sales, Receipts, X/Y/Z Readings & DTR Audit     | Back-Office (`sales`, `attendance`) |
+| **Cashier**               | `1111`                                                     | Counter intake, takeout/delivery, settlement, cash drawer | Floor POS                           |
+| **Floor Waiter / Server** | `2222`                                                     | Floor table ordering, FOH pass delivery, tabs & transfers | Floor POS (Tables/FOH)              |
+| **Bartender**             | `3333`                                                     | Cocktails, liquor, beer, wine prep                        | `station:bar`                       |
+| **Barista**               | `4444`                                                     | Artisan espresso, coffee, pour-overs, teas, cold drinks   | `station:bar`                       |
+| **Kitchen Chef**          | `5555`                                                     | Hot food, pasta, pizza, appetizers, desserts              | `station:kitchen`                   |
 
 - **Unified Floor Waiter & FOH Server Integration:** The dedicated physical runner tablet is eliminated. Floor Waiters and Cashiers operate both Table POS and Front-of-House pass staging directly on their terminal via the **"FOH"** navigation tab (`WaiterCashierScreen.tsx`). The terminal automatically reports the `p_station_key: 'runner'` heartbeat to PostgreSQL while logged in, receives audio-visual buzzout chimes/toasts when dishes and drinks are ready, and manages round deliveries and handoffs. The standalone `foh_runner` role is consolidated into `waiter`.
 
