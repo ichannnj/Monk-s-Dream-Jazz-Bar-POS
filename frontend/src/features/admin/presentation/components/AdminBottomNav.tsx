@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { LayoutGrid, Activity, MessageSquare, Menu } from 'lucide-react-native';
+import { LayoutGrid, Activity, MessageSquare, Menu, Receipt, Clock } from 'lucide-react-native';
+import { useAuthStore } from '@/features/auth';
 import type { AdminRoute } from '../../domain/admin.types';
 
 interface AdminBottomNavProps {
@@ -16,39 +17,58 @@ export const AdminBottomNav: React.FC<AdminBottomNavProps> = ({
   onOpenDrawer,
   unreadChatCount = 3,
 }) => {
+  const currentUser = useAuthStore((s) => s.currentUser);
+  const isAccountant = (currentUser?.role || '').toLowerCase() === 'accountant';
   const isMoreActive = !['dashboard', 'stations', 'chats'].includes(currentRoute);
 
-  const tabs = [
-    {
-      id: 'dashboard' as AdminRoute,
-      label: 'Dashboard',
-      icon: LayoutGrid,
-      isActive: currentRoute === 'dashboard',
-      onPress: () => onRouteChange('dashboard'),
-    },
-    {
-      id: 'stations' as AdminRoute,
-      label: 'Stations',
-      icon: Activity,
-      isActive: currentRoute === 'stations',
-      onPress: () => onRouteChange('stations'),
-    },
-    {
-      id: 'chats' as AdminRoute,
-      label: 'Chats',
-      icon: MessageSquare,
-      badgeCount: unreadChatCount,
-      isActive: currentRoute === 'chats',
-      onPress: () => onRouteChange('chats'),
-    },
-    {
-      id: 'more' as const,
-      label: 'Menu',
-      icon: Menu,
-      isActive: isMoreActive,
-      onPress: onOpenDrawer,
-    },
-  ];
+  const tabs = isAccountant
+    ? [
+        {
+          id: 'sales' as AdminRoute,
+          label: 'Sales',
+          icon: Receipt,
+          isActive: currentRoute === 'sales',
+          onPress: () => onRouteChange('sales'),
+        },
+        {
+          id: 'attendance' as AdminRoute,
+          label: 'Attendance',
+          icon: Clock,
+          isActive: currentRoute === 'attendance',
+          onPress: () => onRouteChange('attendance'),
+        },
+      ]
+    : [
+        {
+          id: 'dashboard' as AdminRoute,
+          label: 'Dashboard',
+          icon: LayoutGrid,
+          isActive: currentRoute === 'dashboard',
+          onPress: () => onRouteChange('dashboard'),
+        },
+        {
+          id: 'stations' as AdminRoute,
+          label: 'Stations',
+          icon: Activity,
+          isActive: currentRoute === 'stations',
+          onPress: () => onRouteChange('stations'),
+        },
+        {
+          id: 'chats' as AdminRoute,
+          label: 'Chats',
+          icon: MessageSquare,
+          badgeCount: unreadChatCount,
+          isActive: currentRoute === 'chats',
+          onPress: () => onRouteChange('chats'),
+        },
+        {
+          id: 'more' as const,
+          label: 'Menu',
+          icon: Menu,
+          isActive: isMoreActive,
+          onPress: onOpenDrawer,
+        },
+      ];
 
   return (
     <View

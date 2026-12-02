@@ -12,11 +12,13 @@ import { OvertimePolicyQuickModal } from './attendance/OvertimePolicyQuickModal'
 export interface AdminAttendancePayrollViewProps {
   onRefresh?: () => void;
   onNavigateToRoster?: () => void;
+  isReadOnly?: boolean;
 }
 
 export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProps> = ({
   onRefresh,
   onNavigateToRoster,
+  isReadOnly = false,
 }) => {
   const {
     period,
@@ -80,8 +82,9 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
         handleStepDay={handleStepDay}
         setDatePickerMode={setDatePickerMode}
         setIsDatePickerModalOpen={setIsDatePickerModalOpen}
-        onOpenOtPolicy={() => setIsOtPolicyModalOpen(true)}
-        onNavigateToRoster={onNavigateToRoster}
+        onOpenOtPolicy={isReadOnly ? undefined : () => setIsOtPolicyModalOpen(true)}
+        onNavigateToRoster={isReadOnly ? undefined : onNavigateToRoster}
+        isReadOnly={isReadOnly}
       />
 
       {/* PRINT TARGET CONTAINER */}
@@ -98,6 +101,7 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
           multiDayAggregates={multiDayAggregates}
           loadData={loadData}
           setEditingRecord={setEditingRecord}
+          isReadOnly={isReadOnly}
         />
       </View>
 
@@ -120,20 +124,24 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
         handleSelectMonth={handleSelectMonth}
       />
 
-      <AttendanceEditAndBonusModals
-        editingRecord={editingRecord}
-        setEditingRecord={setEditingRecord}
-        handleSaveRecord={handleSaveRecord}
-        staffRoster={staffRoster}
-        overtimePolicy={overtimePolicy}
-      />
+      {!isReadOnly && (
+        <>
+          <AttendanceEditAndBonusModals
+            editingRecord={editingRecord}
+            setEditingRecord={setEditingRecord}
+            handleSaveRecord={handleSaveRecord}
+            staffRoster={staffRoster}
+            overtimePolicy={overtimePolicy}
+          />
 
-      <OvertimePolicyQuickModal
-        visible={isOtPolicyModalOpen}
-        onClose={() => setIsOtPolicyModalOpen(false)}
-        policy={overtimePolicy}
-        onSaved={loadData}
-      />
+          <OvertimePolicyQuickModal
+            visible={isOtPolicyModalOpen}
+            onClose={() => setIsOtPolicyModalOpen(false)}
+            policy={overtimePolicy}
+            onSaved={loadData}
+          />
+        </>
+      )}
 
       <AttendanceReportModal
         visible={isReportModalOpen}

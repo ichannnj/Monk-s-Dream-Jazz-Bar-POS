@@ -87,8 +87,10 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
         adminApi.getAttendanceRecords(dateRange.start, dateRange.end),
         adminApi.getVenueSettings().catch(() => null),
       ]);
-      setStaffRoster(roster);
-      setAttendanceRecords(records);
+      const floorRoster = roster.filter((s) => (s.role || '').toLowerCase() !== 'accountant');
+      const floorUserIds = new Set(floorRoster.map((s) => s.id));
+      setStaffRoster(floorRoster);
+      setAttendanceRecords(records.filter((r) => floorUserIds.has(r.user_id)));
       if (settings) setOvertimePolicy(extractOvertimePolicy(settings));
     } catch (e) {
       console.warn('Failed to load attendance records:', e);

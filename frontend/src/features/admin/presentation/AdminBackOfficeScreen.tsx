@@ -6,6 +6,8 @@ import { useChatStore } from '@/features/chat';
 import { useResponsive } from '@/features/shared/hooks/useResponsive';
 import { realtimeGateway } from '@/features/shared/infrastructure/realtime';
 import { useVenueStore, useWindowVisibilitySync, AnimatedFadeTransition } from '@/features/shared';
+import { useAuthStore } from '@/features/auth';
+import { isRouteAllowedForRole } from './components/adminNavigation.config';
 import type { AdminRoute, DashboardTelemetry, TimeframeFilter } from '../domain/admin.types';
 import {
   adminApi,
@@ -35,8 +37,28 @@ import { ManagerModeSwitchModal } from '@/features/floor/presentation/ManagerMod
 export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> = ({
   onSwitchToFloor,
 }) => {
-  const { isMobile, isTablet, isDesktop } = useResponsive();
-  const [currentRoute, setCurrentRoute] = useState<AdminRoute>('dashboard');
+  const { isMobile, isTablet } = useResponsive();
+  const currentUser = useAuthStore((s) => s.currentUser);
+  const isAccountant = (currentUser?.role || '').toLowerCase() === 'accountant';
+  const [currentRoute, setCurrentRoute] = useState<AdminRoute>(
+    isAccountant ? 'sales' : 'dashboard'
+  );
+
+  const handleRouteChange = useCallback(
+    (route: AdminRoute) => {
+      if (!isRouteAllowedForRole(route, currentUser?.role)) {
+        return;
+      }
+      setCurrentRoute(route);
+    },
+    [currentUser?.role]
+  );
+
+  useEffect(() => {
+    if (isAccountant && !isRouteAllowedForRole(currentRoute, 'accountant')) {
+      setCurrentRoute('sales');
+    }
+  }, [isAccountant, currentRoute]);
   const { operatingMode, setOperatingMode } = useVenueStore();
   const unreadChatCount = useChatStore((state) =>
     state.conversations.reduce((sum, c) => sum + (c.unreadCount || 0), 0)
@@ -71,12 +93,14 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
       try {
         const [settingsRes, invRes, prodRes, analRes, telemRes] = await Promise.allSettled([
           adminApi.getVenueSettings(),
-          adminApi.getInventoryItems(),
-          adminApi.getProductsWithBOM(),
+          isAccountant ? Promise.resolve([]) : adminApi.getInventoryItems(),
+          isAccountant ? Promise.resolve([]) : adminApi.getProductsWithBOM(),
           adminApi.getSalesOverview(),
-          adminTelemetryService.fetchDashboardTelemetry(activeTimeframe, {
-            ignoreResetBaseline: shouldIgnoreReset,
-          }),
+          isAccountant
+            ? Promise.resolve(null)
+            : adminTelemetryService.fetchDashboardTelemetry(activeTimeframe, {
+                ignoreResetBaseline: shouldIgnoreReset,
+              }),
         ]);
 
         if (settingsRes.status === 'fulfilled') {
@@ -194,6 +218,16 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
       );
     }
 
+    if (!isRouteAllowedForRole(currentRoute, currentUser?.role)) {
+      return (
+        <AdminTransactionsView
+          analytics={analytics}
+          onRefresh={loadData}
+          isReadOnly={isAccountant}
+        />
+      );
+    }
+
     switch (currentRoute) {
       case 'dashboard':
         return (
@@ -226,7 +260,8 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
         return (
           <AdminAttendancePayrollView
             onRefresh={loadData}
-            onNavigateToRoster={() => setCurrentRoute('staff')}
+            onNavigateToRoster={isAccountant ? undefined : () => handleRouteChange('staff')}
+            isReadOnly={isAccountant}
           />
         );
       case 'stations':
@@ -248,7 +283,13 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
           />
         );
       case 'sales':
-        return <AdminTransactionsView analytics={analytics} onRefresh={loadData} />;
+        return (
+          <AdminTransactionsView
+            analytics={analytics}
+            onRefresh={loadData}
+            isReadOnly={isAccountant}
+          />
+        );
       case 'tables':
         return <AdminTableLayoutView />;
       case 'settings':
@@ -274,9 +315,9 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
       {/* Pinned Wine Burgundy Sidebar (Visible on Desktop >= 1024px) */}
       <AdminSidebar
         currentRoute={currentRoute}
-        onRouteChange={setCurrentRoute}
+        onRouteChange={handleRouteChange}
         unreadChatCount={unreadChatCount}
-        onSwitchToFloor={onSwitchToFloor}
+        onSwitchToFloor={isAccountant ? undefined : onSwitchToFloor}
       />
 
       {/* Main Content Workspace */}
@@ -285,10 +326,10 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
         <AdminHeader
           currentRoute={currentRoute}
           operatingMode={operatingMode}
-          onToggleOperatingMode={handleToggleMode}
-          onSwitchToFloor={onSwitchToFloor}
+          onToggleOperatingMode={isAccountant ? undefined : handleToggleMode}
+          onSwitchToFloor={isAccountant ? undefined : onSwitchToFloor}
           onOpenDrawer={() => setIsDrawerOpen(true)}
-          onNavigateProfile={() => setCurrentRoute('profile')}
+          onNavigateProfile={isAccountant ? undefined : () => handleRouteChange('profile')}
         />
 
         {/* Dynamic Route Body */}
@@ -302,7 +343,7 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
         {(isMobile || isTablet) && (
           <AdminBottomNav
             currentRoute={currentRoute}
-            onRouteChange={setCurrentRoute}
+            onRouteChange={handleRouteChange}
             onOpenDrawer={() => setIsDrawerOpen(true)}
             unreadChatCount={unreadChatCount}
           />
@@ -314,15 +355,17 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
         visible={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
         currentRoute={currentRoute}
-        onRouteChange={setCurrentRoute}
+        onRouteChange={handleRouteChange}
         unreadChatCount={unreadChatCount}
         operatingMode={operatingMode}
-        onToggleOperatingMode={handleToggleMode}
-        onSwitchToFloor={onSwitchToFloor}
+        onToggleOperatingMode={isAccountant ? undefined : handleToggleMode}
+        onSwitchToFloor={isAccountant ? undefined : onSwitchToFloor}
       />
 
-      {/* Slide-over Team Chat Trigger Button (Desktop only; on mobile/tablet, Chat is in navigation) */}
-      {isDesktop && currentRoute !== 'chats' && <AdminFloatingChat unreadCount={unreadChatCount} />}
+      {/* Slide-over Team Chat Trigger Button (Desktop only; hidden for Accountant) */}
+      {!isAccountant && !isMobile && !isTablet && currentRoute !== 'chats' && (
+        <AdminFloatingChat unreadCount={unreadChatCount} />
+      )}
 
       {/* Operating Mode Switch Confirmation Modal */}
       <ManagerModeSwitchModal

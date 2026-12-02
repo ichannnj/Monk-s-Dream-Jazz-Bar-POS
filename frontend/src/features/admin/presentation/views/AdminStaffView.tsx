@@ -35,6 +35,7 @@ type DirectoryFilter = 'all' | 'pos_users' | 'non_users' | 'inactive';
 
 const ROLE_LABELS: Record<string, string> = {
   admin: 'Admin / Manager',
+  accountant: 'Accountant',
   cashier: 'Cashier',
   waiter: 'Waiter',
   station_bar: 'Bar Station',
@@ -341,18 +342,20 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
                       <Text className="ml-1 text-xs font-semibold text-stone-800">Edit</Text>
                     </Pressable>
 
-                    <Pressable
-                      onPress={() => setResetPinStaff(member)}
-                      className="h-9 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50"
-                      accessibilityLabel={
-                        isAdmin
-                          ? `Reset Override PIN for ${member.display_name}`
-                          : `Reset PIN for ${member.display_name}`
-                      }
-                    >
-                      <KeyRound size={14} color="#810021" />
-                      <Text className="ml-1 text-xs font-semibold text-[#810021]">PIN</Text>
-                    </Pressable>
+                    {member.role !== 'accountant' && (
+                      <Pressable
+                        onPress={() => setResetPinStaff(member)}
+                        className="h-9 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50"
+                        accessibilityLabel={
+                          isAdmin
+                            ? `Reset Override PIN for ${member.display_name}`
+                            : `Reset PIN for ${member.display_name}`
+                        }
+                      >
+                        <KeyRound size={14} color="#810021" />
+                        <Text className="ml-1 text-xs font-semibold text-[#810021]">PIN</Text>
+                      </Pressable>
+                    )}
 
                     <Pressable
                       onPress={() => handleToggleActiveStatus(member)}

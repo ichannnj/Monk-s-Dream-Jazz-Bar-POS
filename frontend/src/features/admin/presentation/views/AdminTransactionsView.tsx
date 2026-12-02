@@ -1,19 +1,9 @@
 import React from 'react';
-import { View, Text, ScrollView } from 'react-native';
-import {
-  BarChart3,
-  Receipt,
-  FileText,
-  TrendingUp,
-  QrCode,
-  Coffee,
-  Sparkles,
-} from 'lucide-react-native';
+import { View, Text, ScrollView, Pressable } from 'react-native';
+import { BarChart3, Receipt, TrendingUp, Coffee, Sparkles } from 'lucide-react-native';
 import { ChecksHistoryView } from '@/features/check-history/presentation/ChecksHistoryView';
-import { AdminReadingsView } from './readings/AdminReadingsView';
-import { AdminCashlessTransactionsView } from './transactions/AdminCashlessTransactionsView';
 import { AdminTrendsReportView } from './trends/AdminTrendsReportView';
-import { PosDropdown, PosDropdownOption } from '@/features/shared';
+import { type PosDropdownOption } from '@/features/shared';
 import {
   type AdminTransactionsViewProps,
   type ModeFilter,
@@ -29,6 +19,7 @@ export * from './transactions-overview/transactionsOverview.types';
 export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
   analytics: initialAnalytics,
   onRefresh,
+  isReadOnly = false,
 }) => {
   const {
     subTab,
@@ -80,9 +71,7 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
     fetchAnalyticsData,
   } = useTransactionsOverviewController(initialAnalytics, onRefresh);
 
-  const subTabOptions: PosDropdownOption<
-    'analytics' | 'trends' | 'checks' | 'cashless' | 'readings'
-  >[] = [
+  const subTabOptions: PosDropdownOption<'analytics' | 'trends' | 'checks'>[] = [
     {
       value: 'analytics',
       label: 'Financial Overview',
@@ -94,19 +83,9 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
       icon: TrendingUp,
     },
     {
-      value: 'cashless',
-      label: 'Online & Cashless',
-      icon: QrCode,
-    },
-    {
       value: 'checks',
       label: 'Checks & Reprints',
       icon: Receipt,
-    },
-    {
-      value: 'readings',
-      label: 'X, Y & Z Readings',
-      icon: FileText,
     },
   ];
 
@@ -118,42 +97,49 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
 
   return (
     <View className="flex-1 bg-[#EFECE6]">
-      <View className="border-b border-stone-200/80 bg-white px-4 sm:px-8 py-2.5 flex-row items-center justify-between gap-3">
-        <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 hidden sm:flex">
+      <View className="border-b border-stone-200/80 bg-white px-4 sm:px-8 pt-3 pb-2.5 flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
           Reports &amp; Fiscal Hub
         </Text>
-        <PosDropdown
-          options={subTabOptions}
-          value={subTab}
-          onChange={setSubTab}
-          prefixLabel="Report:"
-          sheetTitle="Select Report"
-          className="w-full sm:w-72"
-        />
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 6, alignItems: 'center' }}
+          className="flex-grow-0"
+        >
+          {subTabOptions.map((tab) => {
+            const isActive = subTab === tab.value;
+            const IconComp = tab.icon;
+            return (
+              <Pressable
+                key={tab.value}
+                onPress={() => setSubTab(tab.value)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+                className={`min-h-[42px] px-3.5 py-2 rounded-xl flex-row items-center gap-2 border transition-all active:scale-[0.98] ${
+                  isActive
+                    ? 'bg-[#810021] border-[#810021] shadow-xs'
+                    : 'bg-stone-50 border-stone-200/90 hover:bg-stone-100'
+                }`}
+              >
+                {IconComp && <IconComp size={15} color={isActive ? '#F7F5F2' : '#706864'} />}
+                <Text
+                  numberOfLines={1}
+                  className={`text-xs sm:text-sm font-bold whitespace-nowrap ${
+                    isActive ? 'text-white' : 'text-stone-700'
+                  }`}
+                >
+                  {tab.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
       </View>
 
-      {subTab === 'readings' ? (
+      {subTab === 'checks' ? (
         <View className="flex-1">
-          <AdminReadingsView />
-        </View>
-      ) : subTab === 'cashless' ? (
-        <View className="flex-1">
-          <AdminCashlessTransactionsView
-            startDate={dateBounds.startDate}
-            endDate={dateBounds.endDate}
-            timeframeLabel={timeframeDisplayLabel}
-            mode={selectedMode}
-          />
-        </View>
-      ) : subTab === 'checks' ? (
-        <View className="flex-1">
-          <ChecksHistoryView
-            startDate={dateBounds.startDate}
-            endDate={dateBounds.endDate}
-            station={selectedStation}
-            timeframeLabel={timeframeDisplayLabel}
-            mode={selectedMode}
-          />
+          <ChecksHistoryView />
         </View>
       ) : subTab === 'trends' ? (
         <View className="flex-1">

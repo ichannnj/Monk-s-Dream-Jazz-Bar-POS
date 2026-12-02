@@ -41,12 +41,11 @@ export const TransactionsTimeframeStationModals: React.FC<
       <AdminModal
         visible={isTimeframeModalOpen}
         onClose={() => setIsTimeframeModalOpen(false)}
-        title="Select Reporting Timeframe"
-        subtitle="Filter sales metrics, channel volume, and estimated net yield"
-        icon={<Calendar size={22} color="#810021" />}
+        title="Timeframe"
+        icon={<Calendar size={20} color="#810021" />}
         size="md"
       >
-        <View className="space-y-3">
+        <View className="flex-row flex-wrap gap-2.5">
           {TIMEFRAME_OPTIONS.map((opt) => {
             const isSelected = selectedPeriod === opt.key;
             return (
@@ -66,29 +65,21 @@ export const TransactionsTimeframeStationModals: React.FC<
                     setIsDatePickerModalOpen(true);
                   }
                 }}
-                className={`min-h-[52px] p-4 rounded-xl border flex-row items-center justify-between transition-all ${
+                className={`w-[48%] flex-grow min-h-[48px] px-3.5 py-2.5 rounded-xl border flex-row items-center justify-between transition-all active:scale-[0.98] ${
                   isSelected
-                    ? 'bg-[#810021]/10 border-[#810021]'
+                    ? 'bg-[#810021] border-[#810021]'
                     : 'bg-white border-stone-200 active:bg-stone-50 hover:bg-stone-50'
                 }`}
               >
-                <View className="flex-1 pr-3">
-                  <View className="flex-row items-center gap-2">
-                    <Text
-                      className={`text-base font-bold ${
-                        isSelected ? 'text-[#810021]' : 'text-stone-900'
-                      }`}
-                    >
-                      {opt.label}
-                    </Text>
-                    {isSelected && (
-                      <View className="bg-[#810021] rounded-full p-0.5">
-                        <Check size={14} color="#F7F5F2" />
-                      </View>
-                    )}
-                  </View>
-                  <Text className="text-base text-stone-500 mt-1">{opt.description}</Text>
-                </View>
+                <Text
+                  numberOfLines={1}
+                  className={`text-sm font-bold flex-1 ${
+                    isSelected ? 'text-white' : 'text-stone-900'
+                  }`}
+                >
+                  {opt.label}
+                </Text>
+                {isSelected && <Check size={16} color="#F7F5F2" />}
               </Pressable>
             );
           })}
@@ -99,12 +90,11 @@ export const TransactionsTimeframeStationModals: React.FC<
       <AdminModal
         visible={isStationModalOpen}
         onClose={() => setIsStationModalOpen(false)}
-        title="Select Operational Station"
-        subtitle="Filter sales yield and check volume by specific fulfillment destination"
-        icon={<Filter size={22} color="#810021" />}
-        size="md"
+        title="Station Filter"
+        icon={<Filter size={20} color="#810021" />}
+        size="sm"
       >
-        <View className="space-y-3">
+        <View className="space-y-2">
           {STATION_OPTIONS.map((opt) => {
             const isSelected = selectedStation === opt.key;
             return (
@@ -114,29 +104,18 @@ export const TransactionsTimeframeStationModals: React.FC<
                   setSelectedStation(opt.key);
                   setIsStationModalOpen(false);
                 }}
-                className={`min-h-[52px] p-4 rounded-xl border flex-row items-center justify-between transition-all ${
+                className={`min-h-[48px] px-4 py-2.5 rounded-xl border flex-row items-center justify-between transition-all active:scale-[0.98] ${
                   isSelected
-                    ? 'bg-[#810021]/10 border-[#810021]'
+                    ? 'bg-[#810021] border-[#810021]'
                     : 'bg-white border-stone-200 active:bg-stone-50 hover:bg-stone-50'
                 }`}
               >
-                <View className="flex-1 pr-3">
-                  <View className="flex-row items-center gap-2">
-                    <Text
-                      className={`text-base font-bold ${
-                        isSelected ? 'text-[#810021]' : 'text-stone-900'
-                      }`}
-                    >
-                      {opt.label}
-                    </Text>
-                    {isSelected && (
-                      <View className="bg-[#810021] rounded-full p-0.5">
-                        <Check size={14} color="#F7F5F2" />
-                      </View>
-                    )}
-                  </View>
-                  <Text className="text-base text-stone-500 mt-1">{opt.description}</Text>
-                </View>
+                <Text
+                  className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-stone-900'}`}
+                >
+                  {opt.label}
+                </Text>
+                {isSelected && <Check size={16} color="#F7F5F2" />}
               </Pressable>
             );
           })}

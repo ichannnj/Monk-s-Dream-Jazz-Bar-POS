@@ -25,7 +25,7 @@ export const AdminPasswordLoginForm: React.FC<AdminPasswordLoginFormProps> = ({
   return (
     <View style={[styles.inputGroup, !isTablet && styles.inputGroupMobile]}>
       <Text style={[styles.inputLabel, !isTablet && styles.inputLabelMobile]}>
-        Admin Portal Password
+        Back-Office Password
       </Text>
       <View style={[styles.roundedInputWrapper, !isTablet && styles.roundedInputWrapperMobile]}>
         <Lock size={18} color="#a8a29e" style={styles.inputIcon} />

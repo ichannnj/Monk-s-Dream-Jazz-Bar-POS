@@ -132,3 +132,12 @@ export const ADMIN_NAV_GROUPS: { key: AdminNavGroup; title: string }[] = [
 export function getAdminNavConfig(route: AdminRoute): AdminNavigationItemConfig | undefined {
   return ADMIN_NAVIGATION_ITEMS.find((item) => item.id === route);
 }
+
+export const ACCOUNTANT_ALLOWED_ROUTES: AdminRoute[] = ['sales', 'attendance'];
+
+export function isRouteAllowedForRole(route: AdminRoute, role?: string | null): boolean {
+  if ((role || '').toLowerCase() === 'accountant') {
+    return ACCOUNTANT_ALLOWED_ROUTES.includes(route);
+  }
+  return true;
+}

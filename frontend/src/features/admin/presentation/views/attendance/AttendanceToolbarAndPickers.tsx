@@ -36,6 +36,7 @@ interface AttendanceToolbarProps {
   setIsDatePickerModalOpen: (open: boolean) => void;
   onOpenOtPolicy?: () => void;
   onNavigateToRoster?: () => void;
+  isReadOnly?: boolean;
 }
 
 export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
@@ -56,6 +57,7 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
   setIsDatePickerModalOpen,
   onOpenOtPolicy,
   onNavigateToRoster,
+  isReadOnly = false,
 }) => {
   const periodOptions: PosDropdownOption<PeriodFilter>[] = [
     { value: 'today', label: 'Today (Live Shift)', icon: Clock },
@@ -117,14 +119,16 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
                 <Text className="ml-1.5 text-xs font-bold text-stone-800">Excel</Text>
               </Pressable>
 
-              <Pressable
-                onPress={() => window.open('?mode=timeclock', '_blank')}
-                className="h-10 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50 shadow-xs"
-                accessibilityLabel="Launch Timeclock Kiosk in new tab"
-              >
-                <ExternalLink size={15} color="#810021" />
-                <Text className="ml-1.5 text-xs font-bold text-[#810021]">Timeclock ↗</Text>
-              </Pressable>
+              {!isReadOnly && (
+                <Pressable
+                  onPress={() => window.open('?mode=timeclock', '_blank')}
+                  className="h-10 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50 shadow-xs"
+                  accessibilityLabel="Launch Timeclock Kiosk in new tab"
+                >
+                  <ExternalLink size={15} color="#810021" />
+                  <Text className="ml-1.5 text-xs font-bold text-[#810021]">Timeclock ↗</Text>
+                </Pressable>
+              )}
             </>
           )}
 

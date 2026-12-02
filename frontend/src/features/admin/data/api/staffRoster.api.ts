@@ -35,17 +35,18 @@ export const staffRosterApi = {
     const cleanUsername = payload.username.trim().toLowerCase().replace(/\s+/g, '_');
     const cleanPin = payload.pin.trim();
 
+    const isPasswordRole = payload.role === 'admin' || payload.role === 'accountant';
+
     if (!cleanUsername) {
       throw new Error('Staff ID / Username is required.');
     }
-    if (!/^\d{4}$/.test(cleanPin)) {
+    if (payload.role !== 'accountant' && !/^\d{4}$/.test(cleanPin)) {
       throw new Error('A 4-digit numeric PIN is required for POS user accounts.');
     }
 
-    const isRoleAdmin = payload.role === 'admin';
     const effectiveBaseRate = 0;
 
-    if (isRoleAdmin && payload.password) {
+    if (isPasswordRole && payload.password) {
       const { data: rpcRes, error: rpcErr } = await (supabase.rpc as any)(
         'create_staff_account_with_secrets',
         {
@@ -181,7 +182,7 @@ export const staffRosterApi = {
     }
     if (payload.role !== undefined) updateData.role = payload.role;
     if (payload.job_title !== undefined) updateData.job_title = payload.job_title?.trim() || null;
-    if (payload.role === 'admin') {
+    if (payload.role === 'admin' || payload.role === 'accountant') {
       updateData.base_daily_rate = 0;
       updateData.overtime_hourly_rate_override = null;
     } else {

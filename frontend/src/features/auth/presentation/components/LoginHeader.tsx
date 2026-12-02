@@ -83,7 +83,7 @@ export const LoginHeader: React.FC<LoginHeaderProps> = ({
           ]}
           accessibilityRole="tab"
           accessibilityState={{ selected: authMode === 'admin' }}
-          accessibilityLabel="Admin Portal Mode"
+          accessibilityLabel="Back-Office Portal Mode"
         >
           <Shield size={14} color={authMode === 'admin' ? '#810021' : '#78716c'} />
           <Text
@@ -93,7 +93,7 @@ export const LoginHeader: React.FC<LoginHeaderProps> = ({
               authMode === 'admin' && styles.modeToggleTextActive,
             ]}
           >
-            Admin
+            Back-Office
           </Text>
         </Pressable>
 

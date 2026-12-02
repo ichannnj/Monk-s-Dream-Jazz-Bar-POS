@@ -89,7 +89,21 @@ export function getRealtimeSubscriptionPlan(
     };
   }
 
-  // 4. Authenticated Operational Staff Sessions (Floor POS, KDS, FOH, Admin)
+  // 4. Accountant Sessions (Read-Only Sales & Attendance Audit)
+  // Subscribe to orders/payments/attendance & venue settings, but disable chat, presence, and events.
+  if (context.currentUser.role?.toLowerCase() === 'accountant') {
+    return {
+      subscribeOrders: true,
+      subscribeChat: false,
+      subscribeVenueSettings: true,
+      subscribeEvents: false,
+      trackPresence: false,
+      loadInitialChat: false,
+      loadEvents: false,
+    };
+  }
+
+  // 5. Authenticated Operational Staff Sessions (Floor POS, KDS, FOH, Admin)
   // Full real-time synchronization enabled.
   return {
     subscribeOrders: true,

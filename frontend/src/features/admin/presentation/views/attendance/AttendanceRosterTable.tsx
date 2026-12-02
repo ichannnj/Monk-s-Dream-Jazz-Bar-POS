@@ -13,6 +13,7 @@ interface AttendanceRosterTableProps {
   multiDayAggregates: MultiDayAggregateItem[];
   loadData: () => void;
   setEditingRecord: (rec: EditingRecordState | null) => void;
+  isReadOnly?: boolean;
 }
 
 export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
@@ -21,6 +22,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
   multiDayAggregates,
   loadData,
   setEditingRecord,
+  isReadOnly = false,
 }) => {
   if (dateRange.isSingleDay) {
     return (
@@ -156,103 +158,105 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                       )}
                     </View>
 
-                    {/* Interactive Buttons */}
-                    <View className="flex-row items-center gap-1.5 no-print">
-                      {!item.isPresent ? (
-                        <Pressable
-                          onPress={async () => {
-                            try {
-                              await adminApi.adminUpsertAttendance({
-                                userId: item.staff.id,
-                                date: dateRange.start,
-                                isPresent: true,
-                                shiftStatus: 'CLOCKED_IN',
-                              });
-                              toast.success(`Clocked in ${item.staff.display_name}`);
-                              loadData();
-                            } catch (err: any) {
-                              toast.error(err?.message || 'Clock-in failed');
-                            }
-                          }}
-                          className="h-8 px-2.5 flex-row items-center justify-center rounded-lg bg-[#810021] active:bg-[#600018]"
-                        >
-                          <CheckCircle2 size={13} color="#F7F5F2" />
-                          <Text className="ml-1 text-xs font-bold text-white">Clock In</Text>
-                        </Pressable>
-                      ) : isClockedIn ? (
-                        <Pressable
-                          onPress={async () => {
-                            try {
-                              await adminApi.adminUpsertAttendance({
-                                userId: item.staff.id,
-                                date: dateRange.start,
-                                isPresent: true,
-                                shiftStatus: 'COMPLETED',
-                              });
-                              toast.success(`Completed shift for ${item.staff.display_name}`);
-                              loadData();
-                            } catch (err: any) {
-                              toast.error(err?.message || 'Clock-out failed');
-                            }
-                          }}
-                          className="h-8 px-2.5 flex-row items-center justify-center rounded-lg bg-[#810021] active:bg-[#600018]"
-                        >
-                          <Clock size={13} color="#F7F5F2" />
-                          <Text className="ml-1 text-xs font-bold text-white">Clock Out</Text>
-                        </Pressable>
-                      ) : isCompleted ? (
-                        <Pressable
-                          onPress={async () => {
-                            try {
-                              await adminApi.adminUpsertAttendance({
-                                userId: item.staff.id,
-                                date: dateRange.start,
-                                isPresent: true,
-                                shiftStatus: 'CLOCKED_IN',
-                              });
-                              toast.success(`Resumed shift for ${item.staff.display_name}`);
-                              loadData();
-                            } catch (err: any) {
-                              toast.error(err?.message || 'Resume failed');
-                            }
-                          }}
-                          className="h-8 px-2.5 flex-row items-center justify-center rounded-lg border border-stone-200 bg-white active:bg-stone-50"
-                        >
-                          <CheckCircle2 size={13} color="#810021" />
-                          <Text className="ml-1 text-xs font-bold text-[#810021]">Resume</Text>
-                        </Pressable>
-                      ) : null}
+                    {/* Interactive Buttons (Hidden in Read-Only Audit Mode) */}
+                    {!isReadOnly && (
+                      <View className="flex-row items-center gap-1.5 no-print">
+                        {!item.isPresent ? (
+                          <Pressable
+                            onPress={async () => {
+                              try {
+                                await adminApi.adminUpsertAttendance({
+                                  userId: item.staff.id,
+                                  date: dateRange.start,
+                                  isPresent: true,
+                                  shiftStatus: 'CLOCKED_IN',
+                                });
+                                toast.success(`Clocked in ${item.staff.display_name}`);
+                                loadData();
+                              } catch (err: any) {
+                                toast.error(err?.message || 'Clock-in failed');
+                              }
+                            }}
+                            className="h-8 px-2.5 flex-row items-center justify-center rounded-lg bg-[#810021] active:bg-[#600018]"
+                          >
+                            <CheckCircle2 size={13} color="#F7F5F2" />
+                            <Text className="ml-1 text-xs font-bold text-white">Clock In</Text>
+                          </Pressable>
+                        ) : isClockedIn ? (
+                          <Pressable
+                            onPress={async () => {
+                              try {
+                                await adminApi.adminUpsertAttendance({
+                                  userId: item.staff.id,
+                                  date: dateRange.start,
+                                  isPresent: true,
+                                  shiftStatus: 'COMPLETED',
+                                });
+                                toast.success(`Completed shift for ${item.staff.display_name}`);
+                                loadData();
+                              } catch (err: any) {
+                                toast.error(err?.message || 'Clock-out failed');
+                              }
+                            }}
+                            className="h-8 px-2.5 flex-row items-center justify-center rounded-lg bg-[#810021] active:bg-[#600018]"
+                          >
+                            <Clock size={13} color="#F7F5F2" />
+                            <Text className="ml-1 text-xs font-bold text-white">Clock Out</Text>
+                          </Pressable>
+                        ) : isCompleted ? (
+                          <Pressable
+                            onPress={async () => {
+                              try {
+                                await adminApi.adminUpsertAttendance({
+                                  userId: item.staff.id,
+                                  date: dateRange.start,
+                                  isPresent: true,
+                                  shiftStatus: 'CLOCKED_IN',
+                                });
+                                toast.success(`Resumed shift for ${item.staff.display_name}`);
+                                loadData();
+                              } catch (err: any) {
+                                toast.error(err?.message || 'Resume failed');
+                              }
+                            }}
+                            className="h-8 px-2.5 flex-row items-center justify-center rounded-lg border border-stone-200 bg-white active:bg-stone-50"
+                          >
+                            <CheckCircle2 size={13} color="#810021" />
+                            <Text className="ml-1 text-xs font-bold text-[#810021]">Resume</Text>
+                          </Pressable>
+                        ) : null}
 
-                      {/* Adjust / OT Dialog */}
-                      <Pressable
-                        onPress={() => {
-                          setEditingRecord({
-                            userId: item.staff.id,
-                            displayName: item.staff.display_name,
-                            roleOrTitle: item.staff.job_title || item.staff.role,
-                            isPosUser: item.staff.is_workflow_staff,
-                            date: dateRange.start,
-                            isPresent: item.isPresent,
-                            shiftStatus: item.shiftStatus,
-                            clockInLocal: toManilaDateTimeLocal(item.clockInAt),
-                            clockOutLocal: toManilaDateTimeLocal(item.clockOutAt),
-                            notes: item.notes,
-                            editReason: item.editReason || '',
-                            needsReview: item.needsReview,
-                          });
-                        }}
-                        className={`h-8 px-2.5 flex-row items-center justify-center rounded-lg border ${
-                          item.needsReview
-                            ? 'border-amber-300 bg-amber-50 active:bg-amber-100'
-                            : 'border-stone-200 bg-stone-50 active:bg-stone-100'
-                        }`}
-                      >
-                        <Edit3 size={13} color="#1A1617" />
-                        <Text className="ml-1 text-xs font-bold text-stone-800">
-                          {item.needsReview ? 'Fix Times' : 'Adjust'}
-                        </Text>
-                      </Pressable>
-                    </View>
+                        {/* Adjust / OT Dialog */}
+                        <Pressable
+                          onPress={() => {
+                            setEditingRecord({
+                              userId: item.staff.id,
+                              displayName: item.staff.display_name,
+                              roleOrTitle: item.staff.job_title || item.staff.role,
+                              isPosUser: item.staff.is_workflow_staff,
+                              date: dateRange.start,
+                              isPresent: item.isPresent,
+                              shiftStatus: item.shiftStatus,
+                              clockInLocal: toManilaDateTimeLocal(item.clockInAt),
+                              clockOutLocal: toManilaDateTimeLocal(item.clockOutAt),
+                              notes: item.notes,
+                              editReason: item.editReason || '',
+                              needsReview: item.needsReview,
+                            });
+                          }}
+                          className={`h-8 px-2.5 flex-row items-center justify-center rounded-lg border ${
+                            item.needsReview
+                              ? 'border-amber-300 bg-amber-50 active:bg-amber-100'
+                              : 'border-stone-200 bg-stone-50 active:bg-stone-100'
+                          }`}
+                        >
+                          <Edit3 size={13} color="#1A1617" />
+                          <Text className="ml-1 text-xs font-bold text-stone-800">
+                            {item.needsReview ? 'Fix Times' : 'Adjust'}
+                          </Text>
+                        </Pressable>
+                      </View>
+                    )}
                   </View>
                 </View>
               );
