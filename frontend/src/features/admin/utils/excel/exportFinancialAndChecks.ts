@@ -18,7 +18,6 @@ export function exportFinancialOverviewToExcel(
   const count = Number(analytics.orderCount || 0);
   const avg = Number(analytics.averageTicket || 0);
   const cogs = Number(analytics.totalCogs || 0);
-  const labor = Number(analytics.totalLaborExpense || 0);
   const net = Number(analytics.estimatedNetProfit || 0);
 
   const channelRows = channelEntries
@@ -77,10 +76,6 @@ export function exportFinancialOverviewToExcel(
       <Row ss:Height="20">
         <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Cost of Goods Sold (COGS)</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${cogs}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Labor &amp; Staff Expense</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${labor}</Data></Cell>
       </Row>
       <Row ss:Height="24">
         <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">Estimated Net Yield</Data></Cell>

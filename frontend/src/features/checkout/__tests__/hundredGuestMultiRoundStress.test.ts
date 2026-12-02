@@ -279,18 +279,7 @@ describe('100-Guest x 3-7 Rounds Real-World Beta Scenario & Total Costings Verif
     expect(roundPhp(venueCafeNetSales + venueEventNetSales)).toBe(venueNetSales);
     expect(roundPhp(tenderCash + tenderCard + tenderDigital)).toBe(venueTotalTender);
 
-    // 3. Total Costings & Net Profit Reconciliation (COGS + Waste + Labor/Payroll)
-    // Staff roster for 100-guest service:
-    // - 1 Admin/Manager (Payroll Exempt: ₱0.00)
-    // - 8 Operational Staff (Cashier, 3 Waiters, 2 Bartenders, 1 Barista, 1 Kitchen Chef @ ₱645/day + ₱1,240 OT/Bonus)
-    // - 3 Non-POS Support Staff (Dishwasher, Security, Sound Tech @ ₱645/day)
-    const adminPay = 0; // Strict Admin Payroll Exemption invariant
-    const operationalPayroll = 8 * 645 + 1240;
-    const supportPayroll = 3 * 645;
-    const totalPayrollExpense = roundPhp(adminPay + operationalPayroll + supportPayroll);
-    expect(totalPayrollExpense).toBe(8335);
-
-    // Net Profit reconciliation: must match identically between AdminDashboardView & AdminSalesView
+    // 3. Net Profit Reconciliation (Sales - COGS, zero staff/payroll deduction)
     const summary: FinancialSummary = {
       grossSales: venueGrossSales,
       discountTotal: venueDiscountTotal,
@@ -316,11 +305,11 @@ describe('100-Guest x 3-7 Rounds Real-World Beta Scenario & Total Costings Verif
     const salesMetrics = computeSalesBreakdownAndVelocity([], [], summary);
     const dashboardEstimatedNetProfit = Math.max(
       0,
-      Number((salesMetrics.liveSalesTotal - venueTheoreticalCogs - totalPayrollExpense).toFixed(2))
+      Number((salesMetrics.liveSalesTotal - venueTheoreticalCogs).toFixed(2))
     );
     const salesOverviewEstimatedNetProfit = Math.max(
       0,
-      Number((summary.netSales - venueTheoreticalCogs - totalPayrollExpense).toFixed(2))
+      Number((summary.netSales - venueTheoreticalCogs).toFixed(2))
     );
 
     expect(dashboardEstimatedNetProfit).toBe(salesOverviewEstimatedNetProfit);

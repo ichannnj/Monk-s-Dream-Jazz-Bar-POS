@@ -245,7 +245,7 @@ export const TimeclockKioskScreen: React.FC<TimeclockKioskScreenProps> = ({
                 </Text>
                 <Text className="text-xs text-white/70 mt-1 leading-relaxed">
                   Every team member punches in and out here using their Staff ID and 4-digit PIN.
-                  Shift hours & daily wage baseline are tracked live.
+                  Shift hours &amp; overtime are tracked live.
                 </Text>
               </View>
             </View>

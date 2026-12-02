@@ -8,7 +8,6 @@ export type AdminRoute =
   | 'staff'
   | 'sales'
   | 'attendance'
-  | 'payroll'
   | 'tables'
   | 'settings'
   | 'profile';
@@ -94,13 +93,9 @@ export interface DashboardTelemetry {
   cardSales: number;
   deliverySales?: number;
 
-  // Staff Attendance & Payroll Expense Telemetry (Direct from attendance_records DB)
-  totalPayrollExpense: number;
-  basePayrollTotal: number;
-  overtimePayrollTotal?: number;
+  // Staff Attendance Time Telemetry (Direct from attendance_records DB — no payroll/pay)
+  totalHoursLogged?: number;
   overtimeHoursTotal?: number;
-  bonusPayrollTotal: number;
-  laborCostPercent: number;
   estimatedCogs: number;
   estimatedNetProfit: number;
   clockedInStaffCount: number;

@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { Award, Clock, History, Lock } from 'lucide-react-native';
-import { AdminModal, AdminNumberInput, AdminInput } from '../../components';
+import { Award, Clock, History } from 'lucide-react-native';
+import { AdminModal, AdminInput } from '../../components';
 import { adminApi, type StaffMemberAdmin, type AttendancePunchLog } from '../../../data/admin.api';
-import type { PayrollDateLockInfo } from '../payroll/payroll.types';
 import { EditingRecordState } from './attendance.types';
 import {
   computeHoursBetweenIso,
@@ -32,28 +31,17 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
 }) => {
   const [punches, setPunches] = useState<AttendancePunchLog[]>([]);
   const [showPunches, setShowPunches] = useState(false);
-  const [payrollLock, setPayrollLock] = useState<PayrollDateLockInfo>({ locked: false });
-
-  const isTargetAdmin = useMemo(() => {
-    if (!editingRecord) return false;
-    return staffRoster.find((s) => s.id === editingRecord.userId)?.role === 'admin';
-  }, [editingRecord, staffRoster]);
 
   useEffect(() => {
     if (!editingRecord) {
       setPunches([]);
       setShowPunches(false);
-      setPayrollLock({ locked: false });
       return;
     }
     adminApi
       .getAttendancePunches(editingRecord.userId, editingRecord.date)
       .then(setPunches)
       .catch(() => setPunches([]));
-    adminApi
-      .getPayrollLockForDate(editingRecord.date)
-      .then(setPayrollLock)
-      .catch(() => setPayrollLock({ locked: false }));
   }, [editingRecord?.userId, editingRecord?.date]);
 
   const liveComputation = useMemo(() => {
@@ -62,8 +50,6 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
         totalHours: 0,
         regularHours: 0,
         overtimeHours: 0,
-        overtimeRateApplied: 0,
-        overtimePay: 0,
       };
     }
     const inIso = manilaDateTimeLocalToIso(editingRecord.clockInLocal);
@@ -72,25 +58,11 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
         ? manilaDateTimeLocalToIso(editingRecord.clockOutLocal)
         : new Date().toISOString();
     const hours = computeHoursBetweenIso(inIso, outIso);
-    const basePay = parseFloat(editingRecord.baseDailyPay) || 0;
     return computeShiftOvertime({
       hoursWorked: hours,
-      baseDailyPay: basePay,
-      isAdmin: isTargetAdmin,
-      userOtOverride: editingRecord.userOtOverride,
       policy: overtimePolicy,
     });
-  }, [editingRecord, isTargetAdmin, overtimePolicy]);
-
-  const effectiveOtPay = editingRecord?.overtimeOverride
-    ? parseFloat(editingRecord.overtimePay || '0') || 0
-    : liveComputation.overtimePay;
-
-  const totalShiftPay = isTargetAdmin
-    ? 0
-    : (parseFloat(editingRecord?.baseDailyPay || '0') || 0) +
-      effectiveOtPay +
-      (parseFloat(editingRecord?.addonPay || '0') || 0);
+  }, [editingRecord, overtimePolicy]);
 
   return (
     <AdminModal
@@ -126,16 +98,6 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
     >
       {editingRecord && (
         <View className="space-y-4">
-          {payrollLock.locked && (
-            <View className="rounded-xl border border-[#810021]/30 bg-[#810021]/10 p-3 flex-row items-start gap-2">
-              <Lock size={15} color="#810021" />
-              <Text className="flex-1 text-xs font-bold text-[#810021]">
-                Locked by {payrollLock.title || payrollLock.runCode} ({payrollLock.status}). Edits
-                here will not alter finalized payroll snapshots; add any correction in the next
-                cutoff.
-              </Text>
-            </View>
-          )}
           {editingRecord.needsReview && (
             <View className="rounded-xl border border-amber-200 bg-amber-50 p-3">
               <Text className="text-xs font-bold text-amber-900">
@@ -274,94 +236,8 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
                     {liveComputation.regularHours.toFixed(2)}h reg ·{' '}
                     {liveComputation.overtimeHours.toFixed(2)}h OT)
                   </Text>
-                  {!isTargetAdmin && liveComputation.overtimeHours > 0 && (
-                    <Text className="text-xs font-bold text-[#810021]">
-                      @ ₱{liveComputation.overtimeRateApplied.toFixed(2)}/hr
-                    </Text>
-                  )}
                 </View>
               </View>
-
-              {isTargetAdmin ? (
-                <View className="rounded-xl border border-stone-200 bg-stone-50 p-4">
-                  <Text className="text-base font-bold text-stone-800">
-                    Management Role · Payroll Exempt
-                  </Text>
-                  <Text className="text-sm text-stone-500 mt-1">
-                    Administrator shifts are tracked for operational attendance without incurring
-                    daily shift payroll costs (₱0.00).
-                  </Text>
-                </View>
-              ) : (
-                <>
-                  <AdminNumberInput
-                    label="Base Daily Shift Pay"
-                    mode="currency"
-                    value={editingRecord.baseDailyPay}
-                    onChangeText={(val: string) =>
-                      setEditingRecord((prev) => (prev ? { ...prev, baseDailyPay: val } : null))
-                    }
-                    placeholder="645.00"
-                  />
-
-                  {/* Overtime Pay with Override Toggle */}
-                  <View className="rounded-xl border border-stone-200 bg-white p-3 space-y-2">
-                    <View className="flex-row items-center justify-between">
-                      <Text className="text-sm font-bold text-stone-700">
-                        Overtime Fee ({liveComputation.overtimeHours.toFixed(2)}h OT)
-                      </Text>
-                      <Pressable
-                        onPress={() =>
-                          setEditingRecord((prev) =>
-                            prev
-                              ? {
-                                  ...prev,
-                                  overtimeOverride: !prev.overtimeOverride,
-                                  overtimePay: !prev.overtimeOverride
-                                    ? liveComputation.overtimePay.toFixed(2)
-                                    : prev.overtimePay,
-                                }
-                              : null
-                          )
-                        }
-                        className="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 active:bg-stone-100"
-                      >
-                        <Text className="text-xs font-bold text-[#810021]">
-                          {editingRecord.overtimeOverride ? 'Use Auto OT' : 'Override / Waive'}
-                        </Text>
-                      </Pressable>
-                    </View>
-
-                    {editingRecord.overtimeOverride ? (
-                      <AdminNumberInput
-                        label="Manual Overtime Fee"
-                        mode="currency"
-                        value={editingRecord.overtimePay}
-                        onChangeText={(val: string) =>
-                          setEditingRecord((prev) => (prev ? { ...prev, overtimePay: val } : null))
-                        }
-                        placeholder="0.00"
-                        helperText="Enter 0.00 to waive overtime pay"
-                      />
-                    ) : (
-                      <Text className="text-base font-black text-[#810021]">
-                        Auto-Calculated: ₱{liveComputation.overtimePay.toFixed(2)}
-                      </Text>
-                    )}
-                  </View>
-
-                  <AdminNumberInput
-                    label="Shift Bonus / Add-on (Optional)"
-                    mode="currency"
-                    value={editingRecord.addonPay}
-                    onChangeText={(val: string) =>
-                      setEditingRecord((prev) => (prev ? { ...prev, addonPay: val } : null))
-                    }
-                    placeholder="0.00"
-                    helperText="Discretionary bonus separate from overtime"
-                  />
-                </>
-              )}
 
               <AdminInput
                 label="Audit Reason / Notes"
@@ -371,22 +247,13 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
                   setEditingRecord((prev) => (prev ? { ...prev, editReason: val } : null))
                 }
               />
-
-              <View className="flex-row items-center justify-between rounded-xl border border-stone-200 bg-stone-50 p-3.5">
-                <Text className="text-base font-bold text-stone-600">Total Shift Pay</Text>
-                <Text className="text-xl font-black text-stone-900">
-                  {isTargetAdmin ? 'Exempt (₱0.00)' : `₱${totalShiftPay.toFixed(2)}`}
-                </Text>
-              </View>
             </>
           )}
 
           {!editingRecord.isPresent && (
             <View className="rounded-xl border border-stone-200 bg-stone-50 p-4">
               <Text className="text-base font-bold text-stone-700">Staff Marked Absent</Text>
-              <Text className="text-base text-stone-500 mt-1">
-                ₱0.00 wage expense incurred for this shift.
-              </Text>
+              <Text className="text-sm text-stone-500 mt-1">0.00 hours logged for this shift.</Text>
             </View>
           )}
 

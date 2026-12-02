@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { Users, ArrowRight, DollarSign, TrendingUp } from 'lucide-react-native';
+import { Users, ArrowRight, Clock, TrendingUp } from 'lucide-react-native';
 import type { DashboardTelemetry, AdminRoute } from '../../../domain/admin.types';
 import { TimeframeOption } from './useAdminDashboardController';
 
@@ -22,83 +22,27 @@ export const DashboardLaborAndPayrollSection: React.FC<DashboardLaborAndPayrollS
           <View className="w-8 h-8 rounded-lg bg-[#EFECE6] border border-stone-200 items-center justify-center">
             <Users size={16} color="#810021" />
           </View>
-          <Text className="text-lg font-bold text-stone-900">Labor & Payroll</Text>
+          <Text className="text-lg font-bold text-stone-900">Staff Attendance</Text>
         </View>
 
         <View className="flex-row items-center gap-2">
           <Pressable
             onPress={() => onNavigateRoute('attendance')}
-            className="px-3 py-1.5 flex-row items-center gap-1 rounded-xl bg-stone-50 border border-stone-200 active:bg-stone-100"
-          >
-            <Text className="text-xs font-bold text-stone-800">Attendance</Text>
-            <ArrowRight size={13} color="#1A1617" />
-          </Pressable>
-          <Pressable
-            onPress={() => onNavigateRoute('payroll')}
             className="px-3 py-1.5 flex-row items-center gap-1 rounded-xl bg-[#810021]/10 border border-[#810021]/30 active:bg-[#810021]/20"
           >
-            <Text className="text-xs font-bold text-[#810021]">Payroll Runs</Text>
+            <Text className="text-xs font-bold text-[#810021]">Attendance</Text>
             <ArrowRight size={13} color="#810021" />
           </Pressable>
         </View>
       </View>
 
       <View className="flex-col sm:flex-row flex-wrap gap-4">
-        {/* Card 1: Total Payroll Cost */}
-        <View className="flex-1 min-w-[200px] rounded-xl border border-stone-200/80 bg-[#EFECE6] p-4 justify-between">
-          <View>
-            <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-semibold text-stone-500">Total Payroll</Text>
-              <DollarSign size={14} color="#810021" />
-            </View>
-            <Text className="mt-2 text-xl font-black text-stone-900">
-              ₱
-              {Number(telemetry.totalPayrollExpense || 0).toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </Text>
-          </View>
-          <View className="mt-3 pt-2 border-t border-stone-200/80 flex-row items-center justify-between text-xs">
-            <Text className="text-xs text-stone-500">
-              Base ₱{Number(telemetry.basePayrollTotal || 0).toLocaleString()}
-            </Text>
-            <Text className="text-xs font-bold text-[#810021]">
-              OT ₱{Number(telemetry.overtimePayrollTotal || 0).toLocaleString()} (
-              {Number(telemetry.overtimeHoursTotal || 0).toFixed(1)}h)
-            </Text>
-          </View>
-        </View>
-
-        {/* Card 2: Labor Cost Percentage */}
-        <View className="flex-1 min-w-[200px] rounded-xl border border-stone-200/80 bg-[#EFECE6] p-4 justify-between">
-          <View>
-            <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-semibold text-stone-500">Labor Cost</Text>
-              <TrendingUp size={14} color="#810021" />
-            </View>
-            <Text className="mt-2 text-xl font-black text-stone-900">
-              {telemetry.laborCostPercent || 0}%
-            </Text>
-          </View>
-          <View className="mt-3 pt-2 border-t border-stone-200/80 flex-row items-center justify-between text-xs">
-            <Text className="text-xs text-stone-500">Benchmark</Text>
-            <Text className="text-xs font-bold text-stone-800">
-              {(telemetry.laborCostPercent || 0) <= 25
-                ? '< 25%'
-                : (telemetry.laborCostPercent || 0) <= 35
-                  ? 'Moderate'
-                  : '> 35%'}
-            </Text>
-          </View>
-        </View>
-
-        {/* Card 3: Staff Present */}
+        {/* Card 1: Staff Present */}
         <View className="flex-1 min-w-[200px] rounded-xl border border-stone-200/80 bg-[#EFECE6] p-4 justify-between">
           <View>
             <View className="flex-row items-center justify-between">
               <Text className="text-xs font-semibold text-stone-500">Staff Present</Text>
-              <Users size={14} color="#78716c" />
+              <Users size={14} color="#810021" />
             </View>
             <Text className="mt-2 text-xl font-black text-stone-900">
               {telemetry.presentStaffCount || 0}
@@ -118,7 +62,49 @@ export const DashboardLaborAndPayrollSection: React.FC<DashboardLaborAndPayrollS
           </View>
         </View>
 
-        {/* Card 4: Estimated Net Profit */}
+        {/* Card 2: Total Hours Logged */}
+        <View className="flex-1 min-w-[200px] rounded-xl border border-stone-200/80 bg-[#EFECE6] p-4 justify-between">
+          <View>
+            <View className="flex-row items-center justify-between">
+              <Text className="text-xs font-semibold text-stone-500">Hours Logged</Text>
+              <Clock size={14} color="#810021" />
+            </View>
+            <Text className="mt-2 text-xl font-black text-stone-900">
+              {Number(telemetry.totalHoursLogged || 0).toFixed(1)}h
+            </Text>
+          </View>
+          <View className="mt-3 pt-2 border-t border-stone-200/80 flex-row items-center justify-between text-xs">
+            <Text className="text-xs text-stone-500">Regular</Text>
+            <Text className="text-xs font-bold text-stone-800">
+              {Math.max(
+                0,
+                Number(telemetry.totalHoursLogged || 0) - Number(telemetry.overtimeHoursTotal || 0)
+              ).toFixed(1)}
+              h
+            </Text>
+          </View>
+        </View>
+
+        {/* Card 3: Overtime Hours */}
+        <View className="flex-1 min-w-[200px] rounded-xl border border-stone-200/80 bg-[#EFECE6] p-4 justify-between">
+          <View>
+            <View className="flex-row items-center justify-between">
+              <Text className="text-xs font-semibold text-stone-500">Overtime Hours</Text>
+              <Clock size={14} color="#78716c" />
+            </View>
+            <Text className="mt-2 text-xl font-black text-[#810021]">
+              {Number(telemetry.overtimeHoursTotal || 0).toFixed(1)}h
+            </Text>
+          </View>
+          <View className="mt-3 pt-2 border-t border-stone-200/80 flex-row items-center justify-between text-xs">
+            <Text className="text-xs text-stone-500">Needs Review</Text>
+            <Text className="text-xs font-bold text-stone-800">
+              {telemetry.needsReviewCount || 0}
+            </Text>
+          </View>
+        </View>
+
+        {/* Card 4: Estimated Net Profit (Sales - COGS) */}
         <View className="flex-1 min-w-[200px] rounded-xl border border-stone-200/80 bg-[#EFECE6] p-4 justify-between">
           <View>
             <View className="flex-row items-center justify-between">

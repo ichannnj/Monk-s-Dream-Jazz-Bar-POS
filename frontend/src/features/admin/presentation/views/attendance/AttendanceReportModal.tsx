@@ -31,7 +31,7 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
   const handleBrowserPrint = () => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       printHtmlElement('monks-attendance-printable-doc', {
-        title: `Attendance & Payroll Report (${dateRangeLabel}) - Monk's Dream POS`,
+        title: `Staff Attendance Timesheet (${dateRangeLabel}) - Monk's Dream POS`,
         pageSize: 'A4',
       });
     } else {
@@ -61,7 +61,7 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
               </View>
               <View>
                 <Text className="text-xl font-extrabold text-stone-900">
-                  Attendance &amp; Payroll Document
+                  Staff Attendance Timesheet
                 </Text>
                 <Text className="text-sm text-stone-500 font-medium">
                   {dateRangeLabel} · {totals.presentCount} Staff Active
@@ -92,10 +92,10 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
                   MONK'S DREAM JAZZ BAR &amp; BISTRO
                 </Text>
                 <Text className="text-2xl font-black text-stone-900 mt-0.5">
-                  ATTENDANCE &amp; PAYROLL REPORT
+                  STAFF ATTENDANCE TIMESHEET
                 </Text>
                 <Text className="text-sm font-medium text-stone-500 mt-0.5">
-                  Official Workforce Attendance Audit &amp; Compensation Ledger
+                  Official Workforce Time &amp; Shift Hours Audit
                 </Text>
 
                 <View className="flex-row items-center gap-2 mt-2 flex-wrap justify-center">
@@ -124,28 +124,28 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
 
                 <View className="flex-1 min-w-[150px] p-3 rounded-xl border border-stone-200 bg-stone-50">
                   <Text className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                    Base Wages
+                    Total Hours
                   </Text>
                   <Text className="text-xl font-black text-stone-800 mt-1">
-                    ₱{totals.baseTotal.toFixed(2)}
+                    {totals.totalHoursLogged.toFixed(1)}h
                   </Text>
                 </View>
 
-                <View className="flex-1 min-w-[150px] p-3 rounded-xl border border-emerald-200 bg-emerald-50/60">
-                  <Text className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
-                    OT / Shift Bonuses
+                <View className="flex-1 min-w-[150px] p-3 rounded-xl border border-stone-200 bg-stone-50">
+                  <Text className="text-xs font-semibold uppercase tracking-wider text-stone-500">
+                    Regular Hours
                   </Text>
-                  <Text className="text-xl font-black text-emerald-700 mt-1">
-                    +₱{totals.bonusTotal.toFixed(2)}
+                  <Text className="text-xl font-black text-stone-800 mt-1">
+                    {totals.regularHoursTotal.toFixed(1)}h
                   </Text>
                 </View>
 
                 <View className="flex-1 min-w-[150px] p-3 rounded-xl border border-[#810021]/20 bg-rose-50/50">
                   <Text className="text-xs font-semibold uppercase tracking-wider text-[#810021]">
-                    Total Shift Payroll
+                    Overtime Hours
                   </Text>
                   <Text className="text-xl font-black text-[#810021] mt-1">
-                    ₱{totals.grandTotal.toFixed(2)}
+                    {totals.overtimeHoursTotal.toFixed(1)}h
                   </Text>
                 </View>
               </View>
@@ -173,16 +173,13 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
                       </Text>
                     </>
                   )}
-                  <Text className="w-16 text-xs font-extrabold uppercase tracking-wider text-stone-700 text-right">
-                    Hours
+                  <Text className="w-20 text-xs font-extrabold uppercase tracking-wider text-stone-700 text-right">
+                    Regular
                   </Text>
-                  <Text className="w-24 text-xs font-extrabold uppercase tracking-wider text-stone-700 text-right">
-                    Base
+                  <Text className="w-20 text-xs font-extrabold uppercase tracking-wider text-stone-700 text-right">
+                    Overtime
                   </Text>
-                  <Text className="w-24 text-xs font-extrabold uppercase tracking-wider text-stone-700 text-right">
-                    OT / Bonus
-                  </Text>
-                  <Text className="w-24 text-xs font-extrabold uppercase tracking-wider text-[#810021] text-right">
+                  <Text className="w-20 text-xs font-extrabold uppercase tracking-wider text-[#810021] text-right">
                     Total
                   </Text>
                 </View>
@@ -243,32 +240,20 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
                         </>
                       )}
 
-                      <Text className="w-16 text-xs font-medium text-stone-700 text-right">
-                        {item.hoursWorked > 0 ? `${item.hoursWorked.toFixed(1)}h` : '—'}
-                      </Text>
-
-                      <Text className="w-24 text-xs font-medium text-stone-800 text-right">
-                        {item.status.includes('Exempt') || item.role.toLowerCase().includes('admin')
-                          ? 'Exempt'
-                          : `₱${item.basePay.toFixed(2)}`}
+                      <Text className="w-20 text-xs font-medium text-stone-700 text-right">
+                        {item.regularHours > 0 ? `${item.regularHours.toFixed(1)}h` : '—'}
                       </Text>
 
                       <Text
-                        className={`w-24 text-xs font-medium text-right ${
-                          item.addonPay > 0 ? 'text-emerald-700 font-bold' : 'text-stone-400'
+                        className={`w-20 text-xs font-medium text-right ${
+                          item.overtimeHours > 0 ? 'text-[#810021] font-bold' : 'text-stone-400'
                         }`}
                       >
-                        {item.status.includes('Exempt') || item.role.toLowerCase().includes('admin')
-                          ? '—'
-                          : item.addonPay > 0
-                            ? `+₱${item.addonPay.toFixed(2)}`
-                            : '₱0.00'}
+                        {item.overtimeHours > 0 ? `${item.overtimeHours.toFixed(1)}h` : '0.0h'}
                       </Text>
 
-                      <Text className="w-24 text-xs font-bold text-[#810021] text-right">
-                        {item.status.includes('Exempt') || item.role.toLowerCase().includes('admin')
-                          ? 'Exempt'
-                          : `₱${item.totalPay.toFixed(2)}`}
+                      <Text className="w-20 text-xs font-bold text-[#810021] text-right">
+                        {item.hoursWorked > 0 ? `${item.hoursWorked.toFixed(1)}h` : '—'}
                       </Text>
                     </View>
                   ))
@@ -279,17 +264,16 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
                   <Text
                     className={`${isSingleDay ? 'flex-4' : 'flex-3'} text-sm font-extrabold text-stone-900`}
                   >
-                    Total Shift Payroll ({totals.presentCount} staff present)
+                    Total Hours ({totals.presentCount} staff present)
                   </Text>
-                  <Text className="w-16 text-xs text-stone-400 text-right">—</Text>
-                  <Text className="w-24 text-sm font-bold text-stone-900 text-right">
-                    ₱{totals.baseTotal.toFixed(2)}
+                  <Text className="w-20 text-sm font-bold text-stone-900 text-right">
+                    {totals.regularHoursTotal.toFixed(1)}h
                   </Text>
-                  <Text className="w-24 text-sm font-bold text-emerald-800 text-right">
-                    +₱{totals.bonusTotal.toFixed(2)}
+                  <Text className="w-20 text-sm font-bold text-[#810021] text-right">
+                    {totals.overtimeHoursTotal.toFixed(1)}h
                   </Text>
-                  <Text className="w-24 text-sm font-black text-[#810021] text-right">
-                    ₱{totals.grandTotal.toFixed(2)}
+                  <Text className="w-20 text-sm font-black text-[#810021] text-right">
+                    {totals.totalHoursLogged.toFixed(1)}h
                   </Text>
                 </View>
               </View>
