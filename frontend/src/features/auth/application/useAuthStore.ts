@@ -8,6 +8,7 @@ export interface User {
   displayName: string;
   role:
     | 'admin'
+    | 'accountant'
     | 'waiter'
     | 'cashier'
     | 'barista'

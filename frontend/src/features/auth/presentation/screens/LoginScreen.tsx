@@ -109,9 +109,17 @@ export const LoginScreen: React.FC = () => {
               pinUpdatedAt: (result.user as any).pinUpdatedAt,
             });
 
-            toast.success(`Administrator session verified: ${result.user.displayName} (Manager)`, {
-              title: 'Admin Console Access Granted',
-            });
+            const isAccountant = (result.user.role || '').toLowerCase() === 'accountant';
+            toast.success(
+              isAccountant
+                ? `Accountant session verified: ${result.user.displayName}`
+                : `Administrator session verified: ${result.user.displayName} (Manager)`,
+              {
+                title: isAccountant
+                  ? 'Accountant Portal Access Granted'
+                  : 'Admin Console Access Granted',
+              }
+            );
             return;
           }
           throw new Error('Invalid Admin credentials. Access denied.');

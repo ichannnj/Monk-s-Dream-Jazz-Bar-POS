@@ -46,6 +46,8 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isAdmin = staff?.role === 'admin';
+  const isAccountant = staff?.role === 'accountant';
+  const isPasswordRole = isAdmin || isAccountant;
 
   useEffect(() => {
     if (staff && visible) {
@@ -53,11 +55,9 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
       setUsername(staff.username || '');
       setRole((staff.role as StaffRoleType) || 'waiter');
       setJobTitle(staff.job_title || '');
-      setBaseDailyRate(
-        staff.role === 'admin' ? '0.00' : Number(staff.base_daily_rate ?? 645).toFixed(2)
-      );
+      setBaseDailyRate(isPasswordRole ? '0.00' : Number(staff.base_daily_rate ?? 645).toFixed(2));
       setOvertimeRateOverride(
-        staff.role !== 'admin' && staff.overtime_hourly_rate_override != null
+        !isPasswordRole && staff.overtime_hourly_rate_override != null
           ? Number(staff.overtime_hourly_rate_override).toFixed(2)
           : ''
       );
@@ -76,14 +76,14 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
       return;
     }
 
-    const parsedRate = isAdmin ? 0 : parseFloat(baseDailyRate);
-    if (!isAdmin && (isNaN(parsedRate) || parsedRate < 0)) {
+    const parsedRate = isPasswordRole ? 0 : parseFloat(baseDailyRate);
+    if (!isPasswordRole && (isNaN(parsedRate) || parsedRate < 0)) {
       toast.error('Please enter a valid daily shift rate', { title: 'Validation Error' });
       return;
     }
 
-    if (isAdmin && adminPassword.trim().length > 0 && adminPassword.trim().length < 8) {
-      toast.error('New admin password must be at least 8 characters long', {
+    if (isPasswordRole && adminPassword.trim().length > 0 && adminPassword.trim().length < 8) {
+      toast.error('New password must be at least 8 characters long', {
         title: 'Password Too Short',
       });
       return;
@@ -94,11 +94,15 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
       await adminApi.updateStaffMember(staff.id, {
         display_name: displayName.trim(),
         username: username.trim() || staff.username,
-        role: staff.is_workflow_staff ? (isAdmin ? 'admin' : role) : (staff.role as StaffRoleType),
+        role: staff.is_workflow_staff
+          ? isPasswordRole
+            ? (staff.role as StaffRoleType)
+            : role
+          : (staff.role as StaffRoleType),
         job_title: jobTitle.trim() || null,
-        base_daily_rate: isAdmin ? 0 : parsedRate,
+        base_daily_rate: isPasswordRole ? 0 : parsedRate,
         overtime_hourly_rate_override:
-          isAdmin || !overtimeRateOverride.trim()
+          isPasswordRole || !overtimeRateOverride.trim()
             ? null
             : Math.max(0, parseFloat(overtimeRateOverride) || 0),
         phone: phone.trim() || null,
@@ -106,7 +110,7 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
         is_active: isActive,
       });
 
-      if (isAdmin && adminPassword.trim().length >= 8) {
+      if (isPasswordRole && adminPassword.trim().length >= 8) {
         await adminApi.resetAdminPassword(staff.id, adminPassword.trim());
       }
 
@@ -183,17 +187,19 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
           </View>
         </View>
 
-        {isAdmin ? (
+        {isPasswordRole ? (
           <View className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5">
             <View className="flex-row items-center gap-2">
               <Shield size={16} color="#810021" />
               <Text className="text-sm font-bold text-[#810021]">
-                System Role: Administrator / Manager
+                System Role:{' '}
+                {isAccountant ? 'Accountant (Read-Only Audit)' : 'Administrator / Manager'}
               </Text>
             </View>
             <Text className="mt-1 text-xs text-stone-600">
-              Privileged account with back-office and supervisor oversight. Role is locked to
-              preserve security credentials.
+              {isAccountant
+                ? 'Scoped Back-Office account for Sales, Receipts, and DTR Attendance audit. Role is locked.'
+                : 'Privileged account with back-office and supervisor oversight. Role is locked to preserve security credentials.'}
             </Text>
           </View>
         ) : staff.is_workflow_staff ? (
@@ -205,7 +211,9 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
               </Text>
             </View>
             <View className="flex-row flex-wrap gap-2">
-              {POS_SYSTEM_ROLES.filter((item) => item.value !== 'admin').map((item) => {
+              {POS_SYSTEM_ROLES.filter(
+                (item) => item.value !== 'admin' && item.value !== 'accountant'
+              ).map((item) => {
                 const isSelected = role === item.value;
                 return (
                   <Pressable
@@ -269,13 +277,13 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
           leftElement={<Briefcase size={16} color="#78716c" />}
         />
 
-        {/* Administrator Password Reset Section */}
-        {isAdmin && (
+        {/* Back-Office Password Reset Section */}
+        {isPasswordRole && (
           <View className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 space-y-2">
             <View className="flex-row items-center gap-2">
               <Lock size={16} color="#b45309" />
               <Text className="text-sm font-bold text-amber-900">
-                Reset Administrator Password (Optional)
+                Reset {isAccountant ? 'Accountant' : 'Administrator'} Password (Optional)
               </Text>
             </View>
             <View className="flex-row items-center rounded-xl border border-amber-300 bg-white px-3.5 h-[50px]">

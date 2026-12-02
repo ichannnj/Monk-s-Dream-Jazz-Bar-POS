@@ -13,7 +13,7 @@ import type { AdminRoute } from '../../domain/admin.types';
 interface AdminHeaderProps {
   currentRoute: AdminRoute;
   operatingMode: 'CAFE' | 'EVENT';
-  onToggleOperatingMode: () => void;
+  onToggleOperatingMode?: () => void;
   onSwitchToFloor?: () => void;
   onOpenDrawer?: () => void;
   onNavigateProfile?: () => void;
@@ -83,28 +83,30 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         ) : null}
 
         {/* Operating Mode Toggle */}
-        <Pressable
-          onPress={onToggleOperatingMode}
-          className={`h-11 px-3.5 flex-row items-center justify-center rounded-xl border transition-all active:scale-[0.98] ${
-            operatingMode === 'EVENT'
-              ? 'bg-[#810021] border-[#810021]'
-              : 'bg-stone-50 border-stone-200'
-          }`}
-          accessibilityLabel={`Switch operating mode. Current: ${operatingMode}`}
-        >
-          {operatingMode === 'EVENT' ? (
-            <Flame size={17} color="#F7F5F2" />
-          ) : (
-            <Sun size={17} color="#1A1617" />
-          )}
-          <Text
-            className={`ml-2 text-sm font-bold whitespace-nowrap ${
-              operatingMode === 'EVENT' ? 'text-white' : 'text-stone-900'
+        {onToggleOperatingMode && (
+          <Pressable
+            onPress={onToggleOperatingMode}
+            className={`h-11 px-3.5 flex-row items-center justify-center rounded-xl border transition-all active:scale-[0.98] ${
+              operatingMode === 'EVENT'
+                ? 'bg-[#810021] border-[#810021]'
+                : 'bg-stone-50 border-stone-200'
             }`}
+            accessibilityLabel={`Switch operating mode. Current: ${operatingMode}`}
           >
-            {operatingMode === 'EVENT' ? 'Event' : 'Cafe'}
-          </Text>
-        </Pressable>
+            {operatingMode === 'EVENT' ? (
+              <Flame size={17} color="#F7F5F2" />
+            ) : (
+              <Sun size={17} color="#1A1617" />
+            )}
+            <Text
+              className={`ml-2 text-sm font-bold whitespace-nowrap ${
+                operatingMode === 'EVENT' ? 'text-white' : 'text-stone-900'
+              }`}
+            >
+              {operatingMode === 'EVENT' ? 'Event' : 'Cafe'}
+            </Text>
+          </Pressable>
+        )}
 
         {/* Switch to Floor Workspace POS */}
         {onSwitchToFloor && (
@@ -123,8 +125,13 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         {/* Staff Profile Pill */}
         <Pressable
           onPress={onNavigateProfile}
-          className="h-11 flex-row items-center rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 px-2.5 active:bg-stone-100 transition-all active:scale-[0.98]"
-          accessibilityLabel="Open Admin Profile"
+          disabled={!onNavigateProfile}
+          className={`h-11 flex-row items-center rounded-xl border border-stone-200 bg-stone-50 px-2.5 ${
+            onNavigateProfile
+              ? 'hover:bg-stone-100 active:bg-stone-100 transition-all active:scale-[0.98]'
+              : ''
+          }`}
+          accessibilityLabel={onNavigateProfile ? 'Open Admin Profile' : 'Current User'}
         >
           <View className="h-7 w-7 items-center justify-center rounded-full bg-[#810021] flex-shrink-0">
             <Text className="text-[11px] font-bold text-white tracking-wider">{staffInitials}</Text>

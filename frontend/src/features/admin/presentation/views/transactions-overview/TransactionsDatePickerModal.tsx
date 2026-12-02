@@ -53,19 +53,12 @@ export const TransactionsDatePickerModal: React.FC<TransactionsDatePickerModalPr
       onClose={() => setIsDatePickerModalOpen(false)}
       title={
         datePickerMode === 'day'
-          ? 'Select Specific Day'
+          ? 'Pick a Day'
           : datePickerMode === 'week'
-            ? 'Select Specific Week'
-            : 'Select Specific Month'
+            ? 'Pick a Week'
+            : 'Pick a Month'
       }
-      subtitle={
-        datePickerMode === 'day'
-          ? 'Pick an exact operational day for transactional audit'
-          : datePickerMode === 'week'
-            ? 'Select any day within a week to load its full Monday–Sunday bounds'
-            : 'Choose any historical month and year across venue operations'
-      }
-      icon={<Calendar size={22} color="#810021" />}
+      icon={<Calendar size={20} color="#810021" />}
       size="md"
     >
       <View className="p-1">

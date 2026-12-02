@@ -246,6 +246,11 @@ export default function App() {
       );
     }
 
+    // Accountant role: strictly isolated to Back-Office Sales & Attendance (no Floor POS switch)
+    if (role === 'accountant') {
+      return <AdminBackOfficeScreen />;
+    }
+
     switch (role) {
       case 'station_bar':
       case 'barista':

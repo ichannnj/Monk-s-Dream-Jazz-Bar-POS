@@ -22,7 +22,7 @@ import { ShiftVarianceTrendChart } from '../analytics/ShiftVarianceTrendChart';
 import { PosDropdown, PosDropdownOption } from '@/features/shared';
 import { useAdminReadingsController } from './useAdminReadingsController';
 
-export const AdminReadingsView: React.FC = () => {
+export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOnly = false }) => {
   const {
     drawerScope,
     setDrawerScope,
@@ -99,16 +99,20 @@ export const AdminReadingsView: React.FC = () => {
       label: 'Preview Interim X-Reading',
       icon: FileText,
     },
-    {
-      value: 'y_reading',
-      label: 'Close Shift (Y-Reading)',
-      icon: ArrowRightLeft,
-    },
-    {
-      value: 'z_reading',
-      label: 'End-of-Day Close (Z-Reading)',
-      icon: Lock,
-    },
+    ...(isReadOnly
+      ? []
+      : [
+          {
+            value: 'y_reading' as const,
+            label: 'Close Shift (Y-Reading)',
+            icon: ArrowRightLeft,
+          },
+          {
+            value: 'z_reading' as const,
+            label: 'End-of-Day Close (Z-Reading)',
+            icon: Lock,
+          },
+        ]),
     {
       value: 'export_xls',
       label: 'Export Reading to Excel',
@@ -214,23 +218,26 @@ export const AdminReadingsView: React.FC = () => {
         }}
       />
 
-      {/* Y-Close Handover Modal */}
-      <YCloseShiftModal
-        visible={yCloseModalVisible}
-        activeReading={yShiftReading || activeReading}
-        drawerScope={drawerScope}
-        onClose={() => setYCloseModalVisible(false)}
-        onYReadingSuccess={handleYSuccess}
-      />
+      {/* Y-Close & Z-Close Shift Modals (Hidden in Read-Only Audit Mode) */}
+      {!isReadOnly && (
+        <>
+          <YCloseShiftModal
+            visible={yCloseModalVisible}
+            activeReading={yShiftReading || activeReading}
+            drawerScope={drawerScope}
+            onClose={() => setYCloseModalVisible(false)}
+            onYReadingSuccess={handleYSuccess}
+          />
 
-      {/* Z-Close Shift Modal */}
-      <ZCloseShiftModal
-        visible={zCloseModalVisible}
-        activeReading={activeReading}
-        drawerScope={drawerScope}
-        onClose={() => setZCloseModalVisible(false)}
-        onZReadingSuccess={handleZSuccess}
-      />
+          <ZCloseShiftModal
+            visible={zCloseModalVisible}
+            activeReading={activeReading}
+            drawerScope={drawerScope}
+            onClose={() => setZCloseModalVisible(false)}
+            onZReadingSuccess={handleZSuccess}
+          />
+        </>
+      )}
     </ScrollView>
   );
 };

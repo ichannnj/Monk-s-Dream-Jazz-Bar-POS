@@ -3,6 +3,7 @@ import type { SalesAnalyticsOverview } from '../../../data/admin.api';
 export interface AdminTransactionsViewProps {
   analytics: SalesAnalyticsOverview | null;
   onRefresh: () => void;
+  isReadOnly?: boolean;
 }
 
 export type StationFilter = 'ALL' | 'CAFE_AREA' | 'BAR_AREA' | 'TAKEOUT_COUNTER' | 'GRAB_FOOD';
