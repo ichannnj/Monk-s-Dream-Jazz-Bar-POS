@@ -234,8 +234,11 @@ describe('100-Guest x 3-7 Rounds Real-World Beta Scenario & Total Costings Verif
         )
       ).toBe(bill.totalAmountDue);
 
-      // Service Charge base includes F&B items + Door Charge (Corkage is excluded)
-      expect(bill.serviceChargeBase).toBe(serviceChargeEnabled ? bill.grossSubtotal : 0);
+      // Service Charge base includes pre-discount Net-of-VAT F&B + Non-VAT Door Charge (Corkage excluded)
+      const expectedScBase = serviceChargeEnabled
+        ? roundPhp(roundPhp(bill.fnbItemsGross / 1.12) + bill.doorChargeGross)
+        : 0;
+      expect(bill.serviceChargeBase).toBe(expectedScBase);
       expect(roundPhp(bill.fnbItemsGross + bill.doorChargeGross)).toBe(bill.grossSubtotal);
 
       // Accumulate venue-wide totals mirroring get_financial_summary & get_current_x_reading

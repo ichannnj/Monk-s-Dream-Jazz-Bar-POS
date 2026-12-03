@@ -24,6 +24,13 @@ export const AdminBottomNav: React.FC<AdminBottomNavProps> = ({
   const tabs = isAccountant
     ? [
         {
+          id: 'dashboard' as AdminRoute,
+          label: 'Dashboard',
+          icon: LayoutGrid,
+          isActive: currentRoute === 'dashboard',
+          onPress: () => onRouteChange('dashboard'),
+        },
+        {
           id: 'sales' as AdminRoute,
           label: 'Sales',
           icon: Receipt,

@@ -28,6 +28,36 @@ describe('Sequential Receipt & Bill Serial Numbers', () => {
     expect(check.billNumber).toBe('BILL-000019');
   });
 
+  it('preserves stored vatable_sales, vat_amount, and vat_exempt_sales on mapped checks for reprints', () => {
+    const check = mapRawPaymentToCheck(
+      {
+        id: '33333333-3333-3333-4444-555555555555',
+        tab_id: 'cccccccc-bbbb-cccc-dddd-eeeeeeeeeeee',
+        receipt_number: 'MD-000106',
+        amount: 1023.93,
+        service_charge: 83.93,
+        vatable_sales: 839.29,
+        vat_amount: 100.71,
+        vat_exempt_sales: 0,
+        payment_method: 'DIGITAL_WALLET',
+        created_at: '2026-12-03T11:06:18Z',
+        tabs: {
+          id: 'cccccccc-bbbb-cccc-dddd-eeeeeeeeeeee',
+          bill_number: 'BILL-000050',
+          customer_name: 'Coltrane',
+          order_channel: 'CAFE_AREA',
+          operating_mode: 'CAFE',
+        },
+      },
+      new Map()
+    );
+
+    expect(check.vatableSales).toBe(839.29);
+    expect(check.vatAmount).toBe(100.71);
+    expect(check.vatExemptSales).toBe(0);
+    expect(check.serviceCharge).toBe(83.93);
+  });
+
   it('filters checks by both Receipt # and Bill #', () => {
     const items = [
       mapRawPaymentToCheck(

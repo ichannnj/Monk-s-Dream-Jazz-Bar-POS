@@ -14,12 +14,14 @@ import { DashboardChartsAndTendersSection } from './dashboard/DashboardChartsAnd
 import { DashboardBestSellersAndStationsSection } from './dashboard/DashboardBestSellersAndStationsSection';
 import { DashboardAlertsSection } from './dashboard/DashboardAlertsSection';
 import { DashboardSkeleton } from './dashboard/DashboardSkeleton';
+import { SalesReconciliationCard } from '../components/SalesReconciliationCard';
 
 export interface AdminDashboardViewProps {
   telemetry: DashboardTelemetry | null;
   onRefresh?: () => void;
   onNavigateRoute: (route: AdminRoute) => void;
   isLoading?: boolean;
+  isReadOnly?: boolean;
   timeframe?: TimeframeFilter;
   onChangeTimeframe?: (timeframe: TimeframeFilter) => void;
 }
@@ -28,6 +30,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   telemetry,
   onNavigateRoute,
   isLoading = false,
+  isReadOnly = false,
   timeframe = 'today',
   onChangeTimeframe,
 }) => {
@@ -86,6 +89,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           activeTimeframeOption={ctrl.activeTimeframeOption}
           onNavigateRoute={onNavigateRoute}
           onSelectTimeframe={(key) => onChangeTimeframe?.(key)}
+          isReadOnly={isReadOnly}
+        />
+
+        {/* Standardized Gross → Net → VAT → Service Charge Reconciliation */}
+        <SalesReconciliationCard
+          breakdown={telemetry.financialBreakdown}
+          totalCogs={telemetry.estimatedCogs}
+          estimatedNetProfit={telemetry.estimatedNetProfit}
+          periodLabel={ctrl.activeTimeframeOption.label}
         />
 
         {/* Real Labor, Attendance & Payroll Cost Snapshot */}

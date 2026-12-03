@@ -196,6 +196,27 @@ export const checksApi = {
                 Number(pay.vat_exempt_sales || 0) > 0
             ) || tabPayments[tabPayments.length - 1];
           const grandTotal = tabPayments.reduce((sum, pay) => sum + (Number(pay.amount) || 0), 0);
+          const totalDiscount = tabPayments.reduce(
+            (sum, pay) => sum + (Number(pay.discount_amount) || 0),
+            0
+          );
+          const totalSc = tabPayments.reduce(
+            (sum, pay) => sum + (Number(pay.service_charge) || 0),
+            0
+          );
+          const totalCorkage = tabPayments.reduce(
+            (sum, pay) => sum + (Number(pay.corkage_amount) || 0),
+            0
+          );
+          const totalVatable = tabPayments.reduce(
+            (sum, pay) => sum + (Number(pay.vatable_sales) || 0),
+            0
+          );
+          const totalVat = tabPayments.reduce((sum, pay) => sum + (Number(pay.vat_amount) || 0), 0);
+          const totalVatExempt = tabPayments.reduce(
+            (sum, pay) => sum + (Number(pay.vat_exempt_sales) || 0),
+            0
+          );
           const tenders = tabPayments.map((pay) => ({
             id: pay.id,
             method: (pay.payment_method || 'CASH').toLowerCase(),
@@ -208,7 +229,15 @@ export const checksApi = {
           const combined = {
             ...primary,
             amount: grandTotal,
-            payment_method: 'SPLIT',
+            discount_amount: totalDiscount,
+            service_charge: totalSc,
+            corkage_amount: totalCorkage,
+            vatable_sales: totalVatable,
+            vat_amount: totalVat,
+            vat_exempt_sales: totalVatExempt,
+            payment_method: tabPayments.every((pay) => pay.payment_method === 'COMP')
+              ? 'COMP'
+              : 'SPLIT',
             tenders,
           };
           deduplicatedPayments.push(combined);
@@ -268,9 +297,9 @@ export const checksApi = {
           discount: check.discountAmount,
           discountAmount: check.discountAmount,
           serviceCharge: check.serviceCharge,
-          vatableSales: check.vatableSales,
-          vatAmount: check.vatAmount,
-          vatExemptSales: check.vatExemptSales || 0,
+          vatableSales: check.auditVatableSales ?? check.vatableSales,
+          vatAmount: check.auditVatAmount ?? check.vatAmount,
+          vatExemptSales: check.auditVatExemptSales ?? check.vatExemptSales ?? 0,
           discountType: check.discountType,
           seniorPwdId: check.seniorPwdId,
           seniorPwdName: check.seniorPwdName,

@@ -1,4 +1,5 @@
 import type { Database } from '@monks/shared';
+import type { SalesTaxAndScBreakdown } from '../domain/admin.types';
 
 export type OperatingMode = Database['public']['Enums']['operating_mode'];
 
@@ -11,6 +12,7 @@ export interface VenueSettings {
   vat_inclusive?: boolean;
   service_charge_rate?: number;
   service_charge_enabled?: boolean;
+  show_vat_on_receipt?: boolean;
   non_vat_costing_enabled?: boolean;
   cafe_food_service_charge_rate?: number;
   event_service_charge_rate?: number;
@@ -411,10 +413,13 @@ export interface AttendancePunchLog {
 
 export interface SalesAnalyticsOverview {
   grossSales: number;
+  netSales?: number;
+  totalTender?: number;
   orderCount: number;
   averageTicket: number;
   totalCogs: number;
   estimatedNetProfit: number;
+  financialBreakdown?: SalesTaxAndScBreakdown;
   channelBreakdown: Record<string, { sales: number; count: number }>;
   tenderBreakdown: {
     cash: number;

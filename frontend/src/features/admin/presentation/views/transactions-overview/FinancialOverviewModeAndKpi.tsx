@@ -12,6 +12,7 @@ import {
 import { FEATURE_FLAGS } from '@/features/shared';
 import type { SalesAnalyticsOverview } from '../../../data/admin.api';
 import { type ModeFilter, type StationOption } from './transactionsOverview.types';
+import { SalesReconciliationCard } from '../../components/SalesReconciliationCard';
 
 interface FinancialOverviewModeAndKpiProps {
   effectiveAnalytics: SalesAnalyticsOverview | null;
@@ -71,79 +72,125 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
         </View>
       </View>
 
-      {/* Top Executive KPI Grid */}
-      <View
-        className={`grid grid-cols-1 sm:grid-cols-2 ${FEATURE_FLAGS.COSTING_ENABLED ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-3 mb-5`}
-      >
-        {/* Gross Revenue */}
-        <View className="rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
+      {/* Top Executive KPI Grid (Responsive Flex-Wrap for Mobile/Tablet/Desktop) */}
+      <View className="flex-col sm:flex-row sm:flex-wrap gap-3 mb-5">
+        {/* Total Collected */}
+        <View className="w-full sm:w-[48%] lg:flex-1 min-w-0 rounded-xl border border-[#810021] bg-[#810021] p-3.5 sm:p-4 shadow-xs">
           <View className="flex-row items-center justify-between mb-1">
-            <Text className="text-xs font-bold text-stone-500">Gross Sales</Text>
+            <Text className="text-xs font-bold text-white/90">Total Collected</Text>
+            <View className="w-7 h-7 rounded-lg bg-white/15 items-center justify-center print-hidden">
+              <DollarSign size={14} color="#F7F5F2" />
+            </View>
+          </View>
+          <Text className="text-xl sm:text-2xl font-black text-white tracking-tight">
+            ₱
+            {(
+              effectiveAnalytics?.financialBreakdown?.totalCollected ??
+              effectiveAnalytics?.totalTender ??
+              grossSales
+            ).toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
+          </Text>
+          <Text className="text-xs text-white/80 mt-1">
+            {orderCount} check{orderCount === 1 ? '' : 's'} · Avg ₱
+            {averageTicket.toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
+          </Text>
+        </View>
+
+        {/* Net Sales (Ex-VAT) */}
+        <View className="w-full sm:w-[48%] lg:flex-1 min-w-0 rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
+          <View className="flex-row items-center justify-between mb-1">
+            <Text className="text-xs font-bold text-stone-500">Net Sales (Ex-VAT)</Text>
             <View className="w-7 h-7 rounded-lg bg-stone-100 border border-stone-200 items-center justify-center print-hidden">
-              <DollarSign size={14} color="#1A1617" />
+              <TrendingUp size={14} color="#1A1617" />
             </View>
           </View>
           <Text className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight">
             ₱
+            {(effectiveAnalytics?.financialBreakdown?.netSalesExVat ?? 0).toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
+          </Text>
+          <Text className="text-xs text-stone-400 mt-1">
+            Gross ₱
             {grossSales.toLocaleString('en-US', {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
             })}
           </Text>
-          <Text className="text-xs text-stone-400 mt-1">Filtered period</Text>
         </View>
 
-        {/* Net Estimated Profit */}
-        {FEATURE_FLAGS.COSTING_ENABLED && (
-          <View className="rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
-            <View className="flex-row items-center justify-between mb-1">
-              <Text className="text-xs font-bold text-stone-500">Net Profit</Text>
-              <View className="w-7 h-7 rounded-lg bg-stone-100 border border-stone-200 items-center justify-center print-hidden">
-                <TrendingUp size={14} color="#810021" />
-              </View>
-            </View>
-            <Text className="text-xl sm:text-2xl font-black text-[#810021] tracking-tight">
-              ₱
-              {estimatedNetProfit.toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
+        {/* Est. 12% Output VAT */}
+        <View className="w-full sm:w-[48%] lg:flex-1 min-w-0 rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
+          <View className="flex-row items-center justify-between mb-1">
+            <Text className="text-xs font-bold text-stone-500">
+              {effectiveAnalytics?.financialBreakdown?.isVatEstimated !== false
+                ? 'Est. 12% VAT'
+                : '12% Output VAT'}
             </Text>
-            <Text className="text-xs font-bold text-[#810021] mt-1">{profitMargin}% margin</Text>
-          </View>
-        )}
-
-        {/* Settled Orders */}
-        <View className="rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
-          <View className="flex-row items-center justify-between mb-1">
-            <Text className="text-xs font-bold text-stone-500">Settled Checks</Text>
-            <View className="w-7 h-7 rounded-lg bg-stone-100 border border-stone-200 items-center justify-center print-hidden">
-              <Receipt size={14} color="#1A1617" />
-            </View>
-          </View>
-          <Text className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight">
-            {orderCount}
-          </Text>
-          <Text className="text-xs text-stone-400 mt-1">Completed tabs</Text>
-        </View>
-
-        {/* Average Ticket */}
-        <View className="rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
-          <View className="flex-row items-center justify-between mb-1">
-            <Text className="text-xs font-bold text-stone-500">Average Ticket</Text>
             <View className="w-7 h-7 rounded-lg bg-stone-100 border border-stone-200 items-center justify-center print-hidden">
               <Percent size={14} color="#1A1617" />
             </View>
           </View>
           <Text className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight">
             ₱
-            {averageTicket.toLocaleString('en-US', {
+            {(effectiveAnalytics?.financialBreakdown?.vatAmount ?? 0).toLocaleString('en-US', {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
             })}
           </Text>
-          <Text className="text-xs text-stone-400 mt-1">Per check average</Text>
+          <Text className="text-xs text-stone-400 mt-1">
+            Exempt ₱
+            {(effectiveAnalytics?.financialBreakdown?.vatExemptSales ?? 0).toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
+          </Text>
         </View>
+
+        {/* Service Charge Total */}
+        <View className="w-full sm:w-[48%] lg:flex-1 min-w-0 rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
+          <View className="flex-row items-center justify-between mb-1">
+            <Text className="text-xs font-bold text-stone-500">Service Charge (SC)</Text>
+            <View className="w-7 h-7 rounded-lg bg-stone-100 border border-stone-200 items-center justify-center print-hidden">
+              <Receipt size={14} color="#810021" />
+            </View>
+          </View>
+          <Text className="text-xl sm:text-2xl font-black text-[#810021] tracking-tight">
+            ₱
+            {(effectiveAnalytics?.financialBreakdown?.serviceChargeTotal ?? 0).toLocaleString(
+              'en-US',
+              {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              }
+            )}
+          </Text>
+          <Text className="text-xs text-stone-400 mt-1">
+            {FEATURE_FLAGS.COSTING_ENABLED
+              ? `Net Profit ₱${estimatedNetProfit.toLocaleString('en-US', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })} (${profitMargin}%)`
+              : 'RA 11360 Staff Pool'}
+          </Text>
+        </View>
+      </View>
+
+      {/* Full Gross → Net → VAT → Service Charge Waterfall */}
+      <View className="mb-5">
+        <SalesReconciliationCard
+          breakdown={effectiveAnalytics?.financialBreakdown}
+          totalCogs={effectiveAnalytics?.totalCogs || 0}
+          estimatedNetProfit={estimatedNetProfit}
+          periodLabel={timeframeDisplayLabel}
+        />
       </View>
 
       {/* Operating Mode Revenue Split Card */}

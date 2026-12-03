@@ -50,7 +50,7 @@ export const trendsApi = {
 
     // 1. Build Payments Query for Financial Trends
     let paymentsQuery = (supabase.from as any)('payments').select(
-      'id, amount, discount_amount, payment_method, operating_mode, created_at, drawer_target, tab_id, tabs(order_channel, operating_mode)'
+      'id, amount, service_charge, discount_amount, payment_method, operating_mode, created_at, drawer_target, tab_id, tabs(order_channel, operating_mode)'
     );
 
     if (filterOptions.startDate) {
@@ -62,7 +62,7 @@ export const trendsApi = {
 
     // 2. Build Order Items Query for Best Sellers & Product Demand
     let orderItemsQuery = (supabase.from as any)('order_items').select(
-      'id, product_id, quantity, unit_price, status, created_at, orders(status, tabs(status)), products(id, name, base_price, categories(id, name))'
+      'id, product_id, quantity, unit_price, status, created_at, orders(status, tabs(status, order_channel, operating_mode)), products(id, name, base_price, categories(id, name))'
     );
 
     if (filterOptions.startDate) {
@@ -132,10 +132,13 @@ export const trendsApi = {
 
     for (const p of filteredPayments) {
       const amt = Number(p.amount) || 0;
-      const grossAmt = amt + (Number(p.discount_amount) || 0);
+      const sc = Number(p.service_charge) || 0;
+      const netAmt = amt - sc;
+      const grossAmt = netAmt + (Number(p.discount_amount) || 0);
       totalGrossSales += grossAmt;
-      totalNetSales += amt;
-      if (p.tab_id) orderTabs.add(p.tab_id);
+      totalNetSales += netAmt;
+      const orderKey = p.tab_id || p.id;
+      if (orderKey) orderTabs.add(orderKey);
 
       // Attribute to the Manila 6:00 AM business date, never the device day.
       const dateKey = toBusinessDate(p.created_at);
@@ -148,7 +151,7 @@ export const trendsApi = {
 
       // Accumulate Day of Week
       dayOfWeekData[dayIdx].sales += grossAmt;
-      if (p.tab_id) dayOfWeekData[dayIdx].tabs.add(p.tab_id);
+      if (orderKey) dayOfWeekData[dayIdx].tabs.add(orderKey);
       dayOfWeekData[dayIdx].datesSeen.add(dateKey);
 
       // Accumulate Daily Timeline
@@ -158,7 +161,7 @@ export const trendsApi = {
         tabs: new Set<string>(),
       };
       curDaily.sales += grossAmt;
-      if (p.tab_id) curDaily.tabs.add(p.tab_id);
+      if (orderKey) curDaily.tabs.add(orderKey);
       dailyMap.set(dateKey, curDaily);
 
       // Accumulate Weekly Timeline
@@ -170,7 +173,7 @@ export const trendsApi = {
         tabs: new Set<string>(),
       };
       curWeekly.sales += grossAmt;
-      if (p.tab_id) curWeekly.tabs.add(p.tab_id);
+      if (orderKey) curWeekly.tabs.add(orderKey);
       weeklyMap.set(weekInfo.key, curWeekly);
 
       // Accumulate Monthly Timeline
@@ -184,7 +187,7 @@ export const trendsApi = {
         tabs: new Set<string>(),
       };
       curMonthly.sales += grossAmt;
-      if (p.tab_id) curMonthly.tabs.add(p.tab_id);
+      if (orderKey) curMonthly.tabs.add(orderKey);
       monthlyMap.set(monthKey, curMonthly);
     }
 
@@ -306,11 +309,30 @@ export const trendsApi = {
 
     const categoriesSet = new Set<string>();
 
-    for (const item of rawOrderItems) {
+    // Filter order items strictly to settled tabs matching station and mode
+    const settledOrderItems = rawOrderItems.filter((item) => {
+      const tabStatus = String(item.orders?.tabs?.status || '').toUpperCase();
+      const orderStatus = String(item.orders?.status || '').toUpperCase();
+      if (tabStatus !== 'BILLED' && tabStatus !== 'CLOSED' && orderStatus !== 'COMPLETED') {
+        return false;
+      }
+      const itemMode = String(item.orders?.tabs?.operating_mode || 'CAFE').toUpperCase();
+      if (
+        filterOptions.filterMode &&
+        filterOptions.filterMode !== 'ALL' &&
+        itemMode !== filterOptions.filterMode
+      ) {
+        return false;
+      }
+      return stationMatches(filterOptions.station || 'ALL', item.orders?.tabs?.order_channel);
+    });
+
+    for (const item of settledOrderItems) {
       const pid = item.product_id;
       const prodName = item.products?.name || 'Menu Item';
       const catName = item.products?.categories?.name || 'General';
-      const qty = Number(item.quantity) || 1;
+      const qty = Number(item.quantity) || 0;
+      if (qty <= 0) continue;
       const price = Number(item.unit_price || item.products?.base_price || 0);
       const totalItemSales = qty * price;
 

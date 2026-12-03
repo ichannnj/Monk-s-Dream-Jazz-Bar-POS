@@ -37,7 +37,7 @@
 | Role                | Login Credential / Floor Override                          | Primary Responsibilities                                                    |
 | ------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
 | **Admin / Manager** | `MonksDream9999!` (Password) / `9999` (Floor Override PIN) | Full access: recipe builder, stock audit, shift payroll, system settings    |
-| **Accountant**      | `@Nette08` (Password, Username: `Nette`)                   | Read-only Sales, Receipts, X/Y/Z Readings & DTR Attendance Audit            |
+| **Accountant**      | `@Nette08` (Password, Username: `Nette`)                   | Read-only Dashboard, Sales, Receipts, X/Y/Z Readings & DTR Attendance Audit |
 | **Cashier**         | `1111` (PIN)                                               | Register, takeout queue, third-party delivery intake, bill settlement       |
 | **Floor Waiter**    | `2222` (PIN)                                               | Floor table ordering, customer named tabs, table moves & transfers          |
 | **Bartender**       | `3333` (PIN)                                               | Bar KDS tablet (`station_bar`): cocktails, liquor, wine prep                |
@@ -78,13 +78,13 @@ Item preparation destination is determined solely by product category, **never**
 
 ### 4. Financial & Pricing Calculations
 
-- **Pre-BIR VAT Status (Commented Out Across UI & Reports):**  
-  While the venue is not yet BIR-registered, VAT extraction displays (`VATable Sales`, `12% VAT`, `VAT-Exempt Sales`) are commented out (`TODO(BIR)`) across Order Entry, View Bill, Bill Settlement, thermal receipts, Check Inspector, X/Y/Z Readings, Excel exports, and Admin Settings (`payments` VAT columns remain intact in PostgreSQL storing `0.00`).
+- **Pre-BIR VAT Status & Configurable Receipt Display (`venue_settings.show_vat_on_receipt`):**  
+  `calculateTabBilling` computes VAT segregation (`vatableSales`, `vatAmount`, `vatExemptSales`) and persists it to `payments` and `print_jobs`. Thermal receipts respect the Admin-controlled `show_vat_on_receipt` toggle (default `false` pre-BIR), while Admin & Accountant reconciliation and internal check breakdowns display estimated/stored 12% VAT extraction.
 - **User-Centered Service Charge (`BillServiceChargeSection.tsx`):**  
   Cafe Mode and Event Mode are strictly **monitoring-only** tags and never force Service Charge. At Bill Settlement, staff must explicitly choose **"No Service Charge (0%)"** or **"With Service Charge (10%)"** (configured via `venue_settings.service_charge_rate`, neither pre-selected; waived on 100% House Comp). When "With Service Charge" is selected:
-  - Applies uniformly to **all Food & Beverage items** (Kitchen + Bar/Coffee, both Dine-In and Takeout).
-  - Strictly excludes **Event Door Charge** and **Corkage Fee**.
-  - Computed on **original gross menu prices before discounts** ($\text{F\&B Gross} \times \text{Rate}$).
+  - Applies to **all Food & Beverage items** (Kitchen + Bar/Coffee, both Dine-In and Takeout) on **pre-discount Net-of-VAT F&B** ($\text{F\&B Gross} \div 1.12 \times \text{Rate}$, i.e., **10% of VATable Sales** on regular bills).
+  - Applies to **Event Door Charge** as a **Non-VAT item** directly on its gross face value ($\text{Door Gross} \times \text{Rate}$, e.g. ₱500 + ₱50 = ₱550).
+  - Strictly excludes **Corkage Fee**.
 - **Senior Citizen, PWD & Custom/Promo Discounts:**
   - **Senior/PWD:** Retains the internal 2-step statutory formula ($\text{Base} = \text{Gross} / 1.12$, $\text{20\% Disc} = \text{Base} \times 0.20$, $\text{Payable} = \text{Base} - \text{20\% Disc}$) on eligible F&B items (excluding Door Charge) and records the full gross-to-payable reduction (`Gross - Payable`) so `Items Subtotal - Total Discount + Corkage + Service Charge = Total Due` reconciles to the exact centavo. Requires OSCA/PWD ID and Cardholder Name in `BillSettlementModal`.
   - **Custom / Promo (`%` or fixed `₱`):** Applies strictly to Food & Beverage items (excluding Door Charge and Corkage Fee).

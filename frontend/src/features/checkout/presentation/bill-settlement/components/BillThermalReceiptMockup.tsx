@@ -342,7 +342,26 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
           <Text style={styles.receiptMeta}>{formatCurrency(serviceCharge)}</Text>
         </View>
 
-        {/* TODO(BIR): Uncomment Statutory VAT Breakdown once BIR VAT-registered */}
+        {/* 4-Line BIR VAT Breakdown (Always visible in settlement preview) */}
+        <Text style={styles.receiptDivider} numberOfLines={1}>
+          {dividerDash}
+        </Text>
+        <View style={styles.receiptRow}>
+          <Text style={styles.receiptTaxSub}>(V) VATable Sale:</Text>
+          <Text style={styles.receiptTaxSub}>{formatCurrency(vatableSales)}</Text>
+        </View>
+        <View style={styles.receiptRow}>
+          <Text style={styles.receiptTaxSub}>12% VAT Amount:</Text>
+          <Text style={styles.receiptTaxSub}>{formatCurrency(vatAmount)}</Text>
+        </View>
+        <View style={styles.receiptRow}>
+          <Text style={styles.receiptTaxSub}>(E) VAT-Exempt Sale:</Text>
+          <Text style={styles.receiptTaxSub}>{formatCurrency(vatExemptSales)}</Text>
+        </View>
+        <View style={styles.receiptRow}>
+          <Text style={styles.receiptTaxSub}>(Z) Zero-Rated Sale:</Text>
+          <Text style={styles.receiptTaxSub}>{formatCurrency(0)}</Text>
+        </View>
 
         {/* Bold Grand Total */}
         <Text style={styles.receiptDivider} numberOfLines={1}>
@@ -466,7 +485,16 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
           </>
         ) : null}
 
-        {/* Jazz Club Cultural Notice */}
+        {/* Item Count & Cultural Notice */}
+        <Text style={styles.receiptDivider} numberOfLines={1}>
+          {dividerDash}
+        </Text>
+        <View style={styles.receiptRow}>
+          <Text style={styles.receiptMeta}>Number of Items:</Text>
+          <Text style={[styles.receiptMeta, { fontWeight: '800' }]}>
+            {displayItems.reduce((sum, it) => sum + Math.max(0, Number(it.quantity || 1)), 0)}
+          </Text>
+        </View>
         <Text style={styles.receiptDivider} numberOfLines={1}>
           {dividerDash}
         </Text>

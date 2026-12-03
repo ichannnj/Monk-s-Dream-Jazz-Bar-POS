@@ -20,6 +20,7 @@ interface DashboardKpiAndModeSectionProps {
   activeTimeframeOption: TimeframeOption;
   onNavigateRoute: (route: AdminRoute) => void;
   onSelectTimeframe: (selectedKey: TimeframeFilter) => void;
+  isReadOnly?: boolean;
 }
 
 export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProps> = ({
@@ -28,6 +29,7 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
   activeTimeframeOption,
   onNavigateRoute,
   onSelectTimeframe,
+  isReadOnly = false,
 }) => {
   const hasZeroOrders = (telemetry.orderCount || 0) === 0;
 
@@ -199,13 +201,15 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
                 {telemetry.activeOpenTabs} open tab{telemetry.activeOpenTabs === 1 ? '' : 's'}
               </Text>
             </View>
-            <Pressable
-              onPress={() => onNavigateRoute('tables')}
-              className="px-2.5 py-1 flex-row items-center rounded-lg bg-stone-50 active:bg-stone-100"
-            >
-              <Text className="text-xs font-bold text-[#810021]">Floor</Text>
-              <ArrowRight size={13} color="#810021" className="ml-1" />
-            </Pressable>
+            {!isReadOnly && (
+              <Pressable
+                onPress={() => onNavigateRoute('tables')}
+                className="px-2.5 py-1 flex-row items-center rounded-lg bg-stone-50 active:bg-stone-100"
+              >
+                <Text className="text-xs font-bold text-[#810021]">Floor</Text>
+                <ArrowRight size={13} color="#810021" className="ml-1" />
+              </Pressable>
+            )}
           </View>
         </View>
       </View>

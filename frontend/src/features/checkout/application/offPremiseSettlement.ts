@@ -90,6 +90,7 @@ export async function backgroundSettleTakeoutDb({
         discountType: options?.discountType,
         seniorPwdId: options?.seniorPwdId,
         seniorPwdName: options?.seniorPwdName,
+        corkageAmount: options?.corkageAmount,
         tenderedAmount: options?.tenderedAmount,
         drawerTarget,
         shouldPrintReceipt: options?.shouldPrintReceipt,

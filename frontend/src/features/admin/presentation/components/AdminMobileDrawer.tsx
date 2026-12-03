@@ -82,6 +82,7 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
 
   const reportItems: NavItem[] = isAccountant
     ? [
+        { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
         { id: 'sales', label: 'Sales & Transactions', icon: Receipt },
         { id: 'attendance', label: 'Attendance', icon: Clock },
       ]

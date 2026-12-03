@@ -311,9 +311,10 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
         serviceChargeRate: previewBilling.serviceChargeRate,
         total: previewBilling.totalAmountDue,
         amount: previewBilling.totalAmountDue,
-        vatableSales: 0,
-        vatAmount: 0,
-        vatExemptSales: 0,
+        vatableSales: previewBilling.vatableSales,
+        vatAmount: previewBilling.vatAmount,
+        vatExemptSales: previewBilling.vatExemptSales,
+        zeroRatedSales: previewBilling.zeroRatedSales,
       };
       await printerApi.enqueueBillStatement(billData);
       usePrinterStationStore.getState().drainPendingJobsQueue();

@@ -62,6 +62,7 @@ export const venueSettingsApi = {
         vat_inclusive: true,
         service_charge_rate: 10,
         service_charge_enabled: true,
+        show_vat_on_receipt: false,
         cafe_food_service_charge_rate: 10,
         event_service_charge_rate: 10,
         discounts_config: {

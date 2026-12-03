@@ -8,7 +8,11 @@ import type {
   SalesOverviewFilterParams,
   TableAdmin,
 } from '../admin.types';
-import { financialSummaryApi, stationMatches } from './financialSummary.api';
+import {
+  buildSalesTaxAndScBreakdown,
+  financialSummaryApi,
+  stationMatches,
+} from './financialSummary.api';
 import type { DateBounds } from '@/features/shared/utils/businessDay';
 
 export const salesAndTablesApi = {
@@ -63,6 +67,7 @@ export const salesAndTablesApi = {
       GRAB_FOOD: { sales: 0, count: 0 },
       FOODPANDA: { sales: 0, count: 0 },
     };
+    const channelTabs = new Map<string, Set<string>>();
 
     const hourlyBucket = new Map<number, { sales: number; count: number }>();
     for (let h = 8; h <= 23; h++) {
@@ -82,7 +87,13 @@ export const salesAndTablesApi = {
         channelBreakdown[channel] = { sales: 0, count: 0 };
       }
       channelBreakdown[channel].sales += amt;
-      channelBreakdown[channel].count += 1;
+      let tabSet = channelTabs.get(channel);
+      if (!tabSet) {
+        tabSet = new Set<string>();
+        channelTabs.set(channel, tabSet);
+      }
+      tabSet.add(String(p.tab_id || p.id));
+      channelBreakdown[channel].count = tabSet.size;
 
       const hour = toManilaHour(p.created_at);
       const currentH = hourlyBucket.get(hour) || { sales: 0, count: 0 };
@@ -114,13 +125,13 @@ export const salesAndTablesApi = {
 
     return {
       grossSales: summary.grossSales,
+      netSales: summary.netSales,
+      totalTender: summary.totalTender,
       orderCount,
       averageTicket,
       totalCogs: cogsSummary.actualCogs,
-      estimatedNetProfit: Math.max(
-        0,
-        Number((summary.netSales - cogsSummary.actualCogs).toFixed(2))
-      ),
+      estimatedNetProfit: Number((summary.netSales - cogsSummary.actualCogs).toFixed(2)),
+      financialBreakdown: buildSalesTaxAndScBreakdown(summary),
       channelBreakdown,
       tenderBreakdown: {
         cash: summary.tenderCash,

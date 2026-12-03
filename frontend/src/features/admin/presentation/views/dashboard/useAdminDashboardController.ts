@@ -133,7 +133,7 @@ export function useAdminDashboardController({
         name: cat.category,
         category: categoryType,
         sales: cat.amount,
-        itemCount: Math.round(cat.amount / 150) || 1,
+        itemCount: cat.itemCount ?? (Math.round(cat.amount / 150) || 1),
       };
     });
   }, [telemetry.categorySales]);

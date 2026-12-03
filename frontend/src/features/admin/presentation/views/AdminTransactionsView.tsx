@@ -139,7 +139,7 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
 
       {subTab === 'checks' ? (
         <View className="flex-1">
-          <ChecksHistoryView />
+          <ChecksHistoryView showInternalAuditBreakdown />
         </View>
       ) : subTab === 'trends' ? (
         <View className="flex-1">

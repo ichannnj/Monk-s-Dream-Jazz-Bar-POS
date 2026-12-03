@@ -204,6 +204,11 @@ export const adminTelemetryService = {
 
       return {
         liveSalesTotal: salesMetrics.liveSalesTotal,
+        grossSales: salesMetrics.grossSales,
+        discountTotal: salesMetrics.discountTotal,
+        serviceCharge: salesMetrics.serviceCharge,
+        totalTender: salesMetrics.totalTender,
+        financialBreakdown: salesMetrics.financialBreakdown,
         salesGrowthPercent: salesMetrics.salesGrowthPercent,
         orderCount: salesMetrics.orderCount,
         ordersGrowthPercent: salesMetrics.ordersGrowthPercent,
@@ -225,9 +230,8 @@ export const adminTelemetryService = {
         totalHoursLogged,
         overtimeHoursTotal,
         estimatedCogs: cogsSummary.actualCogs,
-        estimatedNetProfit: Math.max(
-          0,
-          Number((salesMetrics.liveSalesTotal - cogsSummary.actualCogs).toFixed(2))
+        estimatedNetProfit: Number(
+          (salesMetrics.liveSalesTotal - cogsSummary.actualCogs).toFixed(2)
         ),
         clockedInStaffCount,
         completedShiftsCount,

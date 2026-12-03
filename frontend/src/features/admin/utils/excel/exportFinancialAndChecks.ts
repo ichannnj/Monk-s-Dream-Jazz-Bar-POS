@@ -15,7 +15,22 @@ export function exportFinancialOverviewToExcel(
   filterLabel: string = 'Current Filter'
 ): void {
   const channelEntries = Object.entries(analytics.channelBreakdown || {});
-  const gross = Number(analytics.grossSales || 0);
+  const b = analytics.financialBreakdown;
+  const gross = Number(b?.grossSales ?? analytics.grossSales ?? 0);
+  const netVatInc = Number(b?.netSalesVatInc ?? analytics.netSales ?? gross);
+  const netExVat = Number(b?.netSalesExVat ?? 0);
+  const vatableSales = Number(b?.vatableSales ?? 0);
+  const vatAmount = Number(b?.vatAmount ?? 0);
+  const vatExemptSales = Number(b?.vatExemptSales ?? 0);
+  const discountTotal = Number(b?.discountTotal ?? 0);
+  const discountSeniorPwd = Number(b?.discountSeniorPwd ?? 0);
+  const discountPromoCustom = Number(b?.discountPromoCustom ?? 0);
+  const discountComp = Number(b?.discountComp ?? 0);
+  const corkageTotal = Number(b?.corkageTotal ?? 0);
+  const serviceCharge = Number(b?.serviceChargeTotal ?? 0);
+  const totalCollected = Number(
+    b?.totalCollected ?? analytics.totalTender ?? netVatInc + serviceCharge
+  );
   const count = Number(analytics.orderCount || 0);
   const avg = Number(analytics.averageTicket || 0);
   const cogs = Number(analytics.totalCogs || 0);
@@ -60,18 +75,66 @@ export function exportFinancialOverviewToExcel(
       <Row ss:Height="10"/>
 
       <Row ss:Height="22">
-        <Cell ss:MergeAcross="3" ss:StyleID="SectionHeader"><Data ss:Type="String">1. TOP EXECUTIVE REVENUE SUMMARY</Data></Cell>
+        <Cell ss:MergeAcross="3" ss:StyleID="SectionHeader"><Data ss:Type="String">1. SALES, VAT &amp; SERVICE CHARGE WATERFALL (VAT-INCLUSIVE MENU)</Data></Cell>
       </Row>
       <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Gross Sales Revenue</Data></Cell>
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Gross Sales (Menu Value)</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${gross}</Data></Cell>
+      </Row>
+      <Row ss:Height="20">
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Less: Total Discounts &amp; Comps</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${-discountTotal}</Data></Cell>
+      </Row>
+      <Row ss:Height="20">
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • Senior Citizen / PWD</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${-discountSeniorPwd}</Data></Cell>
+      </Row>
+      <Row ss:Height="20">
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • Promo / Custom Discounts</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${-discountPromoCustom}</Data></Cell>
+      </Row>
+      <Row ss:Height="20">
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • House Comps (100%)</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${-discountComp}</Data></Cell>
+      </Row>
+      <Row ss:Height="20">
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Net Sales (VAT-Inclusive)</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${netVatInc}</Data></Cell>
+      </Row>
+      <Row ss:Height="20">
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • VATable Sales (Ex-VAT)</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${vatableSales}</Data></Cell>
+      </Row>
+      <Row ss:Height="20">
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • VAT-Exempt Sales (Senior / PWD)</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${vatExemptSales}</Data></Cell>
+      </Row>
+      <Row ss:Height="20">
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Net Sales (Ex-VAT Base)</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${netExVat}</Data></Cell>
+      </Row>
+      <Row ss:Height="20">
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${b?.isVatEstimated !== false ? 'Plus: Est. 12% Output VAT (Pre-BIR)' : 'Plus: 12% Output VAT'}</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${vatAmount}</Data></Cell>
+      </Row>
+      <Row ss:Height="20">
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Plus: Corkage Fees</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${corkageTotal}</Data></Cell>
+      </Row>
+      <Row ss:Height="20">
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Plus: Service Charge (RA 11360 Staff Pool)</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${serviceCharge}</Data></Cell>
+      </Row>
+      <Row ss:Height="24">
+        <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">Total Collected (Total Tender)</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="TotalCurrency"><Data ss:Type="Number">${totalCollected}</Data></Cell>
       </Row>
       <Row ss:Height="20">
         <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Settled Customer Tabs</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataNumber"><Data ss:Type="Number">${count}</Data></Cell>
       </Row>
       <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Average Ticket Size</Data></Cell>
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Average Ticket Size (Net VAT-Inc)</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${avg}</Data></Cell>
       </Row>
       ${
@@ -81,7 +144,7 @@ export function exportFinancialOverviewToExcel(
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${cogs}</Data></Cell>
       </Row>
       <Row ss:Height="24">
-        <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">Estimated Net Yield</Data></Cell>
+        <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">Estimated Net Profit</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="TotalCurrency"><Data ss:Type="Number">${net}</Data></Cell>
       </Row>`
           : ''
@@ -165,6 +228,7 @@ export function exportChecksRegisterToExcel(
         <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(chk.paymentMethod)}</Data></Cell>
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.subtotal}</Data></Cell>
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.discountAmount}</Data></Cell>
+        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.corkageFee || 0}</Data></Cell>
         <!-- TODO(BIR): <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.vatableSales}</Data></Cell> -->
         <!-- TODO(BIR): <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.vatAmount}</Data></Cell> -->
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.serviceCharge}</Data></Cell>
@@ -195,18 +259,19 @@ export function exportChecksRegisterToExcel(
       <Column ss:Width="90"/>
       <Column ss:Width="95"/>
       <Column ss:Width="85"/>
+      <Column ss:Width="75"/>
       <!-- TODO(BIR): VATable & 12% VAT columns -->
       <Column ss:Width="85"/>
       <Column ss:Width="105"/>
       <Column ss:Width="65"/>
 
       <Row ss:Height="30">
-        <Cell ss:MergeAcross="14" ss:StyleID="TitleBanner">
+        <Cell ss:MergeAcross="15" ss:StyleID="TitleBanner">
           <Data ss:Type="String">MONK'S DREAM JAZZ BAR &amp; BISTRO — SETTLED CHECKS REGISTER</Data>
         </Cell>
       </Row>
       <Row ss:Height="22">
-        <Cell ss:MergeAcross="14" ss:StyleID="SubtitleBanner">
+        <Cell ss:MergeAcross="15" ss:StyleID="SubtitleBanner">
           <Data ss:Type="String">Scope: ${escapeXml(filterLabel)} • Exported on ${new Date().toLocaleString()} • ${sortedChecks.length} Records</Data>
         </Cell>
       </Row>
@@ -225,6 +290,7 @@ export function exportChecksRegisterToExcel(
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Tender</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Subtotal</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Discount</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Corkage</Data></Cell>
         <!-- TODO(BIR): VATable & 12% VAT headers -->
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Service Charge</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Grand Total</Data></Cell>

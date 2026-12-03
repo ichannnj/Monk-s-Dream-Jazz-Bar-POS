@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
-import { Printer, CheckCircle2 } from 'lucide-react-native';
+import { Printer, CheckCircle2, ShieldCheck } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
+import { computeRowVatSegregation } from '@/features/admin/data/api/financialSummary.api';
 import type { SettledCheckItem } from '../../domain/check.types';
 
 export interface CheckReceiptInspectorProps {
@@ -10,6 +11,7 @@ export interface CheckReceiptInspectorProps {
   reprintSuccess: boolean;
   onBrowserPrint: () => void;
   onReprintThermal: () => void;
+  showInternalAuditBreakdown?: boolean;
 }
 
 export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
@@ -18,7 +20,32 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
   reprintSuccess,
   onBrowserPrint,
   onReprintThermal,
+  showInternalAuditBreakdown = false,
 }) => {
+  const netSalesVatInc = Math.max(0, selectedCheck.total - selectedCheck.serviceCharge);
+  const fnbNet = Math.max(0, netSalesVatInc - selectedCheck.corkageFee);
+  const auditVat = showInternalAuditBreakdown
+    ? computeRowVatSegregation({
+        fnbNet,
+        discountAmount: selectedCheck.discountAmount,
+        discountType: selectedCheck.discountType,
+        paymentMethod: selectedCheck.paymentMethod,
+        storedVatableSales: selectedCheck.auditVatableSales ?? selectedCheck.vatableSales,
+        storedVatAmount: selectedCheck.auditVatAmount ?? selectedCheck.vatAmount,
+        storedVatExemptSales: selectedCheck.auditVatExemptSales ?? selectedCheck.vatExemptSales,
+      })
+    : null;
+  const auditNetExVat = auditVat ? auditVat.vatableSales + auditVat.vatExemptSales : 0;
+  const auditGross = Math.max(0, netSalesVatInc + selectedCheck.discountAmount);
+  const auditReconciled = auditVat
+    ? Math.abs(
+        auditNetExVat +
+          auditVat.vatAmount +
+          selectedCheck.corkageFee +
+          selectedCheck.serviceCharge -
+          selectedCheck.total
+      ) < 0.05
+    : false;
   return (
     <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
       <View
@@ -287,6 +314,109 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
             </Text>
           </View>
         </View>
+
+        {/* Internal-Only Accounting Audit Breakdown (Never Shown in Printed / Thermal Receipts) */}
+        {showInternalAuditBreakdown && auditVat && (
+          <View className="mt-6 rounded-2xl border border-stone-200 bg-[#EFECE6] p-4 sm:p-5 print:hidden">
+            <View className="flex-row items-center justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-stone-300/80">
+              <View className="flex-row items-center gap-2">
+                <ShieldCheck size={16} color="#810021" />
+                <Text className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#810021]">
+                  Internal Accounting Breakdown
+                </Text>
+              </View>
+              <View className="flex-row items-center gap-1.5">
+                <View className="px-2 py-0.5 rounded-full bg-white border border-stone-200">
+                  <Text className="text-[11px] font-bold text-[#1A1617]">
+                    {auditVat.hasStoredBir ? 'Stored BIR' : 'Est. 12% VAT'}
+                  </Text>
+                </View>
+                {auditReconciled && (
+                  <View className="px-2 py-0.5 rounded-full bg-[#810021]">
+                    <Text className="text-[11px] font-bold text-white">Balanced</Text>
+                  </View>
+                )}
+              </View>
+            </View>
+
+            <View className="space-y-1.5">
+              <View className="flex-row justify-between gap-2">
+                <Text className="text-xs text-[#706864]">Gross Sales (Menu Value)</Text>
+                <Text className="text-xs font-bold text-[#1A1617]">
+                  {formatCurrency(auditGross)}
+                </Text>
+              </View>
+              <View className="flex-row justify-between gap-2">
+                <Text className="text-xs text-[#706864]">
+                  Less: Discount ({selectedCheck.discountType || 'NONE'})
+                </Text>
+                <Text className="text-xs font-bold text-[#810021]">
+                  -{formatCurrency(selectedCheck.discountAmount)}
+                </Text>
+              </View>
+              <View className="flex-row justify-between gap-2 pt-1 border-t border-stone-300/70">
+                <Text className="text-xs font-bold text-[#1A1617]">Net Sales (VAT-Inclusive)</Text>
+                <Text className="text-xs font-black text-[#1A1617]">
+                  {formatCurrency(netSalesVatInc)}
+                </Text>
+              </View>
+              <View className="flex-row justify-between gap-2">
+                <Text className="text-xs text-[#706864]">VATable Sales (Ex-VAT)</Text>
+                <Text className="text-xs font-bold text-[#1A1617]">
+                  {formatCurrency(auditVat.vatableSales)}
+                </Text>
+              </View>
+              <View className="flex-row justify-between gap-2">
+                <Text className="text-xs text-[#706864]">VAT-Exempt / Non-VAT Sales</Text>
+                <Text className="text-xs font-bold text-[#1A1617]">
+                  {formatCurrency(auditVat.vatExemptSales)}
+                </Text>
+              </View>
+              <View className="flex-row justify-between gap-2">
+                <Text className="text-xs font-bold text-[#1A1617]">Net Sales (Ex-VAT Base)</Text>
+                <Text className="text-xs font-black text-[#1A1617]">
+                  {formatCurrency(auditNetExVat)}
+                </Text>
+              </View>
+              <View className="flex-row justify-between gap-2">
+                <Text className="text-xs text-[#706864]">
+                  Plus: {auditVat.hasStoredBir ? '12% Output VAT' : 'Est. 12% Output VAT'}
+                </Text>
+                <Text className="text-xs font-bold text-[#1A1617]">
+                  +{formatCurrency(auditVat.vatAmount)}
+                </Text>
+              </View>
+              {selectedCheck.corkageFee > 0 && (
+                <View className="flex-row justify-between gap-2">
+                  <Text className="text-xs text-[#706864]">Plus: Corkage Fee</Text>
+                  <Text className="text-xs font-bold text-[#1A1617]">
+                    +{formatCurrency(selectedCheck.corkageFee)}
+                  </Text>
+                </View>
+              )}
+              <View className="flex-row justify-between gap-2">
+                <Text className="text-xs text-[#706864]">
+                  Plus: Service Charge (
+                  {selectedCheck.serviceCharge > 0 ? 'RA 11360 Pool' : 'Waived'})
+                </Text>
+                <Text className="text-xs font-bold text-[#810021]">
+                  +{formatCurrency(selectedCheck.serviceCharge)}
+                </Text>
+              </View>
+              <View className="flex-row justify-between gap-2 pt-2 mt-1 border-t border-stone-300">
+                <Text className="text-xs font-black text-[#1A1617]">
+                  Total = Net (Ex-VAT) + VAT + SC
+                </Text>
+                <Text className="text-sm font-black text-[#810021]">
+                  {formatCurrency(selectedCheck.total)}
+                </Text>
+              </View>
+            </View>
+            <Text className="mt-2.5 text-[11px] text-[#706864]">
+              Internal verification view only — omitted from customer &amp; printed receipts.
+            </Text>
+          </View>
+        )}
 
         {/* Print Footer */}
         <View className="hidden print:block text-center pt-6 mt-6 border-t border-dashed border-stone-400">

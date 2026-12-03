@@ -27,6 +27,10 @@ export interface SettledCheckItem {
   vatableSales: number;
   vatAmount: number;
   vatExemptSales?: number;
+  /** Internal audit tax values preserved from DB even when customer receipt VAT is suppressed */
+  auditVatableSales?: number;
+  auditVatAmount?: number;
+  auditVatExemptSales?: number;
   serviceCharge: number;
   discountType?: string;
   seniorPwdId?: string;

@@ -24,6 +24,7 @@ export interface ChecksHistoryViewProps {
   station?: string;
   timeframeLabel?: string;
   mode?: 'all' | 'ALL' | 'CAFE' | 'EVENT';
+  showInternalAuditBreakdown?: boolean;
 }
 
 export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
@@ -32,6 +33,7 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
   station = 'ALL',
   timeframeLabel,
   mode: propMode = 'all',
+  showInternalAuditBreakdown = false,
 }) => {
   const { width: windowWidth } = useWindowDimensions();
   const isWideScreen = windowWidth >= 900;
@@ -203,6 +205,7 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
                   reprintSuccess={reprintSuccess}
                   onBrowserPrint={handleBrowserPrintReceipt}
                   onReprintThermal={handleReprintThermal}
+                  showInternalAuditBreakdown={showInternalAuditBreakdown}
                 />
               </View>
             </View>

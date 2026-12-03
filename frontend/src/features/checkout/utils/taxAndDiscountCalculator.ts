@@ -1,12 +1,12 @@
 /**
  * Philippine Pricing, Service Charge, and Discount Engine
  * - Operating mode (CAFE | EVENT) is strictly for monitoring/reporting and does NOT alter SC.
- * - Service Charge (when enabled at settlement) applies uniformly to ALL F&B items
- *   (Kitchen + Bar/Coffee, Dine-In and Takeout) and Event Door Charge on original gross
- *   menu prices before discounts.
- * - Corkage Fee is excluded from Service Charge and Discounts; Event Door Charge is excluded from Discounts.
- * - Senior Citizen / PWD retains internal 2-step (/ 1.12 then 20%) math while VAT/tax
- *   displays are commented out prior to BIR registration.
+ * - Service Charge (when enabled at settlement) applies to:
+ *   - ALL F&B items on pre-discount Net-of-VAT base (fnbItemsGross ÷ 1.12, i.e. 10% of VATable Sales on regular bills)
+ *   - Event Door Charge on its Non-VAT gross face value (e.g. ₱500 + ₱50 = ₱550)
+ * - Corkage Fee is excluded from Service Charge and Discounts; Event Door Charge is Non-VAT and excluded from Discounts.
+ * - Senior Citizen / PWD retains internal 2-step (/ 1.12 then 20%) math; Door Charge and Senior/PWD payable
+ *   both populate vatExemptSales so VATable + VAT + VAT-Exempt + Corkage + SC = Total Due.
  */
 
 export interface PricingLineItem {
@@ -71,6 +71,7 @@ export interface BillingCalculationResult {
 
   // Final amount due
   totalAmountDue: number;
+  totalItemCount: number;
 }
 
 /** Round to 2 decimal places */
@@ -99,17 +100,21 @@ export function calculateTabBilling(
   } = options;
 
   let grossSubtotal = 0;
+  let totalItemCount = 0;
   let fnbItemsGross = 0;
   let doorChargeGross = 0;
   let regularItemsGross = 0;
+  let regularFnbGross = 0;
   let seniorItemsGross = 0;
 
   const isSeniorOrPwd = discountType === 'SENIOR_CITIZEN' || discountType === 'PWD';
 
   // 1. Classify items (F&B vs Door Charge; Senior-tagged vs Regular)
   items.forEach((item) => {
-    const lineTotal = Math.max(0, (item.unitPrice || 0) * (item.quantity || 0));
+    const qty = Math.max(0, item.quantity || 0);
+    const lineTotal = Math.max(0, (item.unitPrice || 0) * qty);
     grossSubtotal += lineTotal;
+    totalItemCount += qty;
 
     const isDoorCharge = isDoorChargeItem(item);
     if (isDoorCharge) {
@@ -124,6 +129,9 @@ export function calculateTabBilling(
       seniorItemsGross += lineTotal;
     } else {
       regularItemsGross += lineTotal;
+      if (!isDoorCharge) {
+        regularFnbGross += lineTotal;
+      }
     }
   });
 
@@ -131,6 +139,7 @@ export function calculateTabBilling(
   fnbItemsGross = roundPhp(fnbItemsGross);
   doorChargeGross = roundPhp(doorChargeGross);
   regularItemsGross = roundPhp(regularItemsGross);
+  regularFnbGross = roundPhp(regularFnbGross);
   seniorItemsGross = roundPhp(seniorItemsGross);
 
   // 2. Compute Discounts (Strictly on F&B items; Door Charge & Corkage excluded)
@@ -159,24 +168,24 @@ export function calculateTabBilling(
   const totalDiscountAmount = roundPhp(seniorDiscountAmount + finalCustomDiscount);
   const netAfterDiscount = Math.max(0, roundPhp(grossSubtotal - totalDiscountAmount));
 
-  // 3. Service Charge: User-centered choice at settlement; applies to ALL F&B items + Door Charge on original gross
+  // 3. Service Charge: User-centered choice at settlement;
+  // F&B items use pre-discount Net-of-VAT base (fnbItemsGross ÷ 1.12 -> 10% of VATable Sales on regular bills);
+  // Door Charge is Non-VAT and incurs SC directly on its gross face value (e.g. ₱500 + ₱50)
   const effectiveScRate = serviceChargeEnabled ? Math.max(0, serviceChargeRate) : 0;
-  const serviceChargeBase = effectiveScRate > 0 ? grossSubtotal : 0;
+  const fnbScBase = fnbItemsGross > 0 ? roundPhp(fnbItemsGross / 1.12) : 0;
+  const serviceChargeBase = effectiveScRate > 0 ? roundPhp(fnbScBase + doorChargeGross) : 0;
   const serviceCharge =
     effectiveScRate > 0 ? roundPhp(serviceChargeBase * (effectiveScRate / 100)) : 0;
 
-  /* TODO(BIR): Uncomment when BIR VAT-registered
-  const netRegularGross = Math.max(0, regularItemsGross - finalCustomDiscount);
-  const vatableSales = netRegularGross > 0 ? roundPhp(netRegularGross / 1.12) : 0;
-  const vatAmount = netRegularGross > 0 ? roundPhp(netRegularGross - vatableSales) : 0;
-  const vatExemptSales = seniorVatExemptBase;
-  */
-  const vatableSales = 0;
-  const vatAmount = 0;
-  const vatExemptSales = 0;
+  // 4. VAT Segregation (always computed for Admin/Preview/DB; receipt printing is controlled by show_vat_on_receipt)
+  // Door Charge is strictly Non-VAT and included in VAT-Exempt Sales alongside Senior/PWD payable.
+  const netRegularFnbGross = Math.max(0, roundPhp(regularFnbGross - finalCustomDiscount));
+  const vatableSales = netRegularFnbGross > 0 ? roundPhp(netRegularFnbGross / 1.12) : 0;
+  const vatAmount = netRegularFnbGross > 0 ? roundPhp(netRegularFnbGross - vatableSales) : 0;
+  const vatExemptSales = roundPhp((isSeniorOrPwd ? seniorPayable : 0) + doorChargeGross);
   const zeroRatedSales = 0;
 
-  // 4. Compute Final Amount Due
+  // 5. Compute Final Amount Due
   const safeCorkage = Math.max(0, roundPhp(corkageAmount));
   const totalAmountDue = Math.max(0, roundPhp(netAfterDiscount + safeCorkage + serviceCharge));
 
@@ -201,5 +210,6 @@ export function calculateTabBilling(
     serviceChargeRate: effectiveScRate,
     corkageAmount: safeCorkage,
     totalAmountDue,
+    totalItemCount,
   };
 }

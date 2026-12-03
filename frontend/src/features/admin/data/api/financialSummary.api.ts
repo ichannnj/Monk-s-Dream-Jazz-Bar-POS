@@ -1,31 +1,40 @@
 import { supabase } from '@/features/shared/infrastructure/supabase';
 import type { DateBounds } from '@/features/shared/utils/businessDay';
+import type { SalesTaxAndScBreakdown } from '../../domain/admin.types';
 
 /**
  * Financial Summary API
  *
- * Single source of truth for Admin money figures. Delegates to the
- * `get_financial_summary` Postgres RPC, which mirrors the exact expressions
- * used by `get_current_x_reading`:
- *
- *   gross_sales    = SUM(amount + discount_amount)
- *   net_sales      = SUM(amount)
- *   discount_total = SUM(discount_amount)
- *
- * Order counts use COUNT(DISTINCT tab_id), so a tab split across multiple
- * tenders is counted once. If the RPC is unavailable (migration not yet
- * applied) the same arithmetic is reproduced client-side instead of silently
- * falling back to net-sales-as-gross.
+ * Single source of truth for Admin & Accountant money figures. Delegates to
+ * the `get_financial_summary` Postgres RPC, which mirrors `get_current_x_reading`
+ * and adds itemized discounts, corkage/tips, pre-BIR estimated 12% VAT
+ * extraction (from VAT-inclusive menu prices), and Service Charge splits.
  */
 
 export interface FinancialSummary {
   grossSales: number;
   discountTotal: number;
+  discountSeniorPwd: number;
+  discountPromoCustom: number;
+  discountComp: number;
+  discountOther: number;
   netSales: number;
+  fnbNetSales: number;
+  corkageTotal: number;
+  tipTotal: number;
   vatableSales: number;
   vatAmount: number;
   vatExemptSales: number;
+  estimatedVatableSales: number;
+  estimatedVatAmount: number;
+  estimatedVatExemptSales: number;
+  netSalesExVat: number;
+  isVatEstimated: boolean;
   serviceCharge: number;
+  cafeServiceCharge: number;
+  eventServiceCharge: number;
+  scAppliedOrderCount: number;
+  scWaivedOrderCount: number;
   tenderCash: number;
   tenderCard: number;
   tenderDigital: number;
@@ -50,11 +59,27 @@ export interface ActualCogsSummary {
 export const EMPTY_FINANCIAL_SUMMARY: FinancialSummary = {
   grossSales: 0,
   discountTotal: 0,
+  discountSeniorPwd: 0,
+  discountPromoCustom: 0,
+  discountComp: 0,
+  discountOther: 0,
   netSales: 0,
+  fnbNetSales: 0,
+  corkageTotal: 0,
+  tipTotal: 0,
   vatableSales: 0,
   vatAmount: 0,
   vatExemptSales: 0,
+  estimatedVatableSales: 0,
+  estimatedVatAmount: 0,
+  estimatedVatExemptSales: 0,
+  netSalesExVat: 0,
+  isVatEstimated: true,
   serviceCharge: 0,
+  cafeServiceCharge: 0,
+  eventServiceCharge: 0,
+  scAppliedOrderCount: 0,
+  scWaivedOrderCount: 0,
   tenderCash: 0,
   tenderCard: 0,
   tenderDigital: 0,
@@ -74,16 +99,151 @@ function num(value: unknown): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+function round2(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+export function computeRowVatSegregation(params: {
+  fnbNet: number;
+  discountAmount: number;
+  discountType?: string | null;
+  paymentMethod?: string | null;
+  storedVatableSales?: number;
+  storedVatAmount?: number;
+  storedVatExemptSales?: number;
+}): {
+  vatableSales: number;
+  vatAmount: number;
+  vatExemptSales: number;
+  hasStoredBir: boolean;
+} {
+  const storedVatable = num(params.storedVatableSales);
+  const storedVat = num(params.storedVatAmount);
+  const storedExempt = num(params.storedVatExemptSales);
+  const hasStoredBir = storedVatable > 0 || storedVat > 0 || storedExempt > 0;
+
+  if (hasStoredBir) {
+    return {
+      vatableSales: storedVatable,
+      vatAmount: storedVat,
+      vatExemptSales: storedExempt,
+      hasStoredBir: true,
+    };
+  }
+
+  const fnbNet = Math.max(0, num(params.fnbNet));
+  const method = String(params.paymentMethod || '').toUpperCase();
+  if (method === 'COMP' || fnbNet <= 0) {
+    return { vatableSales: 0, vatAmount: 0, vatExemptSales: 0, hasStoredBir: false };
+  }
+
+  const dType = String(params.discountType || '').toUpperCase();
+  const dAmt = Math.max(0, num(params.discountAmount));
+
+  if ((dType === 'SENIOR_CITIZEN' || dType === 'PWD') && dAmt > 0) {
+    // Senior/PWD payable = Gross * (0.80 / 1.12), discount = Gross * (0.32 / 1.12) => payable = 2.5 * discount
+    const vatExemptSales = Math.min(fnbNet, round2(dAmt * 2.5));
+    const regularPortion = Math.max(0, round2(fnbNet - vatExemptSales));
+    const vatableSales = round2(regularPortion / 1.12);
+    const vatAmount = Math.max(0, round2(regularPortion - vatableSales));
+    return { vatableSales, vatAmount, vatExemptSales, hasStoredBir: false };
+  }
+
+  const vatableSales = round2(fnbNet / 1.12);
+  const vatAmount = Math.max(0, round2(fnbNet - vatableSales));
+  return { vatableSales, vatAmount, vatExemptSales: 0, hasStoredBir: false };
+}
+
+export function buildSalesTaxAndScBreakdown(summary: FinancialSummary): SalesTaxAndScBreakdown {
+  const fnbNet =
+    summary.fnbNetSales > 0
+      ? summary.fnbNetSales
+      : Math.max(0, round2(summary.netSales - summary.corkageTotal));
+  const hasEstimatedFields =
+    summary.estimatedVatableSales > 0 ||
+    summary.estimatedVatAmount > 0 ||
+    summary.estimatedVatExemptSales > 0 ||
+    summary.netSalesExVat > 0;
+
+  // Backward-compatible safeguard if an older RPC response omits estimated_* keys
+  let vatableSales = summary.estimatedVatableSales;
+  let vatAmount = summary.estimatedVatAmount;
+  let vatExemptSales = summary.estimatedVatExemptSales;
+  let netSalesExVat = summary.netSalesExVat;
+
+  if (!hasEstimatedFields && fnbNet > 0) {
+    const derived = computeRowVatSegregation({
+      fnbNet,
+      discountAmount: summary.discountSeniorPwd,
+      discountType: summary.discountSeniorPwd > 0 ? 'SENIOR_CITIZEN' : 'NONE',
+      storedVatableSales: summary.vatableSales,
+      storedVatAmount: summary.vatAmount,
+      storedVatExemptSales: summary.vatExemptSales,
+    });
+    vatableSales = derived.vatableSales;
+    vatAmount = derived.vatAmount;
+    vatExemptSales = derived.vatExemptSales;
+    netSalesExVat = round2(vatableSales + vatExemptSales);
+  }
+
+  return {
+    grossSales: round2(summary.grossSales),
+    discountTotal: round2(summary.discountTotal),
+    discountSeniorPwd: round2(summary.discountSeniorPwd),
+    discountPromoCustom: round2(summary.discountPromoCustom),
+    discountComp: round2(summary.discountComp),
+    discountOther: round2(summary.discountOther),
+    netSalesVatInc: round2(summary.netSales),
+    fnbNetSales: round2(fnbNet),
+    corkageTotal: round2(summary.corkageTotal),
+    tipTotal: round2(summary.tipTotal),
+    vatableSales: round2(vatableSales),
+    vatAmount: round2(vatAmount),
+    vatExemptSales: round2(vatExemptSales),
+    netSalesExVat: round2(netSalesExVat),
+    isVatEstimated: summary.isVatEstimated,
+    serviceChargeTotal: round2(summary.serviceCharge),
+    cafeServiceCharge: round2(summary.cafeServiceCharge),
+    eventServiceCharge: round2(summary.eventServiceCharge),
+    scAppliedOrderCount: summary.scAppliedOrderCount,
+    scWaivedOrderCount: summary.scWaivedOrderCount,
+    totalCollected: round2(summary.totalTender),
+  };
+}
+
 function mapFinancialSummary(raw: Record<string, unknown> | null): FinancialSummary {
   if (!raw) return { ...EMPTY_FINANCIAL_SUMMARY };
+  const netSales = num(raw.net_sales);
+  const corkageTotal = num(raw.corkage_total);
+  const fnbNetSales =
+    raw.fnb_net_sales !== undefined
+      ? num(raw.fnb_net_sales)
+      : Math.max(0, round2(netSales - corkageTotal));
+
   return {
     grossSales: num(raw.gross_sales),
     discountTotal: num(raw.discount_total),
-    netSales: num(raw.net_sales),
+    discountSeniorPwd: num(raw.discount_senior_pwd),
+    discountPromoCustom: num(raw.discount_promo_custom),
+    discountComp: num(raw.discount_comp),
+    discountOther: num(raw.discount_other),
+    netSales,
+    fnbNetSales,
+    corkageTotal,
+    tipTotal: num(raw.tip_total),
     vatableSales: num(raw.vatable_sales),
     vatAmount: num(raw.vat_amount),
     vatExemptSales: num(raw.vat_exempt_sales),
+    estimatedVatableSales: num(raw.estimated_vatable_sales),
+    estimatedVatAmount: num(raw.estimated_vat_amount),
+    estimatedVatExemptSales: num(raw.estimated_vat_exempt_sales),
+    netSalesExVat: num(raw.net_sales_ex_vat),
+    isVatEstimated: raw.is_vat_estimated !== false,
     serviceCharge: num(raw.service_charge),
+    cafeServiceCharge: num(raw.cafe_service_charge),
+    eventServiceCharge: num(raw.event_service_charge),
+    scAppliedOrderCount: num(raw.sc_applied_order_count),
+    scWaivedOrderCount: num(raw.sc_waived_order_count),
     tenderCash: num(raw.tender_cash),
     tenderCard: num(raw.tender_card),
     tenderDigital: num(raw.tender_digital),
@@ -110,7 +270,6 @@ export function stationMatches(
   const drawer = (drawerTarget || '').toUpperCase();
   switch (target) {
     case 'CAFE_AREA':
-      // Legacy rows predating operating_mode/order_channel tie back to the main til.
       return channel === 'CAFE_AREA' || (channel === '' && drawer === 'MAIN');
     case 'BAR_AREA':
       return channel === 'BAR_AREA' || (channel === '' && drawer === 'BAR');
@@ -125,27 +284,29 @@ export function stationMatches(
   }
 }
 
-async function fetchFallbackSummary(
-  bounds: DateBounds,
-  station: string,
-  mode: string
-): Promise<FinancialSummary> {
-  let query = (supabase.from as any)('payments').select(
-    'amount, discount_amount, service_charge, vatable_sales, vat_amount, vat_exempt_sales, payment_method, operating_mode, drawer_target, tab_id, created_at, tabs(order_channel, operating_mode)'
-  );
-  if (bounds.startDate) query = query.gte('created_at', bounds.startDate);
-  if (bounds.endDate) query = query.lt('created_at', bounds.endDate);
-
-  const { data, error } = await query;
-  if (error) throw error;
-
-  const rows = (data || []) as any[];
+export function aggregatePaymentsIntoSummary(
+  rows: any[],
+  station: string = 'ALL',
+  mode: string = 'ALL'
+): FinancialSummary {
   const targetMode = (mode || 'ALL').toUpperCase();
-  const tabs = new Map<string, true>();
-  const cafeTabs = new Map<string, true>();
-  const eventTabs = new Map<string, true>();
-
   const summary: FinancialSummary = { ...EMPTY_FINANCIAL_SUMMARY };
+
+  interface ReceiptBucket {
+    amount: number;
+    serviceCharge: number;
+    corkage: number;
+    tip: number;
+    discount: number;
+    discountType: string;
+    storedVatable: number;
+    storedVat: number;
+    storedExempt: number;
+    isComp: boolean;
+    operatingMode: string;
+  }
+
+  const receiptGroups = new Map<string, ReceiptBucket>();
 
   for (const row of rows) {
     const tab = row.tabs || {};
@@ -158,19 +319,17 @@ async function fetchFallbackSummary(
 
     const amount = num(row.amount);
     const serviceCharge = num(row.service_charge);
-    const netAmount = amount - serviceCharge;
+    const corkage = num(row.corkage_amount);
+    const tip = num(row.tip_amount);
     const discount = num(row.discount_amount);
-    summary.grossSales += netAmount + discount;
-    summary.discountTotal += discount;
-    summary.netSales += netAmount;
-    summary.vatableSales += num(row.vatable_sales);
-    summary.vatAmount += num(row.vat_amount);
-    summary.vatExemptSales += num(row.vat_exempt_sales);
-    summary.serviceCharge += serviceCharge;
+    const dType = String(row.discount_type || '').toUpperCase();
+    const method = String(row.payment_method || '').toUpperCase();
+    const groupKey = String(row.tab_id || row.receipt_number || row.id || receiptGroups.size);
+
     summary.totalTender += amount;
     summary.transactionCount += 1;
 
-    switch (String(row.payment_method || '').toUpperCase()) {
+    switch (method) {
       case 'CASH':
         summary.tenderCash += amount;
         break;
@@ -191,21 +350,121 @@ async function fetchFallbackSummary(
         break;
     }
 
-    if (operatingMode === 'EVENT') {
-      summary.eventNetSales += netAmount;
-      if (row.tab_id) eventTabs.set(row.tab_id, true);
+    const existing = receiptGroups.get(groupKey);
+    if (existing) {
+      existing.amount += amount;
+      existing.serviceCharge += serviceCharge;
+      existing.corkage += corkage;
+      existing.tip += tip;
+      existing.discount += discount;
+      if (dType && dType !== 'NONE') existing.discountType = dType;
+      existing.storedVatable += num(row.vatable_sales);
+      existing.storedVat += num(row.vat_amount);
+      existing.storedExempt += num(row.vat_exempt_sales);
+      existing.isComp = existing.isComp && method === 'COMP';
     } else {
-      summary.cafeNetSales += netAmount;
-      if (row.tab_id) cafeTabs.set(row.tab_id, true);
+      receiptGroups.set(groupKey, {
+        amount,
+        serviceCharge,
+        corkage,
+        tip,
+        discount,
+        discountType: dType,
+        storedVatable: num(row.vatable_sales),
+        storedVat: num(row.vat_amount),
+        storedExempt: num(row.vat_exempt_sales),
+        isComp: method === 'COMP',
+        operatingMode,
+      });
     }
-    if (row.tab_id) tabs.set(row.tab_id, true);
   }
 
-  summary.orderCount = tabs.size;
-  summary.cafeOrderCount = cafeTabs.size;
-  summary.eventOrderCount = eventTabs.size;
+  let anyEstimated = false;
+  let scAppliedCount = 0;
+  let scWaivedCount = 0;
+  let cafeCount = 0;
+  let eventCount = 0;
+
+  for (const grp of receiptGroups.values()) {
+    const netAmount = grp.amount - grp.serviceCharge;
+    const fnbNet = Math.max(0, netAmount - grp.corkage);
+    const dType = grp.discountType;
+
+    summary.grossSales += netAmount + grp.discount;
+    summary.discountTotal += grp.discount;
+    if (dType === 'SENIOR_CITIZEN' || dType === 'PWD') {
+      summary.discountSeniorPwd += grp.discount;
+    } else if (dType === 'CUSTOM' || dType === 'PROMO') {
+      summary.discountPromoCustom += grp.discount;
+    } else if (dType === 'COMP' || grp.isComp) {
+      summary.discountComp += grp.discount;
+    } else {
+      summary.discountOther += grp.discount;
+    }
+
+    summary.netSales += netAmount;
+    summary.fnbNetSales += fnbNet;
+    summary.corkageTotal += grp.corkage;
+    summary.tipTotal += grp.tip;
+    summary.vatableSales += grp.storedVatable;
+    summary.vatAmount += grp.storedVat;
+    summary.vatExemptSales += grp.storedExempt;
+
+    const vatSplit = computeRowVatSegregation({
+      fnbNet,
+      discountAmount: grp.discount,
+      discountType: dType,
+      paymentMethod: grp.isComp ? 'COMP' : 'CASH',
+      storedVatableSales: grp.storedVatable,
+      storedVatAmount: grp.storedVat,
+      storedVatExemptSales: grp.storedExempt,
+    });
+    if (!vatSplit.hasStoredBir && !grp.isComp && fnbNet > 0) anyEstimated = true;
+    summary.estimatedVatableSales += vatSplit.vatableSales;
+    summary.estimatedVatAmount += vatSplit.vatAmount;
+    summary.estimatedVatExemptSales += vatSplit.vatExemptSales;
+    summary.netSalesExVat += vatSplit.vatableSales + vatSplit.vatExemptSales;
+
+    summary.serviceCharge += grp.serviceCharge;
+    if (grp.operatingMode === 'EVENT') {
+      summary.eventServiceCharge += grp.serviceCharge;
+      summary.eventNetSales += netAmount;
+      eventCount += 1;
+    } else {
+      summary.cafeServiceCharge += grp.serviceCharge;
+      summary.cafeNetSales += netAmount;
+      cafeCount += 1;
+    }
+
+    if (grp.serviceCharge > 0) scAppliedCount += 1;
+    else if (!grp.isComp) scWaivedCount += 1;
+  }
+
+  summary.isVatEstimated = anyEstimated || summary.transactionCount === 0;
+  summary.orderCount = receiptGroups.size;
+  summary.cafeOrderCount = cafeCount;
+  summary.eventOrderCount = eventCount;
+  summary.scAppliedOrderCount = scAppliedCount;
+  summary.scWaivedOrderCount = scWaivedCount;
 
   return summary;
+}
+
+async function fetchFallbackSummary(
+  bounds: DateBounds,
+  station: string,
+  mode: string
+): Promise<FinancialSummary> {
+  let query = (supabase.from as any)('payments').select(
+    'id, receipt_number, amount, discount_amount, discount_type, service_charge, corkage_amount, tip_amount, vatable_sales, vat_amount, vat_exempt_sales, payment_method, operating_mode, drawer_target, tab_id, created_at, tabs(order_channel, operating_mode)'
+  );
+  if (bounds.startDate) query = query.gte('created_at', bounds.startDate);
+  if (bounds.endDate) query = query.lt('created_at', bounds.endDate);
+
+  const { data, error } = await query;
+  if (error) throw error;
+
+  return aggregatePaymentsIntoSummary((data || []) as any[], station, mode);
 }
 
 export const financialSummaryApi = {
@@ -226,7 +485,11 @@ export const financialSummaryApi = {
         p_mode: mode,
       });
       if (error) throw error;
-      return mapFinancialSummary(data as Record<string, unknown> | null);
+      const raw = data as Record<string, unknown> | null;
+      if (!raw || raw.net_sales_ex_vat === undefined) {
+        return fetchFallbackSummary(bounds, station, mode);
+      }
+      return mapFinancialSummary(raw);
     } catch (error) {
       console.warn(
         '[financialSummaryApi] get_financial_summary unavailable, using client fallback:',

@@ -12,6 +12,15 @@ export type AdminRoute =
   | 'settings'
   | 'profile';
 
+export const ACCOUNTANT_ALLOWED_ROUTES: AdminRoute[] = ['dashboard', 'sales', 'attendance'];
+
+export function isRouteAllowedForRole(route: AdminRoute, role?: string | null): boolean {
+  if ((role || '').toLowerCase() === 'accountant') {
+    return ACCOUNTANT_ALLOWED_ROUTES.includes(route);
+  }
+  return true;
+}
+
 export interface BestSellerItem {
   id: string;
   rank: number;
@@ -55,6 +64,7 @@ export interface CategorySalesItem {
   category: string;
   amount: number;
   percentage: number;
+  itemCount?: number;
 }
 
 export interface AttentionAlert {
@@ -75,8 +85,37 @@ export interface HourlySalesPoint {
 
 export type TimeframeFilter = 'today' | 'yesterday' | 'week' | 'month' | 'all';
 
+export interface SalesTaxAndScBreakdown {
+  grossSales: number;
+  discountTotal: number;
+  discountSeniorPwd: number;
+  discountPromoCustom: number;
+  discountComp: number;
+  discountOther: number;
+  netSalesVatInc: number;
+  fnbNetSales: number;
+  corkageTotal: number;
+  tipTotal: number;
+  vatableSales: number;
+  vatAmount: number;
+  vatExemptSales: number;
+  netSalesExVat: number;
+  isVatEstimated: boolean;
+  serviceChargeTotal: number;
+  cafeServiceCharge: number;
+  eventServiceCharge: number;
+  scAppliedOrderCount: number;
+  scWaivedOrderCount: number;
+  totalCollected: number;
+}
+
 export interface DashboardTelemetry {
   liveSalesTotal: number;
+  grossSales?: number;
+  discountTotal?: number;
+  serviceCharge?: number;
+  totalTender?: number;
+  financialBreakdown?: SalesTaxAndScBreakdown;
   salesGrowthPercent: number;
   orderCount: number;
   ordersGrowthPercent: number;

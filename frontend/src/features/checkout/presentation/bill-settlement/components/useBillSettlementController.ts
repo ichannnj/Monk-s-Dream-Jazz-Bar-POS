@@ -46,7 +46,7 @@ export function useBillSettlementController({
   onConfirmPayment,
 }: UseBillSettlementParams) {
   const { currentUser } = useAuthStore();
-  const { operatingMode, serviceChargeRate } = useVenueStore();
+  const { operatingMode, serviceChargeRate, showVatOnReceipt } = useVenueStore();
   const [settlementMode, setSettlementMode] = useState<'single_tab' | 'entire_table'>('single_tab');
   const [selectedTabIndex, setSelectedTabIndex] = useState<number>(activeTab?.tabIndex || 1);
   const [serviceChargeChoice, setServiceChargeChoice] = useState<ServiceChargeChoice>(null);
@@ -225,6 +225,7 @@ export function useBillSettlementController({
         vatableSales: 0,
         vatAmount: 0,
         vatExemptSales: 0,
+        zeroRatedSales: 0,
         serviceCharge: 0,
         serviceChargeRate: 0,
       };
@@ -523,9 +524,11 @@ export function useBillSettlementController({
         serviceChargeRate: billing.serviceChargeRate,
         total: grandTotal,
         amount: grandTotal,
-        vatableSales: 0,
-        vatAmount: 0,
-        vatExemptSales: 0,
+        vatableSales: billing.vatableSales,
+        vatAmount: billing.vatAmount,
+        vatExemptSales: billing.vatExemptSales,
+        zeroRatedSales: billing.zeroRatedSales,
+        showVatOnReceipt,
         seniorPwdId: seniorPwdId.trim(),
         seniorPwdName: seniorPwdName.trim(),
       };

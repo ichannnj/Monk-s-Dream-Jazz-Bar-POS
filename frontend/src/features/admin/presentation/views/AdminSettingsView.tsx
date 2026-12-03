@@ -38,6 +38,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
   const [cafeFoodServiceChargeRate, setCafeFoodServiceChargeRate] = useState('10.00');
   const [eventServiceChargeRate, setEventServiceChargeRate] = useState('10.00');
   const [serviceChargeEnabled, setServiceChargeEnabled] = useState(true);
+  const [showVatOnReceipt, setShowVatOnReceipt] = useState(false);
   const [nonVatCostingEnabled, setNonVatCostingEnabled] = useState(false);
   const [isRecalculatingCosting, setIsRecalculatingCosting] = useState(false);
 
@@ -73,6 +74,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
       setCafeFoodServiceChargeRate((s.cafe_food_service_charge_rate ?? 10).toString());
       setEventServiceChargeRate((s.event_service_charge_rate ?? 10).toString());
       setServiceChargeEnabled(s.service_charge_enabled ?? true);
+      setShowVatOnReceipt(Boolean(s.show_vat_on_receipt));
       setNonVatCostingEnabled(Boolean((s as any).non_vat_costing_enabled));
 
       if (s.discounts_config) {
@@ -131,6 +133,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
         cafe_food_service_charge_rate: rate,
         event_service_charge_rate: rate,
         service_charge_enabled: serviceChargeEnabled,
+        show_vat_on_receipt: showVatOnReceipt,
         non_vat_costing_enabled: nonVatCostingEnabled,
         discounts_config: {
           senior_pwd_percent: parseFloat(seniorPwdPercent) || 20,
@@ -249,8 +252,37 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
                 onChangeText={setServiceChargeRate}
                 placeholder="10.00"
                 suffix="%"
-                helperText="Applied to all Food & Beverage items when staff selects With Service Charge at Bill Settlement (Cafe/Event Mode is monitoring-only)."
+                helperText="Applied to Net-of-VAT Food & Beverage subtotal (Subtotal ÷ 1.12) before discounts when staff selects With Service Charge at Bill Settlement."
               />
+            </View>
+
+            <View className="flex-1 w-full">
+              <Pressable
+                onPress={() => setShowVatOnReceipt(!showVatOnReceipt)}
+                className={`min-h-[56px] rounded-xl border p-3.5 flex-row items-center justify-between gap-3 ${
+                  showVatOnReceipt
+                    ? 'bg-[#F5EBEF] border-[#810021]/40'
+                    : 'bg-[#F7F5F2] border-stone-200'
+                }`}
+              >
+                <View className="flex-1">
+                  <Text className="text-sm font-bold text-[#1A1617]">
+                    Print 4-Line VAT Breakdown on Customer Receipts
+                  </Text>
+                  <Text className="text-xs text-[#706864] mt-0.5">
+                    {showVatOnReceipt
+                      ? 'Enabled: Prints (V) VATable, 12% VAT, (E) Exempt, (Z) Zero-Rated + Name/Address/TIN.'
+                      : 'Pre-BIR Safe: VAT is tracked internally; customer slips stay non-VAT until BIR PTU.'}
+                  </Text>
+                </View>
+                <View
+                  className={`w-6 h-6 rounded-md items-center justify-center border ${
+                    showVatOnReceipt ? 'bg-[#810021] border-[#810021]' : 'bg-white border-stone-300'
+                  }`}
+                >
+                  {showVatOnReceipt && <Check size={14} color="#F7F5F2" strokeWidth={3} />}
+                </View>
+              </Pressable>
             </View>
           </View>
         </View>

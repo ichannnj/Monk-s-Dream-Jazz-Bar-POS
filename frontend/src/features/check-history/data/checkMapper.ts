@@ -1,3 +1,4 @@
+import { stationMatches } from '@/features/admin/data/api/financialSummary.api';
 import type {
   SettledCheckItem,
   CheckLineItem,
@@ -51,18 +52,11 @@ export function mapRawPaymentToCheck(
   const netBase = Math.max(0, total - corkageFee);
   // Service charge is explicitly chosen at settlement; never auto-assume 10% if null
   const serviceCharge = storedSc !== null ? storedSc : 0;
-  /* TODO(BIR): Uncomment when BIR VAT-registered
-  const storedVat =
-    p.vat_amount !== null && p.vat_amount !== undefined ? Number(p.vat_amount) : null;
+  const storedVat = p.vat_amount !== null && p.vat_amount !== undefined ? Number(p.vat_amount) : 0;
   const storedVatable =
-    p.vatable_sales !== null && p.vatable_sales !== undefined ? Number(p.vatable_sales) : null;
-  const vatableSales =
-    storedVatable !== null ? storedVatable : Number(((netBase - serviceCharge) / 1.12).toFixed(2));
-  const vatAmount =
-    storedVat !== null ? storedVat : Number((netBase - serviceCharge - vatableSales).toFixed(2));
-  */
-  const vatableSales = 0;
-  const vatAmount = 0;
+    p.vatable_sales !== null && p.vatable_sales !== undefined ? Number(p.vatable_sales) : 0;
+  const vatableSales = storedVatable;
+  const vatAmount = storedVat;
 
   const items = itemsByTab.get(p.tab_id) || [];
   const computedItemsSubtotal =
@@ -103,6 +97,9 @@ export function mapRawPaymentToCheck(
     vatableSales,
     vatAmount,
     vatExemptSales,
+    auditVatableSales: Number(p.vatable_sales || 0),
+    auditVatAmount: Number(p.vat_amount || 0),
+    auditVatExemptSales: Number(p.vat_exempt_sales || 0),
     serviceCharge,
     discountType: p.discount_type || undefined,
     seniorPwdId: p.senior_pwd_id || undefined,
@@ -138,15 +135,9 @@ export function filterSettledChecks(
     }
 
     if (filter.station && filter.station !== 'ALL') {
-      const st = filter.station.toUpperCase();
-      if (st === 'CAFE_AREA' && !chk.orderChannel.includes('CAFE') && chk.drawerTarget !== 'main') {
+      if (!stationMatches(filter.station, chk.orderChannel, chk.drawerTarget)) {
         return false;
       }
-      if (st === 'BAR_AREA' && !chk.orderChannel.includes('BAR') && chk.drawerTarget !== 'bar') {
-        return false;
-      }
-      if (st === 'TAKEOUT_COUNTER' && chk.orderType !== 'takeout') return false;
-      if (st === 'GRAB_FOOD' && chk.orderType !== 'online_delivery') return false;
     }
 
     if (filter.searchQuery && filter.searchQuery.trim().length > 0) {

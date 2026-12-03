@@ -12,7 +12,11 @@ import {
 import { X, Printer, CreditCard, QrCode, Receipt, CheckCircle2 } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import { aggregateReceiptItems } from '@/features/printer';
-import { isDoorChargeItem, roundPhp } from '../../utils/taxAndDiscountCalculator';
+import {
+  calculateTabBilling,
+  isDoorChargeItem,
+  roundPhp,
+} from '../../utils/taxAndDiscountCalculator';
 import type { QrPaymentChannel } from '../../data/qrPaymentChannels.api';
 import { styles } from './CustomerBillModal.styles';
 
@@ -68,18 +72,24 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
 
   const displayItems = useMemo(() => aggregateReceiptItems(rawItems), [rawItems]);
 
-  const serviceChargeBaseGross = useMemo(() => {
-    return roundPhp(
-      (rawItems || []).reduce(
-        (sum, it) => sum + Number(it.unitPrice ?? it.price ?? 0) * Number(it.quantity ?? 1),
-        0
-      )
+  const previewBilling = useMemo(() => {
+    return calculateTabBilling(
+      (rawItems || []).map((it, idx) => ({
+        id: String(it.id || idx),
+        productName: String(it.productName || it.name || 'Item'),
+        unitPrice: Number(it.unitPrice ?? it.price ?? 0),
+        quantity: Number(it.quantity ?? 1),
+        stationTarget: (it.stationTarget as 'bar' | 'kitchen') || 'bar',
+        categorySlug: it.categorySlug,
+      })),
+      {
+        serviceChargeEnabled: previewWithSc,
+        serviceChargeRate,
+      }
     );
-  }, [rawItems]);
+  }, [rawItems, previewWithSc, serviceChargeRate]);
 
-  const effectiveServiceCharge = previewWithSc
-    ? roundPhp(serviceChargeBaseGross * (Math.max(0, serviceChargeRate) / 100))
-    : serviceCharge;
+  const effectiveServiceCharge = previewWithSc ? previewBilling.serviceCharge : serviceCharge;
 
   const effectiveGrandTotal = previewWithSc
     ? Math.max(0, roundPhp(subtotal - discountAmount + corkageAmount + effectiveServiceCharge))

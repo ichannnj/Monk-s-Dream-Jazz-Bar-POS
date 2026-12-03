@@ -80,7 +80,7 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
               card: 0,
               digital: 0,
               delivery: 0,
-              total: grossSales,
+              total: effectiveAnalytics?.totalTender ?? grossSales,
             }
           }
         />
@@ -173,10 +173,10 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
       {FEATURE_FLAGS.COSTING_ENABLED && (
         <View className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 print-avoid-break">
           <View className="rounded-xl border border-stone-200/90 bg-white p-4 shadow-xs">
-            <Text className="text-xs font-bold text-stone-500">Gross Sales Revenue</Text>
+            <Text className="text-xs font-bold text-stone-500">Net Sales (VAT-Inc)</Text>
             <Text className="text-xl sm:text-2xl font-black text-stone-900 mt-1">
               ₱
-              {grossSales.toLocaleString('en-US', {
+              {(effectiveAnalytics?.netSales ?? grossSales).toLocaleString('en-US', {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}

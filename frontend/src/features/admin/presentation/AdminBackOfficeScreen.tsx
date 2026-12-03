@@ -40,9 +40,7 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
   const { isMobile, isTablet } = useResponsive();
   const currentUser = useAuthStore((s) => s.currentUser);
   const isAccountant = (currentUser?.role || '').toLowerCase() === 'accountant';
-  const [currentRoute, setCurrentRoute] = useState<AdminRoute>(
-    isAccountant ? 'sales' : 'dashboard'
-  );
+  const [currentRoute, setCurrentRoute] = useState<AdminRoute>('dashboard');
 
   const handleRouteChange = useCallback(
     (route: AdminRoute) => {
@@ -56,7 +54,7 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
 
   useEffect(() => {
     if (isAccountant && !isRouteAllowedForRole(currentRoute, 'accountant')) {
-      setCurrentRoute('sales');
+      setCurrentRoute('dashboard');
     }
   }, [isAccountant, currentRoute]);
   const { operatingMode, setOperatingMode } = useVenueStore();
@@ -96,11 +94,9 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
           isAccountant ? Promise.resolve([]) : adminApi.getInventoryItems(),
           isAccountant ? Promise.resolve([]) : adminApi.getProductsWithBOM(),
           adminApi.getSalesOverview(),
-          isAccountant
-            ? Promise.resolve(null)
-            : adminTelemetryService.fetchDashboardTelemetry(activeTimeframe, {
-                ignoreResetBaseline: shouldIgnoreReset,
-              }),
+          adminTelemetryService.fetchDashboardTelemetry(activeTimeframe, {
+            ignoreResetBaseline: shouldIgnoreReset,
+          }),
         ]);
 
         if (settingsRes.status === 'fulfilled') {
@@ -220,10 +216,17 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
 
     if (!isRouteAllowedForRole(currentRoute, currentUser?.role)) {
       return (
-        <AdminTransactionsView
-          analytics={analytics}
-          onRefresh={loadData}
+        <AdminDashboardView
+          telemetry={telemetry}
+          onRefresh={() => loadData(timeframe)}
+          onNavigateRoute={handleRouteChange}
+          isLoading={isLoading}
           isReadOnly={isAccountant}
+          timeframe={timeframe}
+          onChangeTimeframe={(tf) => {
+            setTimeframe(tf);
+            loadData(tf);
+          }}
         />
       );
     }
@@ -234,8 +237,9 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
           <AdminDashboardView
             telemetry={telemetry}
             onRefresh={() => loadData(timeframe)}
-            onNavigateRoute={setCurrentRoute}
+            onNavigateRoute={handleRouteChange}
             isLoading={isLoading}
+            isReadOnly={isAccountant}
             timeframe={timeframe}
             onChangeTimeframe={(tf) => {
               setTimeframe(tf);

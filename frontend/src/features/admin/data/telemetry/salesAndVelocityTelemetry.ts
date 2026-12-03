@@ -6,7 +6,11 @@ import type {
   HourlySalesPoint,
 } from '../../domain/admin.types';
 import { formatHour } from './timeframeBounds';
-import { EMPTY_FINANCIAL_SUMMARY, type FinancialSummary } from '../api/financialSummary.api';
+import {
+  buildSalesTaxAndScBreakdown,
+  EMPTY_FINANCIAL_SUMMARY,
+  type FinancialSummary,
+} from '../api/financialSummary.api';
 import { toManilaHour } from '@/features/shared/utils/businessDay';
 
 /**
@@ -129,6 +133,7 @@ export function computeSalesBreakdownAndVelocity(
     vatAmount: summary.vatAmount,
     vatableSales: summary.vatableSales,
     serviceCharge: summary.serviceCharge,
+    financialBreakdown: buildSalesTaxAndScBreakdown(summary),
     cashSales,
     digitalSales,
     cardSales,
@@ -197,13 +202,15 @@ export async function fetchOrderItemsAndAlertsTelemetry(bounds: {
     { name: string; category: string; count: number; sales: number }
   >();
   const catMap = new Map<string, number>();
+  const catCountMap = new Map<string, number>();
   let totalItemSales = 0;
 
   for (const item of orderItems) {
     const pid = item.product_id;
     const name = item.products?.name || 'Menu Item';
     const cat = item.products?.categories?.name || 'General';
-    const qty = Number(item.quantity) || 1;
+    const qty = Number(item.quantity) || 0;
+    if (qty <= 0) continue;
     const price = Number(item.unit_price) || 0;
     const total = qty * price;
 
@@ -213,6 +220,7 @@ export async function fetchOrderItemsAndAlertsTelemetry(bounds: {
     productMap.set(pid, currentProd);
 
     catMap.set(cat, (catMap.get(cat) || 0) + total);
+    catCountMap.set(cat, (catCountMap.get(cat) || 0) + qty);
     totalItemSales += total;
   }
 
@@ -237,6 +245,7 @@ export async function fetchOrderItemsAndAlertsTelemetry(bounds: {
     category: cat,
     amount: amt,
     percentage: totalItemSales > 0 ? Math.round((amt / totalItemSales) * 1000) / 10 : 0,
+    itemCount: catCountMap.get(cat) || 0,
   }));
 
   const inventoryItems = inventoryRes.data || [];

@@ -89,12 +89,18 @@ export function useTransactionsOverviewController(
   }, [effectiveAnalytics?.channelBreakdown, selectedStation]);
 
   const grossSales = Number(effectiveAnalytics?.grossSales || 0);
+  const netSalesForMargin = Number(
+    effectiveAnalytics?.financialBreakdown?.netSalesVatInc ??
+      effectiveAnalytics?.netSales ??
+      grossSales
+  );
   const orderCount = Number(effectiveAnalytics?.orderCount || 0);
   const averageTicket = Number(effectiveAnalytics?.averageTicket || 0);
   const totalCogs = Number(effectiveAnalytics?.totalCogs || 0);
   const estimatedNetProfit = Number(effectiveAnalytics?.estimatedNetProfit || 0);
-  const profitMargin = grossSales > 0 ? Math.round((estimatedNetProfit / grossSales) * 100) : 0;
-  const cogsMargin = grossSales > 0 ? Math.round((totalCogs / grossSales) * 100) : 0;
+  const profitMargin =
+    netSalesForMargin > 0 ? Math.round((estimatedNetProfit / netSalesForMargin) * 100) : 0;
+  const cogsMargin = netSalesForMargin > 0 ? Math.round((totalCogs / netSalesForMargin) * 100) : 0;
 
   const activeTimeframeOption: TimeframeChipOption = useMemo(() => {
     return (

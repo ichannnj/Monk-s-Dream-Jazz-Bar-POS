@@ -133,11 +133,4 @@ export function getAdminNavConfig(route: AdminRoute): AdminNavigationItemConfig 
   return ADMIN_NAVIGATION_ITEMS.find((item) => item.id === route);
 }
 
-export const ACCOUNTANT_ALLOWED_ROUTES: AdminRoute[] = ['sales', 'attendance'];
-
-export function isRouteAllowedForRole(route: AdminRoute, role?: string | null): boolean {
-  if ((role || '').toLowerCase() === 'accountant') {
-    return ACCOUNTANT_ALLOWED_ROUTES.includes(route);
-  }
-  return true;
-}
+export { ACCOUNTANT_ALLOWED_ROUTES, isRouteAllowedForRole } from '../../domain/admin.types';

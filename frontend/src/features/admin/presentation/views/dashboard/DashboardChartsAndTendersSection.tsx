@@ -34,14 +34,16 @@ export const DashboardChartsAndTendersSection: React.FC<DashboardChartsAndTender
             card: telemetry.cardSales || 0,
             digital: telemetry.digitalSales || 0,
             delivery: telemetry.deliverySales || 0,
-            total: telemetry.liveSalesTotal || 0,
+            total:
+              telemetry.totalTender ??
+              (telemetry.cashSales || 0) +
+                (telemetry.cardSales || 0) +
+                (telemetry.digitalSales || 0) +
+                (telemetry.deliverySales || 0),
           }}
         />
 
-        <DepartmentSalesBreakdown
-          departments={departmentShares}
-          totalSales={telemetry.liveSalesTotal}
-        />
+        <DepartmentSalesBreakdown departments={departmentShares} />
       </View>
     </View>
   );

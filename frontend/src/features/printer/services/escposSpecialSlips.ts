@@ -494,9 +494,14 @@ export function buildBillStatementBytes(
   );
   const rawVatExempt = toPesos(data.vatExemptSales ?? data.vat_exempt_sales ?? 0);
   const rawDiscount = toPesos(data.discountAmount ?? data.discount ?? data.discount_amount ?? 0);
+  const rawDiscType = String(data.discountType || data.discount_type || '').toUpperCase();
+  const isSeniorPwdDisc = rawDiscType === 'SENIOR_CITIZEN' || rawDiscType === 'PWD';
   const explicitTotal = data.total ?? data.amount;
   const vatRelief =
-    rawVatExempt > 0 && explicitTotal !== undefined && toPesos(explicitTotal) >= 0
+    isSeniorPwdDisc &&
+    rawVatExempt > 0 &&
+    explicitTotal !== undefined &&
+    toPesos(explicitTotal) >= 0
       ? Math.max(
           0,
           Math.min(
@@ -504,7 +509,7 @@ export function buildBillStatementBytes(
             toPesos(subtotal + corkage + serviceCharge - rawDiscount - toPesos(explicitTotal))
           )
         )
-      : rawVatExempt > 0
+      : isSeniorPwdDisc && rawVatExempt > 0
         ? Math.min(subtotal, toPesos(rawVatExempt * 0.12))
         : 0;
   const totalDiscount = toPesos(rawDiscount + vatRelief);
@@ -529,6 +534,21 @@ export function buildBillStatementBytes(
       : 'SERVICE CHARGE (NONE):';
   builder.text(padLine(scLabel, formatPhp(serviceCharge), cols));
 
+  const showVatBlock = Boolean(
+    data.showVatBreakdown || data.showVatOnReceipt || data.show_vat_on_receipt
+  );
+  if (showVatBlock) {
+    const vatableVal = toPesos(data.vatableSales ?? data.vatable_sales ?? 0);
+    const vatVal = toPesos(data.vatAmount ?? data.vat_amount ?? 0);
+    const exemptVal = toPesos(data.vatExemptSales ?? data.vat_exempt_sales ?? 0);
+    const zeroRatedVal = toPesos(data.zeroRatedSales ?? data.zero_rated_sales ?? 0);
+    builder.line(divider('-', cols));
+    builder.text(padLine('(V) VATable Sale:', formatPhp(vatableVal), cols));
+    builder.text(padLine('12% VAT Amount:', formatPhp(vatVal), cols));
+    builder.text(padLine('(E) VAT-Exempt Sale:', formatPhp(exemptVal), cols));
+    builder.text(padLine('(Z) Zero-Rated Sale:', formatPhp(zeroRatedVal), cols));
+  }
+
   // Bold Total Amount Due
   builder.line(divider('=', cols));
   builder.bold(true).doubleHeight(true);
@@ -538,7 +558,13 @@ export function buildBillStatementBytes(
   builder.doubleHeight(false).bold(false);
   builder.line(divider('=', cols));
 
-  // 8. Instructions & Closing (Tax statutory breakdown temporarily suppressed for non-BIR POS)
+  // 8. Item Count, Instructions & Closing
+  const totalItemCount = items.reduce(
+    (sum: number, it: any) => sum + Math.max(0, Number(it.quantity || 1)),
+    0
+  );
+  builder.line(divider('-', cols));
+  builder.text(padLine('Number of Items:', String(totalItemCount), cols));
   builder.line(divider('-', cols));
   builder.center();
   builder.bold(true).line('*** PLEASE PAY AT CASHIER ***').bold(false);

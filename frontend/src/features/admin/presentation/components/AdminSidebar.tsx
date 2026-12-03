@@ -72,7 +72,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     if (onSwitchToFloor) {
       onSwitchToFloor();
     } else {
-      onRouteChange(isAccountant ? 'sales' : 'dashboard');
+      onRouteChange('dashboard');
     }
   };
 
@@ -92,6 +92,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
   const reportItems: NavItem[] = isAccountant
     ? [
+        { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
         { id: 'sales', label: 'Sales & Transactions', icon: Receipt },
         { id: 'attendance', label: 'Attendance', icon: Clock },
       ]

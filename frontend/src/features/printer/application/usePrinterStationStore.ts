@@ -475,7 +475,16 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
               });
             // Cash drawer kicks ONLY on real Cash payment settlement (never on reprint or pure cashless)
             isCashSettlement = (method === 'CASH' || hasCashTender) && !rawData.isReprint;
-            bytes = buildReceiptBytes(rawData, isCashSettlement, paperWidth);
+            const { useVenueStore } = await import('@/features/shared/stores/useVenueStore');
+            const showVatOnReceipt =
+              rawData.showVatOnReceipt ??
+              rawData.showVatBreakdown ??
+              useVenueStore.getState().showVatOnReceipt;
+            bytes = buildReceiptBytes(
+              { ...rawData, showVatOnReceipt },
+              isCashSettlement,
+              paperWidth
+            );
           }
           break;
         }
@@ -484,7 +493,12 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
         case 'BILL': {
           // Pre-payment bill statement: paper slip only, NEVER kicks cash drawer
           isCashSettlement = false;
-          bytes = buildBillStatementBytes(rawData, paperWidth);
+          const { useVenueStore } = await import('@/features/shared/stores/useVenueStore');
+          const showVatOnReceipt =
+            rawData.showVatOnReceipt ??
+            rawData.showVatBreakdown ??
+            useVenueStore.getState().showVatOnReceipt;
+          bytes = buildBillStatementBytes({ ...rawData, showVatOnReceipt }, paperWidth);
           break;
         }
 
