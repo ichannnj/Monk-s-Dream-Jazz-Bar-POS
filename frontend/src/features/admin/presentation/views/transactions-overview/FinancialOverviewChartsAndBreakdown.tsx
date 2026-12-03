@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { Coffee, Wine, ShoppingBag, Bike, Layers } from 'lucide-react-native';
+import { ACCOUNTING_LABELS } from '@monks/shared';
 import { FEATURE_FLAGS } from '@/features/shared';
 import { HourlySalesVelocityChart } from '../analytics/HourlySalesVelocityChart';
 import { PaymentTenderMixBar } from '../analytics/PaymentTenderMixBar';
@@ -173,7 +174,9 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
       {FEATURE_FLAGS.COSTING_ENABLED && (
         <View className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 print-avoid-break">
           <View className="rounded-xl border border-stone-200/90 bg-white p-4 shadow-xs">
-            <Text className="text-xs font-bold text-stone-500">Net Sales (VAT-Inc)</Text>
+            <Text className="text-xs font-bold text-stone-500">
+              {ACCOUNTING_LABELS.totalSalesVatIncShort}
+            </Text>
             <Text className="text-xl sm:text-2xl font-black text-stone-900 mt-1">
               ₱
               {(effectiveAnalytics?.netSales ?? grossSales).toLocaleString('en-US', {

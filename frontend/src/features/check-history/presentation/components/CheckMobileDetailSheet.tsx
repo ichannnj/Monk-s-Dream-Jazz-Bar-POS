@@ -93,7 +93,11 @@ export const CheckMobileDetailSheet: React.FC<CheckMobileDetailSheetProps> = ({
               </View>
               {selectedCheck.discountAmount > 0 && (
                 <View className="flex-row justify-between">
-                  <Text className="text-base text-rose-600">Discounts &amp; Promos</Text>
+                  <Text className="text-base text-rose-600">
+                    {selectedCheck.discountType === 'COMP' || selectedCheck.paymentMethod === 'comp'
+                      ? 'Complimentary (House Comp)'
+                      : 'Discounts & Comps'}
+                  </Text>
                   <Text className="text-base font-bold text-rose-600">
                     -{formatCurrency(selectedCheck.discountAmount)}
                   </Text>

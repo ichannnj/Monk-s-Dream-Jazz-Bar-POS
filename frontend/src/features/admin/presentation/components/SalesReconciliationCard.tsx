@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { HelpCircle, Receipt, CheckCircle2, Sparkles } from 'lucide-react-native';
+import { ACCOUNTING_LABELS } from '@monks/shared';
 import { FEATURE_FLAGS } from '@/features/shared';
 import type { SalesTaxAndScBreakdown } from '../../domain/admin.types';
 import { AccountingTerminologyModal } from './AccountingTerminologyModal';
@@ -63,6 +64,9 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
   const profitMarginPercent =
     b.netSalesVatInc > 0 ? Math.round((estimatedNetProfit / b.netSalesVatInc) * 100) : 0;
 
+  const nonCompDiscountTotal =
+    (b.discountSeniorPwd || 0) + (b.discountPromoCustom || 0) + (b.discountOther || 0);
+
   return (
     <View className="w-full min-w-0 rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-6 shadow-xs overflow-hidden print-avoid-break">
       {/* Header Row */}
@@ -73,16 +77,17 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
           </View>
           <View className="flex-1 min-w-0">
             <Text className="text-base sm:text-lg font-bold text-[#1A1617]">
-              Sales, VAT &amp; Service Charge Breakdown
+              {ACCOUNTING_LABELS.breakdownTitle}
             </Text>
             <View className="flex-row items-center flex-wrap gap-1.5 mt-0.5">
               <View className="px-2 py-0.5 rounded-full bg-[#EFECE6] border border-stone-200">
                 <Text className="text-[11px] font-bold text-[#810021]">
-                  {b.isVatEstimated ? 'Est. 12% VAT (Pre-BIR)' : 'BIR 12% VAT'}
+                  {ACCOUNTING_LABELS.vatBadge12}
                 </Text>
               </View>
               <Text className="text-xs text-[#706864]">
-                VAT-Inclusive Menu{periodLabel ? ` · ${periodLabel}` : ''}
+                {ACCOUNTING_LABELS.vatInclusiveMenu}
+                {periodLabel ? ` · ${periodLabel}` : ''}
               </Text>
             </View>
           </View>
@@ -114,17 +119,21 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
 
         <View className="flex-row flex-wrap items-center gap-1.5 sm:gap-2">
           <View className="px-2.5 py-1.5 rounded-lg bg-[#810021]">
-            <Text className="text-xs font-black text-white">Total {fmtPhp(b.totalCollected)}</Text>
+            <Text className="text-xs font-black text-white">
+              {ACCOUNTING_LABELS.totalAmountDue} {fmtPhp(b.totalCollected)}
+            </Text>
           </View>
           <Text className="text-xs font-black text-[#706864]">=</Text>
           <View className="px-2.5 py-1.5 rounded-lg bg-white border border-stone-200">
             <Text className="text-xs font-bold text-[#1A1617]">
-              Net (Ex-VAT) {fmtPhp(b.netSalesExVat)}
+              {ACCOUNTING_LABELS.netSalesNetOfVat} {fmtPhp(b.netSalesExVat)}
             </Text>
           </View>
           <Text className="text-xs font-black text-[#706864]">+</Text>
           <View className="px-2.5 py-1.5 rounded-lg bg-white border border-stone-200">
-            <Text className="text-xs font-bold text-[#1A1617]">Est. VAT {fmtPhp(b.vatAmount)}</Text>
+            <Text className="text-xs font-bold text-[#1A1617]">
+              {ACCOUNTING_LABELS.vatLabel} {fmtPhp(b.vatAmount)}
+            </Text>
           </View>
           <Text className="text-xs font-black text-[#706864]">+</Text>
           <View className="px-2.5 py-1.5 rounded-lg bg-white border border-stone-200">
@@ -154,14 +163,14 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
           </Text>
 
           <View className="divide-y divide-stone-200/80">
-            {/* Gross Sales (Subtotal) */}
+            {/* Gross Sales (VAT-Inclusive) */}
             <View className="flex-row items-center justify-between py-2 gap-2">
               <View className="flex-1 min-w-0">
                 <Text className="text-xs sm:text-sm font-semibold text-[#1A1617]">
-                  Subtotal (Gross Menu Sales)
+                  {ACCOUNTING_LABELS.grossSalesVatInc}
                 </Text>
                 <Text className="text-[11px] text-[#706864]">
-                  Total menu value before discounts
+                  {ACCOUNTING_LABELS.grossSalesSubtitle}
                 </Text>
               </View>
               <Text className="text-xs sm:text-sm font-bold text-[#1A1617] shrink-0">
@@ -169,26 +178,23 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
               </Text>
             </View>
 
-            {/* Discounts Block */}
+            {/* Senior/PWD/Promo Discounts (each non-zero type on its own line) */}
             <View className="py-2">
               <View className="flex-row items-center justify-between gap-2">
-                <View className="flex-1 min-w-0">
-                  <Text className="text-xs sm:text-sm font-semibold text-[#706864]">
-                    Less: Discounts &amp; Comps
-                  </Text>
-                  <Text className="text-[11px] text-[#706864]">
-                    Senior/PWD + Promo/Custom + House Comps
-                  </Text>
-                </View>
+                <Text className="text-xs sm:text-sm font-semibold text-[#706864] flex-1 min-w-0">
+                  {ACCOUNTING_LABELS.lessDiscounts}
+                </Text>
                 <Text className="text-xs sm:text-sm font-bold text-[#810021] shrink-0">
-                  -{fmtPhp(b.discountTotal)}
+                  {nonCompDiscountTotal > 0 ? `-${fmtPhp(nonCompDiscountTotal)}` : fmtPhp(0)}
                 </Text>
               </View>
-              {b.discountTotal > 0 && (
+              {nonCompDiscountTotal > 0 && (
                 <View className="mt-1.5 pl-3 border-l-2 border-stone-300 space-y-1">
                   {b.discountSeniorPwd > 0 && (
                     <View className="flex-row justify-between">
-                      <Text className="text-xs text-[#706864]">Senior Citizen / PWD</Text>
+                      <Text className="text-xs text-[#706864]">
+                        {ACCOUNTING_LABELS.lessSeniorPwdDiscount}
+                      </Text>
                       <Text className="text-xs font-semibold text-[#1A1617]">
                         -{fmtPhp(b.discountSeniorPwd)}
                       </Text>
@@ -196,23 +202,19 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
                   )}
                   {b.discountPromoCustom > 0 && (
                     <View className="flex-row justify-between">
-                      <Text className="text-xs text-[#706864]">Promo / Custom Discount</Text>
+                      <Text className="text-xs text-[#706864]">
+                        {ACCOUNTING_LABELS.lessPromoCustomDiscount}
+                      </Text>
                       <Text className="text-xs font-semibold text-[#1A1617]">
                         -{fmtPhp(b.discountPromoCustom)}
                       </Text>
                     </View>
                   )}
-                  {b.discountComp > 0 && (
-                    <View className="flex-row justify-between">
-                      <Text className="text-xs text-[#706864]">House Comps (100%)</Text>
-                      <Text className="text-xs font-semibold text-[#1A1617]">
-                        -{fmtPhp(b.discountComp)}
-                      </Text>
-                    </View>
-                  )}
                   {b.discountOther > 0 && (
                     <View className="flex-row justify-between">
-                      <Text className="text-xs text-[#706864]">Other Deductions</Text>
+                      <Text className="text-xs text-[#706864]">
+                        {ACCOUNTING_LABELS.lessOtherDiscount}
+                      </Text>
                       <Text className="text-xs font-semibold text-[#1A1617]">
                         -{fmtPhp(b.discountOther)}
                       </Text>
@@ -222,14 +224,24 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
               )}
             </View>
 
-            {/* Net Sales (Menu Collectible) */}
+            {/* Complimentary (House Comps) */}
+            <View className="flex-row items-center justify-between py-2 gap-2">
+              <Text className="text-xs sm:text-sm font-semibold text-[#706864] flex-1 min-w-0">
+                {ACCOUNTING_LABELS.lessHouseComps}
+              </Text>
+              <Text className="text-xs sm:text-sm font-bold text-[#810021] shrink-0">
+                {b.discountComp > 0 ? `-${fmtPhp(b.discountComp)}` : fmtPhp(0)}
+              </Text>
+            </View>
+
+            {/* Total Sales (VAT-Inclusive) */}
             <View className="flex-row items-center justify-between py-2.5 bg-white px-2.5 rounded-lg my-1 border border-stone-200/70 gap-2">
               <View className="flex-1 min-w-0">
                 <Text className="text-xs sm:text-sm font-extrabold text-[#1A1617]">
-                  Net Sales (VAT-Inclusive)
+                  {ACCOUNTING_LABELS.totalSalesVatInc}
                 </Text>
                 <Text className="text-[11px] text-[#706864]">
-                  Subtotal − Discounts (before Service Charge)
+                  {ACCOUNTING_LABELS.totalSalesSubtitle}
                 </Text>
               </View>
               <Text className="text-xs sm:text-sm font-black text-[#1A1617] shrink-0">
@@ -237,29 +249,67 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
               </Text>
             </View>
 
-            {/* Service Charge & Corkage */}
+            {/* Less: VAT */}
             <View className="flex-row items-center justify-between py-2 gap-2">
-              <View className="flex-1 min-w-0">
-                <Text className="text-xs sm:text-sm font-semibold text-[#706864]">
-                  Plus: Service Charge (10% VATable + Door)
-                </Text>
-                <Text className="text-[11px] text-[#706864]">
-                  10% × (F&amp;B ÷ 1.12) + 10% Non-VAT Door · Staff Pool
-                </Text>
-              </View>
-              <Text className="text-xs sm:text-sm font-bold text-[#810021] shrink-0">
-                +{fmtPhp(b.serviceChargeTotal)}
+              <Text className="text-xs sm:text-sm font-semibold text-[#706864] flex-1 min-w-0">
+                {ACCOUNTING_LABELS.lessVat}
+              </Text>
+              <Text className="text-xs sm:text-sm font-bold text-[#1A1617] shrink-0">
+                {b.vatAmount > 0 ? `-${fmtPhp(b.vatAmount)}` : fmtPhp(0)}
               </Text>
             </View>
 
+            {/* Net Sales / VATable Sales (Net of VAT) */}
+            <View className="py-2">
+              <View className="flex-row items-center justify-between gap-2">
+                <Text className="text-xs sm:text-sm font-extrabold text-[#1A1617] flex-1 min-w-0">
+                  {ACCOUNTING_LABELS.netSalesVatableNetOfVat}
+                </Text>
+                <Text className="text-xs sm:text-sm font-black text-[#1A1617] shrink-0">
+                  {fmtPhp(b.netSalesExVat)}
+                </Text>
+              </View>
+              {b.vatExemptSales > 0 && (
+                <View className="mt-1.5 pl-3 border-l-2 border-stone-300 space-y-1">
+                  <View className="flex-row justify-between">
+                    <Text className="text-xs text-[#706864]">
+                      {ACCOUNTING_LABELS.birVatableSales}
+                    </Text>
+                    <Text className="text-xs font-semibold text-[#1A1617]">
+                      {fmtPhp(b.vatableSales)}
+                    </Text>
+                  </View>
+                  <View className="flex-row justify-between">
+                    <Text className="text-xs text-[#706864]">
+                      {ACCOUNTING_LABELS.birVatExemptSales}
+                    </Text>
+                    <Text className="text-xs font-semibold text-[#1A1617]">
+                      {fmtPhp(b.vatExemptSales)}
+                    </Text>
+                  </View>
+                </View>
+              )}
+            </View>
+
+            {/* Add: VAT (12%) */}
+            <View className="flex-row items-center justify-between py-2 gap-2">
+              <Text className="text-xs sm:text-sm font-semibold text-[#706864] flex-1 min-w-0">
+                {ACCOUNTING_LABELS.addVat12}
+              </Text>
+              <Text className="text-xs sm:text-sm font-bold text-[#1A1617] shrink-0">
+                {b.vatAmount > 0 ? `+${fmtPhp(b.vatAmount)}` : fmtPhp(0)}
+              </Text>
+            </View>
+
+            {/* Add: Corkage Fees (Non-SC) */}
             {b.corkageTotal > 0 && (
               <View className="flex-row items-center justify-between py-2 gap-2">
                 <View className="flex-1 min-w-0">
                   <Text className="text-xs sm:text-sm text-[#706864]">
-                    Plus: Corkage Fees (Non-SC)
+                    {ACCOUNTING_LABELS.addCorkage}
                   </Text>
                   <Text className="text-[11px] text-[#706864]">
-                    Excluded from Service Charge &amp; Discounts
+                    {ACCOUNTING_LABELS.corkageSubtitle}
                   </Text>
                 </View>
                 <Text className="text-xs sm:text-sm font-bold text-[#1A1617] shrink-0">
@@ -268,14 +318,30 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
               </View>
             )}
 
-            {/* Total Collected */}
+            {/* Add: Service Charge (10%) */}
+            <View className="flex-row items-center justify-between py-2 gap-2">
+              <View className="flex-1 min-w-0">
+                <Text className="text-xs sm:text-sm font-semibold text-[#706864]">
+                  {ACCOUNTING_LABELS.addServiceCharge10}
+                </Text>
+                <Text className="text-[11px] text-[#706864]">
+                  {ACCOUNTING_LABELS.serviceChargeSubtitle}
+                </Text>
+              </View>
+              <Text className="text-xs sm:text-sm font-bold text-[#810021] shrink-0">
+                +{fmtPhp(b.serviceChargeTotal)}
+              </Text>
+            </View>
+
+            {/* Total Amount Due */}
             <View className="flex-row items-center justify-between py-2.5 px-3 rounded-xl bg-[#810021] mt-1 gap-2">
               <View className="flex-1 min-w-0">
                 <Text className="text-xs sm:text-sm font-black text-white">
-                  Total Collected (Total Tender)
+                  {ACCOUNTING_LABELS.totalAmountDue}
                 </Text>
                 <Text className="text-[11px] text-white/80">
-                  Net Sales + Service Charge{b.corkageTotal > 0 ? ' + Corkage' : ''}
+                  {ACCOUNTING_LABELS.totalAmountDueFormula}
+                  {b.corkageTotal > 0 ? ' + Corkage' : ''}
                 </Text>
               </View>
               <Text className="text-sm sm:text-base font-black text-white shrink-0">
@@ -286,28 +352,32 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
             {/* 4-Line BIR Tax Breakdown Box (Mirrors Receipt Footer) */}
             <View className="mt-2.5 rounded-xl bg-white border border-stone-200 p-3 space-y-1.5">
               <Text className="text-[11px] font-extrabold uppercase tracking-wider text-[#810021]">
-                BIR VAT Breakdown ({b.isVatEstimated ? 'Estimated Pre-BIR' : 'Recorded'})
+                {ACCOUNTING_LABELS.birBreakdownHeader}
               </Text>
               <View className="flex-row justify-between items-center gap-2">
-                <Text className="text-xs text-[#706864]">(V) VATable Sales (Net ÷ 1.12)</Text>
+                <Text className="text-xs text-[#706864]">{ACCOUNTING_LABELS.birVatableSales}</Text>
                 <Text className="text-xs font-bold text-[#1A1617] shrink-0">
                   {fmtPhp(b.vatableSales)}
                 </Text>
               </View>
               <View className="flex-row justify-between items-center gap-2">
-                <Text className="text-xs text-[#706864]">12% VAT Amount</Text>
+                <Text className="text-xs text-[#706864]">{ACCOUNTING_LABELS.birVatAmount}</Text>
                 <Text className="text-xs font-bold text-[#1A1617] shrink-0">
                   {fmtPhp(b.vatAmount)}
                 </Text>
               </View>
               <View className="flex-row justify-between items-center gap-2">
-                <Text className="text-xs text-[#706864]">(E) VAT-Exempt Sales (Senior / PWD)</Text>
+                <Text className="text-xs text-[#706864]">
+                  {ACCOUNTING_LABELS.birVatExemptSales}
+                </Text>
                 <Text className="text-xs font-bold text-[#1A1617] shrink-0">
                   {fmtPhp(b.vatExemptSales)}
                 </Text>
               </View>
               <View className="flex-row justify-between items-center gap-2">
-                <Text className="text-xs text-[#706864]">(Z) Zero-Rated Sales</Text>
+                <Text className="text-xs text-[#706864]">
+                  {ACCOUNTING_LABELS.birZeroRatedSales}
+                </Text>
                 <Text className="text-xs font-bold text-[#1A1617] shrink-0">{fmtPhp(0)}</Text>
               </View>
             </View>
@@ -338,7 +408,7 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
               </View>
             </View>
 
-            <View className="rounded-xl bg-white border border-stone-200 p-3.5 mb-3">
+            <View className="rounded-xl bg-white border border-stone-200 p-3.5">
               <Text className="text-xs font-semibold text-[#706864]">
                 Total Service Charge Collected
               </Text>
@@ -351,22 +421,6 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
                 {scCapturePercent}% capture)
               </Text>
             </View>
-
-            {/* Cafe vs Event SC Split */}
-            <View className="flex-row gap-2.5">
-              <View className="flex-1 min-w-0 rounded-xl bg-white border border-stone-200 p-3">
-                <Text className="text-[11px] font-bold uppercase text-[#706864]">Cafe SC</Text>
-                <Text className="mt-1 text-sm sm:text-base font-black text-[#1A1617]">
-                  {fmtPhp(b.cafeServiceCharge)}
-                </Text>
-              </View>
-              <View className="flex-1 min-w-0 rounded-xl bg-white border border-stone-200 p-3">
-                <Text className="text-[11px] font-bold uppercase text-[#810021]">Event SC</Text>
-                <Text className="mt-1 text-sm sm:text-base font-black text-[#1A1617]">
-                  {fmtPhp(b.eventServiceCharge)}
-                </Text>
-              </View>
-            </View>
           </View>
 
           {/* Optional COGS & Net Profit Snapshot */}
@@ -377,7 +431,9 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
               </Text>
               <View className="space-y-1.5">
                 <View className="flex-row justify-between">
-                  <Text className="text-xs text-[#706864]">Net Sales (VAT-Inc)</Text>
+                  <Text className="text-xs text-[#706864]">
+                    {ACCOUNTING_LABELS.totalSalesVatIncShort}
+                  </Text>
                   <Text className="text-xs font-bold text-[#1A1617]">
                     {fmtPhp(b.netSalesVatInc)}
                   </Text>

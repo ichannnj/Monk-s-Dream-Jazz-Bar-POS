@@ -66,7 +66,7 @@ describe('Financial, VAT & Service Charge Reconciliation', () => {
     expect(res.vatExemptSales).toBe(0);
   });
 
-  it('reconciles Total Collected = Net (Ex-VAT) + Est. VAT + Corkage + Service Charge', () => {
+  it('reconciles Total Amount Due = Net of VAT + VAT + Corkage + Service Charge', () => {
     const breakdown = buildSalesTaxAndScBreakdown({
       ...EMPTY_FINANCIAL_SUMMARY,
       grossSales: 2740, // 2240 F&B + 500 Corkage

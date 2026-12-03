@@ -7,6 +7,7 @@ import type {
 import type { SettledCheckItem } from '@/features/check-history/domain/check.types';
 import type { VenueEvent } from '@/features/events/domain/event.types';
 import type { SalesTrendsReport } from '../../domain/trends.types';
+import { ACCOUNTING_LABELS } from '@monks/shared';
 import { formatMoney, escapeXml, triggerDownload, EXCEL_STYLES } from './excelXmlCore';
 
 export function exportSingleReadingToExcel(reading: ReadingData): void {
@@ -96,24 +97,24 @@ export function exportSingleReadingToExcel(reading: ReadingData): void {
         </Cell>
       </Row>
       <Row>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">Gross Revenue (Items Total)</Data></Cell>
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.grossSalesVatInc)}</Data></Cell>
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${reading.gross_sales}</Data></Cell>
       </Row>
       <Row>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">Discounts, Voids &amp; Comps (-)</Data></Cell>
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.discountsAndComps)} (-)</Data></Cell>
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">-${reading.discount_total}</Data></Cell>
       </Row>
       <Row>
-        <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">Net Sales Revenue (Consolidated)</Data></Cell>
+        <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.totalSalesVatInc)}</Data></Cell>
         <Cell ss:StyleID="TotalCurrency"><Data ss:Type="Number">${reading.net_sales}</Data></Cell>
       </Row>
       <Row>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • Cafe Mode Net Sales</Data></Cell>
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • ${escapeXml(ACCOUNTING_LABELS.cafeModeSalesVatInc)}</Data></Cell>
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${reading.cafe_sales || 0}</Data></Cell>
         <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${reading.cafe_tx_count || 0} tabs</Data></Cell>
       </Row>
       <Row>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • Event Mode Net Sales</Data></Cell>
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • ${escapeXml(ACCOUNTING_LABELS.eventModeSalesVatInc)}</Data></Cell>
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${reading.event_sales || 0}</Data></Cell>
         <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${reading.event_tx_count || 0} tabs</Data></Cell>
       </Row>
@@ -136,7 +137,7 @@ export function exportSingleReadingToExcel(reading: ReadingData): void {
       </Row>
       -->
       <Row>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">House Service Charge</Data></Cell>
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.serviceCharge10)}</Data></Cell>
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${reading.service_charge}</Data></Cell>
       </Row>
       <Row ss:Height="12"/>

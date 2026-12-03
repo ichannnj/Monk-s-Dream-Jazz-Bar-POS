@@ -9,6 +9,7 @@ import {
   Coffee,
   Sparkles,
 } from 'lucide-react-native';
+import { ACCOUNTING_LABELS } from '@monks/shared';
 import { FEATURE_FLAGS } from '@/features/shared';
 import type { SalesAnalyticsOverview } from '../../../data/admin.api';
 import { type ModeFilter, type StationOption } from './transactionsOverview.types';
@@ -77,7 +78,9 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
         {/* Total Collected */}
         <View className="w-full sm:w-[48%] lg:flex-1 min-w-0 rounded-xl border border-[#810021] bg-[#810021] p-3.5 sm:p-4 shadow-xs">
           <View className="flex-row items-center justify-between mb-1">
-            <Text className="text-xs font-bold text-white/90">Total Collected</Text>
+            <Text className="text-xs font-bold text-white/90">
+              {ACCOUNTING_LABELS.totalAmountDue}
+            </Text>
             <View className="w-7 h-7 rounded-lg bg-white/15 items-center justify-center print-hidden">
               <DollarSign size={14} color="#F7F5F2" />
             </View>
@@ -105,7 +108,9 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
         {/* Net Sales (Ex-VAT) */}
         <View className="w-full sm:w-[48%] lg:flex-1 min-w-0 rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
           <View className="flex-row items-center justify-between mb-1">
-            <Text className="text-xs font-bold text-stone-500">Net Sales (Ex-VAT)</Text>
+            <Text className="text-xs font-bold text-stone-500">
+              {ACCOUNTING_LABELS.netSalesNetOfVat}
+            </Text>
             <View className="w-7 h-7 rounded-lg bg-stone-100 border border-stone-200 items-center justify-center print-hidden">
               <TrendingUp size={14} color="#1A1617" />
             </View>
@@ -129,11 +134,7 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
         {/* Est. 12% Output VAT */}
         <View className="w-full sm:w-[48%] lg:flex-1 min-w-0 rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
           <View className="flex-row items-center justify-between mb-1">
-            <Text className="text-xs font-bold text-stone-500">
-              {effectiveAnalytics?.financialBreakdown?.isVatEstimated !== false
-                ? 'Est. 12% VAT'
-                : '12% Output VAT'}
-            </Text>
+            <Text className="text-xs font-bold text-stone-500">{ACCOUNTING_LABELS.vatLabel}</Text>
             <View className="w-7 h-7 rounded-lg bg-stone-100 border border-stone-200 items-center justify-center print-hidden">
               <Percent size={14} color="#1A1617" />
             </View>
@@ -157,7 +158,9 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
         {/* Service Charge Total */}
         <View className="w-full sm:w-[48%] lg:flex-1 min-w-0 rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
           <View className="flex-row items-center justify-between mb-1">
-            <Text className="text-xs font-bold text-stone-500">Service Charge (SC)</Text>
+            <Text className="text-xs font-bold text-stone-500">
+              {ACCOUNTING_LABELS.serviceCharge10}
+            </Text>
             <View className="w-7 h-7 rounded-lg bg-stone-100 border border-stone-200 items-center justify-center print-hidden">
               <Receipt size={14} color="#810021" />
             </View>
@@ -178,7 +181,7 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
                 })} (${profitMargin}%)`
-              : 'RA 11360 Staff Pool'}
+              : ACCOUNTING_LABELS.serviceChargeSubtitle}
           </Text>
         </View>
       </View>
@@ -294,7 +297,9 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
           <View className="p-3 rounded-xl border border-stone-200 bg-[#EFECE6] justify-between">
             <View>
               <View className="flex-row items-center justify-between">
-                <Text className="text-xs font-bold text-stone-600">Total Net Sales</Text>
+                <Text className="text-xs font-bold text-stone-600">
+                  {ACCOUNTING_LABELS.totalSalesVatIncShort}
+                </Text>
                 <View className="px-1.5 py-0.2 rounded bg-white border border-stone-200">
                   <Text className="text-xs font-bold text-stone-700">100%</Text>
                 </View>

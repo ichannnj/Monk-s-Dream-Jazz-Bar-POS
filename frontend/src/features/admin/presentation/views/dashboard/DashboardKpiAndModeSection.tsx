@@ -11,6 +11,7 @@ import {
   Sparkles,
   Coffee,
 } from 'lucide-react-native';
+import { ACCOUNTING_LABELS } from '@monks/shared';
 import type { DashboardTelemetry, AdminRoute, TimeframeFilter } from '../../../domain/admin.types';
 import { TimeframeOption } from './useAdminDashboardController';
 
@@ -41,7 +42,9 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
         <View className="w-full sm:w-[48%] xl:flex-1 min-w-0 rounded-2xl bg-[#810021] p-5 sm:p-6 shadow-xs justify-between min-h-[180px]">
           <View className="min-w-0">
             <View className="flex-row items-center justify-between flex-wrap gap-2">
-              <Text className="text-sm font-semibold tracking-wide text-white/90">Net Sales</Text>
+              <Text className="text-sm font-semibold tracking-wide text-white/90">
+                {ACCOUNTING_LABELS.totalSalesVatIncShort}
+              </Text>
               <View className="flex-row items-center rounded-full bg-white/20 px-2.5 py-0.5 shrink-0">
                 <Text className="text-xs font-bold text-white">
                   {timeframe === 'today' ? 'Live Shift' : activeTimeframeOption.shortLabel}
@@ -167,6 +170,9 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
                 ₱{Number(telemetry.cardSales || 0).toLocaleString()}
               </Text>
             </View>
+            <Text className="text-[11px] text-stone-400 pt-1">
+              {ACCOUNTING_LABELS.paymentsIncludeScNote}
+            </Text>
           </View>
         </View>
 

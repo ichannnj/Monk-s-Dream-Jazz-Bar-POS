@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { formatCurrency } from '@monks/shared';
+import { ACCOUNTING_LABELS, formatCurrency } from '@monks/shared';
 import type { ReadingData } from '../../../../data/readings.api';
 
 interface ReadingThermalSheetProps {
@@ -38,17 +38,19 @@ export const ReadingThermalSheet: React.FC<ReadingThermalSheetProps> = ({
 
       <View className="border-b border-dashed border-stone-400 pb-3 mb-3 space-y-1">
         <View className="flex-row justify-between">
-          <Text className="text-xs font-mono">GROSS SALES</Text>
+          <Text className="text-xs font-mono">{ACCOUNTING_LABELS.thermal.grossSalesVatInc}</Text>
           <Text className="text-xs font-mono font-bold">{formatCurrency(reading.gross_sales)}</Text>
         </View>
         <View className="flex-row justify-between">
-          <Text className="text-xs font-mono">DISCOUNTS</Text>
+          <Text className="text-xs font-mono">{ACCOUNTING_LABELS.thermal.discountsAndComps}</Text>
           <Text className="text-xs font-mono font-bold">
             -{formatCurrency(reading.discount_total)}
           </Text>
         </View>
         <View className="flex-row justify-between border-t border-stone-200 pt-1">
-          <Text className="text-xs font-mono font-bold">NET SALES</Text>
+          <Text className="text-xs font-mono font-bold">
+            {ACCOUNTING_LABELS.thermal.totalSalesVatInc}
+          </Text>
           <Text className="text-xs font-mono font-bold">{formatCurrency(reading.net_sales)}</Text>
         </View>
         {(reading.cafe_sales !== undefined || reading.event_sales !== undefined) && (
@@ -81,7 +83,7 @@ export const ReadingThermalSheet: React.FC<ReadingThermalSheetProps> = ({
         </View>
         */}
         <View className="flex-row justify-between">
-          <Text className="text-xs font-mono">SERVICE CHARGE</Text>
+          <Text className="text-xs font-mono">{ACCOUNTING_LABELS.thermal.serviceCharge10}</Text>
           <Text className="text-xs font-mono">{formatCurrency(reading.service_charge)}</Text>
         </View>
       </View>

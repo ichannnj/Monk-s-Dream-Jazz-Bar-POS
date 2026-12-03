@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Pressable, TextInput } from 'react-native';
-import { Search, X } from 'lucide-react-native';
+import { Search, X, LayoutGrid } from 'lucide-react-native';
 import { MenuCategoryItem } from '../../../../types/floor';
 import { PosDropdown, PosDropdownOption } from '@/features/shared';
 import {
@@ -31,11 +31,18 @@ export const OrderCategoryBar: React.FC<OrderCategoryBarProps> = ({
   categories,
 }) => {
   const activeCategories = categories && categories.length > 0 ? categories : DEFAULT_CATEGORIES;
-  const categoryOptions: PosDropdownOption<string>[] = activeCategories.map((cat) => ({
-    value: cat.id,
-    label: cat.label,
-    icon: cat.Icon || resolveCategoryIcon(cat.id, cat.label),
-  }));
+  const categoryOptions: PosDropdownOption<string>[] = [
+    {
+      value: 'all',
+      label: 'All Categories',
+      icon: LayoutGrid,
+    },
+    ...activeCategories.map((cat) => ({
+      value: cat.id,
+      label: cat.label,
+      icon: cat.Icon || resolveCategoryIcon(cat.id, cat.label),
+    })),
+  ];
 
   return (
     <View className="bg-white border-b border-stone-200 px-4 py-3 flex-col sm:flex-row items-stretch sm:items-center gap-2.5">

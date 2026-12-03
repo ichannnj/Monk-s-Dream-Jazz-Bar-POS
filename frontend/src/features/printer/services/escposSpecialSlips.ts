@@ -1,3 +1,4 @@
+import { ACCOUNTING_LABELS } from '@monks/shared';
 import { getMonksDreamLogoRasterBytes, ThermalPaperWidth } from '../assets/logoRasterBytes';
 import { EscPosBuilder } from './escposEngine';
 import {
@@ -263,24 +264,28 @@ export function buildReadingSlipBytes(
   const sc = toPesos(reading.service_charge || 0);
   const netSales = toPesos(reading.net_sales || gross - discounts);
 
-  builder.text(padLine('GROSS SALES:', formatPhp(gross), cols));
+  builder.text(padLine(ACCOUNTING_LABELS.thermal.grossSalesVatInc, formatPhp(gross), cols));
   if (discounts > 0) {
-    builder.text(padLine('LESS: DISCOUNTS:', `-${formatPhp(discounts)}`, cols));
+    builder.text(
+      padLine(ACCOUNTING_LABELS.thermal.discountsAndComps, `-${formatPhp(discounts)}`, cols)
+    );
   }
   builder.line(divider('-', cols));
   builder.bold(true);
-  builder.text(padLine('NET SALES (TOTAL):', `PHP ${formatPhp(netSales)}`, cols));
+  builder.text(
+    padLine(ACCOUNTING_LABELS.thermal.totalSalesVatInc, `PHP ${formatPhp(netSales)}`, cols)
+  );
   builder.bold(false);
 
   const cafeNet = toPesos(reading.cafe_net_sales || 0);
   const eventNet = toPesos(reading.event_net_sales || 0);
   if (cafeNet > 0 || eventNet > 0) {
-    builder.text(padLine('  Cafe Net Sales:', formatPhp(cafeNet), cols));
-    builder.text(padLine('  Event Net Sales:', formatPhp(eventNet), cols));
+    builder.text(padLine(ACCOUNTING_LABELS.thermal.cafeSalesVatInc, formatPhp(cafeNet), cols));
+    builder.text(padLine(ACCOUNTING_LABELS.thermal.eventSalesVatInc, formatPhp(eventNet), cols));
   }
 
   builder.line(divider('-', cols));
-  builder.text(padLine('SERVICE CHARGE:', formatPhp(sc), cols));
+  builder.text(padLine(ACCOUNTING_LABELS.thermal.serviceCharge10, formatPhp(sc), cols));
 
   /* TODO(BIR): Uncomment Tax & Statutory Breakdown once BIR VAT-registered
   builder.line('TAX & STATUTORY BREAKDOWN:');

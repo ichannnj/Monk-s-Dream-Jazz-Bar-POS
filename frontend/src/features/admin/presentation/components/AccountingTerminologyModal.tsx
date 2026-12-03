@@ -14,44 +14,44 @@ const TERMS: {
 }[] = [
   {
     term: '1. Gross Sales (VAT-Inclusive)',
-    formula: 'Gross = Net Sales (VAT-Inc) + Total Discounts',
+    formula: 'Gross Sales = Total Sales (VAT-Inc) + Discounts + Comps',
     description:
-      'Total menu value of all settled food, beverage, door charge, and corkage items before any discounts are subtracted. All menu prices are VAT-Inclusive.',
+      'Total menu value of all settled food, beverage, door charge, and corkage items before any discounts or complimentary deductions. All menu prices are VAT-Inclusive.',
   },
   {
-    term: '2. Less: Discounts & Comps',
+    term: '2. Less: Senior/PWD/Promo Discounts & Complimentary (House Comps)',
     description:
-      'Deductions from Gross Sales: Senior Citizen & PWD statutory discounts (12% VAT relief + 20% off), Promo/Custom discounts, and 100% House Comps.',
+      'Deductions from Gross Sales: Senior Citizen & PWD statutory discounts (12% VAT relief + 20% off), Promo/Custom discounts, and 100% Complimentary (House Comps), shown on their own lines.',
   },
   {
-    term: '3. Net Sales (VAT-Inclusive)',
-    formula: 'Net (VAT-Inc) = Gross Sales − Discounts',
+    term: '3. Total Sales (VAT-Inclusive)',
+    formula: 'Total Sales (VAT-Inc) = Gross Sales − Discounts − Comps',
     description:
-      'Total revenue collectible for items & corkage before adding Service Charge. This matches the Net Sales figure on X/Y/Z shift readings.',
+      'Total revenue collectible for items & corkage before VAT extraction and before adding Service Charge. This matches the Total Sales (VAT-Inc) figure on X/Y/Z shift readings.',
   },
   {
-    term: '4. Net Sales (Ex-VAT) & Est. 12% VAT',
-    formula: 'VATable = Regular Net ÷ 1.12  |  Est. VAT = Regular Net − VATable',
+    term: '4. Net Sales / VATable Sales (Net of VAT) & VAT (12%)',
+    formula: 'VATable = Regular Total ÷ 1.12  |  VAT (12%) = Regular Total − VATable',
     description:
-      'Because menu prices already include 12% VAT, Net Sales (Ex-VAT) extracts the true tax-free revenue base (VATable Sales + VAT-Exempt Sales), and Est. 12% VAT isolates the tax portion for bookkeeping.',
+      'Because menu prices already include 12% VAT, Net Sales (Net of VAT) extracts the tax-free revenue base (VATable Sales + VAT-Exempt Sales), and VAT (12%) isolates the recorded 12% VAT.',
   },
   {
-    term: '5. VAT-Exempt & Non-VAT Sales (Senior / PWD / Door)',
-    formula: 'Senior/PWD Payable = (Item Gross ÷ 1.12) × 80%  |  Door Charge = Non-VAT',
+    term: '5. (E) VAT-Exempt Sales (Senior / PWD / Non-VAT)',
+    formula: 'Senior/PWD Payable = (Item Gross ÷ 1.12) × 80%',
     description:
-      'Sales to Senior Citizens and PWDs (RA 9994 / RA 10754) and Event Door Charges are Non-VAT / VAT-exempt. They are included in Net Sales (Ex-VAT) with ₱0.00 VAT.',
+      'Sales to Senior Citizens and PWDs (RA 9994 / RA 10754) and Non-VAT items are VAT-exempt and included in Net Sales (Net of VAT) with ₱0.00 VAT.',
   },
   {
-    term: '6. Service Charge (RA 11360)',
-    formula: '10% × (F&B ÷ 1.12) + 10% Non-VAT Door Charge · 100% Employee Pool',
+    term: '6. Service Charge (10%)',
+    formula: '100% to staff pool (RA 11360)',
     description:
-      'Under Philippine law (RA 11360 & DOLE DO 242-24), 100% of collected Service Charge is a pass-through liability distributed to eligible rank-and-file staff (excluding management/admin/accountants) and is not part of business VATable sales.',
+      'Under Philippine law (RA 11360 & DOLE DO 242-24), 100% of collected Service Charge is a pass-through liability distributed to eligible rank-and-file staff (excluding management/admin/accountants).',
   },
   {
-    term: '7. Total Collected (Total Tender)',
-    formula: 'Total = Net (Ex-VAT) + Est. 12% VAT + Service Charge (+ Corkage)',
+    term: '7. Total Amount Due',
+    formula: 'Total Amount Due = Net of VAT + VAT (12%) + Service Charge (+ Corkage)',
     description:
-      'The exact cash, card, e-wallet, and delivery platform tender received from guests. Always reconciles to the centavo with the tender mix.',
+      'The exact cash, card, e-wallet, and delivery platform tender received from guests. Always reconciles to the centavo with the payment tender mix.',
   },
 ];
 
@@ -104,11 +104,11 @@ export const AccountingTerminologyModal: React.FC<AccountingTerminologyModalProp
                 Master Reconciliation Equation
               </Text>
               <Text className="mt-1 text-sm sm:text-base font-black text-white leading-snug">
-                Total Collected = Net Sales (Ex-VAT) + Est. 12% VAT + Service Charge (+ Corkage)
+                Total Amount Due = Net Sales (Net of VAT) + VAT (12%) + Service Charge (+ Corkage)
               </Text>
               <Text className="mt-1.5 text-xs text-white/85">
-                Simple Example (₱1,120.00 menu item + 10% SC): ₱1,000.00 VATable (Ex-VAT) + ₱120.00
-                VAT + ₱100.00 SC (10% of Ex-VAT) = ₱1,220.00 Total Collected.
+                Simple Example (₱1,120.00 menu item + 10% SC): ₱1,000.00 Net of VAT + ₱120.00 VAT +
+                ₱100.00 SC (10% of Net of VAT) = ₱1,220.00 Total Amount Due.
               </Text>
             </View>
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { formatCurrency } from '@monks/shared';
+import { ACCOUNTING_LABELS, formatCurrency } from '@monks/shared';
 import type { ReadingData } from '../../../../data/readings.api';
 
 interface ReadingDocumentSheetProps {
@@ -65,19 +65,23 @@ export const ReadingDocumentSheet: React.FC<ReadingDocumentSheetProps> = ({
             </Text>
             <View className="divide-y divide-stone-200">
               <View className="flex-row justify-between py-1">
-                <Text className="text-sm text-stone-600">Gross Sales</Text>
+                <Text className="text-sm text-stone-600">{ACCOUNTING_LABELS.grossSalesVatInc}</Text>
                 <Text className="text-sm font-bold text-stone-900">
                   {formatCurrency(reading.gross_sales)}
                 </Text>
               </View>
               <View className="flex-row justify-between py-1.5">
-                <Text className="text-sm text-stone-600">Discounts &amp; Comps</Text>
+                <Text className="text-sm text-stone-600">
+                  {ACCOUNTING_LABELS.discountsAndComps}
+                </Text>
                 <Text className="text-sm font-bold text-amber-700">
                   -{formatCurrency(reading.discount_total)}
                 </Text>
               </View>
               <View className="flex-row justify-between py-2 bg-stone-100 px-2 rounded-lg mt-1">
-                <Text className="text-sm font-black text-stone-900">Net Sales</Text>
+                <Text className="text-sm font-black text-stone-900">
+                  {ACCOUNTING_LABELS.totalSalesVatInc}
+                </Text>
                 <Text className="text-base font-black text-[#810021]">
                   {formatCurrency(reading.net_sales)}
                 </Text>
@@ -145,13 +149,13 @@ export const ReadingDocumentSheet: React.FC<ReadingDocumentSheetProps> = ({
               </View>
               */}
               <View className="flex-row justify-between py-1.5">
-                <Text className="text-sm text-stone-600">House Service Charge</Text>
+                <Text className="text-sm text-stone-600">{ACCOUNTING_LABELS.serviceCharge10}</Text>
                 <Text className="text-sm font-bold text-stone-900">
                   {formatCurrency(reading.service_charge)}
                 </Text>
               </View>
               <View className="flex-row justify-between py-1.5">
-                <Text className="text-sm text-stone-600">Total Collected (Net Sales + SC)</Text>
+                <Text className="text-sm text-stone-600">{ACCOUNTING_LABELS.totalAmountDue}</Text>
                 <Text className="text-sm font-bold text-stone-900">
                   {formatCurrency(reading.total_tender)}
                 </Text>

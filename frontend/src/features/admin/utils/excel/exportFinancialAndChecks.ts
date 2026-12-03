@@ -7,6 +7,7 @@ import type {
 import type { SettledCheckItem } from '@/features/check-history/domain/check.types';
 import type { VenueEvent } from '@/features/events/domain/event.types';
 import type { SalesTrendsReport } from '../../domain/trends.types';
+import { ACCOUNTING_LABELS } from '@monks/shared';
 import { FEATURE_FLAGS } from '@/features/shared';
 import { formatMoney, escapeXml, triggerDownload, EXCEL_STYLES } from './excelXmlCore';
 
@@ -78,55 +79,67 @@ export function exportFinancialOverviewToExcel(
         <Cell ss:MergeAcross="3" ss:StyleID="SectionHeader"><Data ss:Type="String">1. SALES, VAT &amp; SERVICE CHARGE WATERFALL (VAT-INCLUSIVE MENU)</Data></Cell>
       </Row>
       <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Gross Sales (Menu Value)</Data></Cell>
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.grossSalesVatInc)}</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${gross}</Data></Cell>
       </Row>
       <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Less: Total Discounts &amp; Comps</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${-discountTotal}</Data></Cell>
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.lessDiscounts)}</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${-(discountSeniorPwd + discountPromoCustom)}</Data></Cell>
       </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • Senior Citizen / PWD</Data></Cell>
+      ${
+        discountSeniorPwd > 0
+          ? `<Row ss:Height="20">
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • ${escapeXml(ACCOUNTING_LABELS.lessSeniorPwdDiscount)}</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${-discountSeniorPwd}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • Promo / Custom Discounts</Data></Cell>
+      </Row>`
+          : ''
+      }
+      ${
+        discountPromoCustom > 0
+          ? `<Row ss:Height="20">
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • ${escapeXml(ACCOUNTING_LABELS.lessPromoCustomDiscount)}</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${-discountPromoCustom}</Data></Cell>
-      </Row>
+      </Row>`
+          : ''
+      }
       <Row ss:Height="20">
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • House Comps (100%)</Data></Cell>
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.lessHouseComps)}</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${-discountComp}</Data></Cell>
       </Row>
       <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Net Sales (VAT-Inclusive)</Data></Cell>
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.totalSalesVatInc)}</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${netVatInc}</Data></Cell>
       </Row>
       <Row ss:Height="20">
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • VATable Sales (Ex-VAT)</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${vatableSales}</Data></Cell>
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.lessVat)}</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${-vatAmount}</Data></Cell>
       </Row>
       <Row ss:Height="20">
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • VAT-Exempt Sales (Senior / PWD)</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${vatExemptSales}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Net Sales (Ex-VAT Base)</Data></Cell>
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.netSalesVatableNetOfVat)}</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${netExVat}</Data></Cell>
       </Row>
       <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${b?.isVatEstimated !== false ? 'Plus: Est. 12% Output VAT (Pre-BIR)' : 'Plus: 12% Output VAT'}</Data></Cell>
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • ${escapeXml(ACCOUNTING_LABELS.birVatableSales)}</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${vatableSales}</Data></Cell>
+      </Row>
+      <Row ss:Height="20">
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • ${escapeXml(ACCOUNTING_LABELS.birVatExemptSales)}</Data></Cell>
+        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${vatExemptSales}</Data></Cell>
+      </Row>
+      <Row ss:Height="20">
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.addVat12)}</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${vatAmount}</Data></Cell>
       </Row>
       <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Plus: Corkage Fees</Data></Cell>
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.addCorkage)}</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${corkageTotal}</Data></Cell>
       </Row>
       <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Plus: Service Charge (RA 11360 Staff Pool)</Data></Cell>
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(`${ACCOUNTING_LABELS.addServiceCharge10} — ${ACCOUNTING_LABELS.serviceChargeSubtitle}`)}</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${serviceCharge}</Data></Cell>
       </Row>
       <Row ss:Height="24">
-        <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">Total Collected (Total Tender)</Data></Cell>
+        <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.totalAmountDue)}</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="TotalCurrency"><Data ss:Type="Number">${totalCollected}</Data></Cell>
       </Row>
       <Row ss:Height="20">
@@ -134,7 +147,7 @@ export function exportFinancialOverviewToExcel(
         <Cell ss:MergeAcross="2" ss:StyleID="DataNumber"><Data ss:Type="Number">${count}</Data></Cell>
       </Row>
       <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Average Ticket Size (Net VAT-Inc)</Data></Cell>
+        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Average Ticket Size (VAT-Inc)</Data></Cell>
         <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${avg}</Data></Cell>
       </Row>
       ${

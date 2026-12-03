@@ -242,8 +242,8 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
                                 : 'hover:bg-stone-50 active:bg-stone-100'
                             }`}
                           >
-                            <View className="flex-row items-center gap-3 flex-1 pr-3">
-                              <View className="w-10 h-10 rounded-xl items-center justify-center bg-[#EFECE6] border border-stone-200">
+                            <View className="flex-row items-center gap-3 flex-1 min-w-0 pr-3">
+                              <View className="w-10 h-10 rounded-xl items-center justify-center bg-[#EFECE6] border border-stone-200 shrink-0">
                                 {chk.orderType === 'dine_in' ? (
                                   <Coffee size={18} color="#1A1617" />
                                 ) : chk.orderType === 'takeout' ? (
@@ -252,8 +252,8 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
                                   <Bike size={18} color="#1A1617" />
                                 )}
                               </View>
-                              <View className="flex-1">
-                                <View className="flex-row items-center gap-2">
+                              <View className="flex-1 min-w-0">
+                                <View className="flex-row items-center gap-1.5 flex-wrap">
                                   <Text className="text-base font-bold text-stone-900">
                                     {chk.checkNumber}
                                   </Text>
@@ -294,7 +294,10 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
                                     </View>
                                   ) : null}
                                 </View>
-                                <Text className="text-base text-stone-500 font-medium mt-0.5">
+                                <Text
+                                  numberOfLines={1}
+                                  className="text-sm sm:text-base text-stone-500 font-medium mt-0.5"
+                                >
                                   {chk.tableOrRef} · {new Date(chk.settledAt).toLocaleDateString()}
                                 </Text>
                               </View>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { ArrowUpRight, Coins } from 'lucide-react-native';
-import { formatCurrency } from '@monks/shared';
+import { ACCOUNTING_LABELS, formatCurrency } from '@monks/shared';
 import type { ReadingData } from '../../../../data/readings.api';
 
 interface ReadingKpiCardsRowProps {
@@ -14,7 +14,9 @@ export const ReadingKpiCardsRow: React.FC<ReadingKpiCardsRowProps> = ({ activeRe
       {/* Gross Sales */}
       <View className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-xs">
         <View className="flex-row justify-between items-center mb-1">
-          <Text className="text-base font-bold text-stone-500">Gross Sales</Text>
+          <Text className="text-base font-bold text-stone-500">
+            {ACCOUNTING_LABELS.grossSalesVatInc}
+          </Text>
           <ArrowUpRight size={18} color="#059669" />
         </View>
         <Text className="text-3xl font-black text-stone-900">
@@ -25,9 +27,11 @@ export const ReadingKpiCardsRow: React.FC<ReadingKpiCardsRowProps> = ({ activeRe
         </Text>
       </View>
 
-      {/* Net Sales */}
+      {/* Total Sales (VAT-Inc) */}
       <View className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-xs">
-        <Text className="text-base font-bold text-stone-500 mb-1">Net Sales</Text>
+        <Text className="text-base font-bold text-stone-500 mb-1">
+          {ACCOUNTING_LABELS.totalSalesVatIncShort}
+        </Text>
         <Text className="text-3xl font-black text-[#810021]">
           {formatCurrency(activeReading?.net_sales || 0)}
         </Text>

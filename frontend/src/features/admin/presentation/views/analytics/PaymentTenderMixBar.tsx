@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { PieChart } from 'lucide-react-native';
-import { formatCurrency } from '@monks/shared';
+import { ACCOUNTING_LABELS, formatCurrency } from '@monks/shared';
 
 interface TenderBreakdownData {
   cash: number;
@@ -140,6 +140,10 @@ export const PaymentTenderMixBar: React.FC<PaymentTenderMixBarProps> = ({ data }
           </View>
         )}
       </View>
+
+      <Text className="mt-3 text-[11px] text-stone-400">
+        {ACCOUNTING_LABELS.tenderTotalsIncludeScNote}
+      </Text>
     </View>
   );
 };

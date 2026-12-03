@@ -101,12 +101,7 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
         <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
           Reports &amp; Fiscal Hub
         </Text>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 6, alignItems: 'center' }}
-          className="flex-grow-0"
-        >
+        <View className="flex-row flex-wrap items-center gap-1.5">
           {subTabOptions.map((tab) => {
             const isActive = subTab === tab.value;
             const IconComp = tab.icon;
@@ -116,7 +111,7 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
                 onPress={() => setSubTab(tab.value)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isActive }}
-                className={`min-h-[42px] px-3.5 py-2 rounded-xl flex-row items-center gap-2 border transition-all active:scale-[0.98] ${
+                className={`min-h-[42px] px-3 sm:px-3.5 py-2 rounded-xl flex-row items-center gap-1.5 sm:gap-2 border transition-all active:scale-[0.98] ${
                   isActive
                     ? 'bg-[#810021] border-[#810021] shadow-xs'
                     : 'bg-stone-50 border-stone-200/90 hover:bg-stone-100'
@@ -134,7 +129,7 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
               </Pressable>
             );
           })}
-        </ScrollView>
+        </View>
       </View>
 
       {subTab === 'checks' ? (

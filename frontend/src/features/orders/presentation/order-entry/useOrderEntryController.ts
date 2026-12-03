@@ -45,7 +45,7 @@ export function useOrderEntryController({
   onSendOrder,
 }: UseOrderEntryControllerProps) {
   const [categoriesList, setCategoriesList] = useState<MenuCategoryItem[]>(DEFAULT_CATEGORIES);
-  const [selectedCategory, setSelectedCategory] = useState<MenuCategory>('coffee');
+  const [selectedCategory, setSelectedCategory] = useState<MenuCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [cartItems, setCartItems] = useState<OrderLineItem[]>(initialItems);
   const [hasCorkage, setHasCorkage] = useState(hasExistingCorkage);
@@ -119,10 +119,10 @@ export function useOrderEntryController({
 
       // Validate selected category against active list
       setSelectedCategory((prev) => {
-        if (finalCats.some((c) => c.id === prev)) {
+        if (prev === 'all' || finalCats.some((c) => c.id === prev)) {
           return prev;
         }
-        return (finalCats[0]?.id as MenuCategory) || 'coffee';
+        return 'all';
       });
     } catch (err) {
       console.warn('Failed to load DB menu items in OrderEntryModal:', err);
@@ -132,6 +132,7 @@ export function useOrderEntryController({
   useEffect(() => {
     if (!visible) return;
 
+    setSelectedCategory('all');
     loadDbMenuData();
 
     const unsubRealtime = realtimeGateway.subscribeGlobalPOSRealtime({
@@ -158,6 +159,7 @@ export function useOrderEntryController({
       if (searchQuery.trim().length > 0) {
         return item.name.toLowerCase().includes(searchQuery.toLowerCase().trim());
       }
+      if (selectedCategory === 'all') return true;
       return item.category === selectedCategory;
     });
   }, [menuItemsList, selectedCategory, searchQuery]);
@@ -392,6 +394,7 @@ export function useOrderEntryController({
   );
 
   const selectedCategoryLabel = useMemo(() => {
+    if (selectedCategory === 'all') return 'All Categories';
     const found = categoriesList.find((c) => c.id === selectedCategory);
     return found?.label || selectedCategory;
   }, [categoriesList, selectedCategory]);

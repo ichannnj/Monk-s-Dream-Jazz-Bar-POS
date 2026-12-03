@@ -7,6 +7,7 @@ import type {
 import type { SettledCheckItem } from '@/features/check-history/domain/check.types';
 import type { VenueEvent } from '@/features/events/domain/event.types';
 import type { SalesTrendsReport } from '../../domain/trends.types';
+import { ACCOUNTING_LABELS } from '@monks/shared';
 import { formatMoney, escapeXml, triggerDownload, EXCEL_STYLES } from './excelXmlCore';
 
 export function exportReadingsArchiveToExcel(
@@ -96,13 +97,13 @@ export function exportReadingsArchiveToExcel(
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Time</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Drawer</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Performed By</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Gross Sales</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.grossSalesVatInc)}</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Discounts</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Net Sales</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.totalSalesVatIncShort)}</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Cafe Sales</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Event Sales</Data></Cell>
         <!-- TODO(BIR): VATable & 12% VAT headers -->
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Service Charge</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.serviceCharge10)}</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Cash</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Card</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Digital</Data></Cell>

@@ -45,11 +45,11 @@ export const FinancialOverviewToolbar: React.FC<FinancialOverviewToolbarProps> =
     <View className="rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs mb-5 print-hidden">
       <View className="flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Left: Filter Selectors */}
-        <View className="flex-row items-center gap-2 flex-wrap flex-1">
+        <View className="flex-row items-stretch sm:items-center gap-2 flex-wrap flex-1">
           {/* Period Dropdown Button */}
           <Pressable
             onPress={() => setIsTimeframeModalOpen(true)}
-            className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-stone-200 bg-[#EFECE6] active:bg-stone-100 flex-row items-center justify-between"
+            className="flex-1 min-w-[46%] sm:flex-none min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-xl border border-stone-200 bg-[#EFECE6] active:bg-stone-100 flex-row items-center justify-between"
           >
             <View className="flex-row items-center gap-2">
               <Calendar size={16} color="#810021" />
@@ -68,7 +68,7 @@ export const FinancialOverviewToolbar: React.FC<FinancialOverviewToolbarProps> =
           {/* Pick Specific Day / Week / Month Button */}
           <Pressable
             onPress={() => setIsDatePickerModalOpen(true)}
-            className={`min-h-[44px] px-3.5 py-1.5 rounded-xl border flex-row items-center justify-between ${
+            className={`flex-1 min-w-[46%] sm:flex-none min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-xl border flex-row items-center justify-between ${
               selectedPeriod === 'custom' ||
               selectedPeriod === 'select_week' ||
               selectedPeriod === 'select_month'
@@ -109,7 +109,7 @@ export const FinancialOverviewToolbar: React.FC<FinancialOverviewToolbarProps> =
           {/* Station Dropdown Trigger */}
           <Pressable
             onPress={() => setIsStationModalOpen(true)}
-            className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-stone-200 bg-[#EFECE6] active:bg-stone-100 flex-row items-center justify-between"
+            className="flex-1 min-w-[46%] sm:flex-none min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-xl border border-stone-200 bg-[#EFECE6] active:bg-stone-100 flex-row items-center justify-between"
           >
             <View className="flex-row items-center gap-2">
               <Filter size={16} color="#810021" />
@@ -132,15 +132,15 @@ export const FinancialOverviewToolbar: React.FC<FinancialOverviewToolbarProps> =
             onChange={setSelectedMode}
             prefixLabel="Mode:"
             sheetTitle="Filter by Operating Mode"
-            className="min-w-[145px]"
+            className="flex-1 min-w-[46%] sm:flex-none sm:min-w-[145px]"
           />
         </View>
 
         {/* Right: Export & Print Buttons */}
-        <View className="flex-row items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-stone-100 flex-wrap">
+        <View className="flex-row items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-stone-100">
           <Pressable
             onPress={handleExportFinancialExcel}
-            className="min-h-[44px] px-3.5 rounded-xl bg-white border border-stone-200 active:bg-stone-50 flex-row items-center gap-1.5 shadow-2xs"
+            className="flex-1 md:flex-none min-h-[44px] px-3.5 rounded-xl bg-white border border-stone-200 active:bg-stone-50 flex-row items-center justify-center gap-1.5 shadow-2xs"
             accessibilityLabel="Export Financial Report to Excel"
           >
             <FileSpreadsheet size={15} color="#810021" />
@@ -149,7 +149,7 @@ export const FinancialOverviewToolbar: React.FC<FinancialOverviewToolbarProps> =
 
           <Pressable
             onPress={handlePrintReport}
-            className="min-h-[44px] px-4 rounded-xl bg-[#810021] active:bg-[#600018] flex-row items-center justify-center shadow-2xs"
+            className="flex-1 md:flex-none min-h-[44px] px-4 rounded-xl bg-[#810021] active:bg-[#600018] flex-row items-center justify-center shadow-2xs"
             accessibilityLabel="Print Financial Report"
           >
             <Printer size={15} color="#F7F5F2" />

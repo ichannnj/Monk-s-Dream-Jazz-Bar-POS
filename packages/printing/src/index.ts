@@ -1,4 +1,5 @@
 import * as fs from 'node:fs/promises';
+import { ACCOUNTING_LABELS } from '@monks/shared';
 import { getMonksDreamLogoRasterBytes } from './assets/logoRasterBytes.js';
 
 export function sanitizeForEscPos(text: string): string {
@@ -646,7 +647,7 @@ export class UsbEscPosPrinter implements IPrinterService {
     const serviceCharge = toPesos(payload.serviceCharge || 0);
     push(
       padLine(
-        serviceCharge > 0 ? 'SERVICE CHARGE:' : 'SERVICE CHARGE (NONE):',
+        serviceCharge > 0 ? ACCOUNTING_LABELS.thermal.serviceCharge10 : 'SERVICE CHARGE (NONE):',
         formatPhp(serviceCharge),
         cols
       )
@@ -903,7 +904,7 @@ export class UsbEscPosPrinter implements IPrinterService {
     const serviceCharge = toPesos(payload.serviceCharge || 0);
     push(
       padLine(
-        serviceCharge > 0 ? 'SERVICE CHARGE:' : 'SERVICE CHARGE (NONE):',
+        serviceCharge > 0 ? ACCOUNTING_LABELS.thermal.serviceCharge10 : 'SERVICE CHARGE (NONE):',
         formatPhp(serviceCharge),
         cols
       )
@@ -1204,10 +1205,10 @@ export class UsbEscPosPrinter implements IPrinterService {
     cmd([0x1b, 0x45, 0x01]);
     push('1. SALES & REVENUE\n');
     cmd([0x1b, 0x45, 0x00]);
-    push(padLine('Gross Sales:', `P ${fmt(reading.gross_sales)}`));
-    push(padLine('Discounts & Comps:', `-P ${fmt(reading.discount_total)}`));
+    push(padLine(ACCOUNTING_LABELS.thermal.grossSalesTitle, `P ${fmt(reading.gross_sales)}`));
+    push(padLine(`${ACCOUNTING_LABELS.discountsAndComps}:`, `-P ${fmt(reading.discount_total)}`));
     cmd([0x1b, 0x45, 0x01]);
-    push(padLine('NET SALES:', `P ${fmt(reading.net_sales)}`));
+    push(padLine(ACCOUNTING_LABELS.thermal.totalSalesTitle, `P ${fmt(reading.net_sales)}`));
     cmd([0x1b, 0x45, 0x00]);
     push(divider('-', cols));
 
@@ -1217,7 +1218,9 @@ export class UsbEscPosPrinter implements IPrinterService {
     cmd([0x1b, 0x45, 0x00]);
     push(padLine('VATable Sales:', `P ${fmt(reading.vatable_sales)}`));
     push(padLine('12% VAT:', `P ${fmt(reading.vat_amount)}`));
-    push(padLine('10% Service Charge:', `P ${fmt(reading.service_charge)}`));
+    push(
+      padLine(ACCOUNTING_LABELS.thermal.serviceCharge10Title, `P ${fmt(reading.service_charge)}`)
+    );
     push(divider('-', cols));
 
     // 3. Tenders

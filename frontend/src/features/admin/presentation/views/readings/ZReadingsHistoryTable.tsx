@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { Receipt, Eye, Printer, Calendar, User, ArrowRight } from 'lucide-react-native';
-import { formatCurrency } from '@monks/shared';
+import { ACCOUNTING_LABELS, formatCurrency } from '@monks/shared';
 import type { ZReadingRecord, ReadingData } from '../../../data/readings.api';
 
 interface ZReadingsHistoryTableProps {
@@ -85,7 +85,9 @@ export const ZReadingsHistoryTable: React.FC<ZReadingsHistoryTableProps> = ({
             <Text className="w-44 text-base font-bold text-stone-700">Date & Time</Text>
             <Text className="w-36 text-base font-bold text-stone-700">Till Scope</Text>
             <Text className="w-36 text-base font-bold text-stone-700">Closed By</Text>
-            <Text className="w-32 text-base font-bold text-stone-700 text-right">Net Sales</Text>
+            <Text className="w-32 text-base font-bold text-stone-700 text-right">
+              {ACCOUNTING_LABELS.totalSalesVatIncShort}
+            </Text>
             <Text className="w-32 text-base font-bold text-stone-700 text-right">Counted Cash</Text>
             <Text className="w-36 text-base font-bold text-stone-700 text-center">Variance</Text>
             <Text className="w-28 text-base font-bold text-stone-700 text-right">Actions</Text>

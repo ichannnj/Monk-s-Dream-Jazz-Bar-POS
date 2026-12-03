@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { Printer, CheckCircle2, ShieldCheck } from 'lucide-react-native';
-import { formatCurrency } from '@monks/shared';
+import { ACCOUNTING_LABELS, formatCurrency } from '@monks/shared';
 import { computeRowVatSegregation } from '@/features/admin/data/api/financialSummary.api';
 import type { SettledCheckItem } from '../../domain/check.types';
 
@@ -53,8 +53,8 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
         className="rounded-3xl border border-stone-200/90 bg-white p-6 sm:p-8 shadow-xs max-w-2xl mx-auto w-full"
       >
         {/* Top Bar with Single Primary Reprint Action */}
-        <View className="flex-col sm:flex-row items-start sm:items-center justify-between pb-5 border-b border-stone-200 gap-3 print:hidden">
-          <View>
+        <View className="flex-col sm:flex-row sm:flex-wrap items-start sm:items-center justify-between pb-5 border-b border-stone-200 gap-3 print:hidden">
+          <View className="flex-1 min-w-[200px]">
             <View className="flex-row items-center gap-2 flex-wrap">
               <Text className="text-2xl font-black text-stone-900 tracking-tight">
                 Receipt {selectedCheck.checkNumber}
@@ -91,7 +91,7 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
             </Text>
           </View>
 
-          <View className="flex-row items-center gap-2">
+          <View className="flex-row items-center gap-2 shrink-0">
             <Pressable
               onPress={onReprintThermal}
               disabled={isReprinting}
@@ -319,7 +319,7 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
         {showInternalAuditBreakdown && auditVat && (
           <View className="mt-6 rounded-2xl border border-stone-200 bg-[#EFECE6] p-4 sm:p-5 print:hidden">
             <View className="flex-row items-center justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-stone-300/80">
-              <View className="flex-row items-center gap-2">
+              <View className="flex-row items-center gap-2 shrink-0">
                 <ShieldCheck size={16} color="#810021" />
                 <Text className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#810021]">
                   Internal Accounting Breakdown
@@ -328,7 +328,7 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
               <View className="flex-row items-center gap-1.5">
                 <View className="px-2 py-0.5 rounded-full bg-white border border-stone-200">
                   <Text className="text-[11px] font-bold text-[#1A1617]">
-                    {auditVat.hasStoredBir ? 'Stored BIR' : 'Est. 12% VAT'}
+                    {ACCOUNTING_LABELS.vatBadge12}
                   </Text>
                 </View>
                 {auditReconciled && (
@@ -341,54 +341,74 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
 
             <View className="space-y-1.5">
               <View className="flex-row justify-between gap-2">
-                <Text className="text-xs text-[#706864]">Gross Sales (Menu Value)</Text>
+                <Text className="text-xs text-[#706864]">{ACCOUNTING_LABELS.grossSalesVatInc}</Text>
                 <Text className="text-xs font-bold text-[#1A1617]">
                   {formatCurrency(auditGross)}
                 </Text>
               </View>
               <View className="flex-row justify-between gap-2">
                 <Text className="text-xs text-[#706864]">
-                  Less: Discount ({selectedCheck.discountType || 'NONE'})
+                  {selectedCheck.discountType === 'COMP' || selectedCheck.paymentMethod === 'comp'
+                    ? ACCOUNTING_LABELS.lessHouseComps
+                    : `Less: Discount (${selectedCheck.discountType || 'NONE'})`}
                 </Text>
                 <Text className="text-xs font-bold text-[#810021]">
                   -{formatCurrency(selectedCheck.discountAmount)}
                 </Text>
               </View>
               <View className="flex-row justify-between gap-2 pt-1 border-t border-stone-300/70">
-                <Text className="text-xs font-bold text-[#1A1617]">Net Sales (VAT-Inclusive)</Text>
+                <Text className="text-xs font-bold text-[#1A1617]">
+                  {ACCOUNTING_LABELS.totalSalesVatInc}
+                </Text>
                 <Text className="text-xs font-black text-[#1A1617]">
                   {formatCurrency(netSalesVatInc)}
                 </Text>
               </View>
               <View className="flex-row justify-between gap-2">
-                <Text className="text-xs text-[#706864]">VATable Sales (Ex-VAT)</Text>
+                <Text className="text-xs text-[#706864]">{ACCOUNTING_LABELS.lessVat}</Text>
                 <Text className="text-xs font-bold text-[#1A1617]">
-                  {formatCurrency(auditVat.vatableSales)}
+                  {auditVat.vatAmount > 0
+                    ? `-${formatCurrency(auditVat.vatAmount)}`
+                    : formatCurrency(0)}
                 </Text>
               </View>
               <View className="flex-row justify-between gap-2">
-                <Text className="text-xs text-[#706864]">VAT-Exempt / Non-VAT Sales</Text>
                 <Text className="text-xs font-bold text-[#1A1617]">
-                  {formatCurrency(auditVat.vatExemptSales)}
+                  {ACCOUNTING_LABELS.netSalesVatableNetOfVat}
                 </Text>
-              </View>
-              <View className="flex-row justify-between gap-2">
-                <Text className="text-xs font-bold text-[#1A1617]">Net Sales (Ex-VAT Base)</Text>
                 <Text className="text-xs font-black text-[#1A1617]">
                   {formatCurrency(auditNetExVat)}
                 </Text>
               </View>
+              {auditVat.vatExemptSales > 0 && (
+                <>
+                  <View className="flex-row justify-between gap-2 pl-3">
+                    <Text className="text-xs text-[#706864]">
+                      {ACCOUNTING_LABELS.birVatableSales}
+                    </Text>
+                    <Text className="text-xs font-bold text-[#1A1617]">
+                      {formatCurrency(auditVat.vatableSales)}
+                    </Text>
+                  </View>
+                  <View className="flex-row justify-between gap-2 pl-3">
+                    <Text className="text-xs text-[#706864]">
+                      {ACCOUNTING_LABELS.birVatExemptSales}
+                    </Text>
+                    <Text className="text-xs font-bold text-[#1A1617]">
+                      {formatCurrency(auditVat.vatExemptSales)}
+                    </Text>
+                  </View>
+                </>
+              )}
               <View className="flex-row justify-between gap-2">
-                <Text className="text-xs text-[#706864]">
-                  Plus: {auditVat.hasStoredBir ? '12% Output VAT' : 'Est. 12% Output VAT'}
-                </Text>
+                <Text className="text-xs text-[#706864]">{ACCOUNTING_LABELS.addVat12}</Text>
                 <Text className="text-xs font-bold text-[#1A1617]">
                   +{formatCurrency(auditVat.vatAmount)}
                 </Text>
               </View>
               {selectedCheck.corkageFee > 0 && (
                 <View className="flex-row justify-between gap-2">
-                  <Text className="text-xs text-[#706864]">Plus: Corkage Fee</Text>
+                  <Text className="text-xs text-[#706864]">{ACCOUNTING_LABELS.addCorkage}</Text>
                   <Text className="text-xs font-bold text-[#1A1617]">
                     +{formatCurrency(selectedCheck.corkageFee)}
                   </Text>
@@ -396,8 +416,9 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
               )}
               <View className="flex-row justify-between gap-2">
                 <Text className="text-xs text-[#706864]">
-                  Plus: Service Charge (
-                  {selectedCheck.serviceCharge > 0 ? 'RA 11360 Pool' : 'Waived'})
+                  {selectedCheck.serviceCharge > 0
+                    ? ACCOUNTING_LABELS.addServiceCharge10
+                    : 'Service Charge (None)'}
                 </Text>
                 <Text className="text-xs font-bold text-[#810021]">
                   +{formatCurrency(selectedCheck.serviceCharge)}
@@ -405,7 +426,7 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
               </View>
               <View className="flex-row justify-between gap-2 pt-2 mt-1 border-t border-stone-300">
                 <Text className="text-xs font-black text-[#1A1617]">
-                  Total = Net (Ex-VAT) + VAT + SC
+                  {ACCOUNTING_LABELS.totalAmountDue}
                 </Text>
                 <Text className="text-sm font-black text-[#810021]">
                   {formatCurrency(selectedCheck.total)}

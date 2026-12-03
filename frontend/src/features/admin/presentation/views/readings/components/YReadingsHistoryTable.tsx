@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { ArrowRightLeft, Receipt } from 'lucide-react-native';
-import { formatCurrency } from '@monks/shared';
+import { ACCOUNTING_LABELS, formatCurrency } from '@monks/shared';
 import type { YReadingRecord, ReadingData } from '../../../../data/readings.api';
 
 interface YReadingsHistoryTableProps {
@@ -42,7 +42,9 @@ export const YReadingsHistoryTable: React.FC<YReadingsHistoryTableProps> = ({
               <Text className="w-32 text-base font-bold text-stone-700">Till</Text>
               <Text className="w-44 text-base font-bold text-stone-700">Outgoing Cashier</Text>
               <Text className="w-44 text-base font-bold text-stone-700">Incoming Cashier</Text>
-              <Text className="w-32 text-base font-bold text-stone-700 text-right">Net Sales</Text>
+              <Text className="w-32 text-base font-bold text-stone-700 text-right">
+                {ACCOUNTING_LABELS.totalSalesVatIncShort}
+              </Text>
               <Text className="w-32 text-base font-bold text-stone-700 text-center">Variance</Text>
               <Text className="w-28 text-base font-bold text-stone-700 text-right">Actions</Text>
             </View>
