@@ -103,6 +103,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         badge: fohBadgeCount,
         hasDot: fohHasDot,
       },
+      ...(isAdminOrManager ? [{ id: 'board' as NavTabId, label: 'Board', Icon: Kanban }] : []),
       { id: 'checks', label: 'Checks', Icon: Receipt },
       { id: 'chat', label: 'Chat', Icon: MessageSquare, badge: unreadChatCount },
       { id: 'drawer', label: 'Drawer', Icon: Coins },
@@ -121,7 +122,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     const raw = mode === 'kds' ? kdsNavItems : posNavItems;
     return raw.filter((item) => !hiddenTabs.includes(item.id));
-  }, [mode, hiddenTabs, fohBadgeCount, fohHasDot, unreadChatCount, alertCount]);
+  }, [mode, hiddenTabs, fohBadgeCount, fohHasDot, unreadChatCount, alertCount, isAdminOrManager]);
 
   // Mobile (< 768px): Bottom Tab Bar (4 primary tabs + "More" sheet)
   if (isMobile) {

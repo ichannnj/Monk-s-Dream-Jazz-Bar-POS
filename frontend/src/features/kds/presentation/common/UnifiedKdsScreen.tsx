@@ -33,6 +33,7 @@ export interface UnifiedKdsScreenProps {
   chatSenderRole: string;
   chatDefaultChannel: 'bar' | 'kitchen';
   allowDualStation?: boolean;
+  embedded?: boolean;
 }
 
 export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
@@ -45,6 +46,7 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
   chatSenderRole,
   chatDefaultChannel,
   allowDualStation = false,
+  embedded = false,
 }) => {
   const { isMobile } = useResponsive();
 
@@ -217,30 +219,36 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
   };
 
   return (
-    <View style={[styles.screenContainer, isMobile && styles.screenContainerMobile]}>
+    <View
+      style={
+        embedded ? { flex: 1 } : [styles.screenContainer, isMobile && styles.screenContainerMobile]
+      }
+    >
       {/* 1. App-Wide Navigation Sidebar (mode="kds") */}
-      <Sidebar
-        mode="kds"
-        activeTab={activeSidebarTab}
-        onTabChange={handleSelectSidebarTab}
-        onLogout={() => {
-          toast.info(`${stationName} locked.`, { title: 'Clocked Out' });
-          logout();
-        }}
-        unreadChatCount={unreadChatCount}
-        alertCount={unreadAlertCount}
-        hiddenTabs={stationTarget === 'kitchen' ? ['tables', 'drawer'] : []}
-      />
+      {!embedded && (
+        <Sidebar
+          mode="kds"
+          activeTab={activeSidebarTab}
+          onTabChange={handleSelectSidebarTab}
+          onLogout={() => {
+            toast.info(`${stationName} locked.`, { title: 'Clocked Out' });
+            logout();
+          }}
+          unreadChatCount={unreadChatCount}
+          alertCount={unreadAlertCount}
+          hiddenTabs={stationTarget === 'kitchen' ? ['tables', 'drawer'] : []}
+        />
+      )}
 
       {/* 2. Main Content Container */}
       <View
         style={[
           styles.mainContent,
-          isMobile && styles.mainContentMobile,
+          !embedded && isMobile && styles.mainContentMobile,
           activeSidebarTab === 'chat' && styles.mainContentFlush,
         ]}
       >
-        <AttendanceClockInReminderBanner />
+        {!embedded && <AttendanceClockInReminderBanner />}
         <AnimatedFadeTransition transitionKey={activeSidebarTab}>
           {activeSidebarTab === 'tables' && stationTarget !== 'kitchen' ? (
             <FloorWorkspaceView staffName={staffDisplayName} staffInitials={staffInitials} />

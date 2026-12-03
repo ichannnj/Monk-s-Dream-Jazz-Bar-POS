@@ -2,6 +2,7 @@
 export { BaristaKdsScreen } from './presentation/barista/screens/BaristaKdsScreen';
 export { KitchenKdsScreen } from './presentation/kitchen/screens/KitchenKdsScreen';
 export { FohRunnerScreen } from './presentation/foh-runner/screens/FohRunnerScreen';
+export { UnifiedKdsScreen } from './presentation/common/UnifiedKdsScreen';
 
 // Common components & modals
 export { StationHeader } from './presentation/common/components/StationHeader';

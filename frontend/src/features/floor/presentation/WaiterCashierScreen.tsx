@@ -6,6 +6,7 @@ import { useAuthStore } from '@/features/auth';
 import { AttendanceClockInReminderBanner } from '@/features/auth/presentation/components/AttendanceClockInReminderBanner';
 import { useOrderStore } from '@/features/orders';
 import { useRunnerTickets } from '@/features/kds/presentation/foh-runner/hooks/useRunnerTickets';
+import { UnifiedKdsScreen } from '@/features/kds';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { Sidebar, NavTabId, useResponsive, AnimatedFadeTransition } from '@/features/shared';
 import { FloorWorkspaceView } from './FloorWorkspaceView';
@@ -108,6 +109,19 @@ export const WaiterCashierScreen: React.FC<WaiterCashierScreenProps> = ({ onSwit
             <FloorWorkspaceView />
           ) : activeNavTab === 'foh' ? (
             <FohWorkspaceView />
+          ) : activeNavTab === 'board' ? (
+            <UnifiedKdsScreen
+              stationTarget="bar"
+              stationName="Bar Station"
+              stationSubtitle="Bar & Cafe items only"
+              defaultStaffName="Manager"
+              defaultStaffRole="Admin"
+              defaultStaffInitials="AD"
+              chatSenderRole="Admin"
+              chatDefaultChannel="bar"
+              allowDualStation
+              embedded
+            />
           ) : activeNavTab === 'checks' ? (
             <ChecksHistoryView />
           ) : activeNavTab === 'drawer' ? (
