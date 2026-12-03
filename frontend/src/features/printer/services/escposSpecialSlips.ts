@@ -534,20 +534,16 @@ export function buildBillStatementBytes(
       : 'SERVICE CHARGE (NONE):';
   builder.text(padLine(scLabel, formatPhp(serviceCharge), cols));
 
-  const showVatBlock = Boolean(
-    data.showVatBreakdown || data.showVatOnReceipt || data.show_vat_on_receipt
-  );
-  if (showVatBlock) {
-    const vatableVal = toPesos(data.vatableSales ?? data.vatable_sales ?? 0);
-    const vatVal = toPesos(data.vatAmount ?? data.vat_amount ?? 0);
-    const exemptVal = toPesos(data.vatExemptSales ?? data.vat_exempt_sales ?? 0);
-    const zeroRatedVal = toPesos(data.zeroRatedSales ?? data.zero_rated_sales ?? 0);
-    builder.line(divider('-', cols));
-    builder.text(padLine('(V) VATable Sale:', formatPhp(vatableVal), cols));
-    builder.text(padLine('12% VAT Amount:', formatPhp(vatVal), cols));
-    builder.text(padLine('(E) VAT-Exempt Sale:', formatPhp(exemptVal), cols));
-    builder.text(padLine('(Z) Zero-Rated Sale:', formatPhp(zeroRatedVal), cols));
-  }
+  /* 4-line BIR VAT Breakdown */
+  const vatableVal = toPesos(data.vatableSales ?? data.vatable_sales ?? 0);
+  const vatVal = toPesos(data.vatAmount ?? data.vat_amount ?? 0);
+  const exemptVal = toPesos(data.vatExemptSales ?? data.vat_exempt_sales ?? 0);
+  const zeroRatedVal = toPesos(data.zeroRatedSales ?? data.zero_rated_sales ?? 0);
+  builder.line(divider('-', cols));
+  builder.text(padLine('(V) VATable Sale:', formatPhp(vatableVal), cols));
+  builder.text(padLine('12% VAT Amount:', formatPhp(vatVal), cols));
+  builder.text(padLine('(E) VAT-Exempt Sale:', formatPhp(exemptVal), cols));
+  builder.text(padLine('(Z) Zero-Rated Sale:', formatPhp(zeroRatedVal), cols));
 
   // Bold Total Amount Due
   builder.line(divider('=', cols));

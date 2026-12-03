@@ -28,7 +28,7 @@ export const useVenueStore = create<VenueState>((set, get) => ({
   cafeFoodServiceChargeRate: 10,
   eventServiceChargeRate: 10,
   serviceChargeEnabled: true,
-  showVatOnReceipt: false,
+  showVatOnReceipt: true,
   nonVatCostingEnabled: false,
   isInitialized: false,
 
