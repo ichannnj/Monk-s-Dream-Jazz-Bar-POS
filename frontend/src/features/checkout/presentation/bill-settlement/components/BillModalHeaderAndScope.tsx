@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
-import { X, Layers, Check, Plus } from 'lucide-react-native';
+import { X, Layers, Check, Plus, ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import type { CustomerTab, TableItem } from '@/types/floor';
 import { formatTableDisplayName } from '@/features/floor/domain/tableTabHelpers';
@@ -39,6 +39,23 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
   onClose,
   isShortHeight = false,
 }) => {
+  const tabScrollRef = useRef<ScrollView>(null);
+  const [scrollX, setScrollX] = useState(0);
+  const [viewportWidth, setViewportWidth] = useState(0);
+  const [contentWidth, setContentWidth] = useState(0);
+
+  const canScrollLeft = scrollX > 4;
+  const canScrollRight = contentWidth - viewportWidth - scrollX > 4;
+
+  const scrollTabsBy = useCallback(
+    (delta: number) => {
+      const maxScroll = Math.max(0, contentWidth - viewportWidth);
+      const nextX = Math.max(0, Math.min(maxScroll, scrollX + delta));
+      tabScrollRef.current?.scrollTo({ x: nextX, animated: true });
+    },
+    [contentWidth, viewportWidth, scrollX]
+  );
+
   const openTabs = (table?.tabs || [])
     .filter((t) => t.status === 'open')
     .sort((a, b) => a.tabIndex - b.tabIndex);
@@ -107,100 +124,129 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
       {/* Multi-Select Tab & Cross-Table Scope Pills */}
       {!isTakeout && (openTabs.length > 1 || otherOpenTabsCount > 0 || !table) ? (
         <View className="mb-3">
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            className="flex-grow-0"
-            contentContainerStyle={{ gap: 8, paddingVertical: 2 }}
-          >
-            {table &&
-              openTabs.map((tab) => {
-                const isSelected = selectedTabKeys.includes(`${table.id}:${tab.tabIndex}`);
-                return (
-                  <Pressable
-                    key={tab.id || tab.tabIndex}
-                    onPress={() => onToggleTabSelection(table.id, tab.tabIndex)}
-                    className={`flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-xl border min-h-[44px] ${
-                      isSelected
-                        ? 'bg-[#810021] border-[#810021]'
-                        : 'bg-[#EFECE6] border-stone-200 active:bg-stone-100'
-                    }`}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: isSelected }}
-                    accessibilityLabel={`Toggle ${tab.guestName} tab for ${formatCurrency(tab.totalAmount)}`}
-                  >
-                    {isSelected ? <Check size={14} color="#F7F5F2" strokeWidth={2.8} /> : null}
-                    <Text
-                      className={`text-sm font-extrabold ${
-                        isSelected ? 'text-white' : 'text-stone-900'
+          <View className="flex-row items-center gap-1.5">
+            {canScrollLeft ? (
+              <Pressable
+                onPress={() => scrollTabsBy(-180)}
+                className="min-w-[36px] min-h-[44px] px-1.5 rounded-xl bg-[#EFECE6] border border-stone-300 items-center justify-center active:bg-stone-200"
+                accessibilityRole="button"
+                accessibilityLabel="Scroll tabs left"
+              >
+                <ChevronLeft size={16} color="#1A1617" strokeWidth={2.5} />
+              </Pressable>
+            ) : null}
+
+            <ScrollView
+              ref={tabScrollRef}
+              horizontal
+              showsHorizontalScrollIndicator={true}
+              scrollEventThrottle={16}
+              onScroll={(e) => setScrollX(e.nativeEvent.contentOffset.x)}
+              onLayout={(e) => setViewportWidth(e.nativeEvent.layout.width)}
+              onContentSizeChange={(w) => setContentWidth(w)}
+              className="flex-1 flex-grow-0"
+              contentContainerStyle={{ gap: 8, paddingVertical: 4, paddingHorizontal: 2 }}
+            >
+              {table &&
+                openTabs.map((tab) => {
+                  const isSelected = selectedTabKeys.includes(`${table.id}:${tab.tabIndex}`);
+                  return (
+                    <Pressable
+                      key={tab.id || tab.tabIndex}
+                      onPress={() => onToggleTabSelection(table.id, tab.tabIndex)}
+                      className={`flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-xl border min-h-[44px] ${
+                        isSelected
+                          ? 'bg-[#810021] border-[#810021]'
+                          : 'bg-[#EFECE6] border-stone-200 active:bg-stone-100'
                       }`}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
+                      accessibilityLabel={`Toggle ${tab.guestName} tab for ${formatCurrency(tab.totalAmount)}`}
                     >
-                      {tab.guestName}
-                    </Text>
-                    <Text
-                      className={`text-xs font-bold ${isSelected ? 'text-white/85' : 'text-stone-500'}`}
-                      style={{ fontVariant: ['tabular-nums'] }}
-                    >
-                      {formatCurrency(tab.totalAmount)}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+                      {isSelected ? <Check size={14} color="#F7F5F2" strokeWidth={2.8} /> : null}
+                      <Text
+                        className={`text-sm font-extrabold ${
+                          isSelected ? 'text-white' : 'text-stone-900'
+                        }`}
+                      >
+                        {tab.guestName}
+                      </Text>
+                      <Text
+                        className={`text-xs font-bold ${isSelected ? 'text-white/85' : 'text-stone-500'}`}
+                        style={{ fontVariant: ['tabular-nums'] }}
+                      >
+                        {formatCurrency(tab.totalAmount)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
 
-            {table && openTabs.length > 1 ? (
-              <Pressable
-                onPress={() => onToggleAllOnTable(table.id)}
-                className={`flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-xl border min-h-[44px] ${
-                  allCurrentTableSelected
-                    ? 'bg-[#810021] border-[#810021]'
-                    : 'bg-[#EFECE6] border-stone-200 active:bg-stone-100'
-                }`}
-                accessibilityRole="button"
-                accessibilityState={{ selected: allCurrentTableSelected }}
-                accessibilityLabel={`Select all ${openTabs.length} tabs on table for ${formatCurrency(tableGroupTotal)}`}
-              >
-                <Layers
-                  size={14}
-                  color={allCurrentTableSelected ? '#F7F5F2' : '#810021'}
-                  strokeWidth={2.4}
-                />
-                <Text
-                  className={`text-sm font-extrabold ${
-                    allCurrentTableSelected ? 'text-white' : 'text-[#810021]'
+              {table && openTabs.length > 1 ? (
+                <Pressable
+                  onPress={() => onToggleAllOnTable(table.id)}
+                  className={`flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-xl border min-h-[44px] ${
+                    allCurrentTableSelected
+                      ? 'bg-[#810021] border-[#810021]'
+                      : 'bg-[#EFECE6] border-stone-200 active:bg-stone-100'
                   }`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: allCurrentTableSelected }}
+                  accessibilityLabel={`Select all ${openTabs.length} tabs on table for ${formatCurrency(tableGroupTotal)}`}
                 >
-                  All on Table ({openTabs.length})
-                </Text>
+                  <Layers
+                    size={14}
+                    color={allCurrentTableSelected ? '#F7F5F2' : '#810021'}
+                    strokeWidth={2.4}
+                  />
+                  <Text
+                    className={`text-sm font-extrabold ${
+                      allCurrentTableSelected ? 'text-white' : 'text-[#810021]'
+                    }`}
+                  >
+                    All on Table ({openTabs.length})
+                  </Text>
+                </Pressable>
+              ) : null}
+
+              {otherOpenTabsCount > 0 ? (
+                <Pressable
+                  onPress={onToggleCrossTablePicker}
+                  className={`flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-xl border min-h-[44px] ${
+                    isCrossTablePickerOpen
+                      ? 'bg-[#1A1617] border-[#1A1617]'
+                      : 'bg-[#EFECE6] border-stone-300 active:bg-stone-100'
+                  }`}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: isCrossTablePickerOpen }}
+                  accessibilityLabel="Add or remove tabs from other tables"
+                >
+                  <Plus
+                    size={14}
+                    color={isCrossTablePickerOpen ? '#F7F5F2' : '#1A1617'}
+                    strokeWidth={2.5}
+                  />
+                  <Text
+                    className={`text-sm font-extrabold ${
+                      isCrossTablePickerOpen ? 'text-white' : 'text-[#1A1617]'
+                    }`}
+                  >
+                    Other Tables ({otherOpenTabsCount})
+                  </Text>
+                </Pressable>
+              ) : null}
+            </ScrollView>
+
+            {canScrollRight ? (
+              <Pressable
+                onPress={() => scrollTabsBy(180)}
+                className="min-w-[36px] min-h-[44px] px-1.5 rounded-xl bg-[#EFECE6] border border-stone-300 items-center justify-center active:bg-stone-200"
+                accessibilityRole="button"
+                accessibilityLabel="Scroll tabs right"
+              >
+                <ChevronRight size={16} color="#1A1617" strokeWidth={2.5} />
               </Pressable>
             ) : null}
-
-            {otherOpenTabsCount > 0 ? (
-              <Pressable
-                onPress={onToggleCrossTablePicker}
-                className={`flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-xl border min-h-[44px] ${
-                  isCrossTablePickerOpen
-                    ? 'bg-[#1A1617] border-[#1A1617]'
-                    : 'bg-[#EFECE6] border-stone-300 active:bg-stone-100'
-                }`}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: isCrossTablePickerOpen }}
-                accessibilityLabel="Add or remove tabs from other tables"
-              >
-                <Plus
-                  size={14}
-                  color={isCrossTablePickerOpen ? '#F7F5F2' : '#1A1617'}
-                  strokeWidth={2.5}
-                />
-                <Text
-                  className={`text-sm font-extrabold ${
-                    isCrossTablePickerOpen ? 'text-white' : 'text-[#1A1617]'
-                  }`}
-                >
-                  Other Tables ({otherOpenTabsCount})
-                </Text>
-              </Pressable>
-            ) : null}
-          </ScrollView>
+          </View>
 
           {isCrossTablePickerOpen && otherOccupiedTables.length > 0 ? (
             <View className="mt-2.5 p-3 rounded-2xl bg-[#EFECE6] border border-stone-300 max-h-[180px]">
