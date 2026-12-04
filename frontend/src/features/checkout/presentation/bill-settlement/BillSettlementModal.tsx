@@ -18,6 +18,8 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
   activeTab,
   takeoutOrder,
   takeoutCollectAfterPay = false,
+  initialSelectAllOnTable = false,
+  openCrossTablePickerInitially = false,
   onClose,
   onDeferTakeoutPayment,
   onConfirmPayment,
@@ -37,13 +39,13 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
     table,
     activeTab,
     takeoutOrder,
+    initialSelectAllOnTable,
+    openCrossTablePickerInitially,
     onClose,
     onConfirmPayment,
   });
 
-  if (!table && !takeoutOrder) return null;
-
-  const activeTabsCount = table?.tabs ? table.tabs.filter((t) => t.status === 'open').length : 1;
+  if (!table && !takeoutOrder && !openCrossTablePickerInitially) return null;
 
   const handleBackdropPress = () => {
     if (isKeyboardOpen) {
@@ -97,9 +99,15 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
             takeoutOrder={takeoutOrder}
             table={table}
             activeTab={ctrl.resolvedActiveTab}
-            activeTabsCount={activeTabsCount}
-            settlementMode={ctrl.settlementMode}
-            onSelectTabScope={ctrl.handleSelectTabScope}
+            allFloorTables={ctrl.allFloorTables}
+            selectedTabKeys={ctrl.selectedTabKeys}
+            selectedTabEntries={ctrl.selectedTabEntries}
+            isCrossTablePickerOpen={ctrl.isCrossTablePickerOpen}
+            onToggleCrossTablePicker={() =>
+              ctrl.setIsCrossTablePickerOpen((prev: boolean) => !prev)
+            }
+            onToggleTabSelection={ctrl.handleToggleTabSelection}
+            onToggleAllOnTable={ctrl.handleToggleAllOnTable}
             grandTotal={ctrl.grandTotal}
             onClose={onClose}
             isShortHeight={isShortHeight}

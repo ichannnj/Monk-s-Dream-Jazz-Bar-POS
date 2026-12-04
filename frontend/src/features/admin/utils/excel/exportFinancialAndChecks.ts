@@ -242,8 +242,8 @@ export function exportChecksRegisterToExcel(
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.subtotal}</Data></Cell>
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.discountAmount}</Data></Cell>
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.corkageFee || 0}</Data></Cell>
-        <!-- TODO(BIR): <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.vatableSales}</Data></Cell> -->
-        <!-- TODO(BIR): <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.vatAmount}</Data></Cell> -->
+        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.vatableSales}</Data></Cell>
+        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.vatAmount}</Data></Cell>
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.serviceCharge}</Data></Cell>
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.total}</Data></Cell>
         <Cell ss:StyleID="DataNumber"><Data ss:Type="Number">${chk.itemsCount}</Data></Cell>
@@ -273,7 +273,8 @@ export function exportChecksRegisterToExcel(
       <Column ss:Width="95"/>
       <Column ss:Width="85"/>
       <Column ss:Width="75"/>
-      <!-- TODO(BIR): VATable & 12% VAT columns -->
+      <Column ss:Width="95"/>
+      <Column ss:Width="85"/>
       <Column ss:Width="85"/>
       <Column ss:Width="105"/>
       <Column ss:Width="65"/>
@@ -304,7 +305,8 @@ export function exportChecksRegisterToExcel(
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Subtotal</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Discount</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Corkage</Data></Cell>
-        <!-- TODO(BIR): VATable & 12% VAT headers -->
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">VATable Sales</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">12% VAT</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Service Charge</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Grand Total</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Items</Data></Cell>

@@ -134,7 +134,6 @@ export const ReadingDocumentSheet: React.FC<ReadingDocumentSheetProps> = ({
               2. Service Charge &amp; Collections
             </Text>
             <View className="divide-y divide-stone-200">
-              {/* TODO(BIR): Uncomment VATable Sales & 12% VAT once BIR-registered
               <View className="flex-row justify-between py-1.5">
                 <Text className="text-sm text-stone-600">VATable Sales</Text>
                 <Text className="text-sm font-bold text-stone-900">
@@ -147,7 +146,6 @@ export const ReadingDocumentSheet: React.FC<ReadingDocumentSheetProps> = ({
                   {formatCurrency(reading.vat_amount)}
                 </Text>
               </View>
-              */}
               <View className="flex-row justify-between py-1.5">
                 <Text className="text-sm text-stone-600">{ACCOUNTING_LABELS.serviceCharge10}</Text>
                 <Text className="text-sm font-bold text-stone-900">

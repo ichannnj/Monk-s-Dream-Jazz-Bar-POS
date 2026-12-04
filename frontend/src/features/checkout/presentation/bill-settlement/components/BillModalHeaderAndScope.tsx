@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
-import { X, Layers } from 'lucide-react-native';
+import { X, Layers, Check, Plus } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import type { CustomerTab, TableItem } from '@/types/floor';
 import { formatTableDisplayName } from '@/features/floor/domain/tableTabHelpers';
@@ -11,9 +11,13 @@ interface BillModalHeaderAndScopeProps {
   takeoutOrder?: any;
   table?: TableItem | null;
   activeTab?: CustomerTab | null;
-  activeTabsCount: number;
-  settlementMode: 'single_tab' | 'entire_table';
-  onSelectTabScope: (mode: 'single_tab' | 'entire_table', tabIndex?: number) => void;
+  allFloorTables?: TableItem[];
+  selectedTabKeys: string[];
+  selectedTabEntries: Array<{ table: TableItem; tab: CustomerTab }>;
+  isCrossTablePickerOpen: boolean;
+  onToggleCrossTablePicker: () => void;
+  onToggleTabSelection: (tableId: string, tabIndex: number) => void;
+  onToggleAllOnTable: (tableId: string) => void;
   grandTotal: number;
   onClose: () => void;
   isShortHeight?: boolean;
@@ -24,9 +28,13 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
   takeoutOrder,
   table,
   activeTab,
-  activeTabsCount,
-  settlementMode,
-  onSelectTabScope,
+  allFloorTables = [],
+  selectedTabKeys,
+  selectedTabEntries,
+  isCrossTablePickerOpen,
+  onToggleCrossTablePicker,
+  onToggleTabSelection,
+  onToggleAllOnTable,
   grandTotal,
   onClose,
   isShortHeight = false,
@@ -35,6 +43,34 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
     .filter((t) => t.status === 'open')
     .sort((a, b) => a.tabIndex - b.tabIndex);
   const tableGroupTotal = openTabs.reduce((sum, t) => sum + (t.totalAmount || 0), 0);
+  const allCurrentTableSelected =
+    Boolean(table) &&
+    openTabs.length > 0 &&
+    openTabs.every((t) => selectedTabKeys.includes(`${table!.id}:${t.tabIndex}`));
+
+  const otherOccupiedTables = allFloorTables.filter(
+    (t) => t.id !== table?.id && (t.tabs || []).some((tb) => tb.status === 'open')
+  );
+  const otherOpenTabsCount = otherOccupiedTables.reduce(
+    (sum, t) => sum + (t.tabs || []).filter((tb) => tb.status === 'open').length,
+    0
+  );
+
+  const uniqueSelectedTables = Array.from(
+    new Set(selectedTabEntries.map((e) => formatTableDisplayName(e.table.code, e.table.area)))
+  );
+  const headerBadgeText = isTakeout
+    ? `Takeout #${takeoutOrder?.ticketNumber || 'T-001'}`
+    : uniqueSelectedTables.length > 1
+      ? uniqueSelectedTables.join(' + ')
+      : uniqueSelectedTables[0] ||
+        (table ? formatTableDisplayName(table.code, table.area) : 'Multi-Tab');
+
+  const headerTitleText = isTakeout
+    ? takeoutOrder?.customerName || 'Walk-in'
+    : selectedTabEntries.length > 1
+      ? `${selectedTabEntries.length} Tabs · ${selectedTabEntries.map((e) => e.tab.guestName).join(', ')}`
+      : selectedTabEntries[0]?.tab.guestName || activeTab?.guestName || 'Select Tabs';
 
   return (
     <>
@@ -47,21 +83,13 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
               { width: 'auto', paddingHorizontal: 12, height: 38, borderRadius: 12 },
             ]}
           >
-            <Text style={{ fontSize: 13, fontWeight: '800', color: '#F7F5F2' }}>
-              {isTakeout
-                ? `Takeout #${takeoutOrder?.ticketNumber || 'T-001'}`
-                : table
-                  ? formatTableDisplayName(table.code, table.area)
-                  : 'Floor'}
+            <Text style={{ fontSize: 13, fontWeight: '800', color: '#F7F5F2' }} numberOfLines={1}>
+              {headerBadgeText}
             </Text>
           </View>
-          <View>
-            <Text style={styles.title}>
-              {isTakeout
-                ? takeoutOrder?.customerName || 'Walk-in'
-                : settlementMode === 'entire_table'
-                  ? `All ${activeTabsCount} Tabs`
-                  : activeTab?.guestName || 'Guest'}
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={styles.title} numberOfLines={1}>
+              {headerTitleText}
             </Text>
           </View>
         </View>
@@ -76,80 +104,164 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
         </Pressable>
       </View>
 
-      {/* 1-Tap Tab & Scope Pills if multiple open tabs on Dine-In */}
-      {!isTakeout && openTabs.length > 1 ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          className="mb-3 flex-grow-0"
-          contentContainerStyle={{ gap: 8, paddingVertical: 2 }}
-        >
-          {openTabs.map((tab) => {
-            const isSelected =
-              settlementMode === 'single_tab' && activeTab?.tabIndex === tab.tabIndex;
-            return (
+      {/* Multi-Select Tab & Cross-Table Scope Pills */}
+      {!isTakeout && (openTabs.length > 1 || otherOpenTabsCount > 0 || !table) ? (
+        <View className="mb-3">
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            className="flex-grow-0"
+            contentContainerStyle={{ gap: 8, paddingVertical: 2 }}
+          >
+            {table &&
+              openTabs.map((tab) => {
+                const isSelected = selectedTabKeys.includes(`${table.id}:${tab.tabIndex}`);
+                return (
+                  <Pressable
+                    key={tab.id || tab.tabIndex}
+                    onPress={() => onToggleTabSelection(table.id, tab.tabIndex)}
+                    className={`flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-xl border min-h-[44px] ${
+                      isSelected
+                        ? 'bg-[#810021] border-[#810021]'
+                        : 'bg-[#EFECE6] border-stone-200 active:bg-stone-100'
+                    }`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    accessibilityLabel={`Toggle ${tab.guestName} tab for ${formatCurrency(tab.totalAmount)}`}
+                  >
+                    {isSelected ? <Check size={14} color="#F7F5F2" strokeWidth={2.8} /> : null}
+                    <Text
+                      className={`text-sm font-extrabold ${
+                        isSelected ? 'text-white' : 'text-stone-900'
+                      }`}
+                    >
+                      {tab.guestName}
+                    </Text>
+                    <Text
+                      className={`text-xs font-bold ${isSelected ? 'text-white/85' : 'text-stone-500'}`}
+                      style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                      {formatCurrency(tab.totalAmount)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+
+            {table && openTabs.length > 1 ? (
               <Pressable
-                key={tab.id || tab.tabIndex}
-                onPress={() => onSelectTabScope('single_tab', tab.tabIndex)}
+                onPress={() => onToggleAllOnTable(table.id)}
                 className={`flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-xl border min-h-[44px] ${
-                  isSelected
+                  allCurrentTableSelected
                     ? 'bg-[#810021] border-[#810021]'
                     : 'bg-[#EFECE6] border-stone-200 active:bg-stone-100'
                 }`}
                 accessibilityRole="button"
-                accessibilityState={{ selected: isSelected }}
-                accessibilityLabel={`Settle ${tab.guestName} tab for ${formatCurrency(tab.totalAmount)}`}
+                accessibilityState={{ selected: allCurrentTableSelected }}
+                accessibilityLabel={`Select all ${openTabs.length} tabs on table for ${formatCurrency(tableGroupTotal)}`}
               >
+                <Layers
+                  size={14}
+                  color={allCurrentTableSelected ? '#F7F5F2' : '#810021'}
+                  strokeWidth={2.4}
+                />
                 <Text
                   className={`text-sm font-extrabold ${
-                    isSelected ? 'text-white' : 'text-stone-900'
+                    allCurrentTableSelected ? 'text-white' : 'text-[#810021]'
                   }`}
                 >
-                  {tab.guestName}
-                </Text>
-                <Text
-                  className={`text-xs font-bold ${isSelected ? 'text-white/85' : 'text-stone-500'}`}
-                  style={{ fontVariant: ['tabular-nums'] }}
-                >
-                  {formatCurrency(tab.totalAmount)}
+                  All on Table ({openTabs.length})
                 </Text>
               </Pressable>
-            );
-          })}
+            ) : null}
 
-          <Pressable
-            onPress={() => onSelectTabScope('entire_table')}
-            className={`flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-xl border min-h-[44px] ${
-              settlementMode === 'entire_table'
-                ? 'bg-[#810021] border-[#810021]'
-                : 'bg-[#EFECE6] border-stone-200 active:bg-stone-100'
-            }`}
-            accessibilityRole="button"
-            accessibilityState={{ selected: settlementMode === 'entire_table' }}
-            accessibilityLabel={`Settle all ${openTabs.length} tabs for ${formatCurrency(tableGroupTotal)}`}
-          >
-            <Layers
-              size={14}
-              color={settlementMode === 'entire_table' ? '#F7F5F2' : '#810021'}
-              strokeWidth={2.4}
-            />
-            <Text
-              className={`text-sm font-extrabold ${
-                settlementMode === 'entire_table' ? 'text-white' : 'text-[#810021]'
-              }`}
-            >
-              All Tabs ({openTabs.length})
-            </Text>
-            <Text
-              className={`text-xs font-bold ${
-                settlementMode === 'entire_table' ? 'text-white/85' : 'text-stone-500'
-              }`}
-              style={{ fontVariant: ['tabular-nums'] }}
-            >
-              {formatCurrency(tableGroupTotal)}
-            </Text>
-          </Pressable>
-        </ScrollView>
+            {otherOpenTabsCount > 0 ? (
+              <Pressable
+                onPress={onToggleCrossTablePicker}
+                className={`flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-xl border min-h-[44px] ${
+                  isCrossTablePickerOpen
+                    ? 'bg-[#1A1617] border-[#1A1617]'
+                    : 'bg-[#EFECE6] border-stone-300 active:bg-stone-100'
+                }`}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: isCrossTablePickerOpen }}
+                accessibilityLabel="Add or remove tabs from other tables"
+              >
+                <Plus
+                  size={14}
+                  color={isCrossTablePickerOpen ? '#F7F5F2' : '#1A1617'}
+                  strokeWidth={2.5}
+                />
+                <Text
+                  className={`text-sm font-extrabold ${
+                    isCrossTablePickerOpen ? 'text-white' : 'text-[#1A1617]'
+                  }`}
+                >
+                  Other Tables ({otherOpenTabsCount})
+                </Text>
+              </Pressable>
+            ) : null}
+          </ScrollView>
+
+          {isCrossTablePickerOpen && otherOccupiedTables.length > 0 ? (
+            <View className="mt-2.5 p-3 rounded-2xl bg-[#EFECE6] border border-stone-300 max-h-[180px]">
+              <ScrollView showsVerticalScrollIndicator={false}>
+                <View className="gap-2">
+                  {otherOccupiedTables.map((otherTbl) => {
+                    const otherTabs = (otherTbl.tabs || [])
+                      .filter((tb) => tb.status === 'open')
+                      .sort((a, b) => a.tabIndex - b.tabIndex);
+                    return (
+                      <View key={otherTbl.id} className="gap-1.5">
+                        <Text className="text-xs font-extrabold uppercase tracking-wider text-[#706864]">
+                          {formatTableDisplayName(otherTbl.code, otherTbl.area)}
+                        </Text>
+                        <View className="flex-row flex-wrap gap-1.5">
+                          {otherTabs.map((tb) => {
+                            const isSelected = selectedTabKeys.includes(
+                              `${otherTbl.id}:${tb.tabIndex}`
+                            );
+                            return (
+                              <Pressable
+                                key={tb.id || tb.tabIndex}
+                                onPress={() => onToggleTabSelection(otherTbl.id, tb.tabIndex)}
+                                className={`flex-row items-center gap-1.5 px-3 py-2 rounded-xl border min-h-[40px] ${
+                                  isSelected
+                                    ? 'bg-[#810021] border-[#810021]'
+                                    : 'bg-white border-stone-200'
+                                }`}
+                                accessibilityRole="button"
+                                accessibilityState={{ selected: isSelected }}
+                              >
+                                {isSelected ? (
+                                  <Check size={13} color="#F7F5F2" strokeWidth={2.8} />
+                                ) : null}
+                                <Text
+                                  className={`text-xs font-extrabold ${
+                                    isSelected ? 'text-white' : 'text-[#1A1617]'
+                                  }`}
+                                >
+                                  {tb.guestName}
+                                </Text>
+                                <Text
+                                  className={`text-xs font-bold ${
+                                    isSelected ? 'text-white/85' : 'text-stone-500'
+                                  }`}
+                                  style={{ fontVariant: ['tabular-nums'] }}
+                                >
+                                  {formatCurrency(tb.totalAmount)}
+                                </Text>
+                              </Pressable>
+                            );
+                          })}
+                        </View>
+                      </View>
+                    );
+                  })}
+                </View>
+              </ScrollView>
+            </View>
+          ) : null}
+        </View>
       ) : null}
 
       {/* Total Display Card */}

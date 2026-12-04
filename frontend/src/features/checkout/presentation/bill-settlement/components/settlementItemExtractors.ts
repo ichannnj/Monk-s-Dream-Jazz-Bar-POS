@@ -1,6 +1,32 @@
 import { CustomerTab, TakeoutOrder, TableItem } from '@/types/floor';
 import { PricingLineItem } from '../../../utils/taxAndDiscountCalculator';
 
+export function extractItemsForSelectedTabs(
+  tables: TableItem[],
+  selectedRefs: Array<{ tableId: string; tabIndex: number }>
+) {
+  const items: any[] = [];
+  for (const ref of selectedRefs) {
+    const tbl = tables.find((t) => t.id === ref.tableId);
+    const tab = tbl?.tabs?.find((tb) => tb.tabIndex === ref.tabIndex && tb.status === 'open');
+    if (!tab) continue;
+    for (const i of tab.items || []) {
+      if (i.status === 'cancelled') continue;
+      items.push({
+        id: i.id,
+        productName: i.productName,
+        unitPrice: i.unitPrice,
+        quantity: i.quantity,
+        stationTarget: (i.stationTarget as 'bar' | 'kitchen') || 'bar',
+        categorySlug: i.categorySlug,
+        modifiers: i.modifiers,
+        notes: i.notes,
+      });
+    }
+  }
+  return items;
+}
+
 export function extractRawOrderItems(
   isTakeout: boolean,
   takeoutOrder?: TakeoutOrder | null,

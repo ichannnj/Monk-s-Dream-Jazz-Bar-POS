@@ -53,6 +53,9 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
   serverName,
   rawItems,
   subtotal,
+  vatableSales,
+  vatAmount,
+  vatExemptSales,
   corkageAmount = 0,
   serviceCharge = 0,
   serviceChargeRate = 10,
@@ -349,18 +352,22 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
                   </Text>
                 </View>
 
-                {/* TODO(BIR): Uncomment Statutory Tax Breakdown once BIR VAT-registered
                 <View style={styles.taxSubCard}>
                   <View style={styles.taxRow}>
-                    <Text style={styles.taxLabel}>VATable Sales (12%)</Text>
+                    <Text style={styles.taxLabel}>(V) VATable Sales (12%)</Text>
                     <Text style={styles.taxValue}>{formatCurrency(vatableSales ?? 0)}</Text>
                   </View>
                   <View style={styles.taxRow}>
-                    <Text style={styles.taxLabel}>VAT Amount (12%)</Text>
+                    <Text style={styles.taxLabel}>12% VAT Amount</Text>
                     <Text style={styles.taxValue}>{formatCurrency(vatAmount ?? 0)}</Text>
                   </View>
+                  {(vatExemptSales ?? 0) > 0 && (
+                    <View style={styles.taxRow}>
+                      <Text style={styles.taxLabel}>(E) VAT-Exempt Sales</Text>
+                      <Text style={styles.taxValue}>{formatCurrency(vatExemptSales ?? 0)}</Text>
+                    </View>
+                  )}
                 </View>
-                */}
 
                 {/* Grand Total Due */}
                 <View style={styles.totalDueRow}>
