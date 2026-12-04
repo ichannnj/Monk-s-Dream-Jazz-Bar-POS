@@ -24,6 +24,7 @@ export function useWaiterWorkflows(options?: UseWaiterWorkflowsOptions) {
     addItemsToTab,
     transferTableOrTab,
     settleTab,
+    settleSelectedTabs,
     settleTableGroup,
     settleTakeoutOrder,
     createTakeoutOrder,
@@ -173,11 +174,27 @@ export function useWaiterWorkflows(options?: UseWaiterWorkflowsOptions) {
     setIsOpenDirectModalOpen(true);
   };
 
-  const handleOpenCheckout = (table: TableItem, tabIndex: number) => {
+  const handleOpenCheckout = (
+    table: TableItem,
+    tabIndex: number,
+    initialSelectAllOnTable = false
+  ) => {
     const tab = table.tabs?.find((t) => t.tabIndex === tabIndex);
     setCheckoutContext({
       table,
       activeTab: tab,
+      initialSelectAllOnTable,
+    });
+    setIsCheckoutOpen(true);
+  };
+
+  const handleOpenMultiTabCheckout = () => {
+    const firstOccupied = tables.find((t) => (t.tabs || []).some((tb) => tb.status === 'open'));
+    const firstTab = firstOccupied?.tabs?.find((tb) => tb.status === 'open');
+    setCheckoutContext({
+      table: firstOccupied || null,
+      activeTab: firstTab || null,
+      openCrossTablePickerInitially: true,
     });
     setIsCheckoutOpen(true);
   };
@@ -246,7 +263,7 @@ export function useWaiterWorkflows(options?: UseWaiterWorkflowsOptions) {
 
   // Checkout Payment Confirmation
   const handleConfirmPayment = (
-    mode: 'single_tab' | 'entire_table' | 'takeout',
+    mode: 'single_tab' | 'entire_table' | 'selected_tabs' | 'takeout',
     tabIndex: number,
     method: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
     _tenderedAmount?: number,
@@ -308,18 +325,40 @@ export function useWaiterWorkflows(options?: UseWaiterWorkflowsOptions) {
         return;
       }
 
-      if (!checkoutContext.table) return;
-      const tableCode = checkoutContext.table.code;
-      const matchedTab = checkoutContext.table.tabs?.find((t) => t.tabIndex === tabIndex);
+      if (
+        !checkoutContext.table &&
+        (!billingDetails?.selectedTabs || billingDetails.selectedTabs.length === 0)
+      )
+        return;
+      const tableCode = checkoutContext.table?.code || '';
+      const matchedTab = checkoutContext.table?.tabs?.find((t) => t.tabIndex === tabIndex);
       const tabName =
         matchedTab?.guestName || checkoutContext.activeTab?.guestName || `Tab #${tabIndex}`;
       const totalDue =
         billingDetails?.totalAmountDue ??
         (mode === 'single_tab' && checkoutContext.activeTab
           ? checkoutContext.activeTab.totalAmount
-          : checkoutContext.table.totalAmount || 0);
+          : checkoutContext.table?.totalAmount || 0);
 
-      if (mode === 'entire_table') {
+      if (
+        (mode === 'selected_tabs' || mode === 'entire_table') &&
+        Array.isArray(billingDetails?.selectedTabs) &&
+        billingDetails.selectedTabs.length > 0
+      ) {
+        settleSelectedTabs(
+          billingDetails.selectedTabs,
+          method,
+          currentUser?.displayName,
+          currentUser?.id,
+          paymentChannel,
+          referenceNumber,
+          billingDetails
+        );
+        toast.success(
+          `${billingDetails.selectedTabs.length} selected tabs settled via ${methodName} (${formatCurrency(totalDue)}) • Receipt dispatched to printer station`,
+          { title: 'Multi-Tab Bill Settled' }
+        );
+      } else if (mode === 'entire_table' && checkoutContext.table) {
         settleTableGroup(
           checkoutContext.table.id,
           method,
@@ -333,7 +372,7 @@ export function useWaiterWorkflows(options?: UseWaiterWorkflowsOptions) {
           `Table ${tableCode} settled in full via ${methodName} (${formatCurrency(totalDue)}) • Receipt dispatched to printer station`,
           { title: 'Table Bill Settled' }
         );
-      } else {
+      } else if (checkoutContext.table) {
         settleTab(
           checkoutContext.table.id,
           tabIndex,
@@ -400,6 +439,7 @@ export function useWaiterWorkflows(options?: UseWaiterWorkflowsOptions) {
     handleOpenOrderEntryFromModal,
     handleOpenNewSplitTab,
     handleOpenCheckout,
+    handleOpenMultiTabCheckout,
     handleOpenTakeoutCheckout,
     handleConfirmOpenTab,
     handleProceedTakeout,

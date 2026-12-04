@@ -55,8 +55,20 @@ export function mapRawPaymentToCheck(
   const storedVat = p.vat_amount !== null && p.vat_amount !== undefined ? Number(p.vat_amount) : 0;
   const storedVatable =
     p.vatable_sales !== null && p.vatable_sales !== undefined ? Number(p.vatable_sales) : 0;
-  const vatableSales = storedVatable;
-  const vatAmount = storedVat;
+  const isCompCheck = String(p.payment_method || '').toUpperCase() === 'COMP';
+  const needsVatFallback =
+    !isCompCheck &&
+    storedVatable === 0 &&
+    storedVat === 0 &&
+    vatExemptSales === 0 &&
+    netBase > serviceCharge;
+  const fallbackFnbNet = needsVatFallback ? Math.max(0, netBase - serviceCharge) : 0;
+  const vatableSales = needsVatFallback
+    ? Number((fallbackFnbNet / 1.12).toFixed(2))
+    : storedVatable;
+  const vatAmount = needsVatFallback
+    ? Number((fallbackFnbNet - vatableSales).toFixed(2))
+    : storedVat;
 
   const items = itemsByTab.get(p.tab_id) || [];
   const computedItemsSubtotal =

@@ -143,11 +143,11 @@ export const BillConfirmSettlementDialog: React.FC<BillConfirmSettlementDialogPr
                   ? 'This will record payment, print the receipt, and mark the order as collected.'
                   : 'This will record payment, print the receipt, and keep the ticket active on KDS until collected.'
               }`
-            : `Table ${table?.code || ''} • ${
+            : `${table?.code ? `Table ${table.code}` : 'Multi-Tab'} • ${
                 settlementMode === 'single_tab'
                   ? activeTab?.guestName || `Tab #${activeTab?.tabIndex || 1}`
-                  : 'Entire Table'
-              } via ${paymentSummaryText}. This will finalize the tab and send the receipt to the printer.`
+                  : 'Selected Tabs'
+              } via ${paymentSummaryText}. This will finalize the selected tabs and send the receipt to the printer.`
         }
         confirmText={
           isTakeout && takeoutCollectAfterPay ? 'Pay & Complete Hand-off' : 'Complete Settlement'

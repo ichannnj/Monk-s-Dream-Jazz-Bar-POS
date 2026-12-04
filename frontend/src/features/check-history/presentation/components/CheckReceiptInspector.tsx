@@ -24,17 +24,16 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
 }) => {
   const netSalesVatInc = Math.max(0, selectedCheck.total - selectedCheck.serviceCharge);
   const fnbNet = Math.max(0, netSalesVatInc - selectedCheck.corkageFee);
-  const auditVat = showInternalAuditBreakdown
-    ? computeRowVatSegregation({
-        fnbNet,
-        discountAmount: selectedCheck.discountAmount,
-        discountType: selectedCheck.discountType,
-        paymentMethod: selectedCheck.paymentMethod,
-        storedVatableSales: selectedCheck.auditVatableSales ?? selectedCheck.vatableSales,
-        storedVatAmount: selectedCheck.auditVatAmount ?? selectedCheck.vatAmount,
-        storedVatExemptSales: selectedCheck.auditVatExemptSales ?? selectedCheck.vatExemptSales,
-      })
-    : null;
+  const receiptVat = computeRowVatSegregation({
+    fnbNet,
+    discountAmount: selectedCheck.discountAmount,
+    discountType: selectedCheck.discountType,
+    paymentMethod: selectedCheck.paymentMethod,
+    storedVatableSales: selectedCheck.auditVatableSales ?? selectedCheck.vatableSales,
+    storedVatAmount: selectedCheck.auditVatAmount ?? selectedCheck.vatAmount,
+    storedVatExemptSales: selectedCheck.auditVatExemptSales ?? selectedCheck.vatExemptSales,
+  });
+  const auditVat = showInternalAuditBreakdown ? receiptVat : null;
   const auditNetExVat = auditVat ? auditVat.vatableSales + auditVat.vatExemptSales : 0;
   const auditGross = Math.max(0, netSalesVatInc + selectedCheck.discountAmount);
   const auditReconciled = auditVat
@@ -283,18 +282,30 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
             </Text>
           </View>
 
-          {/* TODO(BIR): Uncomment VAT-Exempt Sales row once BIR VAT-registered
-          {Boolean(selectedCheck.vatExemptSales && selectedCheck.vatExemptSales > 0) && (
+          <View className="pt-2 mt-1 border-t border-dashed border-stone-200 space-y-1">
             <View className="flex-row justify-between items-center">
-              <Text className="text-base font-semibold text-amber-700">
-                VAT-Exempt Sales (Senior/PWD)
-              </Text>
-              <Text className="text-base font-bold text-amber-800">
-                {formatCurrency(selectedCheck.vatExemptSales || 0)}
+              <Text className="text-sm font-medium text-stone-500">(V) VATable Sales</Text>
+              <Text className="text-sm font-semibold text-stone-700">
+                {formatCurrency(receiptVat.vatableSales)}
               </Text>
             </View>
-          )}
-          */}
+            <View className="flex-row justify-between items-center">
+              <Text className="text-sm font-medium text-stone-500">12% VAT Amount</Text>
+              <Text className="text-sm font-semibold text-stone-700">
+                {formatCurrency(receiptVat.vatAmount)}
+              </Text>
+            </View>
+            <View className="flex-row justify-between items-center">
+              <Text className="text-sm font-medium text-stone-500">(E) VAT-Exempt Sales</Text>
+              <Text className="text-sm font-semibold text-stone-700">
+                {formatCurrency(receiptVat.vatExemptSales)}
+              </Text>
+            </View>
+            <View className="flex-row justify-between items-center">
+              <Text className="text-sm font-medium text-stone-500">(Z) Zero-Rated Sales</Text>
+              <Text className="text-sm font-semibold text-stone-700">{formatCurrency(0)}</Text>
+            </View>
+          </View>
 
           {Boolean(selectedCheck.seniorPwdId) && (
             <View className="flex-row justify-between items-center py-1 px-2.5 bg-amber-50 rounded-lg border border-amber-200">

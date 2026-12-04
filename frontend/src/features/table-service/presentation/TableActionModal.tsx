@@ -315,6 +315,7 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
         vatAmount: previewBilling.vatAmount,
         vatExemptSales: previewBilling.vatExemptSales,
         zeroRatedSales: previewBilling.zeroRatedSales,
+        showVatOnReceipt: true,
       };
       await printerApi.enqueueBillStatement(billData);
       usePrinterStationStore.getState().drainPendingJobsQueue();
@@ -464,6 +465,23 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
                     </Text>
                   </Pressable>
                 </View>
+
+                {(table.tabs?.filter((t) => t.status === 'open').length || 0) >= 2 ? (
+                  <Pressable
+                    onPress={() => {
+                      onClose();
+                      (onCheckout as any)(table, selectedTabIndex, true);
+                    }}
+                    className="flex-row items-center justify-center gap-2 py-3 px-4 rounded-2xl border border-[#810021] bg-white active:bg-stone-50 min-h-[48px]"
+                    accessibilityRole="button"
+                    accessibilityLabel="Settle multiple tabs on this table"
+                  >
+                    <CreditCard size={16} color="#810021" strokeWidth={2.3} />
+                    <Text className="text-sm font-extrabold text-[#810021]">
+                      Settle Multiple Tabs ({table.tabs?.filter((t) => t.status === 'open').length})
+                    </Text>
+                  </Pressable>
+                ) : null}
 
                 {/* 5. CLEANUP: Close Empty Tab */}
                 {hasZeroItems ? (

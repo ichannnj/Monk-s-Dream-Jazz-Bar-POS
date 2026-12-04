@@ -4,6 +4,7 @@ import { formatCurrency } from '@monks/shared';
 import { useAuthStore } from '@/features/auth';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { useVenueStore } from '@/features/shared';
+import { useOrderStore } from '@/features/orders';
 import {
   calculateTabBilling,
   roundPhp,
@@ -12,7 +13,11 @@ import {
 } from '../../../utils/taxAndDiscountCalculator';
 import type { ServiceChargeChoice } from './billSettlement.types';
 import { qrPaymentChannelsApi, type QrPaymentChannel } from '../../../data/qrPaymentChannels.api';
-import { extractRawOrderItems, computePricingLineItems } from './settlementItemExtractors';
+import {
+  extractRawOrderItems,
+  extractItemsForSelectedTabs,
+  computePricingLineItems,
+} from './settlementItemExtractors';
 import { printerApi, usePrinterStationStore } from '@/features/printer';
 import type { PaymentTender } from '../../../domain/splitTender.types';
 import {
@@ -25,9 +30,11 @@ interface UseBillSettlementParams {
   table?: TableItem | null;
   activeTab?: CustomerTab | null;
   takeoutOrder?: TakeoutOrder | null;
+  initialSelectAllOnTable?: boolean;
+  openCrossTablePickerInitially?: boolean;
   onClose: () => void;
   onConfirmPayment: (
-    mode: 'single_tab' | 'entire_table' | 'takeout',
+    mode: 'single_tab' | 'entire_table' | 'selected_tabs' | 'takeout',
     tabIndex: number,
     method: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
     tenderedAmount?: number,
@@ -42,13 +49,16 @@ export function useBillSettlementController({
   table,
   activeTab,
   takeoutOrder,
+  initialSelectAllOnTable = false,
+  openCrossTablePickerInitially = false,
   onClose,
   onConfirmPayment,
 }: UseBillSettlementParams) {
   const { currentUser } = useAuthStore();
   const { operatingMode, serviceChargeRate, showVatOnReceipt } = useVenueStore();
-  const [settlementMode, setSettlementMode] = useState<'single_tab' | 'entire_table'>('single_tab');
-  const [selectedTabIndex, setSelectedTabIndex] = useState<number>(activeTab?.tabIndex || 1);
+  const allFloorTables = useOrderStore((s) => s.tables);
+  const [selectedTabKeys, setSelectedTabKeys] = useState<string[]>([]);
+  const [isCrossTablePickerOpen, setIsCrossTablePickerOpen] = useState(false);
   const [serviceChargeChoice, setServiceChargeChoice] = useState<ServiceChargeChoice>(null);
   const [tenderTabMode, setTenderTabMode] = useState<'single' | 'split'>('single');
   const [selectedMethod, setSelectedMethod] = useState<'cash' | 'card' | 'digital_wallet' | 'comp'>(
@@ -93,8 +103,16 @@ export function useBillSettlementController({
     setCustomDiscountMode('percent');
     setTenderedCash('');
     setReferenceNumber('');
-    setSettlementMode('single_tab');
-    setSelectedTabIndex(activeTab?.tabIndex || table?.tabs?.[0]?.tabIndex || 1);
+    const openOnTable = (table?.tabs || []).filter((t) => t.status === 'open');
+    if (table && initialSelectAllOnTable && openOnTable.length > 0) {
+      setSelectedTabKeys(openOnTable.map((t) => `${table.id}:${t.tabIndex}`));
+    } else if (table) {
+      const initialIdx = activeTab?.tabIndex || openOnTable[0]?.tabIndex || 1;
+      setSelectedTabKeys([`${table.id}:${initialIdx}`]);
+    } else {
+      setSelectedTabKeys([]);
+    }
+    setIsCrossTablePickerOpen(Boolean(openCrossTablePickerInitially));
     setServiceChargeChoice(null);
     setTenderTabMode('single');
     setSelectedMethod('cash');
@@ -126,16 +144,44 @@ export function useBillSettlementController({
 
   const isTakeout = Boolean(takeoutOrder);
 
+  const selectedTabRefs = useMemo(() => {
+    return selectedTabKeys
+      .map((key) => {
+        const idx = key.lastIndexOf(':');
+        if (idx === -1) return null;
+        return {
+          tableId: key.slice(0, idx),
+          tabIndex: Number(key.slice(idx + 1)),
+        };
+      })
+      .filter((r): r is { tableId: string; tabIndex: number } =>
+        Boolean(r && !Number.isNaN(r.tabIndex))
+      );
+  }, [selectedTabKeys]);
+
+  const selectedTabEntries = useMemo(() => {
+    const entries: Array<{ table: TableItem; tab: CustomerTab }> = [];
+    for (const ref of selectedTabRefs) {
+      const tbl =
+        allFloorTables.find((t) => t.id === ref.tableId) ||
+        (table && table.id === ref.tableId ? table : undefined);
+      const tab = tbl?.tabs?.find((tb) => tb.tabIndex === ref.tabIndex && tb.status === 'open');
+      if (tbl && tab) {
+        entries.push({ table: tbl, tab });
+      }
+    }
+    return entries;
+  }, [selectedTabRefs, allFloorTables, table]);
+
   const resolvedActiveTab = useMemo(() => {
     if (isTakeout) return activeTab;
-    return table?.tabs?.find((t) => t.tabIndex === selectedTabIndex) || activeTab;
-  }, [isTakeout, table?.tabs, selectedTabIndex, activeTab]);
+    return selectedTabEntries[0]?.tab || activeTab || table?.tabs?.find((t) => t.status === 'open');
+  }, [isTakeout, selectedTabEntries, activeTab, table?.tabs]);
 
-  const handleSelectTabScope = (mode: 'single_tab' | 'entire_table', tabIndex?: number) => {
-    setSettlementMode(mode);
-    if (tabIndex !== undefined) {
-      setSelectedTabIndex(tabIndex);
-    }
+  const settlementMode: 'single_tab' | 'selected_tabs' =
+    selectedTabEntries.length > 1 ? 'selected_tabs' : 'single_tab';
+
+  const resetOnSelectionChange = () => {
     setSeniorItemSelectionMode('all');
     setSelectedSeniorItemIds(new Set());
     setServiceChargeChoice(null);
@@ -143,18 +189,53 @@ export function useBillSettlementController({
     setSplitTenders([]);
   };
 
+  const handleToggleTabSelection = (targetTableId: string, tabIndex: number) => {
+    const key = `${targetTableId}:${tabIndex}`;
+    setSelectedTabKeys((prev) => {
+      if (prev.includes(key)) {
+        if (prev.length <= 1) return prev; // Keep at least 1 tab selected
+        return prev.filter((k) => k !== key);
+      }
+      return [...prev, key];
+    });
+    resetOnSelectionChange();
+  };
+
+  const handleToggleAllOnTable = (targetTableId: string) => {
+    const tbl =
+      allFloorTables.find((t) => t.id === targetTableId) ||
+      (table && table.id === targetTableId ? table : undefined);
+    const openOnTable = (tbl?.tabs || []).filter((t) => t.status === 'open');
+    if (openOnTable.length === 0) return;
+    const tableKeys = openOnTable.map((t) => `${targetTableId}:${t.tabIndex}`);
+    setSelectedTabKeys((prev) => {
+      const allSelected = tableKeys.every((k) => prev.includes(k));
+      if (allSelected) {
+        // Keep first tab on table if nothing else is selected
+        const otherKeys = prev.filter((k) => !tableKeys.includes(k));
+        return otherKeys.length > 0 ? otherKeys : [tableKeys[0]];
+      }
+      return Array.from(new Set([...prev, ...tableKeys]));
+    });
+    resetOnSelectionChange();
+  };
+
   const effectiveOperatingMode = isTakeout
     ? takeoutOrder?.operatingMode || operatingMode || 'CAFE'
-    : settlementMode === 'entire_table'
-      ? table?.tabs?.some((t) => t.status === 'open' && t.operatingMode === 'EVENT') ||
-        operatingMode === 'EVENT'
-        ? 'EVENT'
-        : resolvedActiveTab?.operatingMode || operatingMode || 'CAFE'
+    : selectedTabEntries.some((e) => e.tab.operatingMode === 'EVENT') || operatingMode === 'EVENT'
+      ? 'EVENT'
       : resolvedActiveTab?.operatingMode || operatingMode || 'CAFE';
 
   const rawItems = useMemo(() => {
-    return extractRawOrderItems(isTakeout, takeoutOrder, settlementMode, resolvedActiveTab, table);
-  }, [isTakeout, takeoutOrder, settlementMode, resolvedActiveTab, table]);
+    if (isTakeout) {
+      return extractRawOrderItems(true, takeoutOrder);
+    }
+    if (selectedTabRefs.length > 0) {
+      const sourceTables = allFloorTables.length > 0 ? allFloorTables : table ? [table] : [];
+      return extractItemsForSelectedTabs(sourceTables, selectedTabRefs);
+    }
+    return extractRawOrderItems(false, null, 'single_tab', resolvedActiveTab, table);
+  }, [isTakeout, takeoutOrder, selectedTabRefs, allFloorTables, resolvedActiveTab, table]);
 
   const isSeniorOrPwd = discountType === 'SENIOR_CITIZEN' || discountType === 'PWD';
   const pricingItems: PricingLineItem[] = useMemo(() => {
@@ -171,17 +252,17 @@ export function useBillSettlementController({
   const effectiveServiceChargeRate = serviceChargeRate ?? 10;
 
   const tableGroupCorkage = useMemo(() => {
-    if (settlementMode === 'entire_table' && table?.tabs) {
+    if (!isTakeout && selectedTabEntries.length > 0) {
       return roundPhp(
-        table.tabs
-          .filter((t) => t.status === 'open' && t.hasCorkageFee)
-          .reduce((sum, t) => sum + (t.corkageAmount || 0), 0)
+        selectedTabEntries
+          .filter((e) => e.tab.hasCorkageFee)
+          .reduce((sum, e) => sum + (e.tab.corkageAmount || 0), 0)
       );
     }
     return resolvedActiveTab?.hasCorkageFee ? roundPhp(resolvedActiveTab.corkageAmount || 0) : 0;
   }, [
-    settlementMode,
-    table?.tabs,
+    isTakeout,
+    selectedTabEntries,
     resolvedActiveTab?.hasCorkageFee,
     resolvedActiveTab?.corkageAmount,
   ]);
@@ -446,6 +527,14 @@ export function useBillSettlementController({
           tenderedAmount: effectiveTenderedAmount,
           corkageAmount: isComp ? 0 : tableGroupCorkage,
           tenders: isSplit ? splitTenders : undefined,
+          selectedTabs:
+            !isTakeout && selectedTabEntries.length > 0
+              ? selectedTabEntries.map((e) => ({
+                  tableId: e.table.id,
+                  tabId: e.tab.id,
+                  tabIndex: e.tab.tabIndex,
+                }))
+              : undefined,
         }
       );
       usePrinterStationStore.getState().drainPendingJobsQueue();
@@ -487,6 +576,26 @@ export function useBillSettlementController({
             ).getOrAssignTabBillNumber(targetTabId)
           : null) ||
         `BILL-${(targetTabId || '001').slice(0, 8).toUpperCase()}`;
+      const uniqueTableCodes = Array.from(
+        new Set(selectedTabEntries.map((e) => e.table.code).filter(Boolean))
+      );
+      const combinedTableLabel =
+        uniqueTableCodes.length > 1
+          ? `Tables ${uniqueTableCodes.join(', ')}`
+          : uniqueTableCodes[0]
+            ? uniqueTableCodes[0].toLowerCase().startsWith('table')
+              ? uniqueTableCodes[0]
+              : `Table ${uniqueTableCodes[0]}`
+            : table?.code
+              ? table.code.toLowerCase().startsWith('table')
+                ? table.code
+                : `Table ${table.code}`
+              : undefined;
+      const combinedGuestNames = selectedTabEntries
+        .map((e) => e.tab.guestName)
+        .filter(Boolean)
+        .join(', ');
+
       const billData = {
         isBillStatement: true,
         receiptNumber: resolvedBillNumber,
@@ -494,21 +603,18 @@ export function useBillSettlementController({
         tabId: targetTabId,
         operatingMode: effectiveOperatingMode,
         timestamp: new Date().toISOString(),
-        tableNumber: table?.code,
-        tableLabel: table?.code
-          ? table.code.toLowerCase().startsWith('table')
-            ? table.code
-            : `Table ${table.code}`
-          : undefined,
+        tableNumber: uniqueTableCodes[0] || table?.code,
+        tableLabel: combinedTableLabel,
         tabName: isTakeout
           ? takeoutOrder?.customerName || 'Takeout / Counter'
-          : settlementMode === 'entire_table'
-            ? `All ${table?.tabs?.filter((t) => t.status === 'open').length || 1} Tabs`
+          : selectedTabEntries.length > 1
+            ? `Selected (${selectedTabEntries.length}): ${combinedGuestNames}`
             : resolvedActiveTab?.guestName || 'Table Guest',
         customerName: isTakeout
           ? takeoutOrder?.customerName || 'Takeout / Counter'
-          : settlementMode === 'entire_table'
-            ? `Table ${table?.code || ''} (Group)`
+          : selectedTabEntries.length > 1
+            ? combinedGuestNames ||
+              `${combinedTableLabel || 'Multi-Tab'} (${selectedTabEntries.length})`
             : resolvedActiveTab?.guestName || 'Table Guest',
         serverName: currentUser?.displayName || 'Cashier',
         waiterName: currentUser?.displayName || 'Cashier',
@@ -555,10 +661,14 @@ export function useBillSettlementController({
 
   return {
     settlementMode,
-    setSettlementMode,
-    selectedTabIndex,
+    selectedTabKeys,
+    selectedTabEntries,
+    allFloorTables,
+    isCrossTablePickerOpen,
+    setIsCrossTablePickerOpen,
     resolvedActiveTab,
-    handleSelectTabScope,
+    handleToggleTabSelection,
+    handleToggleAllOnTable,
     tenderTabMode,
     setTenderTabMode,
     selectedMethod,

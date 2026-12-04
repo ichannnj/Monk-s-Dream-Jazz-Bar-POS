@@ -94,6 +94,48 @@ export function updateTableOnSettlement(
   });
 }
 
+export function updateTablesForSettledTabs(
+  tables: TableItem[],
+  settledRefs: Array<{ tableId: string; tabIndex: number }>
+): TableItem[] {
+  const byTable = new Map<string, Set<number>>();
+  for (const ref of settledRefs) {
+    if (!byTable.has(ref.tableId)) {
+      byTable.set(ref.tableId, new Set());
+    }
+    byTable.get(ref.tableId)!.add(ref.tabIndex);
+  }
+
+  return tables.map((t) => {
+    const settledSet = byTable.get(t.id);
+    if (!settledSet || settledSet.size === 0) return t;
+
+    const remainingTabs = (t.tabs || []).filter(
+      (tab: CustomerTab) => !settledSet.has(tab.tabIndex)
+    );
+    const remainingActiveTabs = (t.activeTabs || []).filter((num: number) => !settledSet.has(num));
+    const remainingAmount = remainingTabs.reduce(
+      (acc: number, cur: CustomerTab) => acc + (cur.totalAmount || 0),
+      0
+    );
+    const isTableEmpty = remainingActiveTabs.length === 0 || remainingTabs.length === 0;
+    const nextTableStatus = isTableEmpty
+      ? 'empty'
+      : deriveTableStatus(remainingActiveTabs.length > 0, remainingTabs);
+
+    return {
+      ...t,
+      activeTabs: isTableEmpty ? [] : remainingActiveTabs,
+      tabs: isTableEmpty ? [] : remainingTabs,
+      status: isTableEmpty ? ('empty' as const) : nextTableStatus,
+      hasOpenCheck: !isTableEmpty,
+      totalAmount: isTableEmpty ? undefined : remainingAmount,
+      guests: isTableEmpty ? 0 : Math.max(1, t.guests - settledSet.size),
+      elapsedTime: isTableEmpty ? '0m' : t.elapsedTime,
+    };
+  });
+}
+
 export function updateTableGroupOnSettlement(tables: TableItem[], tableId: string): TableItem[] {
   return tables.map((t) => {
     if (t.id !== tableId) return t;

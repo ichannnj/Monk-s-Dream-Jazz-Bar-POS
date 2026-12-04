@@ -21,6 +21,7 @@ import { toast } from '../../shared/toast/useToastStore';
 
 export async function backgroundSettleTableGroupDb({
   tableId,
+  affectedTableIds,
   tabsToSettle,
   paymentMethod,
   groupGrandTotal,
@@ -31,7 +32,8 @@ export async function backgroundSettleTableGroupDb({
   billingDetails,
   computedDrawerTarget,
 }: {
-  tableId: string;
+  tableId?: string;
+  affectedTableIds?: string[];
   tabsToSettle: CustomerTab[];
   paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split';
   groupGrandTotal: number;
@@ -44,11 +46,15 @@ export async function backgroundSettleTableGroupDb({
 }) {
   const dbMethod = mapPaymentMethodToDb(paymentMethod);
   const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const tableIdsToAwait =
+    affectedTableIds && affectedTableIds.length > 0 ? affectedTableIds : tableId ? [tableId] : [];
 
   try {
-    await awaitPendingTabWrites([tableId, ...tabsToSettle.map((t) => t.id)]);
+    await awaitPendingTabWrites([...tableIdsToAwait, ...tabsToSettle.map((t) => t.id)]);
 
-    const validTableId = await resolveTableUuid(tableId);
+    if (tableId) {
+      await resolveTableUuid(tableId);
+    }
     const uuidTabs = tabsToSettle.filter((t) => t.id && uuidRegex.test(t.id));
 
     // Prefer a tab that has active items as the primary tab anchor
@@ -64,7 +70,7 @@ export async function backgroundSettleTableGroupDb({
         amount: groupGrandTotal,
         discountAmount: billingDetails?.totalDiscountAmount || 0,
         staffId: effectiveStaffId,
-        notes: `Group Settle by ${effectiveCashierName} (${uuidTabs.length} tabs)`,
+        notes: `Multi-Tab Settle by ${effectiveCashierName} (${uuidTabs.length} tabs)`,
         paymentChannel,
         referenceNumber,
         serviceCharge: billingDetails?.serviceCharge,
@@ -103,8 +109,8 @@ export async function backgroundSettleTableGroupDb({
           dequeueDurableMutation(mutationId);
           console.error('[settleTableGroup] database rejection:', e);
           toast.error(
-            e?.message || 'Database failed to save table settlement. Please verify in Checks.',
-            { title: 'Group Settlement Sync Error' }
+            e?.message || 'Database failed to save multi-tab settlement. Please verify in Checks.',
+            { title: 'Multi-Tab Settlement Sync Error' }
           );
         }
       } finally {
@@ -112,51 +118,6 @@ export async function backgroundSettleTableGroupDb({
       }
     }
 
-    // Close any stray open tabs on this table in Supabase that were not part of local state
-    if (validTableId) {
-      const { data: remainingOpenTabs } = await supabase
-        .from('tabs')
-        .select('id')
-        .eq('table_id', validTableId)
-        .eq('status', 'OPEN');
-
-      if (remainingOpenTabs && remainingOpenTabs.length > 0) {
-        const remIds = remainingOpenTabs.map((r) => r.id);
-        const closedAtIso = new Date().toISOString();
-        await supabase
-          .from('tabs')
-          .update({ status: 'BILLED', is_prepaid: true, updated_at: closedAtIso })
-          .in('id', remIds);
-
-        const { data: remOrders } = await supabase
-          .from('orders')
-          .select('id')
-          .in('tab_id', remIds)
-          .neq('status', 'CANCELLED');
-
-        if (remOrders && remOrders.length > 0) {
-          const remOrderIds = remOrders.map((o) => o.id);
-          await supabase
-            .from('orders')
-            .update({ status: 'COMPLETED', updated_at: closedAtIso })
-            .in('id', remOrderIds);
-          await (supabase.from as any)('order_items')
-            .update({
-              status: 'SERVED',
-              delivered_at: closedAtIso,
-              state_changed_at: closedAtIso,
-              updated_at: closedAtIso,
-            })
-            .in('order_id', remOrderIds)
-            .not('status', 'in', '(CANCELLED,SERVED)');
-        }
-      }
-
-      await supabase
-        .from('tables')
-        .update({ is_occupied: false, updated_at: new Date().toISOString() })
-        .eq('id', validTableId);
-    }
     realtimeGateway.broadcastPosSync('table_group_settled');
   } catch (err) {
     console.warn('[settleTableGroup] Background database error:', err);

@@ -33,8 +33,8 @@ export function exportReadingsArchiveToExcel(
       <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.net_sales}</Data></Cell>
       <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.cafe_sales ?? r.cafe_net_sales ?? 0}</Data></Cell>
       <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.event_sales ?? r.event_net_sales ?? 0}</Data></Cell>
-      <!-- TODO(BIR): <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.vatable_sales}</Data></Cell> -->
-      <!-- TODO(BIR): <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.vat_amount}</Data></Cell> -->
+      <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.vatable_sales}</Data></Cell>
+      <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.vat_amount}</Data></Cell>
       <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.service_charge}</Data></Cell>
       <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.tender_cash}</Data></Cell>
       <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.tender_card}</Data></Cell>
@@ -68,7 +68,8 @@ export function exportReadingsArchiveToExcel(
       <Column ss:Width="100"/>
       <Column ss:Width="100"/>
       <Column ss:Width="100"/>
-      <!-- TODO(BIR): VATable & 12% VAT columns -->
+      <Column ss:Width="100"/>
+      <Column ss:Width="90"/>
       <Column ss:Width="90"/>
       <Column ss:Width="90"/>
       <Column ss:Width="90"/>
@@ -102,7 +103,8 @@ export function exportReadingsArchiveToExcel(
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.totalSalesVatIncShort)}</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Cafe Sales</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Event Sales</Data></Cell>
-        <!-- TODO(BIR): VATable & 12% VAT headers -->
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">VATable Sales</Data></Cell>
+        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">12% VAT</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.serviceCharge10)}</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Cash</Data></Cell>
         <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Card</Data></Cell>

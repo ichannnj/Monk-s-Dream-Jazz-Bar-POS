@@ -89,11 +89,13 @@ export interface WaiterModalsClusterProps {
     activeTab?: CustomerTab | null;
     takeoutOrder?: TakeoutOrder | null;
     takeoutCollectAfterPay?: boolean;
+    initialSelectAllOnTable?: boolean;
+    openCrossTablePickerInitially?: boolean;
   } | null;
   onCloseCheckout: () => void;
   onDeferTakeoutPayment?: () => void;
   onConfirmPayment: (
-    mode: 'single_tab' | 'entire_table' | 'takeout',
+    mode: 'single_tab' | 'entire_table' | 'selected_tabs' | 'takeout',
     tabIndex: number,
     method: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
     tenderedAmount?: number,
@@ -214,13 +216,19 @@ export const WaiterModalsCluster: React.FC<WaiterModalsClusterProps> = ({
       />
 
       {/* MODAL 7: Bill Settlement & Checkout Modal */}
-      {Boolean(checkoutContext?.table || checkoutContext?.takeoutOrder) && (
+      {Boolean(
+        checkoutContext?.table ||
+        checkoutContext?.takeoutOrder ||
+        checkoutContext?.openCrossTablePickerInitially
+      ) && (
         <BillSettlementModal
           visible={isCheckoutOpen}
           table={checkoutContext?.table || undefined}
           activeTab={checkoutContext?.activeTab}
           takeoutOrder={checkoutContext?.takeoutOrder}
           takeoutCollectAfterPay={checkoutContext?.takeoutCollectAfterPay}
+          initialSelectAllOnTable={checkoutContext?.initialSelectAllOnTable}
+          openCrossTablePickerInitially={checkoutContext?.openCrossTablePickerInitially}
           onClose={onCloseCheckout}
           onDeferTakeoutPayment={onDeferTakeoutPayment}
           onConfirmPayment={onConfirmPayment}

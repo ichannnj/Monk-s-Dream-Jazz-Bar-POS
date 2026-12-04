@@ -95,6 +95,30 @@ export interface OrderState {
       tenders?: PaymentTender[];
     }
   ) => void;
+  settleSelectedTabs: (
+    selectedTabs: Array<{ tableId: string; tabIndex: number }>,
+    paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
+    cashierName?: string,
+    staffId?: string,
+    paymentChannel?: string,
+    referenceNumber?: string,
+    billingDetails?: {
+      serviceCharge?: number;
+      vatableSales?: number;
+      vatAmount?: number;
+      vatExemptSales?: number;
+      discountType?: string;
+      seniorPwdId?: string;
+      seniorPwdName?: string;
+      grossSubtotal?: number;
+      totalDiscountAmount?: number;
+      totalAmountDue?: number;
+      corkageAmount?: number;
+      tenderedAmount?: number;
+      shouldPrintReceipt?: boolean;
+      tenders?: PaymentTender[];
+    }
+  ) => void;
   settleTableGroup: (
     tableId: string,
     paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',

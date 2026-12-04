@@ -11,6 +11,7 @@ import {
   CloudOff,
   Search,
   X,
+  Layers,
 } from 'lucide-react-native';
 import { ChannelCategory, TableStatus } from '../../../types/floor';
 import { PosDropdown, PosDropdownOption, useResponsive } from '@/features/shared';
@@ -50,6 +51,8 @@ interface UnifiedCommandBarProps {
   onOpenTableTab?: () => void;
   onNewTakeout?: () => void;
   onInputOnlineOrder?: () => void;
+  openDineInTabsCount?: number;
+  onOpenMultiTabCheckout?: () => void;
   staffName?: string;
   staffInitials?: string;
   operatingMode?: 'CAFE' | 'EVENT';
@@ -68,6 +71,8 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
   onOpenTableTab,
   onNewTakeout,
   onInputOnlineOrder,
+  openDineInTabsCount = 0,
+  onOpenMultiTabCheckout,
   staffName = 'Floor Staff',
   staffInitials = 'MD',
   operatingMode = 'CAFE',
@@ -153,6 +158,18 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
                 </Pressable>
               ) : null}
             </View>
+          ) : null}
+
+          {onOpenMultiTabCheckout && openDineInTabsCount >= 2 ? (
+            <Pressable
+              onPress={onOpenMultiTabCheckout}
+              className="min-h-[48px] px-3.5 rounded-xl border border-[#810021] bg-[#EFECE6] flex-row items-center gap-1.5 active:opacity-80"
+              accessibilityRole="button"
+              accessibilityLabel={`Settle multiple tabs (${openDineInTabsCount} open)`}
+            >
+              <Layers size={16} color="#810021" strokeWidth={2.4} />
+              <Text className="text-sm font-extrabold text-[#810021]">Multi-Tab</Text>
+            </Pressable>
           ) : null}
 
           {newOrderActions.length > 0 ? (
@@ -283,6 +300,18 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
 
       {/* Right: + New Order, Offline Pill, Mode Toggle, Station, Staff */}
       <View className="flex-row flex-wrap items-center gap-2.5">
+        {onOpenMultiTabCheckout && openDineInTabsCount >= 2 ? (
+          <Pressable
+            onPress={onOpenMultiTabCheckout}
+            className="min-h-[48px] px-3.5 rounded-xl border border-[#810021] bg-[#EFECE6] flex-row items-center gap-1.5 active:opacity-80"
+            accessibilityRole="button"
+            accessibilityLabel={`Settle multiple tabs (${openDineInTabsCount} open)`}
+          >
+            <Layers size={16} color="#810021" strokeWidth={2.4} />
+            <Text className="text-sm font-extrabold text-[#810021]">Multi-Tab</Text>
+          </Pressable>
+        ) : null}
+
         {newOrderActions.length > 0 ? (
           <PosDropdown
             mode="action"

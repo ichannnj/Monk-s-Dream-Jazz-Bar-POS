@@ -25,6 +25,8 @@ export interface CheckoutContext {
   activeTab?: CustomerTab | null;
   takeoutOrder?: TakeoutOrder | null;
   takeoutCollectAfterPay?: boolean;
+  initialSelectAllOnTable?: boolean;
+  openCrossTablePickerInitially?: boolean;
 }
 
 export interface ConfirmFloorActionContext {

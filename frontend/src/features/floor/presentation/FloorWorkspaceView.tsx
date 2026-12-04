@@ -58,6 +58,15 @@ export const FloorWorkspaceView: React.FC<FloorWorkspaceViewProps> = ({
   const activeStaffInitials =
     propStaffInitials || getStaffInitials(currentUser?.displayName || 'Floor Staff');
 
+  const openDineInTabsCount = useMemo(
+    () =>
+      workflows.tables.reduce(
+        (sum, t) => sum + (t.tabs || []).filter((tb) => tb.status === 'open').length,
+        0
+      ),
+    [workflows.tables]
+  );
+
   return (
     <View className="flex-1">
       <ScrollView
@@ -78,6 +87,8 @@ export const FloorWorkspaceView: React.FC<FloorWorkspaceViewProps> = ({
           onOpenTableTab={() => workflows.setIsOpenTabModalOpen(true)}
           onNewTakeout={() => workflows.setIsTakeoutModalOpen(true)}
           onInputOnlineOrder={() => workflows.setIsOnlineModalOpen(true)}
+          openDineInTabsCount={openDineInTabsCount}
+          onOpenMultiTabCheckout={workflows.handleOpenMultiTabCheckout}
           staffName={activeStaffName}
           staffInitials={activeStaffInitials}
           operatingMode={operatingMode}

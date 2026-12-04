@@ -13,6 +13,7 @@ import {
   createCashDrawerEntry,
   createCheckItemRecord,
   updateTableOnSettlement,
+  updateTablesForSettledTabs,
   updateTableGroupOnSettlement,
   updateTakeoutOnSettlement,
 } from './settlementStateUpdaters';
@@ -84,12 +85,9 @@ export const createSettlementSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
       const corkageFee =
         billingDetails?.corkageAmount ??
         (targetTab?.hasCorkageFee ? targetTab.corkageAmount || 0 : 0);
-      /* TODO(BIR): Uncomment when BIR VAT-registered
       const vatableSales = billingDetails?.vatableSales ?? Number((netSubtotal / 1.12).toFixed(2));
       const vatAmount =
         billingDetails?.vatAmount ?? Number((netSubtotal - vatableSales).toFixed(2));
-      */
-      const vatAmount = 0;
       const grandTotal =
         billingDetails?.totalAmountDue !== undefined
           ? billingDetails.totalAmountDue
@@ -166,6 +164,152 @@ export const createSettlementSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
     });
   },
 
+  settleSelectedTabs: (
+    selectedTabs: Array<{ tableId: string; tabIndex: number }>,
+    paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
+    cashierName?: string,
+    staffId?: string,
+    paymentChannel?: string,
+    referenceNumber?: string,
+    billingDetails?: SettlementBillingDetails
+  ) => {
+    if (!selectedTabs || selectedTabs.length === 0) return;
+
+    const effectiveCashierName =
+      cashierName || useAuthStore.getState().currentUser?.displayName || 'Coltrane (Cashier)';
+    const effectiveStaffId = staffId || useAuthStore.getState().currentUser?.id;
+    let tabsToSettle: CustomerTab[] = [];
+    let affectedTableIds: string[] = [];
+    let groupGrandTotal = 0;
+    let computedDrawerTarget: 'main' | 'bar' = 'main';
+
+    set((state) => {
+      const selectedEntries: Array<{ table: any; tab: CustomerTab }> = [];
+      for (const ref of selectedTabs) {
+        const tbl = state.tables.find((t) => t.id === ref.tableId);
+        const tab = tbl?.tabs?.find((tb) => tb.tabIndex === ref.tabIndex && tb.status === 'open');
+        if (tbl && tab) {
+          selectedEntries.push({ table: tbl, tab });
+        }
+      }
+
+      if (selectedEntries.length === 0) return state;
+
+      tabsToSettle = selectedEntries.map((e) => e.tab);
+      affectedTableIds = Array.from(new Set(selectedEntries.map((e) => e.table.id)));
+
+      const venueState = useVenueStore.getState();
+      const allItems: OrderLineItem[] = [];
+      tabsToSettle.forEach((tab) =>
+        allItems.push(...(tab.items || []).filter((it) => it.status !== 'cancelled'))
+      );
+
+      const totalCorkage =
+        billingDetails?.corkageAmount ??
+        tabsToSettle.reduce((acc, tab) => {
+          return acc + (tab.hasCorkageFee ? tab.corkageAmount || 0 : 0);
+        }, 0);
+
+      const pricingItems: PricingLineItem[] = allItems.map((it) => ({
+        id: it.id,
+        productName: it.productName,
+        unitPrice: it.unitPrice,
+        quantity: it.quantity,
+        stationTarget: it.stationTarget || 'kitchen',
+        categorySlug: it.categorySlug,
+      }));
+
+      const billing = calculateTabBilling(pricingItems, {
+        operatingMode: venueState.operatingMode || 'CAFE',
+        orderType: 'DINE_IN',
+        serviceChargeEnabled: false,
+        corkageAmount: totalCorkage,
+      });
+
+      const subtotal = billingDetails?.grossSubtotal ?? billing.grossSubtotal;
+      const tax = billingDetails?.vatAmount ?? billing.vatAmount;
+      const grandTotal = billingDetails?.totalAmountDue ?? billing.totalAmountDue;
+      groupGrandTotal = grandTotal;
+
+      computedDrawerTarget = determineDrawerTarget(
+        effectiveCashierName,
+        selectedEntries[0].table.area,
+        useAuthStore.getState().currentUser?.role
+      );
+
+      const tendersSummary =
+        billingDetails?.tenders && billingDetails.tenders.length > 0
+          ? formatTendersSummary(billingDetails.tenders)
+          : undefined;
+
+      const uniqueTableCodes = Array.from(new Set(selectedEntries.map((e) => e.table.code)));
+      const tableOrRefLabel =
+        uniqueTableCodes.length > 1
+          ? `Tables ${uniqueTableCodes.join(', ')} (Multi-Tab)`
+          : `Table ${uniqueTableCodes[0]} (Multi-Tab)`;
+
+      const newCheck = createCheckItemRecord({
+        checkNumber: 'Pending Sync...',
+        orderType: 'dine_in',
+        tableOrRef: tableOrRefLabel,
+        guestName: tabsToSettle.map((t) => t.guestName).join(' & ') || tableOrRefLabel,
+        itemsCount: allItems.length,
+        subtotal,
+        tax,
+        total: grandTotal,
+        paymentMethod,
+        paymentChannel,
+        referenceNumber,
+        cashierName: effectiveCashierName,
+        itemsSummary:
+          allItems.map((i) => `${i.quantity}x ${i.productName}`).join(', ') ||
+          'Combined Multi-Tab Bill',
+        tendersSummary,
+      });
+
+      const cashPortion = calculateCashTenderAmount(
+        paymentMethod,
+        billingDetails?.tenders,
+        grandTotal
+      );
+
+      const nextDrawer =
+        cashPortion > 0
+          ? [
+              createCashDrawerEntry(
+                cashPortion,
+                `${tableOrRefLabel} Cash Settle`,
+                effectiveCashierName,
+                computedDrawerTarget
+              ),
+              ...state.drawerEntries,
+            ]
+          : state.drawerEntries;
+
+      return {
+        tables: updateTablesForSettledTabs(state.tables, selectedTabs),
+        checks: [newCheck, ...state.checks],
+        drawerEntries: nextDrawer,
+      };
+    });
+
+    if (tabsToSettle.length > 0) {
+      backgroundSettleTableGroupDb({
+        tableId: affectedTableIds[0],
+        affectedTableIds,
+        tabsToSettle,
+        paymentMethod,
+        groupGrandTotal,
+        effectiveStaffId,
+        effectiveCashierName,
+        paymentChannel,
+        referenceNumber,
+        billingDetails,
+        computedDrawerTarget,
+      });
+    }
+  },
+
   settleTableGroup: (
     tableId: string,
     paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
@@ -217,7 +361,7 @@ export const createSettlementSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
       });
 
       const subtotal = billingDetails?.grossSubtotal ?? billing.grossSubtotal;
-      const tax = 0; // TODO(BIR): billingDetails?.vatAmount ?? billing.vatAmount;
+      const tax = billingDetails?.vatAmount ?? billing.vatAmount;
       const grandTotal = billingDetails?.totalAmountDue ?? billing.totalAmountDue;
       groupGrandTotal = grandTotal;
 
@@ -338,11 +482,8 @@ export const createSettlementSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
       targetOrderRef = targetOrder;
       const subtotal = targetOrder.total || 0;
       const netSubtotal = Math.max(0, subtotal - discountAmount);
-      /* TODO(BIR): Uncomment when BIR VAT-registered
       const vatableSales = options?.vatableSales ?? Number((netSubtotal / 1.12).toFixed(2));
       const vatAmount = options?.vatAmount ?? Number((netSubtotal - vatableSales).toFixed(2));
-      */
-      const vatAmount = 0;
       const grandTotal =
         options?.totalAmountDue !== undefined ? options.totalAmountDue : netSubtotal;
       grandTotalPaid = grandTotal;

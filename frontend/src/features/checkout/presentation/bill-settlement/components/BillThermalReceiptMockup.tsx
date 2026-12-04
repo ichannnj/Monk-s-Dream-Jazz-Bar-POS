@@ -13,7 +13,7 @@ const MONKS_DREAM_LOGO = require('../../../../../../assets/monks-dream-logo-lock
 
 interface BillThermalReceiptMockupProps {
   isTakeout: boolean;
-  settlementMode?: 'single_tab' | 'entire_table';
+  settlementMode?: 'single_tab' | 'entire_table' | 'selected_tabs';
   takeoutOrder?: TakeoutOrder | null;
   activeTab?: CustomerTab | null;
   table?: TableItem | null;
@@ -197,8 +197,8 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
                 TAB:{' '}
                 {isTakeout
                   ? takeoutOrder?.customerName || 'Walk-in'
-                  : settlementMode === 'entire_table'
-                    ? `All ${table?.tabs?.filter((t) => t.status === 'open').length || 1} Tabs`
+                  : settlementMode === 'entire_table' || settlementMode === 'selected_tabs'
+                    ? `Selected (${table?.tabs?.filter((t) => t.status === 'open').length || 1}+) Tabs`
                     : activeTab?.guestName || 'Table Guest'}
               </Text>
             </View>
@@ -214,8 +214,8 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
               TAB:{' '}
               {isTakeout
                 ? takeoutOrder?.customerName || 'Walk-in'
-                : settlementMode === 'entire_table'
-                  ? `All ${table?.tabs?.filter((t) => t.status === 'open').length || 1} Tabs`
+                : settlementMode === 'entire_table' || settlementMode === 'selected_tabs'
+                  ? `Selected (${table?.tabs?.filter((t) => t.status === 'open').length || 1}+) Tabs`
                   : activeTab?.guestName || 'Table Guest'}
             </Text>
           </View>

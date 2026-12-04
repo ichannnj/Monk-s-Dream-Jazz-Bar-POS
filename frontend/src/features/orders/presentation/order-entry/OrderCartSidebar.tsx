@@ -298,14 +298,12 @@ export const OrderCartSidebar: React.FC<OrderCartSidebarProps> = ({
         ) : null}
 
         {/* Service Charge & Discounts are chosen at Bill Settlement */}
-        {/* TODO(BIR): Uncomment 12% VAT Breakdown once BIR VAT-registered
         <View style={styles.summaryLine}>
           <Text style={[styles.summaryLabel, { color: '#64748b' }]}>VAT (12% Included):</Text>
           <Text style={[styles.summaryValue, { color: '#64748b' }]}>
             {formatCurrency(vatAmount)}
           </Text>
         </View>
-        */}
 
         <View style={[styles.summaryLine, styles.totalLine]}>
           <Text style={styles.grandTotalLabel}>Order Total:</Text>

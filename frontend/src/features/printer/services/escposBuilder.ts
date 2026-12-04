@@ -212,10 +212,20 @@ export function buildReceiptBytes(
   builder.text(padLine(scLabel, formatPhp(serviceCharge), cols));
 
   /* 4-line BIR VAT Breakdown */
-  const vatableVal = toPesos(data.vatableSales ?? data.vatable_sales ?? 0);
-  const vatVal = toPesos(data.vatAmount ?? data.vat_amount ?? 0);
+  let vatableVal = toPesos(data.vatableSales ?? data.vatable_sales ?? 0);
+  let vatVal = toPesos(data.vatAmount ?? data.vat_amount ?? 0);
   const exemptVal = toPesos(data.vatExemptSales ?? data.vat_exempt_sales ?? 0);
   const zeroRatedVal = toPesos(data.zeroRatedSales ?? data.zero_rated_sales ?? 0);
+  if (
+    vatableVal === 0 &&
+    vatVal === 0 &&
+    exemptVal === 0 &&
+    netAfterDiscount > 0 &&
+    rawDiscType !== 'COMP'
+  ) {
+    vatableVal = toPesos(netAfterDiscount / 1.12);
+    vatVal = toPesos(netAfterDiscount - vatableVal);
+  }
   builder.line(divider('-', cols));
   builder.text(padLine('(V) VATable Sale:', formatPhp(vatableVal), cols));
   builder.text(padLine('12% VAT Amount:', formatPhp(vatVal), cols));

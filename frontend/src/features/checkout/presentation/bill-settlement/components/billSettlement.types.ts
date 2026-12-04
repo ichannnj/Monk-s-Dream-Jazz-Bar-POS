@@ -8,10 +8,12 @@ export interface BillSettlementModalProps {
   activeTab?: CustomerTab | null;
   takeoutOrder?: TakeoutOrder | null;
   takeoutCollectAfterPay?: boolean;
+  initialSelectAllOnTable?: boolean;
+  openCrossTablePickerInitially?: boolean;
   onClose: () => void;
   onDeferTakeoutPayment?: () => void;
   onConfirmPayment: (
-    mode: 'single_tab' | 'entire_table' | 'takeout',
+    mode: 'single_tab' | 'entire_table' | 'selected_tabs' | 'takeout',
     tabIndex: number,
     method: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
     tenderedAmount?: number,
@@ -23,5 +25,5 @@ export interface BillSettlementModalProps {
 
 export type PaymentMethodType =
   'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split';
-export type SettlementModeType = 'single_tab' | 'entire_table' | 'takeout';
+export type SettlementModeType = 'single_tab' | 'entire_table' | 'selected_tabs' | 'takeout';
 export type ServiceChargeChoice = 'with' | 'without' | null;

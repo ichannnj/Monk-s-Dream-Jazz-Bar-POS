@@ -126,7 +126,6 @@ export function exportSingleReadingToExcel(reading: ReadingData): void {
           <Data ss:Type="String">2. SERVICE CHARGE &amp; COLLECTIONS</Data>
         </Cell>
       </Row>
-      <!-- TODO(BIR): Uncomment VAT rows once BIR-registered
       <Row>
         <Cell ss:StyleID="DataLabel"><Data ss:Type="String">VATable Sales (Net of VAT &amp; SC)</Data></Cell>
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${reading.vatable_sales}</Data></Cell>
@@ -135,7 +134,6 @@ export function exportSingleReadingToExcel(reading: ReadingData): void {
         <Cell ss:StyleID="DataLabel"><Data ss:Type="String">12% Value-Added Tax (VAT)</Data></Cell>
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${reading.vat_amount}</Data></Cell>
       </Row>
-      -->
       <Row>
         <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.serviceCharge10)}</Data></Cell>
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${reading.service_charge}</Data></Cell>
