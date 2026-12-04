@@ -8,7 +8,7 @@ import type { SettledCheckItem } from '@/features/check-history/domain/check.typ
 import type { VenueEvent } from '@/features/events/domain/event.types';
 import type { SalesTrendsReport } from '../../domain/trends.types';
 import { ACCOUNTING_LABELS } from '@monks/shared';
-import { FEATURE_FLAGS } from '@/features/shared';
+import { FEATURE_FLAGS } from '@/features/shared/config/featureFlags';
 import { formatMoney, escapeXml, triggerDownload, EXCEL_STYLES } from './excelXmlCore';
 
 export function exportFinancialOverviewToExcel(

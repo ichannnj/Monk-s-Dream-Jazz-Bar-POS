@@ -60,9 +60,15 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
   if (!table && !takeoutOrder && !openCrossTablePickerInitially) return null;
 
   const handleBackdropPress = () => {
+    if (ctrl.isSubmitting) return;
     if (isKeyboardOpen) {
       dismissKeyboard();
     }
+    onClose();
+  };
+
+  const handleRequestClose = () => {
+    if (ctrl.isSubmitting) return;
     onClose();
   };
 
@@ -79,7 +85,7 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleRequestClose}>
       <View
         style={[
           styles.backdrop,

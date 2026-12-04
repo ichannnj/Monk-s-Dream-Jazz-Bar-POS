@@ -105,7 +105,7 @@ describe('Order Category Resolution & Dynamic Mapping', () => {
         'mains_pasta',
         'small_plates',
         'desserts',
-        'door_charge',
+        'fees_charges',
       ]);
       DEFAULT_CATEGORIES.forEach((cat) => {
         expect(cat.label).toBeTruthy();

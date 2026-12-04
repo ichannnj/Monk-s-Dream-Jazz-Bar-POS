@@ -11,6 +11,7 @@
 
 export interface PricingLineItem {
   id: string;
+  productId?: string;
   productName: string;
   unitPrice: number;
   quantity: number;
@@ -18,8 +19,10 @@ export interface PricingLineItem {
   notes?: string;
   /** Whether this specific item is tagged for Senior Citizen / PWD statutory discount */
   isSeniorDiscounted?: boolean;
-  /** Category slug (e.g. 'door_charge' for admission cover charges) */
+  /** Category slug (e.g. 'door_charge', 'fees_charges', 'corkage') */
   categorySlug?: string;
+  /** Whether this item allows custom open pricing at order entry */
+  isOpenPrice?: boolean;
 }
 
 export type DiscountType = 'NONE' | 'SENIOR_CITIZEN' | 'PWD' | 'CUSTOM' | 'PROMO';
@@ -79,10 +82,30 @@ export function roundPhp(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
-export function isDoorChargeItem(item: { categorySlug?: string; productName?: string }): boolean {
+export const DOOR_CHARGE_PRODUCT_UUID = 'd1000001-0000-0000-0000-000000000001';
+export const CORKAGE_PRODUCT_UUID = 'c0000001-0000-0000-0000-000000000001';
+
+export function isDoorChargeItem(item: {
+  productId?: string;
+  categorySlug?: string;
+  productName?: string;
+}): boolean {
   return (
+    item.productId === DOOR_CHARGE_PRODUCT_UUID ||
     item.categorySlug === 'door_charge' ||
     (item.productName || '').toLowerCase().includes('door charge')
+  );
+}
+
+export function isCorkageItem(item: {
+  productId?: string;
+  categorySlug?: string;
+  productName?: string;
+}): boolean {
+  return (
+    item.productId === CORKAGE_PRODUCT_UUID ||
+    item.categorySlug === 'corkage' ||
+    (item.productName || '').toLowerCase().includes('corkage')
   );
 }
 
@@ -103,13 +126,14 @@ export function calculateTabBilling(
   let totalItemCount = 0;
   let fnbItemsGross = 0;
   let doorChargeGross = 0;
+  let corkageItemsGross = 0;
   let regularItemsGross = 0;
   let regularFnbGross = 0;
   let seniorItemsGross = 0;
 
   const isSeniorOrPwd = discountType === 'SENIOR_CITIZEN' || discountType === 'PWD';
 
-  // 1. Classify items (F&B vs Door Charge; Senior-tagged vs Regular)
+  // 1. Classify items (F&B vs Door Charge vs Corkage; Senior-tagged vs Regular)
   items.forEach((item) => {
     const qty = Math.max(0, item.quantity || 0);
     const lineTotal = Math.max(0, (item.unitPrice || 0) * qty);
@@ -117,19 +141,23 @@ export function calculateTabBilling(
     totalItemCount += qty;
 
     const isDoorCharge = isDoorChargeItem(item);
+    const isCorkage = !isDoorCharge && isCorkageItem(item);
     if (isDoorCharge) {
       doorChargeGross += lineTotal;
+    } else if (isCorkage) {
+      corkageItemsGross += lineTotal;
     } else {
       fnbItemsGross += lineTotal;
     }
 
-    // Senior/PWD statutory discount: strictly excluded for Door Charge items
-    const isItemSenior = isSeniorOrPwd && Boolean(item.isSeniorDiscounted) && !isDoorCharge;
+    // Senior/PWD statutory discount: strictly excluded for Door Charge and Corkage items
+    const isItemSenior =
+      isSeniorOrPwd && Boolean(item.isSeniorDiscounted) && !isDoorCharge && !isCorkage;
     if (isItemSenior) {
       seniorItemsGross += lineTotal;
     } else {
       regularItemsGross += lineTotal;
-      if (!isDoorCharge) {
+      if (!isDoorCharge && !isCorkage) {
         regularFnbGross += lineTotal;
       }
     }
@@ -138,6 +166,7 @@ export function calculateTabBilling(
   grossSubtotal = roundPhp(grossSubtotal);
   fnbItemsGross = roundPhp(fnbItemsGross);
   doorChargeGross = roundPhp(doorChargeGross);
+  corkageItemsGross = roundPhp(corkageItemsGross);
   regularItemsGross = roundPhp(regularItemsGross);
   regularFnbGross = roundPhp(regularFnbGross);
   seniorItemsGross = roundPhp(seniorItemsGross);
@@ -169,19 +198,24 @@ export function calculateTabBilling(
   const netAfterDiscount = Math.max(0, roundPhp(grossSubtotal - totalDiscountAmount));
 
   // 3. Service Charge: User-centered choice at settlement;
-  // F&B items use pre-discount Net-of-VAT base (fnbItemsGross ÷ 1.12 -> 10% of VATable Sales on regular bills);
+  // F&B and Corkage items use pre-discount Net-of-VAT base (gross ÷ 1.12 -> 10% of VATable Sales);
   // Door Charge is Non-VAT and incurs SC directly on its gross face value (e.g. ₱500 + ₱50)
   const effectiveScRate = serviceChargeEnabled ? Math.max(0, serviceChargeRate) : 0;
-  const fnbScBase = fnbItemsGross > 0 ? roundPhp(fnbItemsGross / 1.12) : 0;
+  const vatIncGrossForSc = roundPhp(fnbItemsGross + corkageItemsGross);
+  const fnbScBase = vatIncGrossForSc > 0 ? roundPhp(vatIncGrossForSc / 1.12) : 0;
   const serviceChargeBase = effectiveScRate > 0 ? roundPhp(fnbScBase + doorChargeGross) : 0;
   const serviceCharge =
     effectiveScRate > 0 ? roundPhp(serviceChargeBase * (effectiveScRate / 100)) : 0;
 
   // 4. VAT Segregation (always computed for Admin/Preview/DB; receipt printing is controlled by show_vat_on_receipt)
   // Door Charge is strictly Non-VAT and included in VAT-Exempt Sales alongside Senior/PWD payable.
-  const netRegularFnbGross = Math.max(0, roundPhp(regularFnbGross - finalCustomDiscount));
-  const vatableSales = netRegularFnbGross > 0 ? roundPhp(netRegularFnbGross / 1.12) : 0;
-  const vatAmount = netRegularFnbGross > 0 ? roundPhp(netRegularFnbGross - vatableSales) : 0;
+  // Corkage items are VAT-Inclusive and included in vatableSales / vatAmount.
+  const netRegularVatIncGross = Math.max(
+    0,
+    roundPhp(regularFnbGross + corkageItemsGross - finalCustomDiscount)
+  );
+  const vatableSales = netRegularVatIncGross > 0 ? roundPhp(netRegularVatIncGross / 1.12) : 0;
+  const vatAmount = netRegularVatIncGross > 0 ? roundPhp(netRegularVatIncGross - vatableSales) : 0;
   const vatExemptSales = roundPhp((isSeniorOrPwd ? seniorPayable : 0) + doorChargeGross);
   const zeroRatedSales = 0;
 

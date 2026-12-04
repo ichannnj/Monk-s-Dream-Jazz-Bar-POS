@@ -48,9 +48,11 @@ const MenuItemCard: React.FC<{
   const displayPrice =
     item.isResoldOutsideFood && item.originalCost ? item.originalCost * 1.2 : minVariantPrice;
 
-  const priceLabel = isMultiPrice
-    ? `From ${formatCurrency(minVariantPrice)}`
-    : formatCurrency(displayPrice);
+  const priceLabel = item.isOpenPrice
+    ? 'Custom ₱'
+    : isMultiPrice
+      ? `From ${formatCurrency(minVariantPrice)}`
+      : formatCurrency(displayPrice);
 
   const handlePress = () => {
     if (isExplicitlyDisabled) return;
@@ -100,16 +102,30 @@ const MenuItemCard: React.FC<{
         <View
           style={[
             styles.stationBadgeFloating,
-            item.stationTarget === 'bar' ? styles.badgeBar : styles.badgeKitchen,
+            item.isOpenPrice || item.category === 'fees_charges' || item.category === 'door_charge'
+              ? styles.badgeBar
+              : item.stationTarget === 'bar'
+                ? styles.badgeBar
+                : styles.badgeKitchen,
           ]}
         >
           <Text
             style={[
               styles.stationBadgeText,
-              item.stationTarget === 'bar' ? styles.textBar : styles.textKitchen,
+              item.isOpenPrice ||
+              item.category === 'fees_charges' ||
+              item.category === 'door_charge'
+                ? styles.textBar
+                : item.stationTarget === 'bar'
+                  ? styles.textBar
+                  : styles.textKitchen,
             ]}
           >
-            {item.stationTarget === 'bar' ? '☕ BAR' : '🍳 KITCHEN'}
+            {item.isOpenPrice || item.category === 'fees_charges' || item.category === 'door_charge'
+              ? '💳 FEE'
+              : item.stationTarget === 'bar'
+                ? '☕ BAR'
+                : '🍳 KITCHEN'}
           </Text>
         </View>
 

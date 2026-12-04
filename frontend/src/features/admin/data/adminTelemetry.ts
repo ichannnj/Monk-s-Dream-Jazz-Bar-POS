@@ -1,5 +1,5 @@
 import { supabase } from '@/features/shared/infrastructure/supabase';
-import { FEATURE_FLAGS } from '@/features/shared';
+import { FEATURE_FLAGS } from '@/features/shared/config/featureFlags';
 import type { Tables } from '@monks/shared';
 import type { DashboardTelemetry, TimeframeFilter } from '../domain/admin.types';
 import { getTimeframeBounds, formatHour } from './telemetry/timeframeBounds';

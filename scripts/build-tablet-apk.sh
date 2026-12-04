@@ -36,9 +36,18 @@ if [[ -z "${EXPO_PUBLIC_SUPABASE_URL:-}" || "$EXPO_PUBLIC_SUPABASE_URL" == *"127
   exit 1
 fi
 
-echo "==> [2/5] Building @monks/shared and exporting Expo Web bundle..."
+echo "==> [2/5] Building @monks/shared and exporting Expo Web bundle (fresh Metro cache)..."
 pnpm --dir "$ROOT_DIR" -F @monks/shared build
-pnpm --dir "$FRONTEND_DIR" build
+pnpm --dir "$FRONTEND_DIR" exec expo export --platform web --clear
+
+if grep -rq "127\.0\.0\.1:54321" "$FRONTEND_DIR"/dist/_expo/static/js/web/index-*.js; then
+  echo "ERROR: Exported bundle still contains local Supabase URL (127.0.0.1:54321). Aborting APK build."
+  exit 1
+fi
+if ! grep -Fq "$EXPO_PUBLIC_SUPABASE_URL" "$FRONTEND_DIR"/dist/_expo/static/js/web/index-*.js; then
+  echo "ERROR: Exported bundle does not contain Cloud EXPO_PUBLIC_SUPABASE_URL ($EXPO_PUBLIC_SUPABASE_URL). Aborting APK build."
+  exit 1
+fi
 
 echo "==> [3/5] Syncing web bundle into Capacitor Android..."
 pnpm --dir "$ROOT_DIR" -F @monks/tablet-apk exec cap sync android

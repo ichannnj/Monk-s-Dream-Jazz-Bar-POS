@@ -6,6 +6,17 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export default defineConfig({
+  plugins: [
+    {
+      name: 'vitest-image-asset-stub',
+      enforce: 'pre',
+      load(id) {
+        if (/\.(png|jpe?g|gif|webp|ico)(\?.*)?$/i.test(id)) {
+          return 'export default "asset-stub";';
+        }
+      },
+    },
+  ],
   test: {
     globals: true,
     environment: 'node',
@@ -34,6 +45,21 @@ export default defineConfig({
         replacement: path.resolve(
           __dirname,
           './frontend/src/test/shims/react-native-safe-area-context.ts'
+        ),
+      },
+      {
+        find: /^expo-image$/,
+        replacement: path.resolve(__dirname, './frontend/src/test/shims/expo-image.ts'),
+      },
+      {
+        find: /^lucide-react-native$/,
+        replacement: path.resolve(__dirname, './frontend/src/test/shims/lucide-react-native.ts'),
+      },
+      {
+        find: /^react-native-reanimated$/,
+        replacement: path.resolve(
+          __dirname,
+          './frontend/src/test/shims/react-native-reanimated.ts'
         ),
       },
     ],

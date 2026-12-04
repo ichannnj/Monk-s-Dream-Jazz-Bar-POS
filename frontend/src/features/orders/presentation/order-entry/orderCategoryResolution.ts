@@ -93,7 +93,9 @@ export function resolveCategoryIcon(slug?: string, name?: string): any {
     s.includes('ticket') ||
     s.includes('admission') ||
     s.includes('event') ||
-    s.includes('cover')
+    s.includes('cover') ||
+    s.includes('fee') ||
+    s.includes('corkage')
   ) {
     return Ticket;
   }
@@ -106,7 +108,7 @@ export const DEFAULT_CATEGORIES: MenuCategoryItem[] = [
   { id: 'mains_pasta', label: 'Pasta & Mains', Icon: Pizza, sortOrder: 3 },
   { id: 'small_plates', label: 'Small Bites', Icon: UtensilsCrossed, sortOrder: 4 },
   { id: 'desserts', label: 'Desserts', Icon: Cake, sortOrder: 5 },
-  { id: 'door_charge', label: 'Door Charge', Icon: Ticket, sortOrder: 6 },
+  { id: 'fees_charges', label: 'Fees & Charges', Icon: Ticket, sortOrder: 6 },
 ];
 
 /**

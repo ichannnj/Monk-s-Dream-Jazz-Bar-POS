@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { X, Printer, CreditCard, QrCode, Receipt, CheckCircle2 } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
-import { useBackOverlay } from '@/features/shared';
+import { useBackOverlay, useDeviceSafeArea } from '@/features/shared';
 import { aggregateReceiptItems } from '@/features/printer';
 import {
   calculateTabBilling,
@@ -70,6 +70,7 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
 }) => {
   useBackOverlay(visible, onClose, { label: 'CustomerBillModal' });
   const { width, height } = useWindowDimensions();
+  const insets = useDeviceSafeArea();
   const isLandscape = width > height && width >= 700;
   const isCompactHeight = height < 520;
   const [selectedChannelId, setSelectedChannelId] = useState<string>('');
@@ -114,7 +115,18 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={[styles.backdrop, isCompactHeight && { padding: 8 }]}>
+      <View
+        style={[
+          styles.backdrop,
+          isCompactHeight && { padding: 8 },
+          {
+            paddingTop: Math.max(isCompactHeight ? 8 : 16, insets.top + 4),
+            paddingBottom: Math.max(isCompactHeight ? 8 : 16, insets.bottom + 4),
+            paddingLeft: Math.max(isCompactHeight ? 8 : 16, insets.left + 4),
+            paddingRight: Math.max(isCompactHeight ? 8 : 16, insets.right + 4),
+          },
+        ]}
+      >
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}

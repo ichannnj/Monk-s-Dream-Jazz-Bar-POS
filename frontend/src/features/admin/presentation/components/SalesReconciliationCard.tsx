@@ -58,7 +58,8 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
       ? Math.round((b.scAppliedOrderCount / totalChecksScEvaluated) * 100)
       : 0;
 
-  const reconciledCheckSum = b.netSalesExVat + b.vatAmount + b.corkageTotal + b.serviceChargeTotal;
+  const legacyCorkage = b.legacyCorkageTotal ?? 0;
+  const reconciledCheckSum = b.netSalesExVat + b.vatAmount + legacyCorkage + b.serviceChargeTotal;
   const isReconciled = Math.abs(reconciledCheckSum - b.totalCollected) < 0.05;
 
   const profitMarginPercent =

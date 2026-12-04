@@ -54,6 +54,7 @@ export function mapRawProductToMenuItem(p: any): MenuItem {
     lowestStockIngredient,
     isResoldOutsideFood: p.is_resold_outside_food || false,
     originalCost: p.original_cost ? parseFloat(p.original_cost) : undefined,
+    isOpenPrice: Boolean(p.is_open_price || p.id === 'c0000001-0000-0000-0000-000000000001'),
     modifiers: (p.product_modifiers || []).map((m: any) => ({
       id: m.id,
       name: m.name,

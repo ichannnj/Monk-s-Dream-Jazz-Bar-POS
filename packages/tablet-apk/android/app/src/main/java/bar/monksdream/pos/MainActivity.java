@@ -1,16 +1,24 @@
 package bar.monksdream.pos;
 
+import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.WebViewListener;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 public class MainActivity extends BridgeActivity {
@@ -34,6 +42,19 @@ public class MainActivity extends BridgeActivity {
             controller.setAppearanceLightNavigationBars(true);
         }
 
+        if (getBridge() != null) {
+            WebView webView = getBridge().getWebView();
+            if (webView != null) {
+                webView.addJavascriptInterface(new MonksAndroidBridge(), "MonksAndroidBridge");
+            }
+            getBridge().addWebViewListener(new WebViewListener() {
+                @Override
+                public void onPageLoaded(WebView webView) {
+                    pushSafeAreaInsetsToWebView();
+                }
+            });
+        }
+
         View decorView = getWindow().getDecorView();
         ViewCompat.setOnApplyWindowInsetsListener(decorView, (view, windowInsets) -> {
             Insets insets = windowInsets.getInsets(
@@ -48,8 +69,9 @@ public class MainActivity extends BridgeActivity {
             lastLeftDp = insets.left / density;
 
             pushSafeAreaInsetsToWebView();
-            return windowInsets;
+            return ViewCompat.onApplyWindowInsets(view, windowInsets);
         });
+        ViewCompat.requestApplyInsets(decorView);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -63,6 +85,45 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         pushSafeAreaInsetsToWebView();
+    }
+
+    private class MonksAndroidBridge {
+        @JavascriptInterface
+        public boolean saveAndShareTextFile(String filename, String mimeType, String content) {
+            if (filename == null || content == null) return false;
+            try {
+                String safeName = filename.replaceAll("[^a-zA-Z0-9._-]", "_");
+                if (safeName.isEmpty()) safeName = "export.txt";
+                File outDir = new File(getCacheDir(), "exports");
+                if (!outDir.exists() && !outDir.mkdirs()) {
+                    return false;
+                }
+                File outFile = new File(outDir, safeName);
+                try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                    fos.write(content.getBytes(StandardCharsets.UTF_8));
+                }
+                Uri contentUri = FileProvider.getUriForFile(
+                    MainActivity.this,
+                    getPackageName() + ".fileprovider",
+                    outFile
+                );
+                String safeMime = (mimeType == null || mimeType.trim().isEmpty())
+                    ? "application/octet-stream"
+                    : mimeType;
+                Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                shareIntent.setType(safeMime);
+                shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+                shareIntent.putExtra(Intent.EXTRA_SUBJECT, safeName);
+                shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+                Intent chooser = Intent.createChooser(shareIntent, "Export " + safeName);
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(chooser);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
     }
 
     private void pushSafeAreaInsetsToWebView() {

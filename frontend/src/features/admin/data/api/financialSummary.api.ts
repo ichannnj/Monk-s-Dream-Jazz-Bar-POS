@@ -21,6 +21,7 @@ export interface FinancialSummary {
   netSales: number;
   fnbNetSales: number;
   corkageTotal: number;
+  legacyCorkageTotal?: number;
   tipTotal: number;
   vatableSales: number;
   vatAmount: number;
@@ -66,6 +67,7 @@ export const EMPTY_FINANCIAL_SUMMARY: FinancialSummary = {
   netSales: 0,
   fnbNetSales: 0,
   corkageTotal: 0,
+  legacyCorkageTotal: 0,
   tipTotal: 0,
   vatableSales: 0,
   vatAmount: 0,
@@ -196,6 +198,7 @@ export function buildSalesTaxAndScBreakdown(summary: FinancialSummary): SalesTax
     netSalesVatInc: round2(summary.netSales),
     fnbNetSales: round2(fnbNet),
     corkageTotal: round2(summary.corkageTotal),
+    legacyCorkageTotal: round2(summary.legacyCorkageTotal ?? summary.corkageTotal),
     tipTotal: round2(summary.tipTotal),
     vatableSales: round2(vatableSales),
     vatAmount: round2(vatAmount),
@@ -230,6 +233,8 @@ function mapFinancialSummary(raw: Record<string, unknown> | null): FinancialSumm
     netSales,
     fnbNetSales,
     corkageTotal,
+    legacyCorkageTotal:
+      raw.legacy_corkage_total !== undefined ? num(raw.legacy_corkage_total) : corkageTotal,
     tipTotal: num(raw.tip_total),
     vatableSales: num(raw.vatable_sales),
     vatAmount: num(raw.vat_amount),

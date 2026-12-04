@@ -93,19 +93,13 @@ export function generateMonthScheduleIcs(
   ].join('\r\n');
 }
 
+import { downloadTextFile } from '@/features/shared/utils/downloadHelpers';
+
 /**
  * Triggers a browser download for a .ics string
  */
 export function triggerIcsDownload(icsContent: string, filename: string): void {
   if (typeof window === 'undefined') return;
-
-  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.setAttribute('download', filename.endsWith('.ics') ? filename : `${filename}.ics`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  const resolvedName = filename.endsWith('.ics') ? filename : `${filename}.ics`;
+  downloadTextFile(icsContent, resolvedName, 'text/calendar;charset=utf-8');
 }

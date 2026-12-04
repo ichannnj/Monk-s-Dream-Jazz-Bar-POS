@@ -163,7 +163,7 @@ export function useWaiterWorkflows(options?: UseWaiterWorkflowsOptions) {
       roundNumber: nextRound,
       initialItems: [],
       previousTabItems: existingItems,
-      hasExistingCorkage: tab?.hasCorkageFee || false,
+      hasExistingCorkage: false,
     });
     setIsOrderEntryOpen(true);
   };

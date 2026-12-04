@@ -1,5 +1,5 @@
 import { supabase } from '@/features/shared/infrastructure/supabase';
-import { FEATURE_FLAGS } from '@/features/shared';
+import { FEATURE_FLAGS } from '@/features/shared/config/featureFlags';
 import { realtimeGateway } from '@/features/shared/infrastructure/realtime';
 import { toBusinessDate, toManilaHour } from '@/features/shared/utils/businessDay';
 import type {

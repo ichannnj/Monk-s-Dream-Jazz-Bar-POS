@@ -144,7 +144,7 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
               onScroll={(e) => setScrollX(e.nativeEvent.contentOffset.x)}
               onLayout={(e) => setViewportWidth(e.nativeEvent.layout.width)}
               onContentSizeChange={(w) => setContentWidth(w)}
-              className="flex-1 flex-grow-0"
+              className="flex-1 min-w-0"
               contentContainerStyle={{ gap: 8, paddingVertical: 4, paddingHorizontal: 2 }}
             >
               {table &&

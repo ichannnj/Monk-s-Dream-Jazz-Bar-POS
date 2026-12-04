@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { isCapacitorNative, isTabletApkRuntime } from '../utils/platformCapabilities';
 import { readWebSafeAreaInsets } from '../hooks/useDeviceSafeArea';
+import { downloadTextFile } from '../utils/downloadHelpers';
 
 describe('platformCapabilities', () => {
   afterEach(() => {
@@ -56,5 +57,48 @@ describe('readWebSafeAreaInsets', () => {
       bottom: 16,
       left: 32,
     });
+  });
+});
+
+describe('downloadTextFile', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('routes through MonksAndroidBridge when running inside Android APK WebView', () => {
+    const saveAndShareTextFile = vi.fn().mockReturnValue(true);
+    vi.stubGlobal('window', {
+      MonksAndroidBridge: { saveAndShareTextFile },
+    });
+
+    downloadTextFile('<xml/>', 'report.xls', 'application/vnd.ms-excel;charset=utf-8;');
+    expect(saveAndShareTextFile).toHaveBeenCalledWith(
+      'report.xls',
+      'application/vnd.ms-excel',
+      '<xml/>'
+    );
+  });
+
+  it('falls back to browser anchor download when Android bridge is absent', () => {
+    const click = vi.fn();
+    const setAttribute = vi.fn();
+    const link = { href: '', setAttribute, click };
+    const appendChild = vi.fn();
+    const removeChild = vi.fn();
+    const createObjectURL = vi.fn().mockReturnValue('blob:mock-url');
+    const revokeObjectURL = vi.fn();
+
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('URL', { createObjectURL, revokeObjectURL });
+    vi.stubGlobal('document', {
+      createElement: () => link,
+      body: { appendChild, removeChild },
+    });
+
+    downloadTextFile('hello', 'notes.txt', 'text/plain;charset=utf-8');
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect(setAttribute).toHaveBeenCalledWith('download', 'notes.txt');
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
   });
 });

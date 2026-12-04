@@ -177,6 +177,7 @@ export interface MenuItem {
   };
   isResoldOutsideFood?: boolean;
   originalCost?: number;
+  isOpenPrice?: boolean;
   modifiers: {
     id: string;
     name: string;

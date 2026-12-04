@@ -12,7 +12,7 @@ import {
   Clock,
 } from 'lucide-react-native';
 import { toast } from '@/features/shared/toast/useToastStore';
-import { realtimeGateway, useWindowVisibilitySync } from '@/features/shared';
+import { realtimeGateway, useWindowVisibilitySync, isTabletApkRuntime } from '@/features/shared';
 import { adminApi, type VenueSettings } from '../../data/admin.api';
 import { AdminInput } from '../components/AdminInput';
 import { AdminNumberInput } from '../components/AdminNumberInput';
@@ -443,25 +443,27 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
             <Text className="text-base font-bold text-stone-900">Printer Routing</Text>
           </View>
 
-          {/* Dedicated Web Serial Station Tab Banner */}
-          <View className="p-3.5 rounded-xl bg-[#EFECE6] border border-stone-200 flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <View className="flex-1">
-              <Text className="text-xs font-bold text-stone-900">
-                Hardware Print &amp; Cash Drawer Station (?mode=printer)
-              </Text>
-              <Text className="text-xs text-stone-500 mt-0.5">
-                Background terminal for USB thermal printer and RJ11 cash drawer kicks.
-              </Text>
+          {/* Dedicated Web Serial Station Tab Banner (Desktop Counter PC only) */}
+          {!isTabletApkRuntime() ? (
+            <View className="p-3.5 rounded-xl bg-[#EFECE6] border border-stone-200 flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <View className="flex-1">
+                <Text className="text-xs font-bold text-stone-900">
+                  Hardware Print &amp; Cash Drawer Station (?mode=printer)
+                </Text>
+                <Text className="text-xs text-stone-500 mt-0.5">
+                  Background terminal for USB thermal printer and RJ11 cash drawer kicks.
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => window.open('?mode=printer', '_blank')}
+                className="h-9 px-3 rounded-xl bg-[#810021] active:bg-[#600018] flex-row items-center"
+              >
+                <Printer size={14} color="#F7F5F2" />
+                <Text className="ml-1.5 text-xs font-bold text-white">Open Station</Text>
+                <ExternalLink size={12} color="#F7F5F2" className="ml-1" />
+              </Pressable>
             </View>
-            <Pressable
-              onPress={() => window.open('?mode=printer', '_blank')}
-              className="h-9 px-3 rounded-xl bg-[#810021] active:bg-[#600018] flex-row items-center"
-            >
-              <Printer size={14} color="#F7F5F2" />
-              <Text className="ml-1.5 text-xs font-bold text-white">Open Station</Text>
-              <ExternalLink size={12} color="#F7F5F2" className="ml-1" />
-            </Pressable>
-          </View>
+          ) : null}
 
           <View className="flex-col md:flex-row gap-4">
             <View className="flex-1">

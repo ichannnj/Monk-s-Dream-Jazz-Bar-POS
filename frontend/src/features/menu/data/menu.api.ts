@@ -80,6 +80,7 @@ export class MenuApi {
           dietary,
           is_resold_outside_food,
           original_cost,
+          is_open_price,
           categories (
             id,
             name,

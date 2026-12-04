@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { LayoutGrid, Activity, MessageSquare, Menu, Receipt, Clock } from 'lucide-react-native';
 import { useAuthStore } from '@/features/auth';
-import { useDeviceSafeArea } from '@/features/shared';
 import type { AdminRoute } from '../../domain/admin.types';
 
 interface AdminBottomNavProps {
@@ -19,7 +18,6 @@ export const AdminBottomNav: React.FC<AdminBottomNavProps> = ({
   unreadChatCount = 3,
 }) => {
   const currentUser = useAuthStore((s) => s.currentUser);
-  const insets = useDeviceSafeArea();
   const isAccountant = (currentUser?.role || '').toLowerCase() === 'accountant';
   const isMoreActive = !['dashboard', 'stations', 'chats'].includes(currentRoute);
 
@@ -83,7 +81,7 @@ export const AdminBottomNav: React.FC<AdminBottomNavProps> = ({
     <View
       className="flex-row items-center justify-around border-t border-stone-200 bg-white px-2 py-1 shadow-lg"
       style={{
-        paddingBottom: Math.max(6, insets.bottom),
+        paddingBottom: 6,
       }}
     >
       {tabs.map((tab) => {

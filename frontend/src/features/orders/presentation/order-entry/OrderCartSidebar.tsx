@@ -267,20 +267,6 @@ export const OrderCartSidebar: React.FC<OrderCartSidebarProps> = ({
         )}
       </ScrollView>
 
-      {/* 20% Corkage Fee Toggle */}
-      <View style={styles.corkageBox}>
-        <View style={styles.corkageLabelGroup}>
-          <Text style={styles.corkageTitle}>Fixed 20% Corkage Fee</Text>
-          <Text style={styles.corkageSub}>Outside bottle or catered food brought by guest</Text>
-        </View>
-        <Switch
-          value={hasCorkage}
-          onValueChange={onToggleCorkage}
-          trackColor={{ false: '#d1d5db', true: '#fca5a5' }}
-          thumbColor={hasCorkage ? '#832238' : '#f4f3f4'}
-        />
-      </View>
-
       {/* Summary & Pricing Breakdown */}
       <View style={styles.pricingSummary}>
         <View style={styles.summaryLine}>

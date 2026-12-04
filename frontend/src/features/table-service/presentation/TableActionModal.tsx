@@ -23,7 +23,7 @@ import { formatCurrency } from '@monks/shared';
 import { useAuthStore } from '@/features/auth';
 import { useOrderStore } from '@/features/orders';
 import { toast } from '@/features/shared/toast/useToastStore';
-import { ConfirmationModal, useVenueStore } from '@/features/shared';
+import { ConfirmationModal, useVenueStore, useDeviceSafeArea } from '@/features/shared';
 import { CustomerBillModal } from '@/features/checkout';
 import { printerApi, usePrinterStationStore } from '@/features/printer';
 import {
@@ -72,6 +72,7 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
 
   const { height } = useWindowDimensions();
   const isCompactHeight = height < 520;
+  const insets = useDeviceSafeArea();
   const { operatingMode, serviceChargeRate } = useVenueStore();
 
   const [selectedTabIndex, setSelectedTabIndex] = useState<number>(table?.activeTabs?.[0] || 1);
@@ -335,6 +336,12 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
       <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
         <View
           className={`flex-1 bg-black/75 justify-center items-center ${isCompactHeight ? 'p-1.5' : 'p-2.5 sm:p-5'}`}
+          style={{
+            paddingTop: Math.max(isCompactHeight ? 6 : 12, insets.top + 4),
+            paddingBottom: Math.max(isCompactHeight ? 6 : 12, insets.bottom + 4),
+            paddingLeft: Math.max(isCompactHeight ? 6 : 12, insets.left + 4),
+            paddingRight: Math.max(isCompactHeight ? 6 : 12, insets.right + 4),
+          }}
         >
           <Pressable
             style={StyleSheet.absoluteFill}

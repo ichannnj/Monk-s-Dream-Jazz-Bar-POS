@@ -14,6 +14,7 @@ export function extractItemsForSelectedTabs(
       if (i.status === 'cancelled') continue;
       items.push({
         id: i.id,
+        productId: i.productId,
         productName: i.productName,
         unitPrice: i.unitPrice,
         quantity: i.quantity,
@@ -37,6 +38,7 @@ export function extractRawOrderItems(
   if (isTakeout && takeoutOrder) {
     return (takeoutOrder.items || []).map((i) => ({
       id: i.id,
+      productId: i.productId,
       productName: i.productName,
       unitPrice: i.unitPrice,
       quantity: i.quantity,
@@ -51,6 +53,7 @@ export function extractRawOrderItems(
       .filter((i) => i.status !== 'cancelled')
       .map((i) => ({
         id: i.id,
+        productId: i.productId,
         productName: i.productName,
         unitPrice: i.unitPrice,
         quantity: i.quantity,
@@ -67,6 +70,7 @@ export function extractRawOrderItems(
       .filter((i) => i.status !== 'cancelled')
       .map((i) => ({
         id: i.id,
+        productId: i.productId,
         productName: i.productName,
         unitPrice: i.unitPrice,
         quantity: i.quantity,
@@ -90,6 +94,7 @@ export function computePricingLineItems(
       isSeniorOrPwd && (seniorItemSelectionMode === 'all' || selectedSeniorItemIds.has(item.id));
     return {
       id: item.id,
+      productId: item.productId,
       productName: item.productName,
       unitPrice: item.unitPrice,
       quantity: item.quantity,

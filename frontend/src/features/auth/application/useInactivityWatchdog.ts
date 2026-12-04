@@ -2,37 +2,12 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuthStore } from './useAuthStore';
 import { authApi } from '../data/auth.api';
 import { toast } from '../../shared/toast/useToastStore';
+import { playInactivityWarningChime } from '../../shared/infrastructure/audio';
 import {
   checkInactivityStatus,
   ACTIVITY_SYNC_THROTTLE_MS,
   type InactivityStatus,
 } from '../utils/inactivityPolicy';
-
-function playWarningChime() {
-  if (typeof window === 'undefined') return;
-  try {
-    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
-    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15); // A5
-
-    gain.gain.setValueAtTime(0.18, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.45);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start();
-    osc.stop(ctx.currentTime + 0.45);
-  } catch {
-    // Graceful fallback if Web Audio is restricted by browser policy
-  }
-}
 
 export function useInactivityWatchdog(enabled: boolean = true) {
   const currentUser = useAuthStore((s) => s.currentUser);
@@ -46,6 +21,15 @@ export function useInactivityWatchdog(enabled: boolean = true) {
   const lastSyncMsRef = useRef<number>(Date.now());
   const isWarningChimedRef = useRef<boolean>(false);
   const isExecutingLogoutRef = useRef<boolean>(false);
+
+  // Reset idle clock cleanly whenever a new staff session signs in
+  useEffect(() => {
+    const now = Date.now();
+    lastActivityMsRef.current = now;
+    lastSyncMsRef.current = now;
+    isWarningChimedRef.current = false;
+    setStatus(checkInactivityStatus(now, now));
+  }, [currentUser?.id]);
 
   // Reset activity timestamp locally and sync to database if throttled window passed
   const recordActivity = useCallback(() => {
@@ -125,7 +109,7 @@ export function useInactivityWatchdog(enabled: boolean = true) {
 
       if (nextStatus.isWarning && !isWarningChimedRef.current) {
         isWarningChimedRef.current = true;
-        playWarningChime();
+        playInactivityWarningChime();
       }
 
       if (nextStatus.isExpired) {

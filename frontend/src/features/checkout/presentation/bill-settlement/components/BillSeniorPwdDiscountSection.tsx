@@ -238,13 +238,18 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
                     const isDoorCharge =
                       item.categorySlug === 'door_charge' ||
                       (item.productName || '').toLowerCase().includes('door charge');
-                    const isSelected = !isDoorCharge && selectedSeniorItemIds.has(item.id);
+                    const isCorkage =
+                      item.categorySlug === 'corkage' ||
+                      item.productId === 'c0000001-0000-0000-0000-000000000001' ||
+                      (item.productName || '').toLowerCase().includes('corkage');
+                    const isExcluded = isDoorCharge || isCorkage;
+                    const isSelected = !isExcluded && selectedSeniorItemIds.has(item.id);
                     return (
                       <Pressable
                         key={item.id}
-                        disabled={isDoorCharge}
+                        disabled={isExcluded}
                         onPress={() => {
-                          if (isDoorCharge) return;
+                          if (isExcluded) return;
                           const next = new Set(selectedSeniorItemIds);
                           if (isSelected) next.delete(item.id);
                           else next.add(item.id);
@@ -253,7 +258,7 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
                         style={[
                           styles.seniorItemRow,
                           isSelected && styles.seniorItemRowActive,
-                          isDoorCharge && { opacity: 0.55 },
+                          isExcluded && { opacity: 0.55 },
                         ]}
                       >
                         <View className="flex-row items-center gap-2 flex-1 mr-2">
@@ -352,10 +357,13 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
           {rawItems.some(
             (it) =>
               it.categorySlug === 'door_charge' ||
-              (it.productName || '').toLowerCase().includes('door charge')
+              it.categorySlug === 'corkage' ||
+              it.productId === 'c0000001-0000-0000-0000-000000000001' ||
+              (it.productName || '').toLowerCase().includes('door charge') ||
+              (it.productName || '').toLowerCase().includes('corkage')
           ) && (
             <Text className="text-[11px] font-medium text-stone-500">
-              Applies to Food &amp; Beverage items only (Door Charge is excluded).
+              Applies to Food &amp; Beverage items only (Door Charge &amp; Corkage are excluded).
             </Text>
           )}
         </View>

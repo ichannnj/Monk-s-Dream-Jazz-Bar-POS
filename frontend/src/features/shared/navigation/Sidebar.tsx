@@ -150,7 +150,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <>
         <View
           className="w-full bg-white border-t border-[#E2DED6] px-2 pt-1.5 flex-row items-center justify-around"
-          style={{ paddingBottom: Math.max(8, insets.bottom) }}
+          style={{ paddingBottom: 8 }}
         >
           {primaryTabs.map((item) => {
             const isActive = activeTab === item.id;
@@ -240,7 +240,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Close menu"
             />
-            <View className="bg-white rounded-t-3xl border-t border-[#E2DED6] px-4 pt-4 pb-6 max-h-[82%]">
+            <View
+              className="bg-white rounded-t-3xl border-t border-[#E2DED6] px-4 pt-4 max-h-[82%]"
+              style={{
+                paddingBottom: Math.max(24, insets.bottom + 12),
+                paddingLeft: Math.max(16, insets.left),
+                paddingRight: Math.max(16, insets.right),
+              }}
+            >
               <View className="flex-row items-center justify-between pb-3 mb-2 border-b border-[#E2DED6]">
                 <Pressable
                   onPress={() => {

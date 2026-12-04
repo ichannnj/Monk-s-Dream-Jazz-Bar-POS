@@ -12,7 +12,9 @@ export function createOrderLineItem(
   variant: ProductVariant | undefined,
   mods: string[] = [],
   notesStr: string = '',
-  variantSelections: OrderItemVariantSelection[] = []
+  variantSelections: OrderItemVariantSelection[] = [],
+  customPrice?: number,
+  customQuantity: number = 1
 ): {
   effectivePrice: number;
   formattedName: string;
@@ -45,8 +47,14 @@ export function createOrderLineItem(
     });
   }
 
-  const baseUnit = variant ? variant.price : item.price;
+  const baseUnit =
+    typeof customPrice === 'number' && !Number.isNaN(customPrice)
+      ? Math.max(0, customPrice)
+      : variant
+        ? variant.price
+        : item.price;
   const effectivePrice = baseUnit + extraPrice + optionsDelta;
+  const safeQty = Math.max(1, Math.round(customQuantity || 1));
 
   const descParts: string[] = [];
   if (flavorNames.length > 0) {
@@ -75,7 +83,7 @@ export function createOrderLineItem(
     temperature: variant?.temperature,
     sizeLabel: variant?.sizeLabel,
     unitPrice: effectivePrice,
-    quantity: 1,
+    quantity: safeQty,
     status: 'pending',
     modifiers: formattedMods.length > 0 ? formattedMods : undefined,
     notes: notesStr ? notesStr : undefined,
@@ -91,14 +99,18 @@ export function appendOrIncrementCartItem(
   variant: ProductVariant | undefined,
   mods: string[] = [],
   notesStr: string = '',
-  variantSelections: OrderItemVariantSelection[] = []
+  variantSelections: OrderItemVariantSelection[] = [],
+  customPrice?: number,
+  customQuantity: number = 1
 ): OrderLineItem[] {
   const { formattedMods, newItem } = createOrderLineItem(
     item,
     variant,
     mods,
     notesStr,
-    variantSelections
+    variantSelections,
+    customPrice,
+    customQuantity
   );
 
   const normalizeSelections = (sels?: OrderItemVariantSelection[]) =>
@@ -113,6 +125,7 @@ export function appendOrIncrementCartItem(
     (i) =>
       i.productId === item.id &&
       (i.variantId || undefined) === (variant?.id || undefined) &&
+      Math.round(i.unitPrice * 100) === Math.round(newItem.unitPrice * 100) &&
       (i.notes || '') === (notesStr || '') &&
       normalizeSelections(i.variantSelections) === incomingSelectionsKey &&
       JSON.stringify([...(i.modifiers || [])].sort()) === JSON.stringify([...formattedMods].sort())
@@ -122,7 +135,7 @@ export function appendOrIncrementCartItem(
     const copy = [...prev];
     copy[existingIdx] = {
       ...copy[existingIdx],
-      quantity: copy[existingIdx].quantity + 1,
+      quantity: copy[existingIdx].quantity + newItem.quantity,
     };
     return copy;
   }

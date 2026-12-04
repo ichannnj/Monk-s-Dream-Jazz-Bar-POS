@@ -28,6 +28,7 @@ export * from './components/ScreenLoadingFallback';
 export * from './components/AnimatedFadeTransition';
 export * from './utils/realtimeSubscriptionScope';
 export * from './utils/printHelpers';
+export * from './utils/downloadHelpers';
 export * from './utils/businessDay';
 export * from './utils/inFlightDedupe';
 export * from './utils/platformCapabilities';

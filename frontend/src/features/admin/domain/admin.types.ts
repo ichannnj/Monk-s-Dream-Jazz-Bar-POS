@@ -95,6 +95,7 @@ export interface SalesTaxAndScBreakdown {
   netSalesVatInc: number;
   fnbNetSales: number;
   corkageTotal: number;
+  legacyCorkageTotal?: number;
   tipTotal: number;
   vatableSales: number;
   vatAmount: number;

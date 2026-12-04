@@ -2,7 +2,12 @@ import React from 'react';
 import { View, Modal, Pressable, StyleSheet } from 'react-native';
 import { OrderLineItem } from '@/types/floor';
 import { formatCurrency } from '@monks/shared';
-import { ConfirmationModal, useResponsive, useBackOverlay } from '@/features/shared';
+import {
+  ConfirmationModal,
+  useResponsive,
+  useBackOverlay,
+  useDeviceSafeArea,
+} from '@/features/shared';
 import { OrderCategoryBar } from './OrderCategoryBar';
 import { OrderMenuItemGrid } from './OrderMenuItemGrid';
 import { OrderCartSidebar } from './OrderCartSidebar';
@@ -36,6 +41,7 @@ export const OrderEntryModal: React.FC<OrderEntryModalProps> = ({
   onSendOrder,
 }) => {
   const { isMobile } = useResponsive();
+  const insets = useDeviceSafeArea();
 
   const {
     categoriesList,
@@ -61,6 +67,10 @@ export const OrderEntryModal: React.FC<OrderEntryModalProps> = ({
     setSelectedTemperature,
     selectedSize,
     setSelectedSize,
+    customPriceInput,
+    setCustomPriceInput,
+    customQuantity,
+    setCustomQuantity,
     itemsSubtotal,
     corkageAmount,
     serviceCharge,
@@ -93,9 +103,20 @@ export const OrderEntryModal: React.FC<OrderEntryModalProps> = ({
     label: 'OrderMobileCart',
   });
 
+  const baseBackdropPad = isMobile ? 6 : 16;
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={[styles.backdrop, isMobile && { padding: 6 }]}>
+      <View
+        style={[
+          styles.backdrop,
+          {
+            paddingTop: Math.max(baseBackdropPad, insets.top + 4),
+            paddingBottom: Math.max(baseBackdropPad, insets.bottom + 4),
+            paddingLeft: Math.max(baseBackdropPad, insets.left + 4),
+            paddingRight: Math.max(baseBackdropPad, insets.right + 4),
+          },
+        ]}
+      >
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
@@ -170,11 +191,15 @@ export const OrderEntryModal: React.FC<OrderEntryModalProps> = ({
             selectedModifiers={selectedModifiers}
             selectedVariantOptions={selectedVariantOptions}
             notes={itemNotes}
+            customPriceInput={customPriceInput}
+            customQuantity={customQuantity}
             onSelectTemperature={setSelectedTemperature}
             onSelectSize={setSelectedSize}
             onToggleModifier={handleToggleModifier}
             onSelectVariantOption={handleSelectVariantOption}
             onChangeNotes={setItemNotes}
+            onChangeCustomPrice={setCustomPriceInput}
+            onChangeCustomQuantity={setCustomQuantity}
             onClose={() => setActiveCustomizingItem(null)}
             onConfirm={handleConfirmCustomize}
           />

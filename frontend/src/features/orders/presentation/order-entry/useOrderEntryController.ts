@@ -62,6 +62,8 @@ export function useOrderEntryController({
   const [itemNotes, setItemNotes] = useState('');
   const [selectedTemperature, setSelectedTemperature] = useState<BeverageTemperature>('HOT');
   const [selectedSize, setSelectedSize] = useState<string>('');
+  const [customPriceInput, setCustomPriceInput] = useState<string>('');
+  const [customQuantity, setCustomQuantity] = useState<number>(1);
   const todayEvent = useEventStore((s) => s.getTodayActiveEvent());
 
   useEffect(() => {
@@ -179,18 +181,7 @@ export function useOrderEntryController({
     return cartItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
   }, [cartItems]);
 
-  const corkageAmount = useMemo(() => {
-    if (!hasCorkage) return 0;
-    const corkageableSubtotal = cartItems
-      .filter(
-        (item) =>
-          item.categorySlug !== 'door_charge' &&
-          item.productId !== 'd1000001-0000-0000-0000-000000000001' &&
-          !item.productName?.toLowerCase().includes('door charge')
-      )
-      .reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-    return roundPhp(corkageableSubtotal * 0.2);
-  }, [hasCorkage, cartItems]);
+  const corkageAmount = 0;
 
   const billingResult = useMemo(() => {
     const pricingItems: PricingLineItem[] = cartItems.map((ci) => ({
@@ -238,10 +229,21 @@ export function useOrderEntryController({
     variant?: ProductVariant,
     mods: string[] = [],
     notesStr: string = '',
-    variantSelections: import('@/types/floor').OrderItemVariantSelection[] = []
+    variantSelections: import('@/types/floor').OrderItemVariantSelection[] = [],
+    customPrice?: number,
+    qty: number = 1
   ) => {
     setCartItems((prev) =>
-      appendOrIncrementCartItem(prev, item, variant, mods, notesStr, variantSelections)
+      appendOrIncrementCartItem(
+        prev,
+        item,
+        variant,
+        mods,
+        notesStr,
+        variantSelections,
+        customPrice,
+        qty
+      )
     );
     toast.success(`Added ${item.name} to order basket`, { title: 'Item Added' });
   };
@@ -250,8 +252,9 @@ export function useOrderEntryController({
     const hasVariants = Boolean(item.variants && item.variants.length > 0);
     const hasModifiers = Boolean(item.modifiers && item.modifiers.length > 0);
     const hasVariantGroups = Boolean(item.variantGroups && item.variantGroups.length > 0);
+    const isOpenPrice = Boolean(item.isOpenPrice);
 
-    if (hasVariants || hasModifiers || hasVariantGroups) {
+    if (hasVariants || hasModifiers || hasVariantGroups || isOpenPrice) {
       if (hasVariants) {
         const { initialTemp, initialSize } = resolveInitialCustomizerState(item);
         setSelectedTemperature(initialTemp);
@@ -268,6 +271,8 @@ export function useOrderEntryController({
         });
       }
       setSelectedVariantOptions(initialOptions);
+      setCustomPriceInput(isOpenPrice ? String(item.price > 0 ? item.price : 500) : '');
+      setCustomQuantity(1);
       setActiveCustomizingItem(item);
       setSelectedModifiers([]);
       setItemNotes('');
@@ -316,12 +321,18 @@ export function useOrderEntryController({
     }
 
     const matched = findMatchingVariant(activeCustomizingItem, selectedTemperature, selectedSize);
+    const customPrice = activeCustomizingItem.isOpenPrice
+      ? Math.max(0, parseFloat(customPriceInput) || 0)
+      : undefined;
+    const qty = activeCustomizingItem.isOpenPrice ? Math.max(1, customQuantity) : 1;
     addToCartDirect(
       activeCustomizingItem,
       matched,
       selectedModifiers,
       itemNotes,
-      variantSelections
+      variantSelections,
+      customPrice,
+      qty
     );
     setActiveCustomizingItem(null);
   };
@@ -349,15 +360,8 @@ export function useOrderEntryController({
     });
   };
 
-  const handleToggleCorkage = (val: boolean) => {
-    setHasCorkage(val);
-    if (val) {
-      toast.info('20% corkage fee applied for outside beverage/food.', {
-        title: 'Corkage Fee Added',
-      });
-    } else {
-      toast.info('Corkage fee removed.', { title: 'Corkage Removed' });
-    }
+  const handleToggleCorkage = (_val: boolean) => {
+    setHasCorkage(false);
   };
 
   const handleOpenConfirm = () => {
@@ -423,6 +427,10 @@ export function useOrderEntryController({
     setSelectedTemperature,
     selectedSize,
     setSelectedSize,
+    customPriceInput,
+    setCustomPriceInput,
+    customQuantity,
+    setCustomQuantity,
     itemsSubtotal,
     corkageAmount,
     serviceCharge,

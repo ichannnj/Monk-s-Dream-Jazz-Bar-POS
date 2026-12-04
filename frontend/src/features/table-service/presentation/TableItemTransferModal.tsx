@@ -10,7 +10,7 @@ import {
   TextInput,
   useWindowDimensions,
 } from 'react-native';
-import { useVirtualKeyboard, TouchTextInput } from '@/features/shared';
+import { useVirtualKeyboard, TouchTextInput, useDeviceSafeArea } from '@/features/shared';
 import {
   X,
   ArrowRightLeft,
@@ -67,6 +67,7 @@ export const TableItemTransferModal: React.FC<TableItemTransferModalProps> = ({
   const [newTabCustomName, setNewTabCustomName] = useState<string>('Senior Citizen Tab');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { isKeyboardOpen, keyboardHeight, viewportHeight, dismissKeyboard } = useVirtualKeyboard();
+  const insets = useDeviceSafeArea();
 
   const handleBackdropPress = () => {
     if (isKeyboardOpen) {
@@ -160,8 +161,12 @@ export const TableItemTransferModal: React.FC<TableItemTransferModalProps> = ({
         className="flex-1 bg-black/75 items-center p-3 sm:p-5"
         style={{
           justifyContent: isKeyboardOpen ? 'flex-start' : 'center',
-          paddingTop: isKeyboardOpen ? 12 : undefined,
-          paddingBottom: isKeyboardOpen ? Math.min(keyboardHeight, 320) + 16 : undefined,
+          paddingTop: isKeyboardOpen ? Math.max(12, insets.top + 8) : Math.max(12, insets.top + 4),
+          paddingBottom: isKeyboardOpen
+            ? Math.min(keyboardHeight, 320) + Math.max(16, insets.bottom)
+            : Math.max(12, insets.bottom + 4),
+          paddingLeft: Math.max(12, insets.left + 4),
+          paddingRight: Math.max(12, insets.right + 4),
         }}
       >
         <Pressable

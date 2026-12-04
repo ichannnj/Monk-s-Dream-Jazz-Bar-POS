@@ -18,11 +18,15 @@ export interface OrderModifierModalProps {
   selectedModifiers: string[];
   selectedVariantOptions?: Record<string, string>; // groupId -> optionId
   notes: string;
+  customPriceInput?: string;
+  customQuantity?: number;
   onSelectTemperature: (temp: BeverageTemperature) => void;
   onSelectSize: (size: string) => void;
   onToggleModifier: (modName: string) => void;
   onSelectVariantOption?: (groupId: string, optionId: string) => void;
   onChangeNotes: (notes: string) => void;
+  onChangeCustomPrice?: (val: string) => void;
+  onChangeCustomQuantity?: (qty: number) => void;
   onClose: () => void;
   onConfirm: () => void;
 }
@@ -34,11 +38,15 @@ export const OrderModifierModal: React.FC<OrderModifierModalProps> = ({
   selectedModifiers,
   selectedVariantOptions = {},
   notes,
+  customPriceInput = '',
+  customQuantity = 1,
   onSelectTemperature,
   onSelectSize,
   onToggleModifier,
   onSelectVariantOption,
   onChangeNotes,
+  onChangeCustomPrice,
+  onChangeCustomQuantity,
   onClose,
   onConfirm,
 }) => {
@@ -79,7 +87,18 @@ export const OrderModifierModal: React.FC<OrderModifierModalProps> = ({
     );
   }, [hasVariants, item?.variants, availableTemperatures, selectedTemperature, selectedSize]);
 
-  const basePrice = currentVariant ? currentVariant.price : (item?.price ?? 0);
+  const isOpenPrice = Boolean(item?.isOpenPrice);
+  const parsedCustomPrice = parseFloat(customPriceInput);
+  const hasValidCustomPrice =
+    !isOpenPrice ||
+    (customPriceInput.trim() !== '' && !Number.isNaN(parsedCustomPrice) && parsedCustomPrice >= 0);
+  const basePrice = isOpenPrice
+    ? Number.isNaN(parsedCustomPrice)
+      ? 0
+      : Math.max(0, parsedCustomPrice)
+    : currentVariant
+      ? currentVariant.price
+      : (item?.price ?? 0);
 
   // Options delta (Flavor, etc.)
   const optionsDelta = useMemo(() => {
@@ -102,7 +121,8 @@ export const OrderModifierModal: React.FC<OrderModifierModalProps> = ({
     }, 0);
   }, [item?.modifiers, selectedModifiers]);
 
-  const totalEffectivePrice = basePrice + optionsDelta + modifiersDelta;
+  const totalEffectivePrice =
+    (basePrice + optionsDelta + modifiersDelta) * (isOpenPrice ? Math.max(1, customQuantity) : 1);
 
   const scrollViewRef = useRef<ScrollView>(null);
   const { isKeyboardOpen, keyboardHeight, viewportHeight, dismissKeyboard } = useVirtualKeyboard();
@@ -448,6 +468,156 @@ export const OrderModifierModal: React.FC<OrderModifierModalProps> = ({
             </View>
           ) : null}
 
+          {/* Open Price & Quantity (e.g. Corkage Fee) */}
+          {isOpenPrice ? (
+            <View style={{ marginBottom: 16 }}>
+              <Text style={styles.customizerSectionTitle}>Set Peso Amount (₱)</Text>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  borderWidth: 1.5,
+                  borderColor: '#810021',
+                  borderRadius: 12,
+                  backgroundColor: '#FFFFFF',
+                  paddingHorizontal: 14,
+                  minHeight: 52,
+                  marginBottom: 10,
+                }}
+              >
+                <Text style={{ fontSize: 18, fontWeight: '800', color: '#810021', marginRight: 6 }}>
+                  ₱
+                </Text>
+                <TextInput
+                  style={{
+                    flex: 1,
+                    fontSize: 18,
+                    fontWeight: '800',
+                    color: '#1A1617',
+                    paddingVertical: 10,
+                  }}
+                  placeholder="0.00"
+                  placeholderTextColor="#9ca3af"
+                  keyboardType="decimal-pad"
+                  value={customPriceInput}
+                  onChangeText={(val) => onChangeCustomPrice?.(val.replace(/[^0-9.]/g, ''))}
+                  accessibilityLabel="Set custom peso amount"
+                />
+                {customPriceInput.length > 0 && (
+                  <Pressable
+                    onPress={() => onChangeCustomPrice?.('')}
+                    hitSlop={10}
+                    style={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: 14,
+                      backgroundColor: '#EFECE6',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel="Clear peso amount"
+                  >
+                    <X size={14} color="#1A1617" />
+                  </Pressable>
+                )}
+              </View>
+
+              {/* Quick Peso Presets */}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+                {[200, 300, 500, 1000].map((preset) => {
+                  const isActive = parsedCustomPrice === preset;
+                  return (
+                    <Pressable
+                      key={preset}
+                      onPress={() => onChangeCustomPrice?.(String(preset))}
+                      style={{
+                        minHeight: 44,
+                        paddingHorizontal: 14,
+                        borderRadius: 10,
+                        borderWidth: 1,
+                        borderColor: isActive ? '#810021' : '#d6d3d1',
+                        backgroundColor: isActive ? '#810021' : '#EFECE6',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 14,
+                          fontWeight: '700',
+                          color: isActive ? '#F7F5F2' : '#1A1617',
+                        }}
+                      >
+                        ₱{preset.toLocaleString()}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              {/* Quantity Stepper */}
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  backgroundColor: '#EFECE6',
+                  borderRadius: 12,
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                }}
+              >
+                <Text style={{ fontSize: 14, fontWeight: '700', color: '#1A1617' }}>Quantity</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <Pressable
+                    onPress={() => onChangeCustomQuantity?.(Math.max(1, customQuantity - 1))}
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 10,
+                      backgroundColor: '#FFFFFF',
+                      borderWidth: 1,
+                      borderColor: '#d6d3d1',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                    accessibilityLabel="Decrease quantity"
+                  >
+                    <Text style={{ fontSize: 18, fontWeight: '800', color: '#1A1617' }}>−</Text>
+                  </Pressable>
+                  <Text
+                    style={{
+                      fontSize: 16,
+                      fontWeight: '800',
+                      color: '#1A1617',
+                      minWidth: 28,
+                      textAlign: 'center',
+                    }}
+                  >
+                    {customQuantity}
+                  </Text>
+                  <Pressable
+                    onPress={() => onChangeCustomQuantity?.(customQuantity + 1)}
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 10,
+                      backgroundColor: '#FFFFFF',
+                      borderWidth: 1,
+                      borderColor: '#d6d3d1',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                    accessibilityLabel="Increase quantity"
+                  >
+                    <Text style={{ fontSize: 18, fontWeight: '800', color: '#1A1617' }}>+</Text>
+                  </Pressable>
+                </View>
+              </View>
+            </View>
+          ) : null}
+
           {/* Special Prep Notes */}
           <View
             style={{
@@ -511,9 +681,12 @@ export const OrderModifierModal: React.FC<OrderModifierModalProps> = ({
           ) : null}
 
           <Pressable
-            onPress={missingRequiredGroup ? undefined : onConfirm}
-            style={[styles.confirmCustomizeBtn, missingRequiredGroup && { opacity: 0.5 }]}
-            disabled={Boolean(missingRequiredGroup)}
+            onPress={missingRequiredGroup || !hasValidCustomPrice ? undefined : onConfirm}
+            style={[
+              styles.confirmCustomizeBtn,
+              (missingRequiredGroup || !hasValidCustomPrice) && { opacity: 0.5 },
+            ]}
+            disabled={Boolean(missingRequiredGroup) || !hasValidCustomPrice}
           >
             <CheckCircle2 size={18} color="#F7F5F2" strokeWidth={2.4} />
             <Text style={styles.confirmCustomizeBtnText}>

@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { downloadTextFile } from '@/features/shared/utils/downloadHelpers';
 import type { ReadingData, ZReadingRecord, YReadingRecord } from '../../data/readings.api';
 import type {
   SalesAnalyticsOverview,
@@ -33,16 +34,7 @@ export function escapeXml(unsafe: string = ''): string {
 
 export function triggerDownload(content: string, filename: string): void {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-
-  const blob = new Blob([content], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
+  downloadTextFile(content, filename, 'application/vnd.ms-excel;charset=utf-8;');
 }
 
 export const EXCEL_STYLES = `

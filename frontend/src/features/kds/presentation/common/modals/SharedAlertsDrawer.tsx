@@ -1,5 +1,5 @@
 import React from 'react';
-import { useBackOverlay } from '@/features/shared';
+import { useBackOverlay, useDeviceSafeArea } from '@/features/shared';
 import { View, StyleSheet, Modal, Pressable } from 'react-native';
 import { SharedAlertsView } from '../../../../alerts/presentation/SharedAlertsView';
 
@@ -10,9 +10,20 @@ interface SharedAlertsDrawerProps {
 
 export const SharedAlertsDrawer: React.FC<SharedAlertsDrawerProps> = ({ visible, onClose }) => {
   useBackOverlay(visible, onClose, { label: 'SharedAlertsDrawer' });
+  const insets = useDeviceSafeArea();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <View
+        style={[
+          styles.backdrop,
+          {
+            paddingTop: Math.max(16, insets.top + 4),
+            paddingBottom: Math.max(16, insets.bottom + 4),
+            paddingLeft: Math.max(16, insets.left + 4),
+            paddingRight: Math.max(16, insets.right + 4),
+          },
+        ]}
+      >
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}

@@ -3,7 +3,7 @@ import { useBackOverlay } from '@/features/shared';
 import { View, Text, Modal, Pressable, ScrollView, Platform } from 'react-native';
 import { X, Printer, Download, Receipt, FileText, FileSpreadsheet } from 'lucide-react-native';
 import { toast } from '@/features/shared/toast/useToastStore';
-import { printHtmlElement } from '@/features/shared';
+import { printHtmlElement, downloadTextFile } from '@/features/shared';
 import { readingsApi, type ReadingData } from '../../../data/readings.api';
 import { exportSingleReadingToExcel } from '../../../utils/readingExcelExport';
 import { ReadingDocumentSheet } from './components/ReadingDocumentSheet';
@@ -109,15 +109,8 @@ EXPECTED CASH:    ${reading.expected_cash.toFixed(2)}
 ${reading.counted_cash !== undefined ? `COUNTED CASH:     ${reading.counted_cash.toFixed(2)}\nVARIANCE:         ${(reading.variance || 0).toFixed(2)}` : ''}
 ================================================`;
 
-    const blob = new Blob([reportText], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${reading.reading_type}_${reading.drawer_target}_${new Date().toISOString().slice(0, 10)}.txt`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    const filename = `${reading.reading_type}_${reading.drawer_target}_${new Date().toISOString().slice(0, 10)}.txt`;
+    downloadTextFile(reportText, filename, 'text/plain;charset=utf-8');
 
     toast.success('Reading report downloaded as text file', { title: 'Downloaded' });
   };
