@@ -55,20 +55,24 @@ jobs:
         run: pnpm -F @monks/tablet-apk exec cap sync android
 
       - name: Decode Release Keystore (if release & configured)
-        if: inputs.build_type == 'release' && secrets.ANDROID_KEYSTORE_BASE64 != ''
+        if: inputs.build_type == 'release'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > packages/tablet-apk/android/release.jks
-          cat <<EOF > packages/tablet-apk/android/keystore.properties
-          storeFile=release.jks
-          storePassword=$ANDROID_KEYSTORE_PASSWORD
-          keyAlias=$ANDROID_KEY_ALIAS
-          keyPassword=$ANDROID_KEY_PASSWORD
-          EOF
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > packages/tablet-apk/android/release.jks
+            cat <<EOF > packages/tablet-apk/android/keystore.properties
+            storeFile=release.jks
+            storePassword=$ANDROID_KEYSTORE_PASSWORD
+            keyAlias=$ANDROID_KEY_ALIAS
+            keyPassword=$ANDROID_KEY_PASSWORD
+            EOF
+          else
+            echo "ANDROID_KEYSTORE_BASE64 not configured; skipping release keystore decode."
+          fi
 
       - name: Compile Android APK
         run: |
