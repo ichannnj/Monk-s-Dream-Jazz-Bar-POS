@@ -3,9 +3,11 @@ import { createPortal } from 'react-dom';
 import { View, StyleSheet, Platform } from 'react-native';
 import { useToastStore } from './useToastStore';
 import { ToastCard } from './ToastCard';
+import { useDeviceSafeArea } from '../hooks/useDeviceSafeArea';
 
 export const ToastContainer: React.FC = () => {
   const toasts = useToastStore((state) => state.toasts);
+  const insets = useDeviceSafeArea();
 
   if (toasts.length === 0) return null;
 
@@ -14,7 +16,9 @@ export const ToastContainer: React.FC = () => {
       pointerEvents="box-none"
       style={[
         styles.container,
-        Platform.OS === 'web' ? styles.webContainer : styles.nativeContainer,
+        Platform.OS === 'web'
+          ? [styles.webContainer, { top: 20 + insets.top, right: 20 + insets.right }]
+          : [styles.nativeContainer, { top: 20 + insets.top }],
       ]}
     >
       {toasts.map((toast) => (

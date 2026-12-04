@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, StyleSheet, Modal, Pressable } from 'react-native';
 import { SharedAlertsView } from '../../../../alerts/presentation/SharedAlertsView';
 
@@ -8,6 +9,7 @@ interface SharedAlertsDrawerProps {
 }
 
 export const SharedAlertsDrawer: React.FC<SharedAlertsDrawerProps> = ({ visible, onClose }) => {
+  useBackOverlay(visible, onClose, { label: 'SharedAlertsDrawer' });
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.backdrop}>

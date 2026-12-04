@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import {
   View,
   Text,
@@ -69,6 +70,8 @@ export const TableActionVoidModal: React.FC<TableActionVoidModalProps> = ({
 
   const { height } = useWindowDimensions();
   const isCompactHeight = height < 520;
+
+  useBackOverlay(visible, handleClose, { label: 'TableActionVoidModal' });
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>

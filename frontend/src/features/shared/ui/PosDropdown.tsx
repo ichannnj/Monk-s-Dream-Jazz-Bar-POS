@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '../navigation/useBackOverlay';
 import { View, Text, Pressable, Modal, ScrollView } from 'react-native';
 import { ChevronDown, Check, X } from 'lucide-react-native';
 
@@ -43,6 +44,7 @@ export function PosDropdown<T extends string = string>({
   accessibilityLabel,
 }: PosDropdownProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
+  useBackOverlay(isOpen, () => setIsOpen(false), { label: 'PosDropdown' });
 
   const selectedOption =
     mode === 'select' ? options.find((opt) => opt.value === value) || options[0] : undefined;

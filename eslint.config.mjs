@@ -24,6 +24,7 @@ export default tseslint.config(
       '**/scripts/**',
       '**/docs/**',
       '**/supabase/**',
+      'packages/tablet-apk/android/**',
     ],
   },
 

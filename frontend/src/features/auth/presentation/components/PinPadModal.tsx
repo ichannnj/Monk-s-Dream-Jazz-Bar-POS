@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from 'react-native';
 import { Delete, Lock, X } from 'lucide-react-native';
 
@@ -17,6 +18,7 @@ export const PinPadModal: React.FC<PinPadModalProps> = ({
   onSuccess,
   onCancel,
 }) => {
+  useBackOverlay(visible, () => handleClose(), { label: 'PinPadModal' });
   const [pin, setPin] = useState('');
 
   const handleDigit = (digit: string) => {

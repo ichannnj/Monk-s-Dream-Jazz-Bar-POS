@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Modal, Pressable, ScrollView, Platform } from 'react-native';
 import { X, Printer, Download, Receipt, FileText, FileSpreadsheet } from 'lucide-react-native';
 import { toast } from '@/features/shared/toast/useToastStore';
@@ -19,6 +20,7 @@ export const ReadingReportModal: React.FC<ReadingReportModalProps> = ({
   reading,
   onClose,
 }) => {
+  useBackOverlay(visible, onClose, { label: 'ReadingReportModal' });
   const [viewMode, setViewMode] = useState<'document' | 'thermal'>('document');
   const [isSendingToThermal, setIsSendingToThermal] = useState(false);
 

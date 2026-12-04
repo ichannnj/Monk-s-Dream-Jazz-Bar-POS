@@ -6,6 +6,7 @@ import { toast } from '@/features/shared/toast/useToastStore';
 import { getStaffInitials, getStaffRoleLabel } from '@/features/shared/utils/staffHelpers';
 import { FloorSectionHeader } from '@/features/shared';
 import { HardwareStationToggleModal, useDeviceHardwareStation } from '@/features/printer';
+import { isTabletApkRuntime } from '@/features/shared';
 
 interface ShiftSettingsModalProps {
   onClose?: () => void;
@@ -107,73 +108,77 @@ export const ShiftSettingsModal: React.FC<ShiftSettingsModalProps> = ({ onLogout
           </View>
         </View>
 
-        {/* Hardware Print Station Card */}
-        <View className="bg-white rounded-2xl p-5 border border-[#E2DED6] justify-between gap-4 md:col-span-2">
-          <View>
-            <View className="flex-row flex-wrap items-center justify-between gap-2 mb-3">
-              <View className="flex-row items-center gap-2">
-                <Printer size={18} color="#810021" />
-                <Text className="text-pos-lg font-bold text-[#1A1617]">
-                  Hardware Print &amp; Cash Drawer Station
-                </Text>
-              </View>
+        {/* Hardware Print Station Card (Hidden on Tablet APK; Web PC Counter only) */}
+        {!isTabletApkRuntime() ? (
+          <View className="bg-white rounded-2xl p-5 border border-[#E2DED6] justify-between gap-4 md:col-span-2">
+            <View>
+              <View className="flex-row flex-wrap items-center justify-between gap-2 mb-3">
+                <View className="flex-row items-center gap-2">
+                  <Printer size={18} color="#810021" />
+                  <Text className="text-pos-lg font-bold text-[#1A1617]">
+                    Hardware Print &amp; Cash Drawer Station
+                  </Text>
+                </View>
 
-              <View
-                className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1 ${
-                  isHardwareStation
-                    ? 'bg-emerald-50 border-emerald-200'
-                    : 'bg-[#EFECE6] border-[#E2DED6]'
-                }`}
-              >
                 <View
-                  className={`w-2 h-2 rounded-full ${
-                    isHardwareStation ? 'bg-emerald-500' : 'bg-[#78716C]'
-                  }`}
-                />
-                <Text
-                  className={`text-base font-semibold ${
-                    isHardwareStation ? 'text-emerald-800' : 'text-[#57534E]'
+                  className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1 ${
+                    isHardwareStation
+                      ? 'bg-emerald-50 border-emerald-200'
+                      : 'bg-[#EFECE6] border-[#E2DED6]'
                   }`}
                 >
-                  {isHardwareStation ? 'This Device Bound' : 'Standard Terminal'}
-                </Text>
+                  <View
+                    className={`w-2 h-2 rounded-full ${
+                      isHardwareStation ? 'bg-emerald-500' : 'bg-[#78716C]'
+                    }`}
+                  />
+                  <Text
+                    className={`text-base font-semibold ${
+                      isHardwareStation ? 'text-emerald-800' : 'text-[#57534E]'
+                    }`}
+                  >
+                    {isHardwareStation ? 'This Device Bound' : 'Standard Terminal'}
+                  </Text>
+                </View>
               </View>
+
+              <Text className="text-base text-[#57534E] leading-relaxed">
+                Thermal receipts, runner chits, and RJ11 cash drawer kicks are driven via WebUSB /
+                WebSerial on the dedicated Hardware Print Station tab.
+              </Text>
             </View>
 
-            <Text className="text-base text-[#57534E] leading-relaxed">
-              Thermal receipts, runner chits, and RJ11 cash drawer kicks are driven via WebUSB /
-              WebSerial on the dedicated Hardware Print Station tab.
-            </Text>
-          </View>
+            <View className="flex-row flex-wrap gap-2.5">
+              <Pressable
+                onPress={() => setStationModalVisible(true)}
+                className="min-h-[48px] flex-1 min-w-[200px] rounded-xl bg-[#EFECE6] border border-[#E2DED6] px-4 flex-row items-center justify-center gap-2 active:opacity-80"
+                accessibilityRole="button"
+                accessibilityLabel="Configure Hardware Print Station"
+              >
+                <Printer size={18} color="#1A1617" />
+                <Text className="text-base font-semibold text-[#1A1617]">
+                  Configure Device Station
+                </Text>
+              </Pressable>
 
-          <View className="flex-row flex-wrap gap-2.5">
-            <Pressable
-              onPress={() => setStationModalVisible(true)}
-              className="min-h-[48px] flex-1 min-w-[200px] rounded-xl bg-[#EFECE6] border border-[#E2DED6] px-4 flex-row items-center justify-center gap-2 active:opacity-80"
-              accessibilityRole="button"
-              accessibilityLabel="Configure Hardware Print Station"
-            >
-              <Printer size={18} color="#1A1617" />
-              <Text className="text-base font-semibold text-[#1A1617]">
-                Configure Device Station
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => {
-                if (typeof window !== 'undefined') {
-                  window.open('?mode=printer', '_blank');
-                }
-              }}
-              className="min-h-[48px] flex-1 min-w-[200px] rounded-xl bg-white border border-[#E2DED6] px-4 flex-row items-center justify-center gap-2 active:opacity-80"
-              accessibilityRole="button"
-              accessibilityLabel="Open Dedicated Print Station Tab"
-            >
-              <ExternalLink size={18} color="#810021" />
-              <Text className="text-base font-semibold text-[#810021]">Open Print Station Tab</Text>
-            </Pressable>
+              <Pressable
+                onPress={() => {
+                  if (typeof window !== 'undefined') {
+                    window.open('?mode=printer', '_blank');
+                  }
+                }}
+                className="min-h-[48px] flex-1 min-w-[200px] rounded-xl bg-white border border-[#E2DED6] px-4 flex-row items-center justify-center gap-2 active:opacity-80"
+                accessibilityRole="button"
+                accessibilityLabel="Open Dedicated Print Station Tab"
+              >
+                <ExternalLink size={18} color="#810021" />
+                <Text className="text-base font-semibold text-[#810021]">
+                  Open Print Station Tab
+                </Text>
+              </Pressable>
+            </View>
           </View>
-        </View>
+        ) : null}
       </View>
 
       <HardwareStationToggleModal

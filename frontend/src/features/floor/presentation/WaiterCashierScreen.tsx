@@ -8,7 +8,13 @@ import { useOrderStore } from '@/features/orders';
 import { useRunnerTickets } from '@/features/kds/presentation/foh-runner/hooks/useRunnerTickets';
 import { UnifiedKdsScreen } from '@/features/kds';
 import { toast } from '@/features/shared/toast/useToastStore';
-import { Sidebar, NavTabId, useResponsive, AnimatedFadeTransition } from '@/features/shared';
+import {
+  Sidebar,
+  NavTabId,
+  useResponsive,
+  AnimatedFadeTransition,
+  useNavigationHistoryStore,
+} from '@/features/shared';
 import { FloorWorkspaceView } from './FloorWorkspaceView';
 import { FohWorkspaceView } from './foh/FohWorkspaceView';
 import { ChecksHistoryView } from '@/features/check-history';
@@ -76,7 +82,9 @@ export const WaiterCashierScreen: React.FC<WaiterCashierScreenProps> = ({ onSwit
   };
 
   // Navigation state (Sidebar)
-  const [activeNavTab, setActiveNavTab] = useState<NavTabId>('tables');
+  const activeNavTab = useNavigationHistoryStore((s) => s.floorTab);
+  const navigateTo = useNavigationHistoryStore((s) => s.navigateTo);
+  const setActiveNavTab = (tab: NavTabId) => navigateTo({ scope: 'floor', tab });
 
   // Unread badge counts
   const unreadAlerts = useMemo(() => alerts.filter((a) => !a.isRead).length, [alerts]);

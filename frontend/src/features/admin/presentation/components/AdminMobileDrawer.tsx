@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, Pressable, ScrollView, Modal, Platform } from 'react-native';
+import { useBackOverlay } from '@/features/shared';
 import {
   LayoutGrid,
   Activity,
@@ -21,6 +22,7 @@ import {
   Sun,
 } from 'lucide-react-native';
 import { useAuthStore } from '@/features/auth';
+import { useDeviceSafeArea } from '@/features/shared';
 import type { AdminRoute } from '../../domain/admin.types';
 
 interface AdminMobileDrawerProps {
@@ -51,7 +53,9 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
   onToggleOperatingMode,
   onSwitchToFloor,
 }) => {
+  useBackOverlay(visible, onClose, { label: 'AdminMobileDrawer' });
   const { currentUser, logout } = useAuthStore();
+  const insets = useDeviceSafeArea();
   const isAccountant = (currentUser?.role || '').toLowerCase() === 'accountant';
   const staffName = currentUser?.displayName || 'Dana Cruz';
   const staffInitials =
@@ -144,7 +148,12 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
         {/* Drawer Card */}
         <View
           className="w-[85%] max-w-[340px] h-full flex-col justify-between border-r border-white/15 p-5 shadow-2xl z-20"
-          style={{ backgroundColor: '#4A1020' }}
+          style={{
+            backgroundColor: '#4A1020',
+            paddingTop: Math.max(20, insets.top + 12),
+            paddingBottom: Math.max(20, insets.bottom + 12),
+            paddingLeft: Math.max(20, insets.left + 12),
+          }}
         >
           {/* Header & Navigation */}
           <View className="flex-1">

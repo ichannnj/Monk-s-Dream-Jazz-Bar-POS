@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Pressable, TextInput, ScrollView, StyleSheet, Modal } from 'react-native';
 import { X, Search, AlertTriangle, Check } from 'lucide-react-native';
 
@@ -41,6 +42,7 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
   onToggleAvailability,
   stationTarget = 'bar',
 }) => {
+  useBackOverlay(visible, onClose, { label: 'OutOfStockModal' });
   const [searchQuery, setSearchQuery] = useState('');
   const [stationFilter, setStationFilter] = useState<'all' | 'bar' | 'kitchen'>('all');
   const hasKitchenItems = products.some((p) => p.stationTarget === 'kitchen');

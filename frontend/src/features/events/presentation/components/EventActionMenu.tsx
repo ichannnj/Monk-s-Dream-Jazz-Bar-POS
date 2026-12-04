@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Pressable, Modal, Platform } from 'react-native';
 import {
   MoreVertical,
@@ -30,6 +31,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
   showLiveView = false,
 }) => {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  useBackOverlay(isSheetOpen, () => setIsSheetOpen(false), { label: 'EventActionMenu' });
 
   const actions = [
     ...(onShare

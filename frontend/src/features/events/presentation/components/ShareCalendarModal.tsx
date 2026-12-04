@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, TextInput, Pressable, Modal, Platform } from 'react-native';
 import { X, Share2, Copy, Check, ExternalLink, Printer, Download } from 'lucide-react-native';
 import { toast } from '@/features/shared/toast/useToastStore';
@@ -19,6 +20,7 @@ export const ShareCalendarModal: React.FC<ShareCalendarModalProps> = ({
   events,
   currentDate,
 }) => {
+  useBackOverlay(isOpen, onClose, { label: 'ShareCalendarModal' });
   const [copied, setCopied] = useState(false);
 
   if (!isOpen) return null;

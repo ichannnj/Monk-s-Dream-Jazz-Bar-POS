@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import {
   View,
   Text,
@@ -52,6 +53,8 @@ export const NewTakeoutModal: React.FC<NewTakeoutModalProps> = ({
       setIsSubmitting(false);
     }
   };
+
+  useBackOverlay(visible, handleClose, { label: 'NewTakeoutModal' });
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Pressable, ScrollView, StyleSheet, Modal } from 'react-native';
 import { X, CheckCircle2, RotateCcw } from 'lucide-react-native';
 import { BarProductStock } from './OutOfStockModal';
@@ -18,6 +19,7 @@ export const OutOfStockListModal: React.FC<OutOfStockListModalProps> = ({
   onRestock,
   onOpenAvailabilityManager,
 }) => {
+  useBackOverlay(visible, onClose, { label: 'OutOfStockListModal' });
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>

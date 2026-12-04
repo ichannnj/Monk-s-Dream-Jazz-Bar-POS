@@ -19,6 +19,9 @@ import {
 } from 'lucide-react-native';
 import { useAuthStore } from '@/features/auth';
 import { useResponsive } from '../hooks/useResponsive';
+import { useDeviceSafeArea } from '../hooks/useDeviceSafeArea';
+import { useBackOverlay } from './useBackOverlay';
+import { isTabletApkRuntime } from '../utils/platformCapabilities';
 
 const MONKS_DREAM_LOGO = require('../../../../assets/images/logo-white-bg.jpeg');
 
@@ -61,6 +64,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { isMobile } = useResponsive();
   const { currentUser } = useAuthStore();
   const [moreSheetOpen, setMoreSheetOpen] = useState(false);
+  useBackOverlay(moreSheetOpen, () => setMoreSheetOpen(false), { label: 'SidebarMore' });
 
   const role = (currentUser?.role || '').toLowerCase();
   const isAdminOrManager = role === 'admin' || role === 'manager' || role === 'administrator';
@@ -121,8 +125,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
     ];
 
     const raw = mode === 'kds' ? kdsNavItems : posNavItems;
-    return raw.filter((item) => !hiddenTabs.includes(item.id));
+    const hidePrinterOnTablet = isTabletApkRuntime();
+    return raw.filter(
+      (item) => !hiddenTabs.includes(item.id) && !(hidePrinterOnTablet && item.id === 'printer')
+    );
   }, [mode, hiddenTabs, fohBadgeCount, fohHasDot, unreadChatCount, alertCount, isAdminOrManager]);
+
+  const insets = useDeviceSafeArea();
 
   // Mobile (< 768px): Bottom Tab Bar (4 primary tabs + "More" sheet)
   if (isMobile) {
@@ -139,7 +148,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     return (
       <>
-        <View className="w-full bg-white border-t border-[#E2DED6] px-2 pt-1.5 pb-2 flex-row items-center justify-around">
+        <View
+          className="w-full bg-white border-t border-[#E2DED6] px-2 pt-1.5 flex-row items-center justify-around"
+          style={{ paddingBottom: Math.max(8, insets.bottom) }}
+        >
           {primaryTabs.map((item) => {
             const isActive = activeTab === item.id;
             const { Icon } = item;

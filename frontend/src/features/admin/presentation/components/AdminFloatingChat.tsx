@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, Modal } from 'react-native';
 import { MessageSquare, X } from 'lucide-react-native';
 import { SharedChatView } from '@/features/chat/presentation/SharedChatView';
+import { useBackOverlay } from '@/features/shared';
 import { useResponsive } from '@/features/shared/hooks/useResponsive';
 
 interface AdminFloatingChatProps {
@@ -10,6 +11,7 @@ interface AdminFloatingChatProps {
 
 export const AdminFloatingChat: React.FC<AdminFloatingChatProps> = ({ unreadCount = 3 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  useBackOverlay(isOpen, () => setIsOpen(false), { label: 'AdminFloatingChat' });
   const { isDesktop } = useResponsive();
 
   // Responsive guard: Floating icon toggle is strictly desktop-only.

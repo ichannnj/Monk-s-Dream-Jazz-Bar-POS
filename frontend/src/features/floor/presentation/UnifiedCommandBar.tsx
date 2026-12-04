@@ -14,7 +14,12 @@ import {
   Layers,
 } from 'lucide-react-native';
 import { ChannelCategory, TableStatus } from '../../../types/floor';
-import { PosDropdown, PosDropdownOption, useResponsive } from '@/features/shared';
+import {
+  PosDropdown,
+  PosDropdownOption,
+  useResponsive,
+  isTabletApkRuntime,
+} from '@/features/shared';
 import { TodaysEventBanner } from '@/features/events';
 import {
   HardwareStationToggleModal,
@@ -360,40 +365,42 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
           )}
         </Pressable>
 
-        <Pressable
-          onPress={() => setStationModalVisible(true)}
-          className={`min-h-[48px] px-3.5 rounded-xl border flex-row items-center gap-2 active:opacity-80 ${
-            isHardwareStation
-              ? 'bg-[#810021]/10 border-[#810021]/30'
-              : needsWindowsSetup || bridgeUpdateAvailable
-                ? 'bg-amber-50 border-amber-300'
-                : 'bg-[#EFECE6] border-[#E2DED6]'
-          }`}
-          accessibilityRole="button"
-          accessibilityLabel="Hardware Printer & Cash Drawer Station Settings"
-        >
-          <Printer
-            size={16}
-            color={
+        {!isTabletApkRuntime() ? (
+          <Pressable
+            onPress={() => setStationModalVisible(true)}
+            className={`min-h-[48px] px-3.5 rounded-xl border flex-row items-center gap-2 active:opacity-80 ${
               isHardwareStation
-                ? '#810021'
+                ? 'bg-[#810021]/10 border-[#810021]/30'
                 : needsWindowsSetup || bridgeUpdateAvailable
-                  ? '#B45309'
-                  : '#57534E'
-            }
-          />
-          <Text
-            className={`text-base font-semibold ${
-              isHardwareStation
-                ? 'text-[#810021]'
-                : needsWindowsSetup || bridgeUpdateAvailable
-                  ? 'text-amber-900'
-                  : 'text-[#57534E]'
+                  ? 'bg-amber-50 border-amber-300'
+                  : 'bg-[#EFECE6] border-[#E2DED6]'
             }`}
+            accessibilityRole="button"
+            accessibilityLabel="Hardware Printer & Cash Drawer Station Settings"
           >
-            {stationLabel}
-          </Text>
-        </Pressable>
+            <Printer
+              size={16}
+              color={
+                isHardwareStation
+                  ? '#810021'
+                  : needsWindowsSetup || bridgeUpdateAvailable
+                    ? '#B45309'
+                    : '#57534E'
+              }
+            />
+            <Text
+              className={`text-base font-semibold ${
+                isHardwareStation
+                  ? 'text-[#810021]'
+                  : needsWindowsSetup || bridgeUpdateAvailable
+                    ? 'text-amber-900'
+                    : 'text-[#57534E]'
+              }`}
+            >
+              {stationLabel}
+            </Text>
+          </Pressable>
+        ) : null}
 
         <View className="min-h-[48px] px-3 rounded-xl bg-[#EFECE6] border border-[#E2DED6] flex-row items-center gap-2">
           <View className="w-7 h-7 rounded-full bg-[#810021] items-center justify-center">

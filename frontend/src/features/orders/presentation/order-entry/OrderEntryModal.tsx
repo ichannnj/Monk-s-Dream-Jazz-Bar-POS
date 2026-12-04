@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Modal, Pressable, StyleSheet } from 'react-native';
 import { OrderLineItem } from '@/types/floor';
 import { formatCurrency } from '@monks/shared';
-import { ConfirmationModal, useResponsive } from '@/features/shared';
+import { ConfirmationModal, useResponsive, useBackOverlay } from '@/features/shared';
 import { OrderCategoryBar } from './OrderCategoryBar';
 import { OrderMenuItemGrid } from './OrderMenuItemGrid';
 import { OrderCartSidebar } from './OrderCartSidebar';
@@ -86,6 +86,11 @@ export const OrderEntryModal: React.FC<OrderEntryModalProps> = ({
     hasExistingCorkage,
     onClose,
     onSendOrder,
+  });
+
+  useBackOverlay(visible, onClose, { disabled: isDispatching, label: 'OrderEntryModal' });
+  useBackOverlay(isMobileCartOpen, () => setIsMobileCartOpen(false), {
+    label: 'OrderMobileCart',
   });
 
   return (

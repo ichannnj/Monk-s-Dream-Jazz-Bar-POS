@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Modal, Pressable } from 'react-native';
 import { SharedChatView } from '../../../../chat/presentation/SharedChatView';
 
@@ -17,6 +18,7 @@ export const SharedChatDrawer: React.FC<SharedChatDrawerProps> = ({
   staffRole = 'KDS Operator',
   defaultChannel = 'all',
 }) => {
+  useBackOverlay(visible, onClose, { label: 'SharedChatDrawer' });
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View className="flex-1 bg-black/50 justify-center items-center p-0 sm:p-4 md:p-6">

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import {
   View,
   Text,
@@ -37,6 +38,9 @@ export const OpenTableDirectModal: React.FC<OpenTableDirectModalProps> = ({
   onConfirmOpenTab,
   isSplitTab = false,
 }) => {
+  useBackOverlay(visible && Boolean(table), () => handleClose(), {
+    label: 'OpenTableDirectModal',
+  });
   const [guestName, setGuestName] = useState('');
   const [guestCount, setGuestCount] = useState(2);
   const { isKeyboardOpen, keyboardHeight, viewportHeight, dismissKeyboard } = useVirtualKeyboard();

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { X, Printer, CreditCard, QrCode, Receipt, CheckCircle2 } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
+import { useBackOverlay } from '@/features/shared';
 import { aggregateReceiptItems } from '@/features/printer';
 import {
   calculateTabBilling,
@@ -67,6 +68,7 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
   onProceedToPay,
   qrChannels = [],
 }) => {
+  useBackOverlay(visible, onClose, { label: 'CustomerBillModal' });
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height && width >= 700;
   const isCompactHeight = height < 520;

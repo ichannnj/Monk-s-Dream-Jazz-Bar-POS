@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Pressable, TextInput, ScrollView, StyleSheet, Modal } from 'react-native';
 import { X, AlertTriangle, Send, CheckCircle2, User } from 'lucide-react-native';
 import { BarTicket } from '../types';
@@ -35,6 +36,7 @@ export const FohStatusModal: React.FC<FohStatusModalProps> = ({
   onForceUnblock,
   stationTarget = 'bar',
 }) => {
+  useBackOverlay(visible, onClose, { label: 'FohStatusModal' });
   const isKitchen = stationTarget === 'kitchen';
   const presets = isKitchen ? KITCHEN_PRESETS : BAR_PRESETS;
   const [suggestion, setSuggestion] = useState(presets[0]);

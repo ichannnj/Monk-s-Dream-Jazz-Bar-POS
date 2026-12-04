@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Pressable, Modal } from 'react-native';
 import { ChevronDown, Trash2, Check } from 'lucide-react-native';
 import { FEATURE_FLAGS } from '@/features/shared';
@@ -32,6 +33,7 @@ export const RecipeBomLineCard: React.FC<RecipeBomLineCardProps> = ({
   onChange,
 }) => {
   const [unitPickerOpen, setUnitPickerOpen] = useState(false);
+  useBackOverlay(unitPickerOpen, () => setUnitPickerOpen(false), { label: 'UnitPicker' });
   const currentItem = inventoryItems.find((inv) => inv.id === line.inventoryItemId);
   const lineCost = currentItem
     ? (parseFloat(line.amount) || 0) *

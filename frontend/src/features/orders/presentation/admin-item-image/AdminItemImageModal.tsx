@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBackOverlay } from '@/features/shared';
 import {
   View,
   Text,
@@ -37,6 +38,7 @@ export const AdminItemImageModal: React.FC<AdminItemImageModalProps> = ({
   onClose,
   onSaveImage,
 }) => {
+  useBackOverlay(visible, onClose, { label: 'AdminItemImageModal' });
   const {
     imageUrl,
     setImageUrl,

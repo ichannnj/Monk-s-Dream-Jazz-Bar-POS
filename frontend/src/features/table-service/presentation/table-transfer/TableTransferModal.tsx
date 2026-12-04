@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Pressable, Modal, StyleSheet, ScrollView } from 'react-native';
 import { Repeat, X, Coffee, Wine, ArrowRight } from 'lucide-react-native';
 import { TableItem, TableArea } from '../../../../types/floor';
@@ -28,6 +29,7 @@ export const TableTransferModal: React.FC<TableTransferModalProps> = ({
   onClose,
   onConfirmTransfer,
 }) => {
+  useBackOverlay(visible, onClose, { label: 'TableTransferModal' });
   const [mode, setMode] = useState<'entire' | 'tab'>('entire');
   const [selectedTabIndex, setSelectedTabIndex] = useState<number>(
     originTable?.tabs?.[0]?.tabIndex ?? originTable?.activeTabs?.[0] ?? 1

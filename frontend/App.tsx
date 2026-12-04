@@ -1,6 +1,7 @@
 import './src/global.css';
 import React, { useEffect, Suspense } from 'react';
-import { SafeAreaView, StatusBar, View } from 'react-native';
+import { StatusBar, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { rem } from 'nativewind';
 import { WaiterCashierScreen } from './src/features/floor';
 import { BaristaKdsScreen, KitchenKdsScreen } from './src/features/kds';
@@ -11,6 +12,10 @@ import {
   getRealtimeSubscriptionPlan,
   useVenueStore,
   AnimatedFadeTransition,
+  useDeviceSafeArea,
+  isTabletApkRuntime,
+  useNavigationHistoryStore,
+  useSystemBackBridge,
 } from './src/features/shared';
 import {
   LoginScreen,
@@ -64,7 +69,11 @@ try {
 export default function App() {
   const currentUser = useAuthStore((s) => s.currentUser);
   const initRealtimeSync = useOrderStore((s) => s.initRealtimeSync);
-  const [adminView, setAdminView] = React.useState<'admin' | 'floor'>('admin');
+  const adminView = useNavigationHistoryStore((s) => s.adminView);
+  const navigateTo = useNavigationHistoryStore((s) => s.navigateTo);
+  const syncAuthAndMode = useNavigationHistoryStore((s) => s.syncAuthAndMode);
+
+  useSystemBackBridge();
 
   // Scoped Realtime Subscriptions: Strictly isolate order CDC and private chat to authenticated staff.
   // Public modes (?mode=events) subscribe exclusively to public venue events.
@@ -113,10 +122,15 @@ export default function App() {
     };
   }, [initRealtimeSync, currentUser]);
 
-  // ALWAYS reset admin view to 'admin' whenever currentUser logs in or changes
+  // ALWAYS reset navigation stack whenever currentUser logs in, logs out, or changes
   useEffect(() => {
-    setAdminView('admin');
-  }, [currentUser]);
+    const searchString = typeof window !== 'undefined' ? window.location?.search || '' : '';
+    syncAuthAndMode({
+      userId: currentUser?.id ?? null,
+      role: currentUser?.role ?? null,
+      searchString,
+    });
+  }, [currentUser, syncAuthAndMode]);
 
   // Keep device-level hardware station active across all screens & logins if this PC is designated
   const initDeviceStation = useDeviceHardwareStation((s) => s.initDeviceStation);
@@ -131,7 +145,7 @@ export default function App() {
 
   // Auto-detect plugged-in USB printer / Windows Print Service on login, focus, and hotplug
   useEffect(() => {
-    if (!currentUser || isHardwareStation) return;
+    if (!currentUser || isHardwareStation || isTabletApkRuntime()) return;
     detectAndActivateStation();
 
     const handleFocus = () => {
@@ -238,9 +252,23 @@ export default function App() {
       return (
         <AnimatedFadeTransition transitionKey={adminView}>
           {adminView === 'admin' ? (
-            <AdminBackOfficeScreen onSwitchToFloor={() => setAdminView('floor')} />
+            <AdminBackOfficeScreen
+              onSwitchToFloor={() =>
+                navigateTo({
+                  scope: 'floor',
+                  tab: useNavigationHistoryStore.getState().floorTab,
+                })
+              }
+            />
           ) : (
-            <WaiterCashierScreen onSwitchToAdmin={() => setAdminView('admin')} />
+            <WaiterCashierScreen
+              onSwitchToAdmin={() =>
+                navigateTo({
+                  scope: 'admin',
+                  route: useNavigationHistoryStore.getState().adminRoute,
+                })
+              }
+            />
           )}
         </AnimatedFadeTransition>
       );
@@ -271,20 +299,62 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#f6f0ed' }}>
-        <StatusBar barStyle="dark-content" backgroundColor="#f6f0ed" />
-        <View style={{ flex: 1, backgroundColor: '#f6f0ed' }}>
-          <Suspense fallback={<ScreenLoadingFallback />}>{renderScreen()}</Suspense>
-          <ToastContainer />
-          <InactivityWarningModal
-            visible={isWarning}
-            remainingSeconds={remainingSeconds}
-            isLateNight={isLateNight}
-            onStaySignedIn={staySignedIn}
-            onSignOutNow={signOutNow}
-          />
-        </View>
-      </SafeAreaView>
+      <SafeAreaProvider>
+        <AppRootShell
+          isWarning={isWarning}
+          remainingSeconds={remainingSeconds}
+          isLateNight={isLateNight}
+          staySignedIn={staySignedIn}
+          signOutNow={signOutNow}
+          renderScreen={renderScreen}
+        />
+      </SafeAreaProvider>
     </ErrorBoundary>
   );
 }
+
+interface AppRootShellProps {
+  isWarning: boolean;
+  remainingSeconds: number;
+  isLateNight: boolean;
+  staySignedIn: () => void;
+  signOutNow: () => void;
+  renderScreen: () => React.ReactNode;
+}
+
+const AppRootShell: React.FC<AppRootShellProps> = ({
+  isWarning,
+  remainingSeconds,
+  isLateNight,
+  staySignedIn,
+  signOutNow,
+  renderScreen,
+}) => {
+  const insets = useDeviceSafeArea();
+
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: '#f6f0ed',
+        paddingTop: insets.top,
+        paddingRight: insets.right,
+        paddingBottom: insets.bottom,
+        paddingLeft: insets.left,
+      }}
+    >
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      <View style={{ flex: 1, backgroundColor: '#f6f0ed' }}>
+        <Suspense fallback={<ScreenLoadingFallback />}>{renderScreen()}</Suspense>
+        <ToastContainer />
+        <InactivityWarningModal
+          visible={isWarning}
+          remainingSeconds={remainingSeconds}
+          isLateNight={isLateNight}
+          onStaySignedIn={staySignedIn}
+          onSignOutNow={signOutNow}
+        />
+      </View>
+    </View>
+  );
+};

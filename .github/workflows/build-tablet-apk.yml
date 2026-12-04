@@ -1,0 +1,88 @@
+name: Build Tablet APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'APK Build Type'
+        required: true
+        default: 'debug'
+        type: choice
+        options:
+          - debug
+          - release
+
+jobs:
+  build-apk:
+    name: Build Android Tablet APK (${{ inputs.build_type || 'debug' }})
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.11.2
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Shared & Export Expo Web Bundle (Cloud Supabase)
+        env:
+          EXPO_PUBLIC_TABLET_APK: 'true'
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          pnpm -F @monks/shared build
+          pnpm -F @monks/frontend build
+
+      - name: Sync Capacitor Android
+        run: pnpm -F @monks/tablet-apk exec cap sync android
+
+      - name: Decode Release Keystore (if release & configured)
+        if: inputs.build_type == 'release' && secrets.ANDROID_KEYSTORE_BASE64 != ''
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > packages/tablet-apk/android/release.jks
+          cat <<EOF > packages/tablet-apk/android/keystore.properties
+          storeFile=release.jks
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
+          EOF
+
+      - name: Compile Android APK
+        run: |
+          cd packages/tablet-apk/android
+          chmod +x gradlew
+          if [ "${{ inputs.build_type }}" = "release" ] && [ -f keystore.properties ]; then
+            ./gradlew assembleRelease
+          else
+            ./gradlew assembleDebug
+          fi
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: monks-dream-pos-tablet-${{ inputs.build_type || 'debug' }}-apk
+          path: packages/tablet-apk/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error

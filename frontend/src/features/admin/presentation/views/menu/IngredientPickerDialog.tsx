@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Pressable, ScrollView, Modal } from 'react-native';
 import { X, Search, Check } from 'lucide-react-native';
 import { FEATURE_FLAGS } from '@/features/shared';
@@ -24,6 +25,7 @@ export const IngredientPickerDialog: React.FC<IngredientPickerDialogProps> = ({
   onSelect,
   onClose,
 }) => {
+  useBackOverlay(visible, onClose, { label: 'IngredientPickerDialog' });
   if (!visible) return null;
 
   return (

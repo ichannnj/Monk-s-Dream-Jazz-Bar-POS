@@ -13,7 +13,7 @@ import { formatCurrency } from '@monks/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { checksApi } from '../data/checks.api';
 import type { SettledCheckItem, CheckOrderType } from '../domain/check.types';
-import { printHtmlElement } from '@/features/shared';
+import { printHtmlElement, useBackOverlay } from '@/features/shared';
 import { dedupeInFlight } from '@/features/shared/utils/inFlightDedupe';
 import { ChecksFilterToolbar } from './components/ChecksFilterToolbar';
 import { CheckReceiptInspector } from './components/CheckReceiptInspector';
@@ -55,6 +55,13 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
   const [isReprinting, setIsReprinting] = useState(false);
   const [reprintSuccess, setReprintSuccess] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  useBackOverlay(
+    !isWideScreen && isDetailOpen && Boolean(selectedCheck),
+    () => setIsDetailOpen(false),
+    {
+      label: 'CheckDetail',
+    }
+  );
 
   const loadChecks = useCallback(async () => {
     try {

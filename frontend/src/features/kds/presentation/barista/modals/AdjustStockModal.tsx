@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Pressable, ScrollView, StyleSheet, Modal } from 'react-native';
 import { X, Plus, Minus, AlertCircle } from 'lucide-react-native';
 import { StockInventoryItem } from '../types';
@@ -16,6 +17,7 @@ export const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
   inventory,
   onUpdateCount,
 }) => {
+  useBackOverlay(visible, onClose, { label: 'AdjustStockModal' });
   const [stationFilter, setStationFilter] = React.useState<'all' | 'bar' | 'kitchen'>('all');
   const hasKitchen = inventory.some((i) => i.stationTarget === 'kitchen');
   const hasBar = inventory.some((i) => i.stationTarget !== 'kitchen');

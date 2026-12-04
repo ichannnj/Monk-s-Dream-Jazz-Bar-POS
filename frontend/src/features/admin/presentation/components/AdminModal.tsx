@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, Modal, ScrollView, Platform } from 'react-native';
 import { X } from 'lucide-react-native';
-import { useVirtualKeyboard } from '../../../shared';
+import { useVirtualKeyboard, useDeviceSafeArea, useBackOverlay } from '../../../shared';
 
 export type AdminModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
@@ -44,11 +44,14 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 }) => {
   const maxWClass = SIZE_CLASSES[size] || 'max-w-2xl';
   const { isKeyboardOpen, keyboardHeight, viewportHeight, dismissKeyboard } = useVirtualKeyboard();
+  const insets = useDeviceSafeArea();
 
   const handleClose = () => {
     if (isBusy) return;
     onClose();
   };
+
+  useBackOverlay(visible, handleClose, { disabled: isBusy, label: title });
 
   const handleBackdropPress = () => {
     if (isBusy) return;
@@ -66,8 +69,12 @@ export const AdminModal: React.FC<AdminModalProps> = ({
         className="flex-1 items-center bg-black/60 p-4 sm:p-6"
         style={{
           justifyContent: isKeyboardOpen ? 'flex-start' : 'center',
-          paddingTop: isKeyboardOpen ? 12 : undefined,
-          paddingBottom: isKeyboardOpen ? Math.min(keyboardHeight, 320) + 16 : undefined,
+          paddingTop: isKeyboardOpen ? Math.max(12, insets.top + 8) : Math.max(16, insets.top + 8),
+          paddingBottom: isKeyboardOpen
+            ? Math.min(keyboardHeight, 320) + Math.max(16, insets.bottom)
+            : Math.max(16, insets.bottom + 8),
+          paddingLeft: Math.max(16, insets.left + 8),
+          paddingRight: Math.max(16, insets.right + 8),
         }}
       >
         {/* Backdrop Press Area (Click outside to dismiss) */}

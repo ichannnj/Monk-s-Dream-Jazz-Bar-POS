@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { toast } from '@/features/shared/toast/useToastStore';
+import { isTabletApkRuntime } from '@/features/shared/utils/platformCapabilities';
 import {
   getHardwareBridgeStatus,
   isBridgeUpdateRecommended,
@@ -13,6 +14,7 @@ const OPT_OUT_KEY = 'monks_hardware_station_opt_out';
 
 const getInitialStationStatus = (): boolean => {
   if (typeof window === 'undefined') return false;
+  if (isTabletApkRuntime()) return false;
   if (window.location?.search?.includes('mode=printer')) return true;
   if (localStorage.getItem(OPT_OUT_KEY) === 'true') return false;
   if (localStorage.getItem(STORAGE_KEY) === 'true') return true;
@@ -51,6 +53,7 @@ export const useDeviceHardwareStation = create<DeviceHardwareStationState>((set,
 
   detectAndActivateStation: async (): Promise<boolean> => {
     if (typeof window === 'undefined') return false;
+    if (isTabletApkRuntime()) return false;
     if (get().isHardwareStation) return true;
     if (localStorage.getItem(OPT_OUT_KEY) === 'true') return false;
     if (isDetectingStation) return false;

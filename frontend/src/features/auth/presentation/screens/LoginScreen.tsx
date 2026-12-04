@@ -14,6 +14,10 @@ import { useAuthStore } from '../../application/useAuthStore';
 import { toast } from '../../../shared/toast/useToastStore';
 import { posApi } from '../../../shared/infrastructure/api';
 import { ScreenLoadingFallback } from '../../../shared/components/ScreenLoadingFallback';
+import {
+  useNavigationHistoryStore,
+  type AuthMode,
+} from '../../../shared/navigation/navigationHistory.store';
 import { TrainingModeSwitch } from '../components/TrainingModeSwitch';
 import { ForgotPinModal } from '../components/ForgotPinModal';
 import { StaffPinLoginForm } from '../components/StaffPinLoginForm';
@@ -30,7 +34,9 @@ export const LoginScreen: React.FC = () => {
   const isTablet = windowWidth >= 768;
 
   // Form State
-  const [authMode, setAuthMode] = useState<'staff' | 'admin' | 'timeclock'>('staff');
+  const authMode = useNavigationHistoryStore((s) => s.loginAuthMode);
+  const navigateTo = useNavigationHistoryStore((s) => s.navigateTo);
+  const setAuthMode = (mode: AuthMode) => navigateTo({ scope: 'auth', mode });
   const [username, setUsername] = useState('');
   const [pin, setPin] = useState('');
   const [adminPassword, setAdminPassword] = useState('');

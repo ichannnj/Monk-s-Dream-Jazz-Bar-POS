@@ -29,6 +29,13 @@ export default defineConfig({
         find: /^react-native-svg$/,
         replacement: path.resolve(__dirname, './frontend/src/test/shims/react-native-svg.ts'),
       },
+      {
+        find: /^react-native-safe-area-context$/,
+        replacement: path.resolve(
+          __dirname,
+          './frontend/src/test/shims/react-native-safe-area-context.ts'
+        ),
+      },
     ],
   },
 });

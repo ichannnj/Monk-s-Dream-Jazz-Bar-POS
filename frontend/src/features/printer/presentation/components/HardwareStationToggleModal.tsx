@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Modal, Pressable, StyleSheet, Switch } from 'react-native';
 import { Printer, X, ShieldCheck, RefreshCw } from 'lucide-react-native';
 import { useDeviceHardwareStation } from '../../application/useDeviceHardwareStation';
@@ -24,6 +25,7 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
   visible,
   onClose,
 }) => {
+  useBackOverlay(visible, onClose, { label: 'HardwareStationToggleModal' });
   const { isHardwareStation, setHardwareStation } = useDeviceHardwareStation();
   const {
     connectionStatus,

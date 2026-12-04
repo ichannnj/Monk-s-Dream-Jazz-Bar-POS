@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Pressable, Switch, StyleSheet, Modal } from 'react-native';
 import { X, LogOut, Volume2, Wifi, Filter, Columns2 } from 'lucide-react-native';
 
@@ -39,6 +40,7 @@ export const StationSettingsModal: React.FC<StationSettingsModalProps> = ({
   filterLabel = 'Filter Station Items Only',
   filterDesc = 'Hide other station items from tickets on this screen',
 }) => {
+  useBackOverlay(visible, onClose, { label: 'StationSettingsModal' });
   const isFilterOn = filterActive ?? barOnlyFilter ?? false;
   const handleToggleFilter = onToggleFilter ?? onToggleBarFilter ?? (() => {});
   return (

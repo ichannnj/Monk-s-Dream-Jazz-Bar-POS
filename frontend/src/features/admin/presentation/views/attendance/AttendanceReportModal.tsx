@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Modal, Pressable, ScrollView, Platform } from 'react-native';
 import { X, Printer, FileSpreadsheet } from 'lucide-react-native';
 import { toast } from '@/features/shared/toast/useToastStore';
@@ -26,6 +27,7 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
   items,
   totals,
 }) => {
+  useBackOverlay(visible, onClose, { label: 'AttendanceReportModal' });
   if (!visible) return null;
 
   const handleBrowserPrint = () => {

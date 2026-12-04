@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { LucideIcon, AlertCircle, CheckCircle2, AlertTriangle, Info, X } from 'lucide-react-native';
 import { useAsyncAction } from '../hooks/useAsyncAction';
+import { useBackOverlay } from '../navigation/useBackOverlay';
 
 export type ConfirmationVariant = 'primary' | 'danger' | 'warning' | 'success';
 
@@ -46,14 +47,16 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
     await onConfirm();
   });
 
-  if (!visible) return null;
-
   const effectiveLoading = isLoading || internalLoading;
 
   const handleDismiss = () => {
     if (effectiveLoading) return;
     onCancel();
   };
+
+  useBackOverlay(visible, handleDismiss, { disabled: effectiveLoading, label: title });
+
+  if (!visible) return null;
 
   const handleConfirmPress = () => {
     if (effectiveLoading) return;

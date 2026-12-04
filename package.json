@@ -31,6 +31,8 @@
     "doppler:run": "doppler run -- turbo run dev",
     "sync:knowledge": "bash scripts/sync-knowledge.sh",
     "printer:daemon": "bash scripts/start-printer-daemon.sh",
+    "apk:debug": "bash scripts/build-tablet-apk.sh --debug",
+    "apk:release": "bash scripts/build-tablet-apk.sh --release",
     "prepare": "husky"
   },
   "lint-staged": {

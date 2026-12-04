@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import {
   View,
   Text,
@@ -40,6 +41,7 @@ export const TableItemTransferModal: React.FC<TableItemTransferModalProps> = ({
   onClose,
   onTransferSuccess,
 }) => {
+  useBackOverlay(visible, onClose, { label: 'TableItemTransferModal' });
   const { height } = useWindowDimensions();
   const isCompactHeight = height < 520;
   const { transferOrderItemsToTab } = useOrderStore();

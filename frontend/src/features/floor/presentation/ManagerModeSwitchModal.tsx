@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import {
   View,
   Text,
@@ -27,6 +28,7 @@ export const ManagerModeSwitchModal: React.FC<ManagerModeSwitchModalProps> = ({
   onClose,
   onConfirmSwitch,
 }) => {
+  useBackOverlay(visible, onClose, { label: 'ManagerModeSwitchModal' });
   const nextMode = currentMode === 'CAFE' ? 'EVENT' : 'CAFE';
   const [managerPin, setManagerPin] = useState('');
   const [pinError, setPinError] = useState('');

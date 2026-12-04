@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Modal, Pressable, ActivityIndicator } from 'react-native';
 import { RotateCcw, X, ShieldAlert, Check } from 'lucide-react-native';
 import { adminApi } from '../../../data/admin.api';
@@ -15,6 +16,7 @@ export const ResetStationBaselineModal: React.FC<ResetStationBaselineModalProps>
   onClose,
   onSuccess,
 }) => {
+  useBackOverlay(visible, () => handleClose(), { label: 'ResetStationBaselineModal' });
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);

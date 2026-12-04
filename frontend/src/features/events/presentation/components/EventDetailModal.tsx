@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import {
   View,
   Text,
@@ -49,6 +50,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   onDelete,
   isAdmin = false,
 }) => {
+  useBackOverlay(isOpen, () => handleCloseModal(), { label: 'EventDetailModal' });
   const [showLogistics, setShowLogistics] = useState(false);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);

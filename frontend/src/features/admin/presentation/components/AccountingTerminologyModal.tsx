@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Modal, Pressable, ScrollView } from 'react-native';
 import { X, BookOpen, CheckCircle2 } from 'lucide-react-native';
 
@@ -59,6 +60,7 @@ export const AccountingTerminologyModal: React.FC<AccountingTerminologyModalProp
   visible,
   onClose,
 }) => {
+  useBackOverlay(visible, onClose, { label: 'AccountingTerminologyModal' });
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 bg-black/70 justify-center items-center p-3 sm:p-5">

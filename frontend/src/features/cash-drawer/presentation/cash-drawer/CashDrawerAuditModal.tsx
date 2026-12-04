@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Modal, Pressable, TextInput, StyleSheet } from 'react-native';
 import { X } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
@@ -35,6 +36,8 @@ export const CashDrawerAuditModal: React.FC<CashDrawerAuditModalProps> = ({
     setAuditDone(false);
     onClose();
   };
+
+  useBackOverlay(visible, handleClose, { label: 'CashDrawerAuditModal' });
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>

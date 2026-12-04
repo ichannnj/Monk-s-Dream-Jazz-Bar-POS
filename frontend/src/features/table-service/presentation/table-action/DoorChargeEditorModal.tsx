@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Modal, Pressable, TextInput, StyleSheet, ScrollView } from 'react-native';
 import { X, Trash2, Check, Ticket } from 'lucide-react-native';
 import { toast } from '@/features/shared/toast/useToastStore';
@@ -24,6 +25,7 @@ export const DoorChargeEditorModal: React.FC<DoorChargeEditorModalProps> = ({
   onSave,
   onVoid,
 }) => {
+  useBackOverlay(visible, onClose, { label: 'DoorChargeEditorModal' });
   const [pax, setPax] = useState<number>(currentPax || 1);
   const [priceText, setPriceText] = useState<string>(String(currentPrice || 300));
   const [isSubmitting, setIsSubmitting] = useState(false);

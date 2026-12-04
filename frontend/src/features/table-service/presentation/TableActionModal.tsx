@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import {
   View,
   Text,
@@ -58,6 +59,7 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
   onOpenNewTab,
   onCheckout,
 }) => {
+  useBackOverlay(visible, onClose, { label: 'TableActionModal' });
   const { currentUser } = useAuthStore();
   const {
     voidOrderItem,

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { X, QrCode, Check } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
+import { useBackOverlay } from '@/features/shared';
 import type { QrPaymentChannel } from '../../data/qrPaymentChannels.api';
 
 interface FullscreenQrModalProps {
@@ -29,6 +30,8 @@ export const FullscreenQrModal: React.FC<FullscreenQrModalProps> = ({
   const { width, height } = useWindowDimensions();
   const isCompactHeight = height < 520;
   const isLandscape = width > height && isCompactHeight;
+
+  useBackOverlay(visible && Boolean(channel), onClose, { label: 'FullscreenQrModal' });
 
   if (!visible || !channel) return null;
 

@@ -2,7 +2,7 @@ import React, { useMemo, useState, useRef } from 'react';
 import { View, Text, Pressable, TextInput, StyleSheet, ScrollView } from 'react-native';
 import { X, CheckCircle2, Flame, Snowflake, Check } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
-import { useVirtualKeyboard } from '../../../shared';
+import { useVirtualKeyboard, useBackOverlay } from '../../../shared';
 import {
   MenuItem,
   ProductVariant,
@@ -42,6 +42,7 @@ export const OrderModifierModal: React.FC<OrderModifierModalProps> = ({
   onClose,
   onConfirm,
 }) => {
+  useBackOverlay(Boolean(item), onClose, { label: 'OrderModifierModal' });
   const hasVariants = Boolean(item?.variants && item.variants.length > 0);
   const variantGroups = item?.variantGroups || [];
 

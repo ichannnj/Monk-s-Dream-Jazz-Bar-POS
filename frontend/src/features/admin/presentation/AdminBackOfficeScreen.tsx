@@ -5,7 +5,12 @@ import { SharedChatView } from '@/features/chat/presentation/SharedChatView';
 import { useChatStore } from '@/features/chat';
 import { useResponsive } from '@/features/shared/hooks/useResponsive';
 import { realtimeGateway } from '@/features/shared/infrastructure/realtime';
-import { useVenueStore, useWindowVisibilitySync, AnimatedFadeTransition } from '@/features/shared';
+import {
+  useVenueStore,
+  useWindowVisibilitySync,
+  AnimatedFadeTransition,
+  useNavigationHistoryStore,
+} from '@/features/shared';
 import { useAuthStore } from '@/features/auth';
 import { isRouteAllowedForRole } from './components/adminNavigation.config';
 import type { AdminRoute, DashboardTelemetry, TimeframeFilter } from '../domain/admin.types';
@@ -40,23 +45,24 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
   const { isMobile, isTablet } = useResponsive();
   const currentUser = useAuthStore((s) => s.currentUser);
   const isAccountant = (currentUser?.role || '').toLowerCase() === 'accountant';
-  const [currentRoute, setCurrentRoute] = useState<AdminRoute>('dashboard');
+  const currentRoute = useNavigationHistoryStore((s) => s.adminRoute);
+  const navigateTo = useNavigationHistoryStore((s) => s.navigateTo);
 
   const handleRouteChange = useCallback(
     (route: AdminRoute) => {
       if (!isRouteAllowedForRole(route, currentUser?.role)) {
         return;
       }
-      setCurrentRoute(route);
+      navigateTo({ scope: 'admin', route });
     },
-    [currentUser?.role]
+    [currentUser?.role, navigateTo]
   );
 
   useEffect(() => {
     if (isAccountant && !isRouteAllowedForRole(currentRoute, 'accountant')) {
-      setCurrentRoute('dashboard');
+      navigateTo({ scope: 'admin', route: 'dashboard' });
     }
-  }, [isAccountant, currentRoute]);
+  }, [isAccountant, currentRoute, navigateTo]);
   const { operatingMode, setOperatingMode } = useVenueStore();
   const unreadChatCount = useChatStore((state) =>
     state.conversations.reduce((sum, c) => sum + (c.unreadCount || 0), 0)
@@ -257,7 +263,7 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
         return (
           <AdminStaffView
             onRefresh={loadData}
-            onNavigateToAttendance={() => setCurrentRoute('attendance')}
+            onNavigateToAttendance={() => handleRouteChange('attendance')}
           />
         );
       case 'attendance':

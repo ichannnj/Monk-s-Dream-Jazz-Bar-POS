@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import {
   View,
   Text,
@@ -35,6 +36,7 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
   onClose,
   onConfirmVoid,
 }) => {
+  useBackOverlay(visible, onClose, { label: 'KdsVoidModal' });
   const [selectedReason, setSelectedReason] = useState('Spill / Waste');
   const [customReason, setCustomReason] = useState('');
   const [managerPin, setManagerPin] = useState('');

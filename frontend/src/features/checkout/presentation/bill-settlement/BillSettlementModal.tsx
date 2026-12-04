@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { View, Modal, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { useResponsive, useVirtualKeyboard } from '@/features/shared';
+import {
+  useResponsive,
+  useVirtualKeyboard,
+  useDeviceSafeArea,
+  useBackOverlay,
+} from '@/features/shared';
 import { styles } from './BillSettlementModal.styles';
 import { BillSettlementModalProps } from './components/billSettlement.types';
 import { useBillSettlementController } from './components/useBillSettlementController';
@@ -29,6 +34,7 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
   const showReceiptMockup = !isMobile && width >= 900 && height >= 520;
   const isStackedLayout = isMobile || width < 900;
   const { isKeyboardOpen, keyboardHeight, viewportHeight, dismissKeyboard } = useVirtualKeyboard();
+  const insets = useDeviceSafeArea();
   const [fullscreenQrTarget, setFullscreenQrTarget] = useState<{
     channel: QrPaymentChannel;
     amount: number;
@@ -44,6 +50,12 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
     onClose,
     onConfirmPayment,
   });
+
+  useBackOverlay(
+    visible && Boolean(table || takeoutOrder || openCrossTablePickerInitially),
+    onClose,
+    { disabled: ctrl.isSubmitting, label: 'BillSettlementModal' }
+  );
 
   if (!table && !takeoutOrder && !openCrossTablePickerInitially) return null;
 
@@ -72,10 +84,19 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
         style={[
           styles.backdrop,
           (isMobile || isShortHeight) && { padding: 8 },
+          {
+            paddingTop: Math.max(
+              isKeyboardOpen ? 8 : isMobile || isShortHeight ? 8 : 16,
+              insets.top
+            ),
+            paddingBottom: isKeyboardOpen
+              ? Math.min(keyboardHeight, 320) + Math.max(16, insets.bottom)
+              : Math.max(isMobile || isShortHeight ? 8 : 16, insets.bottom),
+            paddingLeft: Math.max(isMobile || isShortHeight ? 8 : 16, insets.left),
+            paddingRight: Math.max(isMobile || isShortHeight ? 8 : 16, insets.right),
+          },
           isKeyboardOpen && {
             justifyContent: 'flex-start',
-            paddingTop: 8,
-            paddingBottom: Math.min(keyboardHeight, 320) + 16,
           },
         ]}
       >

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '../navigation/useBackOverlay';
 import { View, Text, Pressable, Modal, ScrollView } from 'react-native';
 import { ChevronDown, Check, X, ShieldAlert, Leaf } from 'lucide-react-native';
 
@@ -30,6 +31,7 @@ export const PosMultiSelectDropdown: React.FC<PosMultiSelectDropdownProps> = ({
   icon: IconComponent,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  useBackOverlay(isOpen, () => setIsOpen(false), { label: 'PosMultiSelectDropdown' });
 
   const toggleOption = (val: string) => {
     if (selectedValues.includes(val)) {

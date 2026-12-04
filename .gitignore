@@ -4,6 +4,7 @@ dist/
 build/
 frontend/dist/
 public/
+!frontend/public/
 .expo/
 .temp/
 *.log
@@ -13,3 +14,11 @@ public/
 !.env.example
 .DS_Store
 graphify-out/
+packages/tablet-apk/android/.gradle/
+packages/tablet-apk/android/**/build/
+packages/tablet-apk/android/local.properties
+packages/tablet-apk/android/keystore.properties
+packages/tablet-apk/android/*.jks
+packages/tablet-apk/releases/
+*.apk
+*.aab

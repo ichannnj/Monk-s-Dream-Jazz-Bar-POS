@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import {
   View,
   Text,
@@ -66,6 +67,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
   onClose,
   onSave,
 }) => {
+  useBackOverlay(isOpen, () => handleClose(), { label: 'CreateEditEventModal' });
   const [title, setTitle] = useState('');
   const [eventDate, setEventDate] = useState('');
   const [startTime, setStartTime] = useState('20:00');

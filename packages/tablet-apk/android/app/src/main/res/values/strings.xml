@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Monk\'s Dream POS</string>
+    <string name="title_activity_main">Monk\'s Dream POS</string>
+    <string name="package_name">bar.monksdream.pos</string>
+    <string name="custom_url_scheme">bar.monksdream.pos</string>
+</resources>

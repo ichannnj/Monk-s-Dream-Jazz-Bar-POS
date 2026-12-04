@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Pressable, Modal } from 'react-native';
 import { Image } from 'expo-image';
 import { X } from 'lucide-react-native';
@@ -16,6 +17,7 @@ interface PhotoLightboxModalProps {
 }
 
 export const PhotoLightboxModal: React.FC<PhotoLightboxModalProps> = ({ photo, onClose }) => {
+  useBackOverlay(Boolean(photo), onClose, { label: 'PhotoLightboxModal' });
   if (!photo) return null;
 
   return (

@@ -4,6 +4,7 @@ import { useAuthStore } from '../../../auth/application/useAuthStore';
 import { useOrderStore } from '../../../orders/application/useOrderStore';
 import { toast } from '../../../shared/toast/useToastStore';
 import { NavTabId } from '../../../shared/navigation/Sidebar';
+import { useNavigationHistoryStore } from '../../../shared/navigation/navigationHistory.store';
 import { BarTicket } from '../barista/types';
 import { KdsStageFilter } from './components/KdsToolbar';
 
@@ -11,6 +12,7 @@ export interface UseKdsWorkstationControllerProps {
   stationTarget: 'bar' | 'kitchen';
   stationName: string;
   allowDualStation?: boolean;
+  embedded?: boolean;
 }
 
 const DUAL_STATION_STORAGE_KEY = 'pos_kds_dual_station_mode';
@@ -32,12 +34,23 @@ export function useKdsWorkstationController({
   stationTarget,
   stationName,
   allowDualStation = false,
+  embedded = false,
 }: UseKdsWorkstationControllerProps) {
   const { currentUser, logout, isOnline, setIsOnline } = useAuthStore();
   const alerts = useOrderStore((state) => state.alerts);
   const addAlert = useOrderStore((state) => state.addAlert);
 
-  const [activeSidebarTab, setActiveSidebarTab] = useState<NavTabId>('board');
+  const [localSidebarTab, setLocalSidebarTab] = useState<NavTabId>('board');
+  const storeKdsTab = useNavigationHistoryStore((s) => s.kdsTab);
+  const navigateTo = useNavigationHistoryStore((s) => s.navigateTo);
+  const activeSidebarTab = embedded ? localSidebarTab : storeKdsTab;
+  const setActiveSidebarTab = (tab: NavTabId) => {
+    if (embedded) {
+      setLocalSidebarTab(tab);
+    } else {
+      navigateTo({ scope: 'kds', tab });
+    }
+  };
   const [mobileStage, setMobileStage] = useState<KdsStageFilter>('new');
   const [audioChimes, setAudioChimes] = useState(true);
   const [stationFilter, setStationFilter] = useState(true);

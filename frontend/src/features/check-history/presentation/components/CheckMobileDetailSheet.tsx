@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Pressable, ScrollView, Modal } from 'react-native';
 import { Printer, X } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
@@ -21,6 +22,7 @@ export const CheckMobileDetailSheet: React.FC<CheckMobileDetailSheetProps> = ({
   onBrowserPrint,
   onReprintThermal,
 }) => {
+  useBackOverlay(visible && Boolean(selectedCheck), onClose, { label: 'CheckMobileDetailSheet' });
   if (!selectedCheck) return null;
 
   return (

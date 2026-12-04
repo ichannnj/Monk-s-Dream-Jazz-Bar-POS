@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Modal, Pressable, TextInput, StyleSheet, ScrollView } from 'react-native';
 import { X, Bike, ArrowRight } from 'lucide-react-native';
 import { useVirtualKeyboard } from '../../shared';
@@ -53,6 +54,8 @@ export const OnlineDeliveryModal: React.FC<OnlineDeliveryModalProps> = ({
       setIsSubmitting(false);
     }
   };
+
+  useBackOverlay(visible, handleClose, { label: 'OnlineDeliveryModal' });
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>

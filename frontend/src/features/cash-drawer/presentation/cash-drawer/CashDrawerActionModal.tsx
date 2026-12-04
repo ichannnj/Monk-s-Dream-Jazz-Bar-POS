@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Modal, Pressable, TextInput, StyleSheet } from 'react-native';
 import { X } from 'lucide-react-native';
 import { useVirtualKeyboard } from '../../../shared';
@@ -31,6 +32,10 @@ export const CashDrawerActionModal: React.FC<CashDrawerActionModalProps> = ({
   const { isKeyboardOpen, keyboardHeight, viewportHeight, dismissKeyboard } = useVirtualKeyboard();
   const { execute: executeConfirm, isLoading: isRecording } = useAsyncAction(async () => {
     await onConfirm();
+  });
+
+  useBackOverlay(visible && Boolean(actionType), () => handleClose(), {
+    label: 'CashDrawerActionModal',
   });
 
   if (!actionType) return null;

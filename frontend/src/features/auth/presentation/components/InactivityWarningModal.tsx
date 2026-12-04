@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import { Clock, AlertTriangle, LogOut, ShieldAlert } from 'lucide-react-native';
 import { formatRemainingSeconds } from '../../utils/inactivityPolicy';
@@ -18,6 +19,7 @@ export const InactivityWarningModal: React.FC<InactivityWarningModalProps> = ({
   onStaySignedIn,
   onSignOutNow,
 }) => {
+  useBackOverlay(visible, onStaySignedIn, { label: 'InactivityWarningModal' });
   if (!visible) return null;
 
   const thresholdLabel = isLateNight ? '3 hours (Late-Night)' : '6 hours';

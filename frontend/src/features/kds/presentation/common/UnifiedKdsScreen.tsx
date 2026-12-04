@@ -79,7 +79,7 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
     handleSendSubstitutionRequest,
     handleForceUnblock,
     handleSelectSidebarTab,
-  } = useKdsWorkstationController({ stationTarget, stationName, allowDualStation });
+  } = useKdsWorkstationController({ stationTarget, stationName, allowDualStation, embedded });
 
   const {
     inventory,

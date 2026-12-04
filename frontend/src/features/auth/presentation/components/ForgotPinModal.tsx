@@ -1,4 +1,5 @@
 import React from 'react';
+import { useBackOverlay } from '@/features/shared';
 import { View, Text, Pressable, Modal, StyleSheet, ScrollView } from 'react-native';
 import { ShieldCheck, X, ShieldAlert, UserCheck } from 'lucide-react-native';
 
@@ -8,6 +9,7 @@ interface ForgotPinModalProps {
 }
 
 export const ForgotPinModal: React.FC<ForgotPinModalProps> = ({ visible, onClose }) => {
+  useBackOverlay(visible, onClose, { label: 'ForgotPinModal' });
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>

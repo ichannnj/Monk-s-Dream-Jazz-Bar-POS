@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useBackOverlay } from '@/features/shared';
 import {
   View,
   Text,
@@ -124,6 +125,8 @@ export const OpenTableTabModal: React.FC<OpenTableTabModalProps> = ({
     if (isSubmitting) return;
     onClose();
   };
+
+  useBackOverlay(visible, handleClose, { label: 'OpenTableTabModal' });
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
