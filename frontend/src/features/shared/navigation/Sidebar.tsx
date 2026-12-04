@@ -103,7 +103,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         badge: fohBadgeCount,
         hasDot: fohHasDot,
       },
-      ...(isAdminOrManager ? [{ id: 'board' as NavTabId, label: 'Board', Icon: Kanban }] : []),
+      ...(isAdminOrManager ? [{ id: 'board' as NavTabId, label: 'BOH', Icon: Kanban }] : []),
       { id: 'checks', label: 'Checks', Icon: Receipt },
       { id: 'chat', label: 'Chat', Icon: MessageSquare, badge: unreadChatCount },
       { id: 'drawer', label: 'Drawer', Icon: Coins },
