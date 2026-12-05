@@ -31,7 +31,7 @@ import { toast } from '@/features/shared/toast/useToastStore';
 import { formatFullDate, formatShowtimeRange } from '../utils/eventFormatters';
 import { eventsApi } from '../../data/events.api';
 import { useEventStore } from '../../application/useEventStore';
-import { useAuthStore } from '@/features/auth/application/useAuthStore';
+import { SettleBandPayoutModal } from './SettleBandPayoutModal';
 
 interface EventDetailModalProps {
   isOpen: boolean;
@@ -59,10 +59,8 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   const [summary, setSummary] = useState<EventDoorChargeSummary | null>(null);
   const [isLoadingSummary, setIsLoadingSummary] = useState(false);
   const [isPayoutModalOpen, setIsPayoutModalOpen] = useState(false);
-  const [payoutNotes, setPayoutNotes] = useState('');
-  const [isSubmittingPayout, setIsSubmittingPayout] = useState(false);
-  const settleArtistPayout = useEventStore((s) => s.settleArtistPayout);
-  const currentUser = useAuthStore((s) => s.currentUser);
+  const [isReopeningPayout, setIsReopeningPayout] = useState(false);
+  const reopenArtistPayout = useEventStore((s) => s.reopenArtistPayout);
 
   useEffect(() => {
     if (isOpen && event && event.has_door_charge) {
@@ -111,7 +109,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   };
 
   const handleCloseModal = () => {
-    if (isDeleting || isSubmittingPayout) return;
+    if (isDeleting || isReopeningPayout) return;
     onClose();
   };
 
@@ -129,7 +127,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
         <Pressable
           className="absolute inset-0"
           onPress={handleCloseModal}
-          disabled={isDeleting || isSubmittingPayout}
+          disabled={isDeleting || isReopeningPayout}
           accessibilityLabel="Dismiss event details"
         />
 
@@ -142,11 +140,11 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
           <View className="absolute top-3 right-3 z-20">
             <Pressable
               onPress={handleCloseModal}
-              disabled={isDeleting || isSubmittingPayout}
+              disabled={isDeleting || isReopeningPayout}
               accessibilityRole="button"
               accessibilityLabel="Close event details"
               className={`h-9 w-9 items-center justify-center rounded-full bg-black/40 hover:bg-black/60 active:bg-black/70 backdrop-blur-sm ${
-                isDeleting || isSubmittingPayout ? 'opacity-40' : ''
+                isDeleting || isReopeningPayout ? 'opacity-40' : ''
               }`}
             >
               <X size={18} color="#F7F5F2" aria-hidden={true} />
@@ -344,18 +342,20 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                     </Text>
                   </View>
 
-                  {/* Dynamic Metrics */}
-                  <View className="grid grid-cols-3 gap-2 pt-2 border-t border-stone-200/60">
+                  {/* Dynamic Metrics: Collected (Paid) */}
+                  <View className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-stone-200/60">
                     <View className="bg-white p-2 rounded-xl border border-stone-200/60 items-center">
                       <Text className="text-[10px] uppercase font-bold text-stone-400">
-                        Tickets
+                        Paid Tickets
                       </Text>
                       <Text className="text-sm font-extrabold text-stone-900 mt-0.5">
                         {isLoadingSummary ? '…' : (summary?.tickets_sold ?? 0)}
                       </Text>
                     </View>
                     <View className="bg-white p-2 rounded-xl border border-stone-200/60 items-center">
-                      <Text className="text-[10px] uppercase font-bold text-stone-400">Gross</Text>
+                      <Text className="text-[10px] uppercase font-bold text-stone-400">
+                        Paid Gross
+                      </Text>
                       <Text className="text-sm font-extrabold text-stone-900 mt-0.5">
                         {isLoadingSummary
                           ? '…'
@@ -364,7 +364,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                     </View>
                     <View className="bg-rose-50/70 p-2 rounded-xl border border-rose-200/60 items-center">
                       <Text className="text-[10px] uppercase font-bold text-[#810021]">
-                        Artist Share
+                        Band Share
                       </Text>
                       <Text className="text-sm font-extrabold text-[#810021] mt-0.5">
                         {isLoadingSummary
@@ -372,17 +372,49 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                           : `₱${Number(summary?.artist_share || 0).toLocaleString()}`}
                       </Text>
                     </View>
+                    <View className="bg-white p-2 rounded-xl border border-stone-200/60 items-center">
+                      <Text className="text-[10px] uppercase font-bold text-stone-500">
+                        Venue Share
+                      </Text>
+                      <Text className="text-sm font-extrabold text-stone-900 mt-0.5">
+                        {isLoadingSummary
+                          ? '…'
+                          : `₱${Number(summary?.venue_share || 0).toLocaleString()}`}
+                      </Text>
+                    </View>
                   </View>
+
+                  {/* Pending (Open Tabs) Row */}
+                  {(summary?.pending_tickets ?? 0) > 0 && (
+                    <View className="flex-row items-center justify-between px-3 py-2 rounded-xl bg-white border border-stone-200">
+                      <Text className="text-xs font-semibold text-stone-600">
+                        Pending (Open Tabs): {summary?.pending_tickets} ticket(s)
+                      </Text>
+                      <Text className="text-xs font-bold text-[#1A1617]">
+                        ₱{Number(summary?.pending_gross_sales || 0).toLocaleString()} (Band ₱
+                        {Number(summary?.pending_artist_share || 0).toLocaleString()})
+                      </Text>
+                    </View>
+                  )}
 
                   {/* Settle button or Paid Confirmation */}
                   {isAdmin && (
                     <View className="pt-1">
                       {event.artist_payout_status === 'paid' ? (
-                        <View className="flex-row items-center gap-1.5 p-2 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <View className="flex-row items-center gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
                           <CheckCircle2 size={16} color="#059669" />
                           <View className="flex-1">
                             <Text className="text-xs font-bold text-emerald-900">
                               Payout Settled
+                              {event.artist_payout_method
+                                ? ` (${
+                                    event.artist_payout_method === 'CASH_MAIN'
+                                      ? 'Main Drawer Cash'
+                                      : event.artist_payout_method === 'CASH_BAR'
+                                        ? 'Bar Drawer Cash'
+                                        : 'External / Transfer'
+                                  })`
+                                : ''}
                             </Text>
                             {event.artist_payout_notes ? (
                               <Text className="text-[11px] text-emerald-700 mt-0.5">
@@ -390,15 +422,34 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                               </Text>
                             ) : null}
                           </View>
+                          <Pressable
+                            disabled={isReopeningPayout}
+                            onPress={async () => {
+                              setIsReopeningPayout(true);
+                              try {
+                                await reopenArtistPayout(event.id);
+                                const updated = await eventsApi.getEventDoorChargeSummary(event.id);
+                                setSummary(updated);
+                              } finally {
+                                setIsReopeningPayout(false);
+                              }
+                            }}
+                            className="px-2.5 py-1 rounded-lg border border-emerald-300 bg-white active:bg-emerald-100"
+                          >
+                            <Text className="text-[11px] font-bold text-emerald-800">
+                              {isReopeningPayout ? '…' : 'Reopen'}
+                            </Text>
+                          </Pressable>
                         </View>
                       ) : (
                         <Pressable
                           onPress={() => setIsPayoutModalOpen(true)}
-                          className="w-full py-2 px-3 rounded-xl bg-[#810021] active:bg-[#66001a] items-center justify-center flex-row gap-1.5 shadow-xs"
+                          className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-[#810021] active:bg-[#66001a] items-center justify-center flex-row gap-1.5 shadow-xs"
                         >
                           <Ticket size={14} color="#F7F5F2" />
                           <Text className="text-xs font-bold text-white">
-                            Mark Artist Paid & Settle Door Charge
+                            Settle Band Payout (₱
+                            {Number(summary?.artist_share || 0).toLocaleString()})
                           </Text>
                         </Pressable>
                       )}
@@ -513,119 +564,22 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
         </View>
       </View>
 
-      {/* Settle Artist Payout Modal */}
-      {isPayoutModalOpen && (
-        <Modal
-          visible={isPayoutModalOpen}
-          transparent
-          animationType="fade"
-          onRequestClose={() => {
-            if (!isSubmittingPayout) setIsPayoutModalOpen(false);
-          }}
-        >
-          <View className="flex-1 items-center justify-center bg-black/60 p-4">
-            <Pressable
-              className="absolute inset-0"
-              onPress={() => {
-                if (!isSubmittingPayout) setIsPayoutModalOpen(false);
-              }}
-              disabled={isSubmittingPayout}
-            />
-            <View className="w-full max-w-sm rounded-2xl bg-white p-5 border border-stone-200 shadow-2xl space-y-3.5 z-10">
-              <View className="flex-row items-center justify-between">
-                <Text className="text-base font-extrabold text-stone-900">
-                  Settle Artist Door Charge
-                </Text>
-                <Pressable
-                  onPress={() => {
-                    if (!isSubmittingPayout) setIsPayoutModalOpen(false);
-                  }}
-                  disabled={isSubmittingPayout}
-                  className={`p-1.5 rounded-full ${isSubmittingPayout ? 'opacity-40' : 'hover:bg-stone-100'}`}
-                >
-                  <X size={18} color="#78716c" />
-                </Pressable>
-              </View>
-
-              <View className="p-3 rounded-xl bg-rose-50/70 border border-rose-200/80 space-y-1">
-                <Text className="text-base text-stone-600">
-                  Artist:{' '}
-                  <Text className="font-bold text-stone-900">
-                    {event.performer_name || event.title}
-                  </Text>
-                </Text>
-                <Text className="text-base text-stone-600">
-                  Total Tickets Sold:{' '}
-                  <Text className="font-bold text-stone-900">{summary?.tickets_sold ?? 0}</Text>
-                </Text>
-                <Text className="text-base font-extrabold text-[#810021] pt-1 border-t border-rose-200/60">
-                  Payout Due: ₱{Number(summary?.artist_share || 0).toLocaleString()}
-                </Text>
-              </View>
-
-              <View className="space-y-1">
-                <Text className="text-base font-bold text-stone-700">
-                  Settlement Notes / Reference
-                </Text>
-                <TextInput
-                  value={payoutNotes}
-                  onChangeText={setPayoutNotes}
-                  placeholder="e.g. Paid in cash backstage after set 2..."
-                  placeholderTextColor="#a8a29e"
-                  multiline
-                  numberOfLines={2}
-                  className="w-full rounded-xl border border-stone-300 bg-white p-3 text-base text-stone-900 focus:border-[#810021]"
-                />
-              </View>
-
-              <View className="flex-row items-center justify-end gap-2 pt-2 border-t border-stone-100">
-                <Pressable
-                  onPress={() => {
-                    if (!isSubmittingPayout) setIsPayoutModalOpen(false);
-                  }}
-                  disabled={isSubmittingPayout}
-                  className={`min-h-[44px] px-4 py-2 rounded-xl border border-stone-300 bg-white items-center justify-center ${
-                    isSubmittingPayout ? 'opacity-40' : 'active:bg-stone-100'
-                  }`}
-                >
-                  <Text className="text-base font-semibold text-stone-700">Cancel</Text>
-                </Pressable>
-                <Pressable
-                  onPress={async () => {
-                    if (isSubmittingPayout) return;
-                    setIsSubmittingPayout(true);
-                    try {
-                      const staffId = currentUser?.id || '11111111-1111-1111-1111-111111111111';
-                      await settleArtistPayout(event.id, staffId, payoutNotes);
-                      setIsPayoutModalOpen(false);
-                      // reload summary
-                      const updatedSummary = await eventsApi.getEventDoorChargeSummary(event.id);
-                      setSummary(updatedSummary);
-                    } catch (e: any) {
-                      toast.error('Failed to settle payout');
-                    } finally {
-                      setIsSubmittingPayout(false);
-                    }
-                  }}
-                  disabled={isSubmittingPayout}
-                  className={`min-h-[44px] px-4 py-2 rounded-xl bg-[#810021] flex-row items-center justify-center gap-2 ${
-                    isSubmittingPayout ? 'opacity-70' : 'active:bg-[#66001a]'
-                  }`}
-                >
-                  {isSubmittingPayout ? (
-                    <ActivityIndicator size="small" color="#F7F5F2" />
-                  ) : (
-                    <CheckCircle2 size={16} color="#F7F5F2" />
-                  )}
-                  <Text className="text-base font-bold text-white">
-                    {isSubmittingPayout ? 'Recording...' : 'Confirm Paid'}
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
-          </View>
-        </Modal>
-      )}
+      <SettleBandPayoutModal
+        isOpen={isPayoutModalOpen}
+        eventId={event.id}
+        eventTitle={event.title}
+        performerName={event.performer_name}
+        paidTickets={summary?.tickets_sold ?? 0}
+        paidGross={summary?.gross_sales ?? 0}
+        artistShare={summary?.artist_share ?? 0}
+        pendingTickets={summary?.pending_tickets ?? 0}
+        pendingGross={summary?.pending_gross_sales ?? 0}
+        onClose={() => setIsPayoutModalOpen(false)}
+        onSettled={async () => {
+          const updatedSummary = await eventsApi.getEventDoorChargeSummary(event.id);
+          setSummary(updatedSummary);
+        }}
+      />
     </Modal>
   );
 };

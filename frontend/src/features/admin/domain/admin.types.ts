@@ -1,3 +1,5 @@
+import type { DoorChargeLedger } from '@/features/events/domain/event.types';
+
 export type AdminRoute =
   | 'dashboard'
   | 'stations'
@@ -108,6 +110,16 @@ export interface SalesTaxAndScBreakdown {
   scAppliedOrderCount: number;
   scWaivedOrderCount: number;
   totalCollected: number;
+  doorChargeGross?: number;
+  doorChargeBandShare?: number;
+  doorChargeVenueShare?: number;
+  doorChargeTickets?: number;
+  doorChargeBandPaid?: number;
+  doorChargeBandUnsettled?: number;
+  pendingDoorChargeGross?: number;
+  pendingDoorChargeBandShare?: number;
+  pendingDoorChargeVenueShare?: number;
+  pendingDoorChargeTickets?: number;
 }
 
 export interface DashboardTelemetry {
@@ -117,6 +129,7 @@ export interface DashboardTelemetry {
   serviceCharge?: number;
   totalTender?: number;
   financialBreakdown?: SalesTaxAndScBreakdown;
+  doorChargeLedger?: DoorChargeLedger;
   salesGrowthPercent: number;
   orderCount: number;
   ordersGrowthPercent: number;

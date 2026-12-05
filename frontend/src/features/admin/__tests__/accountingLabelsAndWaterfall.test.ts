@@ -111,4 +111,33 @@ describe('BIR Accounting Labels & Waterfall Reconciliation', () => {
       breakdown.totalCollected
     );
   });
+
+  it('reconciles Door Charge with 70/30 Band/Venue split excluding Band Share from Venue Sales', () => {
+    const breakdown = buildSalesTaxAndScBreakdown({
+      ...EMPTY_FINANCIAL_SUMMARY,
+      grossSales: 1270.0, // 1120 F&B + 150 Venue DC Share
+      discountTotal: 0,
+      netSales: 1270.0,
+      fnbNetSales: 1120.0,
+      estimatedVatableSales: 1000.0,
+      estimatedVatAmount: 120.0,
+      estimatedVatExemptSales: 500.0, // Full receipt Non-VAT DC
+      netSalesExVat: 1150.0, // 1000 VATable + 150 Venue DC Share
+      serviceCharge: 150.0,
+      doorChargeGross: 500.0,
+      doorChargeBandShare: 350.0,
+      doorChargeVenueShare: 150.0,
+      doorChargeTickets: 1,
+      totalTender: 1770.0,
+    });
+
+    expect(breakdown.doorChargeBandShare).toBe(350.0);
+    expect(breakdown.doorChargeVenueShare).toBe(150.0);
+    expect(
+      breakdown.netSalesExVat +
+        breakdown.vatAmount +
+        breakdown.serviceChargeTotal +
+        (breakdown.doorChargeBandShare ?? 0)
+    ).toBe(breakdown.totalCollected);
+  });
 });

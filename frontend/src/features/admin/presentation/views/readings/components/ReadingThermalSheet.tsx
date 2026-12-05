@@ -84,6 +84,26 @@ export const ReadingThermalSheet: React.FC<ReadingThermalSheetProps> = ({
           <Text className="text-xs font-mono">{ACCOUNTING_LABELS.thermal.serviceCharge10}</Text>
           <Text className="text-xs font-mono">{formatCurrency(reading.service_charge)}</Text>
         </View>
+        {(reading.door_charge_gross ?? 0) > 0 && (
+          <>
+            <View className="flex-row justify-between">
+              <Text className="text-xs font-mono">
+                {ACCOUNTING_LABELS.thermal.doorChargeBandShare}
+              </Text>
+              <Text className="text-xs font-mono">
+                {formatCurrency(reading.door_charge_band_share || 0)}
+              </Text>
+            </View>
+            <View className="flex-row justify-between">
+              <Text className="text-xs font-mono">
+                {ACCOUNTING_LABELS.thermal.doorChargeVenueShare}
+              </Text>
+              <Text className="text-xs font-mono">
+                {formatCurrency(reading.door_charge_venue_share || 0)}
+              </Text>
+            </View>
+          </>
+        )}
       </View>
 
       <View className="border-b border-dashed border-stone-400 pb-3 mb-3 space-y-1">

@@ -28,6 +28,7 @@ export interface AdminDashboardViewProps {
 
 export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   telemetry,
+  onRefresh,
   onNavigateRoute,
   isLoading = false,
   isReadOnly = false,
@@ -95,9 +96,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         {/* Standardized Gross → Net → VAT → Service Charge Reconciliation */}
         <SalesReconciliationCard
           breakdown={telemetry.financialBreakdown}
+          doorChargeLedger={telemetry.doorChargeLedger}
           totalCogs={telemetry.estimatedCogs}
           estimatedNetProfit={telemetry.estimatedNetProfit}
           periodLabel={ctrl.activeTimeframeOption.label}
+          isReadOnly={isReadOnly}
+          onPayoutSettled={onRefresh}
         />
 
         {/* Real Labor, Attendance & Payroll Cost Snapshot */}

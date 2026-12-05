@@ -94,6 +94,7 @@ export const FinancialOverviewSubTab: React.FC<FinancialOverviewSubTabProps> = (
         timeframeDisplayLabel={timeframeDisplayLabel}
         activeStationOption={activeStationOption}
         selectedMode={selectedMode}
+        onPayoutSettled={fetchAnalyticsData}
       />
       <FinancialOverviewChartsAndBreakdown
         effectiveAnalytics={effectiveAnalytics}

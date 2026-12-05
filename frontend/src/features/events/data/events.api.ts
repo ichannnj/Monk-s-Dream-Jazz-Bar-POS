@@ -4,7 +4,10 @@ import type {
   CreateEventInput,
   UpdateEventInput,
   EventDoorChargeSummary,
+  ArtistPayoutMethod,
+  DoorChargeLedger,
 } from '../domain/event.types';
+import type { DateBounds } from '@/features/shared/utils/businessDay';
 
 export interface PreparedPosterImage {
   blob: Blob;
@@ -341,16 +344,66 @@ export const eventsApi = {
   async settleArtistDoorChargePayout(
     eventId: string,
     staffId: string,
-    notes?: string
+    notes?: string,
+    payoutSource: ArtistPayoutMethod = 'EXTERNAL'
   ): Promise<void> {
     const { error } = await (supabase.rpc as any)('settle_artist_door_charge_payout', {
       p_event_id: eventId,
       p_staff_id: staffId,
       p_notes: notes || null,
+      p_payout_source: payoutSource,
     });
     if (error) {
       console.error('[eventsApi.settleArtistDoorChargePayout] Error:', error);
       throw error;
     }
+  },
+
+  /**
+   * Reopen / undo an artist door charge payout (and remove any linked drawer CASH_OUT)
+   */
+  async reopenArtistDoorChargePayout(eventId: string): Promise<void> {
+    const { error } = await (supabase.rpc as any)('reopen_artist_door_charge_payout', {
+      p_event_id: eventId,
+    });
+    if (error) {
+      console.error('[eventsApi.reopenArtistDoorChargePayout] Error:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Fetch aggregated Paid & Pending Door Charge ledger across events for Dashboard & Sales
+   */
+  async getDoorChargeLedger(
+    bounds?: DateBounds,
+    station: string = 'ALL',
+    mode: string = 'ALL'
+  ): Promise<DoorChargeLedger> {
+    const { data, error } = await (supabase.rpc as any)('get_door_charge_ledger', {
+      p_start: bounds?.startDate || null,
+      p_end: bounds?.endDate || null,
+      p_station: station || 'ALL',
+      p_mode: mode || 'ALL',
+    });
+    if (error || !data) {
+      if (error) {
+        console.warn('[eventsApi.getDoorChargeLedger] RPC fallback:', error.message);
+      }
+      return {
+        paid_tickets: 0,
+        paid_gross: 0,
+        paid_band_share: 0,
+        paid_venue_share: 0,
+        band_paid_amount: 0,
+        band_unsettled_amount: 0,
+        pending_tickets: 0,
+        pending_gross: 0,
+        pending_band_share: 0,
+        pending_venue_share: 0,
+        events: [],
+      };
+    }
+    return data as DoorChargeLedger;
   },
 };

@@ -13,6 +13,7 @@ import {
   financialSummaryApi,
   stationMatches,
 } from './financialSummary.api';
+import { eventsApi } from '@/features/events/data/events.api';
 import type { DateBounds } from '@/features/shared/utils/businessDay';
 
 export const salesAndTablesApi = {
@@ -42,7 +43,7 @@ export const salesAndTablesApi = {
       query = query.lt('created_at', filterOptions.endDate);
     }
 
-    const [paymentsRes, summary, cogsSummary] = await Promise.all([
+    const [paymentsRes, summary, cogsSummary, doorChargeLedger] = await Promise.all([
       query,
       financialSummaryApi.getFinancialSummary(bounds, station, mode),
       FEATURE_FLAGS.COSTING_ENABLED
@@ -53,6 +54,7 @@ export const salesAndTablesApi = {
             uncostedLineCount: 0,
             isComplete: true,
           }),
+      eventsApi.getDoorChargeLedger(bounds, station, mode),
     ]);
 
     if (paymentsRes.error) {
@@ -132,6 +134,7 @@ export const salesAndTablesApi = {
       totalCogs: cogsSummary.actualCogs,
       estimatedNetProfit: Number((summary.netSales - cogsSummary.actualCogs).toFixed(2)),
       financialBreakdown: buildSalesTaxAndScBreakdown(summary),
+      doorChargeLedger,
       channelBreakdown,
       tenderBreakdown: {
         cash: summary.tenderCash,

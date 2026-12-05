@@ -1,5 +1,6 @@
 import type { Database } from '@monks/shared';
 import type { SalesTaxAndScBreakdown } from '../domain/admin.types';
+import type { DoorChargeLedger } from '@/features/events/domain/event.types';
 
 export type OperatingMode = Database['public']['Enums']['operating_mode'];
 
@@ -420,6 +421,7 @@ export interface SalesAnalyticsOverview {
   totalCogs: number;
   estimatedNetProfit: number;
   financialBreakdown?: SalesTaxAndScBreakdown;
+  doorChargeLedger?: DoorChargeLedger;
   channelBreakdown: Record<string, { sales: number; count: number }>;
   tenderBreakdown: {
     cash: number;

@@ -8,6 +8,7 @@ import {
   Layers,
   Coffee,
   Sparkles,
+  Ticket,
 } from 'lucide-react-native';
 import { ACCOUNTING_LABELS } from '@monks/shared';
 import { FEATURE_FLAGS } from '@/features/shared';
@@ -25,6 +26,8 @@ interface FinancialOverviewModeAndKpiProps {
   timeframeDisplayLabel: string;
   activeStationOption: StationOption;
   selectedMode: ModeFilter;
+  isReadOnly?: boolean;
+  onPayoutSettled?: () => void;
 }
 
 export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiProps> = ({
@@ -37,6 +40,8 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
   timeframeDisplayLabel,
   activeStationOption,
   selectedMode,
+  isReadOnly = false,
+  onPayoutSettled,
 }) => {
   return (
     <>
@@ -184,15 +189,76 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
               : ACCOUNTING_LABELS.serviceChargeSubtitle}
           </Text>
         </View>
+
+        {/* Door Charge (DC) Paired KPI Card */}
+        <View className="w-full sm:w-[48%] lg:flex-1 min-w-0 rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
+          <View className="flex-row items-center justify-between mb-1">
+            <Text className="text-xs font-bold text-stone-500">
+              {ACCOUNTING_LABELS.doorChargeTitle}
+            </Text>
+            <View className="w-7 h-7 rounded-lg bg-stone-100 border border-stone-200 items-center justify-center print-hidden">
+              <Ticket size={14} color="#810021" />
+            </View>
+          </View>
+          <Text className="text-xl sm:text-2xl font-black text-[#1A1617] tracking-tight">
+            ₱
+            {(
+              effectiveAnalytics?.doorChargeLedger?.paid_gross ??
+              effectiveAnalytics?.financialBreakdown?.doorChargeGross ??
+              0
+            ).toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
+          </Text>
+          <Text className="text-xs text-[#810021] font-semibold mt-1" numberOfLines={1}>
+            Band ₱
+            {(
+              effectiveAnalytics?.doorChargeLedger?.paid_band_share ??
+              effectiveAnalytics?.financialBreakdown?.doorChargeBandShare ??
+              0
+            ).toLocaleString('en-US', {
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 0,
+            })}{' '}
+            · Venue ₱
+            {(
+              effectiveAnalytics?.doorChargeLedger?.paid_venue_share ??
+              effectiveAnalytics?.financialBreakdown?.doorChargeVenueShare ??
+              0
+            ).toLocaleString('en-US', {
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 0,
+            })}
+          </Text>
+          {(effectiveAnalytics?.doorChargeLedger?.pending_gross ??
+            effectiveAnalytics?.financialBreakdown?.pendingDoorChargeGross ??
+            0) > 0 && (
+            <Text className="text-[11px] text-stone-400 mt-0.5" numberOfLines={1}>
+              Pending Open: ₱
+              {(
+                effectiveAnalytics?.doorChargeLedger?.pending_gross ??
+                effectiveAnalytics?.financialBreakdown?.pendingDoorChargeGross ??
+                0
+              ).toLocaleString('en-US', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0,
+              })}
+            </Text>
+          )}
+        </View>
       </View>
 
       {/* Full Gross → Net → VAT → Service Charge Waterfall */}
       <View className="mb-5">
         <SalesReconciliationCard
           breakdown={effectiveAnalytics?.financialBreakdown}
+          doorChargeLedger={effectiveAnalytics?.doorChargeLedger}
           totalCogs={effectiveAnalytics?.totalCogs || 0}
           estimatedNetProfit={estimatedNetProfit}
           periodLabel={timeframeDisplayLabel}
+          isReadOnly={isReadOnly}
+          onPayoutSettled={onPayoutSettled}
         />
       </View>
 

@@ -44,6 +44,14 @@ export const ACCOUNTING_LABELS = {
   paymentsIncludeScNote: 'Payments include service charge (SC)',
   tenderTotalsIncludeScNote: 'Tender totals include service charge (SC)',
 
+  // Door Charge (DC) & Band Split
+  doorChargeTitle: 'Door Charge (DC)',
+  doorChargeGross: 'Door Charge Collected (Paid)',
+  doorChargeVenueShare: 'Venue Door Charge Share',
+  doorChargeBandShare: 'Band Door Charge Share (Owed)',
+  doorChargeBandExcludedNote: 'Band share excluded from Venue Sales',
+  doorChargePendingOpen: 'Pending Door Charge (Open Tabs)',
+
   // X/Y/Z Readings & Reports
   discountsAndComps: 'Discounts & Comps',
   cafeModeSalesVatInc: 'Cafe Mode Sales (VAT-Inc)',
@@ -60,5 +68,7 @@ export const ACCOUNTING_LABELS = {
     serviceCharge10Title: 'Service Charge (10%):',
     grossSalesTitle: 'Gross Sales (VAT-Inc):',
     totalSalesTitle: 'Total Sales (VAT-Inc):',
+    doorChargeBandShare: '  Band DC (Pass-Thru):',
+    doorChargeVenueShare: '  Venue DC Share:',
   },
 } as const;

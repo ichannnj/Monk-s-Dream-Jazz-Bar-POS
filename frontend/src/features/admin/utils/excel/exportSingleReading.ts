@@ -138,6 +138,18 @@ export function exportSingleReadingToExcel(reading: ReadingData): void {
         <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.serviceCharge10)}</Data></Cell>
         <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${reading.service_charge}</Data></Cell>
       </Row>
+      ${
+        (reading.door_charge_gross ?? 0) > 0
+          ? `<Row>
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.doorChargeBandShare)}</Data></Cell>
+        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${reading.door_charge_band_share || 0}</Data></Cell>
+      </Row>
+      <Row>
+        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.doorChargeVenueShare)}</Data></Cell>
+        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${reading.door_charge_venue_share || 0}</Data></Cell>
+      </Row>`
+          : ''
+      }
       <Row ss:Height="12"/>
 
       <!-- Section 3: Tender Methods -->

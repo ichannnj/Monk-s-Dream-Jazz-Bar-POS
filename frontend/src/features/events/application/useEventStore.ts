@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { supabase } from '@/features/shared/infrastructure/supabase';
+import { realtimeGateway } from '@/features/shared/infrastructure/realtime';
 import { toast } from '@/features/shared/toast/useToastStore';
 import type {
   VenueEvent,
@@ -44,7 +45,13 @@ interface EventState {
   closeShareModal: () => void;
   saveEvent: (input: CreateEventInput | UpdateEventInput, id?: string) => Promise<VenueEvent>;
   deleteEvent: (id: string, storagePath?: string | null) => Promise<void>;
-  settleArtistPayout: (eventId: string, staffId: string, notes?: string) => Promise<void>;
+  settleArtistPayout: (
+    eventId: string,
+    staffId: string,
+    notes?: string,
+    payoutSource?: 'CASH_MAIN' | 'CASH_BAR' | 'EXTERNAL'
+  ) => Promise<void>;
+  reopenArtistPayout: (eventId: string) => Promise<void>;
   getTodayActiveEvent: () => VenueEvent | undefined;
   initRealtimeSubscription: () => () => void;
 }
@@ -195,17 +202,23 @@ export const useEventStore = create<EventState>((set, get) => ({
     });
   },
 
-  settleArtistPayout: async (eventId: string, staffId: string, notes?: string) => {
+  settleArtistPayout: async (
+    eventId: string,
+    staffId: string,
+    notes?: string,
+    payoutSource: 'CASH_MAIN' | 'CASH_BAR' | 'EXTERNAL' = 'EXTERNAL'
+  ) => {
     const key = `events:payout:${eventId}`;
     return dedupeInFlight(key, async () => {
       try {
-        await eventsApi.settleArtistDoorChargePayout(eventId, staffId, notes);
+        await eventsApi.settleArtistDoorChargePayout(eventId, staffId, notes, payoutSource);
         set((state) => ({
           events: state.events.map((e) =>
             e.id === eventId
               ? {
                   ...e,
                   artist_payout_status: 'paid' as const,
+                  artist_payout_method: payoutSource,
                   artist_payout_notes: notes || null,
                   artist_payout_at: new Date().toISOString(),
                 }
@@ -216,15 +229,55 @@ export const useEventStore = create<EventState>((set, get) => ({
               ? {
                   ...state.selectedEvent,
                   artist_payout_status: 'paid' as const,
+                  artist_payout_method: payoutSource,
                   artist_payout_notes: notes || null,
                   artist_payout_at: new Date().toISOString(),
                 }
               : state.selectedEvent,
         }));
+        realtimeGateway.broadcastPosSync('artist_payout_updated');
         toast.success('Artist Door Charge payout settled & marked paid!');
       } catch (err: any) {
         console.error('[useEventStore.settleArtistPayout] Error:', err);
         toast.error('Failed to settle artist payout');
+        throw err;
+      }
+    });
+  },
+
+  reopenArtistPayout: async (eventId: string) => {
+    const key = `events:reopen-payout:${eventId}`;
+    return dedupeInFlight(key, async () => {
+      try {
+        await eventsApi.reopenArtistDoorChargePayout(eventId);
+        set((state) => ({
+          events: state.events.map((e) =>
+            e.id === eventId
+              ? {
+                  ...e,
+                  artist_payout_status: 'unsettled' as const,
+                  artist_payout_method: null,
+                  artist_payout_amount: null,
+                  artist_payout_at: null,
+                }
+              : e
+          ),
+          selectedEvent:
+            state.selectedEvent?.id === eventId
+              ? {
+                  ...state.selectedEvent,
+                  artist_payout_status: 'unsettled' as const,
+                  artist_payout_method: null,
+                  artist_payout_amount: null,
+                  artist_payout_at: null,
+                }
+              : state.selectedEvent,
+        }));
+        realtimeGateway.broadcastPosSync('artist_payout_updated');
+        toast.info('Artist payout reopened to unsettled.');
+      } catch (err: any) {
+        console.error('[useEventStore.reopenArtistPayout] Error:', err);
+        toast.error('Failed to reopen artist payout');
         throw err;
       }
     });

@@ -10,6 +10,8 @@ import {
   Clock,
   Sparkles,
   Coffee,
+  Receipt,
+  Ticket,
 } from 'lucide-react-native';
 import { ACCOUNTING_LABELS } from '@monks/shared';
 import type { DashboardTelemetry, AdminRoute, TimeframeFilter } from '../../../domain/admin.types';
@@ -241,6 +243,129 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
           </Pressable>
         </View>
       )}
+
+      {/* Paired Service Charge (SC) & Door Charge (DC) Strip */}
+      <View className="flex-col md:flex-row gap-4">
+        {/* Service Charge (SC) Card */}
+        <View className="flex-1 min-w-0 rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-5 shadow-xs justify-between">
+          <View className="flex-row items-center justify-between mb-2">
+            <View className="flex-row items-center gap-2">
+              <View className="w-7 h-7 rounded-lg bg-[#EFECE6] border border-stone-200 items-center justify-center">
+                <Receipt size={14} color="#810021" />
+              </View>
+              <Text className="text-sm font-bold text-[#1A1617]">
+                {ACCOUNTING_LABELS.serviceCharge10}
+              </Text>
+            </View>
+            <View className="px-2 py-0.5 rounded-full bg-[#EFECE6] border border-stone-200">
+              <Text className="text-[11px] font-bold text-[#1A1617]">100% Staff Pool</Text>
+            </View>
+          </View>
+          <Text className="text-2xl font-black text-[#810021] tracking-tight">
+            ₱
+            {Number(
+              telemetry.financialBreakdown?.serviceChargeTotal ?? telemetry.serviceCharge ?? 0
+            ).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </Text>
+          <Text className="text-xs text-[#706864] mt-1">
+            Cafe ₱
+            {Number(telemetry.financialBreakdown?.cafeServiceCharge || 0).toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}{' '}
+            · Event ₱
+            {Number(telemetry.financialBreakdown?.eventServiceCharge || 0).toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
+          </Text>
+        </View>
+
+        {/* Door Charge (DC) Card */}
+        <View className="flex-1 min-w-0 rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-5 shadow-xs justify-between">
+          <View className="flex-row items-center justify-between mb-2">
+            <View className="flex-row items-center gap-2">
+              <View className="w-7 h-7 rounded-lg bg-[#EFECE6] border border-stone-200 items-center justify-center">
+                <Ticket size={14} color="#810021" />
+              </View>
+              <Text className="text-sm font-bold text-[#1A1617]">
+                {ACCOUNTING_LABELS.doorChargeTitle}
+              </Text>
+            </View>
+            <View
+              className={`px-2 py-0.5 rounded-full border ${
+                (telemetry.doorChargeLedger?.band_unsettled_amount ??
+                  telemetry.financialBreakdown?.doorChargeBandUnsettled ??
+                  0) > 0.005
+                  ? 'bg-[#810021] border-[#810021]'
+                  : 'bg-[#EFECE6] border-stone-200'
+              }`}
+            >
+              <Text
+                className={`text-[11px] font-bold ${
+                  (telemetry.doorChargeLedger?.band_unsettled_amount ??
+                    telemetry.financialBreakdown?.doorChargeBandUnsettled ??
+                    0) > 0.005
+                    ? 'text-white'
+                    : 'text-[#1A1617]'
+                }`}
+              >
+                {(telemetry.doorChargeLedger?.band_unsettled_amount ??
+                  telemetry.financialBreakdown?.doorChargeBandUnsettled ??
+                  0) > 0.005
+                  ? `Band Unsettled ₱${Number(
+                      telemetry.doorChargeLedger?.band_unsettled_amount ??
+                        telemetry.financialBreakdown?.doorChargeBandUnsettled ??
+                        0
+                    ).toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}`
+                  : 'Band vs. Venue'}
+              </Text>
+            </View>
+          </View>
+          <Text className="text-2xl font-black text-[#1A1617] tracking-tight">
+            ₱
+            {Number(
+              telemetry.doorChargeLedger?.paid_gross ??
+                telemetry.financialBreakdown?.doorChargeGross ??
+                0
+            ).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </Text>
+          <View className="flex-row items-center justify-between flex-wrap gap-2 mt-1">
+            <Text className="text-xs font-semibold text-[#810021]">
+              Band ₱
+              {Number(
+                telemetry.doorChargeLedger?.paid_band_share ??
+                  telemetry.financialBreakdown?.doorChargeBandShare ??
+                  0
+              ).toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}{' '}
+              · Venue ₱
+              {Number(
+                telemetry.doorChargeLedger?.paid_venue_share ??
+                  telemetry.financialBreakdown?.doorChargeVenueShare ??
+                  0
+              ).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </Text>
+            {(telemetry.doorChargeLedger?.pending_gross ??
+              telemetry.financialBreakdown?.pendingDoorChargeGross ??
+              0) > 0 && (
+              <Text className="text-xs text-[#706864]">
+                Pending Open: ₱
+                {Number(
+                  telemetry.doorChargeLedger?.pending_gross ??
+                    telemetry.financialBreakdown?.pendingDoorChargeGross ??
+                    0
+                ).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </Text>
+            )}
+          </View>
+        </View>
+      </View>
 
       {/* Revenue Split Section (Minimal, 3-Color: Stone, Charcoal, Burgundy #810021) */}
       <View className="w-full min-w-0 rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-6 shadow-xs overflow-hidden">

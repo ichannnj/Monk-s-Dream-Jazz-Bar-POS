@@ -4,13 +4,18 @@ import { HelpCircle, Receipt, CheckCircle2, Sparkles } from 'lucide-react-native
 import { ACCOUNTING_LABELS } from '@monks/shared';
 import { FEATURE_FLAGS } from '@/features/shared';
 import type { SalesTaxAndScBreakdown } from '../../domain/admin.types';
+import type { DoorChargeLedger } from '@/features/events/domain/event.types';
 import { AccountingTerminologyModal } from './AccountingTerminologyModal';
+import { DoorChargePanel } from './DoorChargePanel';
 
 interface SalesReconciliationCardProps {
   breakdown?: SalesTaxAndScBreakdown | null;
+  doorChargeLedger?: DoorChargeLedger | null;
   totalCogs?: number;
   estimatedNetProfit?: number;
   periodLabel?: string;
+  isReadOnly?: boolean;
+  onPayoutSettled?: () => void;
 }
 
 function fmtPhp(value: number): string {
@@ -22,9 +27,12 @@ function fmtPhp(value: number): string {
 
 export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = ({
   breakdown,
+  doorChargeLedger,
   totalCogs = 0,
   estimatedNetProfit = 0,
   periodLabel,
+  isReadOnly = false,
+  onPayoutSettled,
 }) => {
   const [isGlossaryOpen, setIsGlossaryOpen] = useState(false);
 
@@ -59,7 +67,9 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
       : 0;
 
   const legacyCorkage = b.legacyCorkageTotal ?? 0;
-  const reconciledCheckSum = b.netSalesExVat + b.vatAmount + legacyCorkage + b.serviceChargeTotal;
+  const bandDcShare = b.doorChargeBandShare ?? 0;
+  const reconciledCheckSum =
+    b.netSalesExVat + b.vatAmount + legacyCorkage + b.serviceChargeTotal + bandDcShare;
   const isReconciled = Math.abs(reconciledCheckSum - b.totalCollected) < 0.05;
 
   const profitMarginPercent =
@@ -148,6 +158,16 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
               <View className="px-2.5 py-1.5 rounded-lg bg-white border border-stone-200">
                 <Text className="text-xs font-bold text-[#1A1617]">
                   Corkage {fmtPhp(b.corkageTotal)}
+                </Text>
+              </View>
+            </>
+          )}
+          {bandDcShare > 0 && (
+            <>
+              <Text className="text-xs font-black text-[#706864]">+</Text>
+              <View className="px-2.5 py-1.5 rounded-lg bg-white border border-stone-200">
+                <Text className="text-xs font-bold text-[#810021]">
+                  Band DC {fmtPhp(bandDcShare)}
                 </Text>
               </View>
             </>
@@ -334,6 +354,23 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
               </Text>
             </View>
 
+            {/* Add: Band Door Charge Share (Pass-Through) */}
+            {bandDcShare > 0 && (
+              <View className="flex-row items-center justify-between py-2 gap-2">
+                <View className="flex-1 min-w-0">
+                  <Text className="text-xs sm:text-sm font-semibold text-[#706864]">
+                    Add: {ACCOUNTING_LABELS.doorChargeBandShare}
+                  </Text>
+                  <Text className="text-[11px] text-[#706864]">
+                    {ACCOUNTING_LABELS.doorChargeBandExcludedNote}
+                  </Text>
+                </View>
+                <Text className="text-xs sm:text-sm font-bold text-[#810021] shrink-0">
+                  +{fmtPhp(bandDcShare)}
+                </Text>
+              </View>
+            )}
+
             {/* Total Amount Due */}
             <View className="flex-row items-center justify-between py-2.5 px-3 rounded-xl bg-[#810021] mt-1 gap-2">
               <View className="flex-1 min-w-0">
@@ -394,34 +431,51 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
           </View>
         </View>
 
-        {/* Right Column: Service Charge Pool & Margin Snapshot */}
+        {/* Right Column: Side-by-Side SC Pool & Door Charge Split + Margin Snapshot */}
         <View className="flex-1 min-w-0 space-y-4">
-          <View className="rounded-xl border border-stone-200/80 bg-[#F7F5F2] p-3.5 sm:p-4">
-            <View className="flex-row items-center justify-between flex-wrap gap-2 mb-3">
-              <View className="flex-row items-center gap-1.5">
-                <Sparkles size={14} color="#810021" />
-                <Text className="text-xs font-extrabold uppercase tracking-wider text-[#810021]">
-                  2. Service Charge Total (RA 11360)
-                </Text>
+          <View className="flex-col sm:flex-row gap-3">
+            <View className="flex-1 min-w-0 rounded-xl border border-stone-200/80 bg-[#F7F5F2] p-3.5 sm:p-4">
+              <View className="flex-row items-center justify-between flex-wrap gap-2 mb-3">
+                <View className="flex-row items-center gap-1.5">
+                  <Sparkles size={14} color="#810021" />
+                  <Text className="text-xs font-extrabold uppercase tracking-wider text-[#810021]">
+                    2. Service Charge (RA 11360)
+                  </Text>
+                </View>
+                <View className="px-2 py-0.5 rounded-full bg-white border border-stone-200">
+                  <Text className="text-[11px] font-bold text-[#1A1617]">100% Staff Pool</Text>
+                </View>
               </View>
-              <View className="px-2 py-0.5 rounded-full bg-white border border-stone-200">
-                <Text className="text-[11px] font-bold text-[#1A1617]">100% Staff Pool</Text>
+
+              <View className="rounded-xl bg-white border border-stone-200 p-3.5">
+                <Text className="text-xs font-semibold text-[#706864]">
+                  Total Service Charge Collected
+                </Text>
+                <Text className="mt-1 text-2xl font-black text-[#810021] tracking-tight">
+                  {fmtPhp(b.serviceChargeTotal)}
+                </Text>
+                <Text className="mt-1 text-xs text-[#706864]">
+                  {b.scAppliedOrderCount} SC check{b.scAppliedOrderCount === 1 ? '' : 's'} ·{' '}
+                  {b.scWaivedOrderCount} no-SC check{b.scWaivedOrderCount === 1 ? '' : 's'} (
+                  {scCapturePercent}% capture)
+                </Text>
               </View>
             </View>
 
-            <View className="rounded-xl bg-white border border-stone-200 p-3.5">
-              <Text className="text-xs font-semibold text-[#706864]">
-                Total Service Charge Collected
-              </Text>
-              <Text className="mt-1 text-2xl font-black text-[#810021] tracking-tight">
-                {fmtPhp(b.serviceChargeTotal)}
-              </Text>
-              <Text className="mt-1 text-xs text-[#706864]">
-                {b.scAppliedOrderCount} SC check{b.scAppliedOrderCount === 1 ? '' : 's'} ·{' '}
-                {b.scWaivedOrderCount} no-SC check{b.scWaivedOrderCount === 1 ? '' : 's'} (
-                {scCapturePercent}% capture)
-              </Text>
-            </View>
+            <DoorChargePanel
+              doorChargeGross={b.doorChargeGross}
+              doorChargeBandShare={b.doorChargeBandShare}
+              doorChargeVenueShare={b.doorChargeVenueShare}
+              doorChargeTickets={b.doorChargeTickets}
+              doorChargeBandPaid={b.doorChargeBandPaid}
+              doorChargeBandUnsettled={b.doorChargeBandUnsettled}
+              pendingDoorChargeGross={b.pendingDoorChargeGross}
+              pendingDoorChargeBandShare={b.pendingDoorChargeBandShare}
+              pendingDoorChargeTickets={b.pendingDoorChargeTickets}
+              ledger={doorChargeLedger}
+              isReadOnly={isReadOnly}
+              onPayoutSettled={onPayoutSettled}
+            />
           </View>
 
           {/* Optional COGS & Net Profit Snapshot */}

@@ -38,6 +38,10 @@ export interface ReadingData {
   first_receipt_no: string;
   last_receipt_no: string;
   notes?: string;
+  door_charge_gross?: number;
+  door_charge_band_share?: number;
+  door_charge_venue_share?: number;
+  door_charge_tickets?: number;
 }
 
 export interface ZReadingRecord {

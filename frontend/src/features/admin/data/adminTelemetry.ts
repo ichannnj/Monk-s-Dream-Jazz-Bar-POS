@@ -12,6 +12,7 @@ import {
   fetchOrderItemsAndAlertsTelemetry,
 } from './telemetry/salesAndVelocityTelemetry';
 import { financialSummaryApi } from './api/financialSummary.api';
+import { eventsApi } from '@/features/events/data/events.api';
 import { authApi } from '../../auth/data/auth.api';
 
 export { getTimeframeBounds };
@@ -102,6 +103,7 @@ export const adminTelemetryService = {
         summary,
         benchmarkSummary,
         cogsSummary,
+        doorChargeLedger,
       ] = await Promise.all([
         paymentsQuery,
         supabase
@@ -126,6 +128,7 @@ export const adminTelemetryService = {
               uncostedLineCount: 0,
               isComplete: true,
             }),
+        eventsApi.getDoorChargeLedger(bounds, 'ALL', 'ALL'),
       ]);
 
       const payments = (paymentsRes.data || []) as unknown as PaymentRow[];
@@ -269,6 +272,7 @@ export const adminTelemetryService = {
         stationMetricsResetAt,
         categorySales,
         alerts,
+        doorChargeLedger,
         lastUpdated: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
       };
     } catch (err) {

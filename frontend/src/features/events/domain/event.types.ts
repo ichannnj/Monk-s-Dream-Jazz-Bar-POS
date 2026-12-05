@@ -2,6 +2,7 @@ export type EventStatus = 'scheduled' | 'in_progress' | 'completed' | 'cancelled
 
 export type EventSplitType = 'percentage' | 'flat_per_ticket';
 export type ArtistPayoutStatus = 'unsettled' | 'paid';
+export type ArtistPayoutMethod = 'CASH_MAIN' | 'CASH_BAR' | 'EXTERNAL';
 
 export interface VenueEvent {
   id: string;
@@ -26,9 +27,12 @@ export interface VenueEvent {
   artist_split_value?: number;
   venue_split_value?: number;
   artist_payout_status?: ArtistPayoutStatus;
+  artist_payout_method?: ArtistPayoutMethod | null;
+  artist_payout_amount?: number | null;
   artist_payout_notes?: string | null;
   artist_payout_at?: string | null;
   artist_paid_by_id?: string | null;
+  artist_payout_drawer_tx_id?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -71,9 +75,52 @@ export interface EventDoorChargeSummary {
   gross_sales: number;
   artist_share: number;
   venue_share: number;
+  pending_tickets?: number;
+  pending_gross_sales?: number;
+  pending_artist_share?: number;
+  pending_venue_share?: number;
   artist_payout_status: ArtistPayoutStatus;
+  artist_payout_method?: ArtistPayoutMethod | null;
+  artist_payout_amount?: number | null;
   artist_payout_notes?: string | null;
   artist_payout_at?: string | null;
+  artist_payout_drawer_tx_id?: string | null;
+}
+
+export interface DoorChargeLedgerEventItem {
+  event_id: string | null;
+  title: string;
+  performer_name?: string | null;
+  event_date?: string | null;
+  split_type?: EventSplitType | null;
+  artist_split_value?: number | null;
+  venue_split_value?: number | null;
+  paid_tickets: number;
+  paid_gross: number;
+  paid_band_share: number;
+  paid_venue_share: number;
+  pending_tickets: number;
+  pending_gross: number;
+  pending_band_share: number;
+  pending_venue_share: number;
+  artist_payout_status: ArtistPayoutStatus;
+  artist_payout_method?: ArtistPayoutMethod | null;
+  artist_payout_notes?: string | null;
+  artist_payout_at?: string | null;
+}
+
+export interface DoorChargeLedger {
+  paid_tickets: number;
+  paid_gross: number;
+  paid_band_share: number;
+  paid_venue_share: number;
+  band_paid_amount: number;
+  band_unsettled_amount: number;
+  pending_tickets: number;
+  pending_gross: number;
+  pending_band_share: number;
+  pending_venue_share: number;
+  events: DoorChargeLedgerEventItem[];
 }
 
 export type UpdateEventInput = Partial<CreateEventInput>;

@@ -48,6 +48,16 @@ export interface FinancialSummary {
   eventNetSales: number;
   cafeOrderCount: number;
   eventOrderCount: number;
+  doorChargeGross?: number;
+  doorChargeBandShare?: number;
+  doorChargeVenueShare?: number;
+  doorChargeTickets?: number;
+  doorChargeBandPaid?: number;
+  doorChargeBandUnsettled?: number;
+  pendingDoorChargeGross?: number;
+  pendingDoorChargeBandShare?: number;
+  pendingDoorChargeVenueShare?: number;
+  pendingDoorChargeTickets?: number;
 }
 
 export interface ActualCogsSummary {
@@ -94,6 +104,16 @@ export const EMPTY_FINANCIAL_SUMMARY: FinancialSummary = {
   eventNetSales: 0,
   cafeOrderCount: 0,
   eventOrderCount: 0,
+  doorChargeGross: 0,
+  doorChargeBandShare: 0,
+  doorChargeVenueShare: 0,
+  doorChargeTickets: 0,
+  doorChargeBandPaid: 0,
+  doorChargeBandUnsettled: 0,
+  pendingDoorChargeGross: 0,
+  pendingDoorChargeBandShare: 0,
+  pendingDoorChargeVenueShare: 0,
+  pendingDoorChargeTickets: 0,
 };
 
 function num(value: unknown): number {
@@ -211,6 +231,16 @@ export function buildSalesTaxAndScBreakdown(summary: FinancialSummary): SalesTax
     scAppliedOrderCount: summary.scAppliedOrderCount,
     scWaivedOrderCount: summary.scWaivedOrderCount,
     totalCollected: round2(summary.totalTender),
+    doorChargeGross: round2(summary.doorChargeGross ?? 0),
+    doorChargeBandShare: round2(summary.doorChargeBandShare ?? 0),
+    doorChargeVenueShare: round2(summary.doorChargeVenueShare ?? 0),
+    doorChargeTickets: summary.doorChargeTickets ?? 0,
+    doorChargeBandPaid: round2(summary.doorChargeBandPaid ?? 0),
+    doorChargeBandUnsettled: round2(summary.doorChargeBandUnsettled ?? 0),
+    pendingDoorChargeGross: round2(summary.pendingDoorChargeGross ?? 0),
+    pendingDoorChargeBandShare: round2(summary.pendingDoorChargeBandShare ?? 0),
+    pendingDoorChargeVenueShare: round2(summary.pendingDoorChargeVenueShare ?? 0),
+    pendingDoorChargeTickets: summary.pendingDoorChargeTickets ?? 0,
   };
 }
 
@@ -261,6 +291,16 @@ function mapFinancialSummary(raw: Record<string, unknown> | null): FinancialSumm
     eventNetSales: num(raw.event_net_sales),
     cafeOrderCount: num(raw.cafe_order_count),
     eventOrderCount: num(raw.event_order_count),
+    doorChargeGross: num(raw.door_charge_gross),
+    doorChargeBandShare: num(raw.door_charge_band_share),
+    doorChargeVenueShare: num(raw.door_charge_venue_share),
+    doorChargeTickets: num(raw.door_charge_tickets),
+    doorChargeBandPaid: num(raw.door_charge_band_paid),
+    doorChargeBandUnsettled: num(raw.door_charge_band_unsettled),
+    pendingDoorChargeGross: num(raw.pending_door_charge_gross),
+    pendingDoorChargeBandShare: num(raw.pending_door_charge_band_share),
+    pendingDoorChargeVenueShare: num(raw.pending_door_charge_venue_share),
+    pendingDoorChargeTickets: num(raw.pending_door_charge_tickets),
   };
 }
 

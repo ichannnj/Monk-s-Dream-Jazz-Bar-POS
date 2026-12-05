@@ -152,6 +152,26 @@ export const ReadingDocumentSheet: React.FC<ReadingDocumentSheetProps> = ({
                   {formatCurrency(reading.service_charge)}
                 </Text>
               </View>
+              {(reading.door_charge_gross ?? 0) > 0 && (
+                <>
+                  <View className="flex-row justify-between py-1.5">
+                    <Text className="text-sm text-stone-600">
+                      {ACCOUNTING_LABELS.doorChargeBandShare}
+                    </Text>
+                    <Text className="text-sm font-bold text-[#810021]">
+                      {formatCurrency(reading.door_charge_band_share || 0)}
+                    </Text>
+                  </View>
+                  <View className="flex-row justify-between py-1.5">
+                    <Text className="text-sm text-stone-600">
+                      {ACCOUNTING_LABELS.doorChargeVenueShare}
+                    </Text>
+                    <Text className="text-sm font-bold text-stone-900">
+                      {formatCurrency(reading.door_charge_venue_share || 0)}
+                    </Text>
+                  </View>
+                </>
+              )}
               <View className="flex-row justify-between py-1.5">
                 <Text className="text-sm text-stone-600">{ACCOUNTING_LABELS.totalAmountDue}</Text>
                 <Text className="text-sm font-bold text-stone-900">

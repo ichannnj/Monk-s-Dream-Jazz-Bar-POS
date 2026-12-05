@@ -823,37 +823,73 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
 
                     {/* Split Details Inputs */}
                     {splitType === 'percentage' ? (
-                      <View className="grid grid-cols-2 gap-3 p-3.5 rounded-xl border border-stone-200 bg-stone-50/60">
-                        <View className="space-y-1">
-                          <Text className="text-xs font-bold text-stone-700">
-                            Artist / Performer %
-                          </Text>
-                          <View className="flex-row items-center">
-                            <TextInput
-                              value={artistSplitValue}
-                              onChangeText={(val) => {
-                                const clean = val.replace(/[^0-9]/g, '');
-                                const num = Math.min(100, Math.max(0, parseInt(clean) || 0));
-                                setArtistSplitValue(String(num));
-                                setVenueSplitValue(String(100 - num));
-                              }}
-                              keyboardType="numeric"
-                              className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-bold text-stone-900 focus:border-[#810021]"
-                            />
-                            <Text className="ml-2 font-bold text-stone-600">%</Text>
-                          </View>
+                      <View className="space-y-2">
+                        {/* Quick Split Presets */}
+                        <View className="flex-row flex-wrap items-center gap-1.5">
+                          {[
+                            { label: '100% Band', artist: '100', venue: '0' },
+                            { label: '70/30 Band', artist: '70', venue: '30' },
+                            { label: '50/50 Split', artist: '50', venue: '50' },
+                            { label: '100% Venue', artist: '0', venue: '100' },
+                          ].map((preset) => {
+                            const isActive = artistSplitValue === preset.artist;
+                            return (
+                              <Pressable
+                                key={preset.label}
+                                onPress={() => {
+                                  setArtistSplitValue(preset.artist);
+                                  setVenueSplitValue(preset.venue);
+                                }}
+                                className={`px-2.5 py-1 rounded-lg border ${
+                                  isActive
+                                    ? 'border-[#810021] bg-rose-50'
+                                    : 'border-stone-200 bg-white'
+                                }`}
+                              >
+                                <Text
+                                  className={`text-xs font-bold ${
+                                    isActive ? 'text-[#810021]' : 'text-stone-600'
+                                  }`}
+                                >
+                                  {preset.label}
+                                </Text>
+                              </Pressable>
+                            );
+                          })}
                         </View>
-                        <View className="space-y-1">
-                          <Text className="text-xs font-bold text-stone-700">
-                            Monk's Dream Jazz Bar %
-                          </Text>
-                          <View className="flex-row items-center">
-                            <TextInput
-                              value={venueSplitValue}
-                              editable={false}
-                              className="w-full rounded-lg border border-stone-200 bg-stone-100 px-3 py-2 text-sm font-bold text-stone-500"
-                            />
-                            <Text className="ml-2 font-bold text-stone-600">%</Text>
+
+                        <View className="grid grid-cols-2 gap-3 p-3.5 rounded-xl border border-stone-200 bg-stone-50/60">
+                          <View className="space-y-1">
+                            <Text className="text-xs font-bold text-stone-700">
+                              Artist / Performer %
+                            </Text>
+                            <View className="flex-row items-center">
+                              <TextInput
+                                value={artistSplitValue}
+                                onChangeText={(val) => {
+                                  const clean = val.replace(/[^0-9]/g, '');
+                                  const num = Math.min(100, Math.max(0, parseInt(clean) || 0));
+                                  setArtistSplitValue(String(num));
+                                  setVenueSplitValue(String(100 - num));
+                                }}
+                                keyboardType="numeric"
+                                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-bold text-stone-900 focus:border-[#810021]"
+                              />
+                              <Text className="ml-2 font-bold text-stone-600">%</Text>
+                            </View>
+                          </View>
+                          <View className="space-y-1">
+                            <Text className="text-xs font-bold text-stone-700">
+                              Monk's Dream Jazz Bar %
+                            </Text>
+                            <View className="flex-row items-center">
+                              <TextInput
+                                value={venueSplitValue}
+                                editable={false}
+                                className="w-full rounded-lg border border-stone-200 bg-stone-100 px-3 py-2 text-sm font-bold text-stone-500"
+                              />
+                              <Text className="ml-2 font-bold text-stone-600">%</Text>
+                            </View>
                           </View>
                         </View>
                       </View>
@@ -938,8 +974,9 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     <View className="p-3 rounded-xl bg-stone-100 border border-stone-200">
                       <Text className="text-[11px] leading-relaxed text-stone-600">
                         ⚖️ <Text className="font-bold text-stone-800">Venue Accounting Rule:</Text>{' '}
-                        Door Charge is legal admission. Includes 12% VAT ($Gross / 1.12$). Strictly
-                        0% Service Charge and strictly excluded from Senior Citizen/PWD discounts.
+                        Door Charge is a Non-VAT / VAT-Exempt admission cover fee, excluded from
+                        Senior/PWD &amp; Promo discounts, with optional 10% SC at settlement. Band
+                        share is excluded from Venue Sales.
                       </Text>
                     </View>
                   </>
