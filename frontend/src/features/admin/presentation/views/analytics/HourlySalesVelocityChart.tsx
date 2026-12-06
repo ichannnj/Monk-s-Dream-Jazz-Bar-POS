@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Clock, TrendingUp, Sparkles } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
+import { AnimatedNumber, AnimatedProgressBar, AnimatedFadeTransition } from '@/features/shared';
 
 export interface HourlyPoint {
   hour: string; // e.g. "08:00", "09:00", ...
@@ -44,34 +45,43 @@ export const HourlySalesVelocityChart: React.FC<HourlySalesVelocityChartProps> =
           <Text className="text-lg font-bold text-stone-900">Hourly Sales Velocity</Text>
         </View>
 
-        {/* Peak Badge */}
-        {peakPoint.sales > 0 && (
-          <View className="flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFECE6] border border-stone-200 shrink-0">
-            <Sparkles size={13} color="#810021" />
-            <Text className="text-xs font-bold text-stone-800">
-              Peak: {peakPoint.hour} ({formatCurrency(peakPoint.sales)})
-            </Text>
-          </View>
-        )}
-      </View>
-
-      {/* Selected Hour Insight Banner */}
-      {selectedHour && (
-        <View className="bg-[#EFECE6] rounded-xl p-2.5 mb-3 flex-row flex-wrap justify-between items-center gap-2 border border-stone-200">
-          <View className="flex-row items-center gap-2">
-            <Clock size={14} color="#78716c" />
-            <Text className="text-xs font-bold text-stone-700">Hour {selectedHour.hour}:</Text>
-            <Text className="text-xs font-black text-[#810021]">
-              {formatCurrency(selectedHour.sales)}
-            </Text>
-          </View>
-          {selectedHour.orderCount !== undefined && (
-            <Text className="text-xs text-stone-500 font-medium">
-              {selectedHour.orderCount} orders
-            </Text>
-          )}
+        {/* Reserved Fixed-Height Peak / Selected Hour Pill (Zero Layout Shift on Click) */}
+        <View className="min-h-[32px] justify-center shrink-0">
+          <AnimatedFadeTransition
+            transitionKey={selectedHour ? selectedHour.hour : 'peak'}
+            duration={180}
+          >
+            {selectedHour ? (
+              <Pressable
+                onPress={() => setSelectedHour(null)}
+                className="flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-[#810021] shrink-0 active:opacity-90"
+              >
+                <Clock size={12} color="#F7F5F2" />
+                <Text className="text-xs font-bold text-white">
+                  {selectedHour.hour}:{' '}
+                  <AnimatedNumber
+                    value={selectedHour.sales}
+                    prefix="₱"
+                    decimals={2}
+                    durationMs={250}
+                    className="text-xs font-black text-white"
+                  />
+                  {selectedHour.orderCount !== undefined
+                    ? ` · ${selectedHour.orderCount} orders`
+                    : ''}
+                </Text>
+              </Pressable>
+            ) : peakPoint.sales > 0 ? (
+              <View className="flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFECE6] border border-stone-200 shrink-0">
+                <Sparkles size={13} color="#810021" />
+                <Text className="text-xs font-bold text-stone-800">
+                  Peak: {peakPoint.hour} ({formatCurrency(peakPoint.sales)})
+                </Text>
+              </View>
+            ) : null}
+          </AnimatedFadeTransition>
         </View>
-      )}
+      </View>
 
       {/* Chart Bars */}
       <View className="h-40 w-full min-w-0 flex-row items-end justify-between pt-4 pb-2 border-b border-stone-100 gap-1 sm:gap-1.5">
@@ -84,11 +94,12 @@ export const HourlySalesVelocityChart: React.FC<HourlySalesVelocityChartProps> =
             <Pressable
               key={pt.hour}
               onPress={() => setSelectedHour(isSelected ? null : pt)}
-              className="flex-1 min-w-0 items-center h-full justify-end"
+              className="flex-1 min-w-0 items-center h-full justify-end active:opacity-85"
             >
-              <View
-                style={{ height: `${heightPercent}%` }}
-                className={`w-full rounded-t-sm transition-all ${
+              <AnimatedProgressBar
+                axis="height"
+                percent={heightPercent}
+                className={`w-full rounded-t-sm ${
                   isSelected
                     ? 'bg-stone-900'
                     : isPeak

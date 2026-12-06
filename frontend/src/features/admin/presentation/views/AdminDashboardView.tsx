@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, ScrollView } from 'react-native';
 import { Calendar } from 'lucide-react-native';
 import type { DashboardTelemetry, AdminRoute, TimeframeFilter } from '../../domain/admin.types';
-import { PosDropdown } from '@/features/shared';
+import { PosDropdown, AnimatedFadeTransition } from '@/features/shared';
 import { TodaysEventBanner } from '@/features/events';
 import {
   TIMEFRAME_OPTIONS,
@@ -84,59 +84,63 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         <TodaysEventBanner />
 
         {/* Operational Floor KPI Cards & Mode Split */}
-        <DashboardKpiAndModeSection
-          telemetry={telemetry}
-          timeframe={timeframe}
-          activeTimeframeOption={ctrl.activeTimeframeOption}
-          onNavigateRoute={onNavigateRoute}
-          onSelectTimeframe={(key) => onChangeTimeframe?.(key)}
-          isReadOnly={isReadOnly}
-        />
+        <AnimatedFadeTransition transitionKey={timeframe} duration={240}>
+          <View className="space-y-6">
+            <DashboardKpiAndModeSection
+              telemetry={telemetry}
+              timeframe={timeframe}
+              activeTimeframeOption={ctrl.activeTimeframeOption}
+              onNavigateRoute={onNavigateRoute}
+              onSelectTimeframe={(key) => onChangeTimeframe?.(key)}
+              isReadOnly={isReadOnly}
+            />
 
-        {/* Standardized Gross → Net → VAT → Service Charge Reconciliation */}
-        <SalesReconciliationCard
-          breakdown={telemetry.financialBreakdown}
-          doorChargeLedger={telemetry.doorChargeLedger}
-          totalCogs={telemetry.estimatedCogs}
-          estimatedNetProfit={telemetry.estimatedNetProfit}
-          periodLabel={ctrl.activeTimeframeOption.label}
-          isReadOnly={isReadOnly}
-          onPayoutSettled={onRefresh}
-        />
+            {/* Standardized Gross → Net → VAT → Service Charge Reconciliation */}
+            <SalesReconciliationCard
+              breakdown={telemetry.financialBreakdown}
+              doorChargeLedger={telemetry.doorChargeLedger}
+              totalCogs={telemetry.estimatedCogs}
+              estimatedNetProfit={telemetry.estimatedNetProfit}
+              periodLabel={ctrl.activeTimeframeOption.label}
+              isReadOnly={isReadOnly}
+              onPayoutSettled={onRefresh}
+            />
 
-        {/* Real Labor, Attendance & Payroll Cost Snapshot */}
-        <DashboardLaborAndPayrollSection
-          telemetry={telemetry}
-          activeTimeframeOption={ctrl.activeTimeframeOption}
-          onNavigateRoute={onNavigateRoute}
-        />
+            {/* Real Labor, Attendance & Payroll Cost Snapshot */}
+            <DashboardLaborAndPayrollSection
+              telemetry={telemetry}
+              activeTimeframeOption={ctrl.activeTimeframeOption}
+              onNavigateRoute={onNavigateRoute}
+            />
 
-        {/* Hourly Velocity Chart & Payment/Department Breakdown */}
-        <DashboardChartsAndTendersSection
-          telemetry={telemetry}
-          departmentShares={ctrl.departmentShares}
-        />
+            {/* Hourly Velocity Chart & Payment/Department Breakdown */}
+            <DashboardChartsAndTendersSection
+              telemetry={telemetry}
+              departmentShares={ctrl.departmentShares}
+            />
 
-        {/* Ranked Best Sellers & Station Performance */}
-        <DashboardBestSellersAndStationsSection
-          telemetry={telemetry}
-          activeTimeframeOption={ctrl.activeTimeframeOption}
-          bestSellerFilter={ctrl.bestSellerFilter}
-          setBestSellerFilter={ctrl.setBestSellerFilter}
-          selectedCategory={ctrl.selectedCategory}
-          setSelectedCategory={ctrl.setSelectedCategory}
-          availableCategories={ctrl.availableCategories}
-          visibleBestSellers={ctrl.visibleBestSellers}
-          nowMs={ctrl.nowMs}
-          onNavigateRoute={onNavigateRoute}
-        />
+            {/* Ranked Best Sellers & Station Performance */}
+            <DashboardBestSellersAndStationsSection
+              telemetry={telemetry}
+              activeTimeframeOption={ctrl.activeTimeframeOption}
+              bestSellerFilter={ctrl.bestSellerFilter}
+              setBestSellerFilter={ctrl.setBestSellerFilter}
+              selectedCategory={ctrl.selectedCategory}
+              setSelectedCategory={ctrl.setSelectedCategory}
+              availableCategories={ctrl.availableCategories}
+              visibleBestSellers={ctrl.visibleBestSellers}
+              nowMs={ctrl.nowMs}
+              onNavigateRoute={onNavigateRoute}
+            />
 
-        {/* Actionable Floor & Inventory Alerts */}
-        <DashboardAlertsSection
-          alerts={ctrl.alerts}
-          onClearAlerts={ctrl.handleClearAlerts}
-          onNavigateRoute={onNavigateRoute}
-        />
+            {/* Actionable Floor & Inventory Alerts */}
+            <DashboardAlertsSection
+              alerts={ctrl.alerts}
+              onClearAlerts={ctrl.handleClearAlerts}
+              onNavigateRoute={onNavigateRoute}
+            />
+          </View>
+        </AnimatedFadeTransition>
       </View>
     </ScrollView>
   );

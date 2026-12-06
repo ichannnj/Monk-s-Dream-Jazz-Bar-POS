@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { PieChart } from 'lucide-react-native';
 import { ACCOUNTING_LABELS, formatCurrency } from '@monks/shared';
+import { AnimatedNumber, AnimatedProgressBar } from '@/features/shared';
 
 interface TenderBreakdownData {
   cash: number;
@@ -36,36 +37,41 @@ export const PaymentTenderMixBar: React.FC<PaymentTenderMixBarProps> = ({ data }
 
         <View className="rounded-xl bg-[#EFECE6] border border-stone-200 px-3 py-1 shrink-0">
           <Text className="text-xs text-stone-500 font-medium">Total</Text>
-          <Text className="text-sm font-black text-stone-900">{formatCurrency(total)}</Text>
+          <AnimatedNumber
+            value={total}
+            prefix="₱"
+            decimals={2}
+            className="text-sm font-black text-stone-900"
+          />
         </View>
       </View>
 
       {/* Segmented Progress Bar (3-Color Scheme: Burgundy #810021, Charcoal, Muted Stone) */}
       <View className="h-2.5 w-full bg-stone-100 rounded-full overflow-hidden flex-row mb-4">
         {cashPct > 0 && (
-          <View
-            style={{ width: `${cashPct}%` }}
+          <AnimatedProgressBar
+            percent={cashPct}
             className="h-full bg-stone-800"
             accessibilityLabel={`Cash: ${cashPct.toFixed(1)}%`}
           />
         )}
         {digitalPct > 0 && (
-          <View
-            style={{ width: `${digitalPct}%` }}
+          <AnimatedProgressBar
+            percent={digitalPct}
             className="h-full bg-[#810021]"
             accessibilityLabel={`Digital: ${digitalPct.toFixed(1)}%`}
           />
         )}
         {cardPct > 0 && (
-          <View
-            style={{ width: `${cardPct}%` }}
+          <AnimatedProgressBar
+            percent={cardPct}
             className="h-full bg-stone-500"
             accessibilityLabel={`Card: ${cardPct.toFixed(1)}%`}
           />
         )}
         {deliveryPct > 0 && (
-          <View
-            style={{ width: `${deliveryPct}%` }}
+          <AnimatedProgressBar
+            percent={deliveryPct}
             className="h-full bg-stone-400"
             accessibilityLabel={`Delivery: ${deliveryPct.toFixed(1)}%`}
           />

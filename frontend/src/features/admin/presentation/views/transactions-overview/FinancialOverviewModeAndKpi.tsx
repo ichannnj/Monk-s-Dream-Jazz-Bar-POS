@@ -11,7 +11,7 @@ import {
   Ticket,
 } from 'lucide-react-native';
 import { ACCOUNTING_LABELS } from '@monks/shared';
-import { FEATURE_FLAGS } from '@/features/shared';
+import { FEATURE_FLAGS, AnimatedNumber } from '@/features/shared';
 import type { SalesAnalyticsOverview } from '../../../data/admin.api';
 import { type ModeFilter, type StationOption } from './transactionsOverview.types';
 import { SalesReconciliationCard } from '../../components/SalesReconciliationCard';
@@ -90,17 +90,16 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
               <DollarSign size={14} color="#F7F5F2" />
             </View>
           </View>
-          <Text className="text-xl sm:text-2xl font-black text-white tracking-tight">
-            ₱
-            {(
+          <AnimatedNumber
+            value={
               effectiveAnalytics?.financialBreakdown?.totalCollected ??
               effectiveAnalytics?.totalTender ??
               grossSales
-            ).toLocaleString('en-US', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </Text>
+            }
+            prefix="₱"
+            decimals={2}
+            className="text-xl sm:text-2xl font-black text-white tracking-tight"
+          />
           <Text className="text-xs text-white/80 mt-1">
             {orderCount} check{orderCount === 1 ? '' : 's'} · Avg ₱
             {averageTicket.toLocaleString('en-US', {
@@ -120,13 +119,12 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
               <TrendingUp size={14} color="#1A1617" />
             </View>
           </View>
-          <Text className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight">
-            ₱
-            {(effectiveAnalytics?.financialBreakdown?.netSalesExVat ?? 0).toLocaleString('en-US', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </Text>
+          <AnimatedNumber
+            value={effectiveAnalytics?.financialBreakdown?.netSalesExVat ?? 0}
+            prefix="₱"
+            decimals={2}
+            className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight"
+          />
           <Text className="text-xs text-stone-400 mt-1">
             Gross ₱
             {grossSales.toLocaleString('en-US', {
@@ -144,13 +142,12 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
               <Percent size={14} color="#1A1617" />
             </View>
           </View>
-          <Text className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight">
-            ₱
-            {(effectiveAnalytics?.financialBreakdown?.vatAmount ?? 0).toLocaleString('en-US', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </Text>
+          <AnimatedNumber
+            value={effectiveAnalytics?.financialBreakdown?.vatAmount ?? 0}
+            prefix="₱"
+            decimals={2}
+            className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight"
+          />
           <Text className="text-xs text-stone-400 mt-1">
             Exempt ₱
             {(effectiveAnalytics?.financialBreakdown?.vatExemptSales ?? 0).toLocaleString('en-US', {
@@ -170,16 +167,12 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
               <Receipt size={14} color="#810021" />
             </View>
           </View>
-          <Text className="text-xl sm:text-2xl font-black text-[#810021] tracking-tight">
-            ₱
-            {(effectiveAnalytics?.financialBreakdown?.serviceChargeTotal ?? 0).toLocaleString(
-              'en-US',
-              {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              }
-            )}
-          </Text>
+          <AnimatedNumber
+            value={effectiveAnalytics?.financialBreakdown?.serviceChargeTotal ?? 0}
+            prefix="₱"
+            decimals={2}
+            className="text-xl sm:text-2xl font-black text-[#810021] tracking-tight"
+          />
           <Text className="text-xs text-stone-400 mt-1">
             {FEATURE_FLAGS.COSTING_ENABLED
               ? `Net Profit ₱${estimatedNetProfit.toLocaleString('en-US', {
@@ -200,17 +193,16 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
               <Ticket size={14} color="#810021" />
             </View>
           </View>
-          <Text className="text-xl sm:text-2xl font-black text-[#1A1617] tracking-tight">
-            ₱
-            {(
+          <AnimatedNumber
+            value={
               effectiveAnalytics?.doorChargeLedger?.paid_gross ??
               effectiveAnalytics?.financialBreakdown?.doorChargeGross ??
               0
-            ).toLocaleString('en-US', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </Text>
+            }
+            prefix="₱"
+            decimals={2}
+            className="text-xl sm:text-2xl font-black text-[#1A1617] tracking-tight"
+          />
           <Text className="text-xs text-[#810021] font-semibold mt-1" numberOfLines={1}>
             Band ₱
             {(

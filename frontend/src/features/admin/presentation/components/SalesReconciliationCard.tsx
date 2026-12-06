@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { HelpCircle, Receipt, CheckCircle2, Sparkles } from 'lucide-react-native';
 import { ACCOUNTING_LABELS } from '@monks/shared';
-import { FEATURE_FLAGS } from '@/features/shared';
+import { FEATURE_FLAGS, AnimatedNumber } from '@/features/shared';
 import type { SalesTaxAndScBreakdown } from '../../domain/admin.types';
 import type { DoorChargeLedger } from '@/features/events/domain/event.types';
 import { AccountingTerminologyModal } from './AccountingTerminologyModal';
@@ -194,9 +194,12 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
                   {ACCOUNTING_LABELS.grossSalesSubtitle}
                 </Text>
               </View>
-              <Text className="text-xs sm:text-sm font-bold text-[#1A1617] shrink-0">
-                {fmtPhp(b.grossSales)}
-              </Text>
+              <AnimatedNumber
+                value={b.grossSales}
+                prefix="₱"
+                decimals={2}
+                className="text-xs sm:text-sm font-bold text-[#1A1617] shrink-0"
+              />
             </View>
 
             {/* Senior/PWD/Promo Discounts (each non-zero type on its own line) */}
@@ -205,9 +208,12 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
                 <Text className="text-xs sm:text-sm font-semibold text-[#706864] flex-1 min-w-0">
                   {ACCOUNTING_LABELS.lessDiscounts}
                 </Text>
-                <Text className="text-xs sm:text-sm font-bold text-[#810021] shrink-0">
-                  {nonCompDiscountTotal > 0 ? `-${fmtPhp(nonCompDiscountTotal)}` : fmtPhp(0)}
-                </Text>
+                <AnimatedNumber
+                  value={nonCompDiscountTotal}
+                  prefix={nonCompDiscountTotal > 0 ? '-₱' : '₱'}
+                  decimals={2}
+                  className="text-xs sm:text-sm font-bold text-[#810021] shrink-0"
+                />
               </View>
               {nonCompDiscountTotal > 0 && (
                 <View className="mt-1.5 pl-3 border-l-2 border-stone-300 space-y-1">
@@ -250,9 +256,12 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
               <Text className="text-xs sm:text-sm font-semibold text-[#706864] flex-1 min-w-0">
                 {ACCOUNTING_LABELS.lessHouseComps}
               </Text>
-              <Text className="text-xs sm:text-sm font-bold text-[#810021] shrink-0">
-                {b.discountComp > 0 ? `-${fmtPhp(b.discountComp)}` : fmtPhp(0)}
-              </Text>
+              <AnimatedNumber
+                value={b.discountComp}
+                prefix={b.discountComp > 0 ? '-₱' : '₱'}
+                decimals={2}
+                className="text-xs sm:text-sm font-bold text-[#810021] shrink-0"
+              />
             </View>
 
             {/* Total Sales (VAT-Inclusive) */}
@@ -265,9 +274,12 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
                   {ACCOUNTING_LABELS.totalSalesSubtitle}
                 </Text>
               </View>
-              <Text className="text-xs sm:text-sm font-black text-[#1A1617] shrink-0">
-                {fmtPhp(b.netSalesVatInc)}
-              </Text>
+              <AnimatedNumber
+                value={b.netSalesVatInc}
+                prefix="₱"
+                decimals={2}
+                className="text-xs sm:text-sm font-black text-[#1A1617] shrink-0"
+              />
             </View>
 
             {/* Less: VAT */}
@@ -275,9 +287,12 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
               <Text className="text-xs sm:text-sm font-semibold text-[#706864] flex-1 min-w-0">
                 {ACCOUNTING_LABELS.lessVat}
               </Text>
-              <Text className="text-xs sm:text-sm font-bold text-[#1A1617] shrink-0">
-                {b.vatAmount > 0 ? `-${fmtPhp(b.vatAmount)}` : fmtPhp(0)}
-              </Text>
+              <AnimatedNumber
+                value={b.vatAmount}
+                prefix={b.vatAmount > 0 ? '-₱' : '₱'}
+                decimals={2}
+                className="text-xs sm:text-sm font-bold text-[#1A1617] shrink-0"
+              />
             </View>
 
             {/* Net Sales / VATable Sales (Net of VAT) */}
@@ -286,9 +301,12 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
                 <Text className="text-xs sm:text-sm font-extrabold text-[#1A1617] flex-1 min-w-0">
                   {ACCOUNTING_LABELS.netSalesVatableNetOfVat}
                 </Text>
-                <Text className="text-xs sm:text-sm font-black text-[#1A1617] shrink-0">
-                  {fmtPhp(b.netSalesExVat)}
-                </Text>
+                <AnimatedNumber
+                  value={b.netSalesExVat}
+                  prefix="₱"
+                  decimals={2}
+                  className="text-xs sm:text-sm font-black text-[#1A1617] shrink-0"
+                />
               </View>
               {b.vatExemptSales > 0 && (
                 <View className="mt-1.5 pl-3 border-l-2 border-stone-300 space-y-1">
@@ -382,9 +400,12 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
                   {b.corkageTotal > 0 ? ' + Corkage' : ''}
                 </Text>
               </View>
-              <Text className="text-sm sm:text-base font-black text-white shrink-0">
-                {fmtPhp(b.totalCollected)}
-              </Text>
+              <AnimatedNumber
+                value={b.totalCollected}
+                prefix="₱"
+                decimals={2}
+                className="text-sm sm:text-base font-black text-white shrink-0"
+              />
             </View>
 
             {/* 4-Line BIR Tax Breakdown Box (Mirrors Receipt Footer) */}
@@ -451,9 +472,12 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
                 <Text className="text-xs font-semibold text-[#706864]">
                   Total Service Charge Collected
                 </Text>
-                <Text className="mt-1 text-2xl font-black text-[#810021] tracking-tight">
-                  {fmtPhp(b.serviceChargeTotal)}
-                </Text>
+                <AnimatedNumber
+                  value={b.serviceChargeTotal}
+                  prefix="₱"
+                  decimals={2}
+                  className="mt-1 text-2xl font-black text-[#810021] tracking-tight"
+                />
                 <Text className="mt-1 text-xs text-[#706864]">
                   {b.scAppliedOrderCount} SC check{b.scAppliedOrderCount === 1 ? '' : 's'} ·{' '}
                   {b.scWaivedOrderCount} no-SC check{b.scWaivedOrderCount === 1 ? '' : 's'} (

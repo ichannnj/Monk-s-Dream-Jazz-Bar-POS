@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Users, ArrowRight, Clock, TrendingUp } from 'lucide-react-native';
-import { FEATURE_FLAGS } from '@/features/shared';
+import { FEATURE_FLAGS, AnimatedNumber } from '@/features/shared';
 import type { DashboardTelemetry, AdminRoute } from '../../../domain/admin.types';
 import { TimeframeOption } from './useAdminDashboardController';
 
@@ -70,9 +70,12 @@ export const DashboardLaborAndPayrollSection: React.FC<DashboardLaborAndPayrollS
               <Text className="text-xs font-semibold text-stone-500">Hours Logged</Text>
               <Clock size={14} color="#810021" />
             </View>
-            <Text className="mt-2 text-xl font-black text-stone-900">
-              {Number(telemetry.totalHoursLogged || 0).toFixed(1)}h
-            </Text>
+            <AnimatedNumber
+              value={Number(telemetry.totalHoursLogged || 0)}
+              decimals={1}
+              suffix="h"
+              className="mt-2 text-xl font-black text-stone-900"
+            />
           </View>
           <View className="mt-3 pt-2 border-t border-stone-200/80 flex-row items-center justify-between text-xs">
             <Text className="text-xs text-stone-500">Regular</Text>
@@ -93,9 +96,12 @@ export const DashboardLaborAndPayrollSection: React.FC<DashboardLaborAndPayrollS
               <Text className="text-xs font-semibold text-stone-500">Overtime Hours</Text>
               <Clock size={14} color="#78716c" />
             </View>
-            <Text className="mt-2 text-xl font-black text-[#810021]">
-              {Number(telemetry.overtimeHoursTotal || 0).toFixed(1)}h
-            </Text>
+            <AnimatedNumber
+              value={Number(telemetry.overtimeHoursTotal || 0)}
+              decimals={1}
+              suffix="h"
+              className="mt-2 text-xl font-black text-[#810021]"
+            />
           </View>
           <View className="mt-3 pt-2 border-t border-stone-200/80 flex-row items-center justify-between text-xs">
             <Text className="text-xs text-stone-500">Needs Review</Text>
@@ -113,15 +119,12 @@ export const DashboardLaborAndPayrollSection: React.FC<DashboardLaborAndPayrollS
                 <Text className="text-xs font-semibold text-stone-500">Net Profit (Est.)</Text>
                 <TrendingUp size={14} color="#810021" />
               </View>
-              <Text
+              <AnimatedNumber
+                value={Number(telemetry.estimatedNetProfit || 0)}
+                prefix="₱"
+                decimals={2}
                 className={`mt-2 text-xl font-black ${(telemetry.estimatedNetProfit ?? 0) >= 0 ? 'text-stone-900' : 'text-[#810021]'}`}
-              >
-                ₱
-                {Number(telemetry.estimatedNetProfit || 0).toLocaleString('en-US', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-              </Text>
+              />
             </View>
             <View className="mt-3 pt-2 border-t border-stone-200/80 flex-row items-center justify-between text-xs">
               <Text className="text-xs text-stone-500">COGS</Text>

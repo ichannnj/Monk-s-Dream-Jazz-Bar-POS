@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { Coffee, Wine, Utensils, GlassWater, BarChart2 } from 'lucide-react-native';
-import { formatCurrency } from '@monks/shared';
+import { AnimatedNumber, AnimatedProgressBar } from '@/features/shared';
 
 export interface DepartmentShare {
   name: string;
@@ -89,17 +89,25 @@ export const DepartmentSalesBreakdown: React.FC<DepartmentSalesBreakdownProps> =
                 </View>
 
                 <View className="items-end shrink-0">
-                  <Text className="text-sm font-black text-stone-900">
-                    {formatCurrency(dept.sales)}
-                  </Text>
-                  <Text className={`text-xs font-bold ${styling.text}`}>{pct.toFixed(1)}%</Text>
+                  <AnimatedNumber
+                    value={dept.sales}
+                    prefix="₱"
+                    decimals={2}
+                    className="text-sm font-black text-stone-900"
+                  />
+                  <AnimatedNumber
+                    value={pct}
+                    decimals={1}
+                    suffix="%"
+                    className={`text-xs font-bold ${styling.text}`}
+                  />
                 </View>
               </View>
 
               {/* Progress Bar */}
               <View className="h-1.5 w-full bg-stone-200/80 rounded-full overflow-hidden">
-                <View
-                  style={{ width: `${pct}%` }}
+                <AnimatedProgressBar
+                  percent={pct}
                   className={`h-full ${styling.bar} rounded-full`}
                 />
               </View>

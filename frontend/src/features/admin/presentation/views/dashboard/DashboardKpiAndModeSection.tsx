@@ -14,6 +14,7 @@ import {
   Ticket,
 } from 'lucide-react-native';
 import { ACCOUNTING_LABELS } from '@monks/shared';
+import { AnimatedNumber, AnimatedProgressBar } from '@/features/shared';
 import type { DashboardTelemetry, AdminRoute, TimeframeFilter } from '../../../domain/admin.types';
 import { TimeframeOption } from './useAdminDashboardController';
 
@@ -54,13 +55,12 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
               </View>
             </View>
 
-            <Text className="mt-3 text-2xl sm:text-3xl font-black tracking-tight text-white">
-              ₱
-              {Number(telemetry.liveSalesTotal || 0).toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </Text>
+            <AnimatedNumber
+              value={Number(telemetry.liveSalesTotal || 0)}
+              prefix="₱"
+              decimals={2}
+              className="mt-3 text-2xl sm:text-3xl font-black tracking-tight text-white"
+            />
 
             <View className="mt-2 flex-row items-center flex-wrap gap-2">
               <View className="flex-row items-center rounded-md bg-white/20 px-2 py-0.5 shrink-0">
@@ -106,9 +106,12 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
             <Text className="text-sm font-semibold tracking-wide text-stone-500">
               Average Ticket
             </Text>
-            <Text className="mt-2 text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
-              ₱{Number(telemetry.averageCheck || 0).toFixed(2)}
-            </Text>
+            <AnimatedNumber
+              value={Number(telemetry.averageCheck || 0)}
+              prefix="₱"
+              decimals={2}
+              className="mt-2 text-2xl sm:text-3xl font-black text-stone-900 tracking-tight"
+            />
             <View className="mt-2 flex-row items-center flex-wrap gap-2">
               <View className="flex-row items-center rounded-md bg-stone-100 border border-stone-200 px-2 py-0.5 shrink-0">
                 <TrendingUp size={14} color="#810021" />
@@ -121,9 +124,12 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
           </View>
           <View className="mt-4 pt-3 border-t border-stone-100 flex-row items-center justify-between flex-wrap gap-2">
             <Text className="text-xs text-stone-500">Per Guest</Text>
-            <Text className="text-sm font-bold text-stone-900">
-              ₱{Number(telemetry.spendPerGuest || 0).toFixed(2)}
-            </Text>
+            <AnimatedNumber
+              value={Number(telemetry.spendPerGuest || 0)}
+              prefix="₱"
+              decimals={2}
+              className="text-sm font-bold text-stone-900"
+            />
           </View>
         </View>
 
@@ -133,9 +139,11 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
             <Text className="text-sm font-semibold tracking-wide text-stone-500">
               Settled Orders
             </Text>
-            <Text className="mt-2 text-2xl sm:text-3xl font-black text-stone-900 tracking-tight">
-              {telemetry.orderCount}
-            </Text>
+            <AnimatedNumber
+              value={Number(telemetry.orderCount || 0)}
+              decimals={0}
+              className="mt-2 text-2xl sm:text-3xl font-black text-stone-900 tracking-tight"
+            />
             <View className="mt-2 flex-row items-center flex-wrap gap-2">
               <View className="flex-row items-center rounded-md bg-stone-100 border border-stone-200 px-2 py-0.5 shrink-0">
                 <Text className="text-xs font-bold text-stone-700">
@@ -150,27 +158,36 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
                 <Banknote size={14} color="#78716c" />
                 <Text className="ml-1.5 text-xs text-stone-600">Cash</Text>
               </View>
-              <Text className="text-xs font-bold text-stone-900">
-                ₱{Number(telemetry.cashSales || 0).toLocaleString()}
-              </Text>
+              <AnimatedNumber
+                value={Number(telemetry.cashSales || 0)}
+                prefix="₱"
+                decimals={0}
+                className="text-xs font-bold text-stone-900"
+              />
             </View>
             <View className="flex-row items-center justify-between text-xs">
               <View className="flex-row items-center">
                 <Smartphone size={14} color="#78716c" />
                 <Text className="ml-1.5 text-xs text-stone-600">Digital</Text>
               </View>
-              <Text className="text-xs font-bold text-stone-900">
-                ₱{Number(telemetry.digitalSales || 0).toLocaleString()}
-              </Text>
+              <AnimatedNumber
+                value={Number(telemetry.digitalSales || 0)}
+                prefix="₱"
+                decimals={0}
+                className="text-xs font-bold text-stone-900"
+              />
             </View>
             <View className="flex-row items-center justify-between text-xs">
               <View className="flex-row items-center">
                 <CreditCard size={14} color="#78716c" />
                 <Text className="ml-1.5 text-xs text-stone-600">Card</Text>
               </View>
-              <Text className="text-xs font-bold text-stone-900">
-                ₱{Number(telemetry.cardSales || 0).toLocaleString()}
-              </Text>
+              <AnimatedNumber
+                value={Number(telemetry.cardSales || 0)}
+                prefix="₱"
+                decimals={0}
+                className="text-xs font-bold text-stone-900"
+              />
             </View>
             <Text className="text-[11px] text-stone-400 pt-1">
               {ACCOUNTING_LABELS.paymentsIncludeScNote}
@@ -196,8 +213,8 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
               <Text className="text-base font-normal text-stone-500">Tables</Text>
             </Text>
             <View className="mt-3 h-1.5 w-full rounded-full bg-stone-100 overflow-hidden">
-              <View
-                style={{ width: `${Math.min(100, Math.max(5, telemetry.occupancyPercent))}%` }}
+              <AnimatedProgressBar
+                percent={Math.min(100, Math.max(5, telemetry.occupancyPercent || 0))}
                 className="h-full rounded-full bg-[#810021]"
               />
             </View>
@@ -261,12 +278,14 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
               <Text className="text-[11px] font-bold text-[#1A1617]">100% Staff Pool</Text>
             </View>
           </View>
-          <Text className="text-2xl font-black text-[#810021] tracking-tight">
-            ₱
-            {Number(
+          <AnimatedNumber
+            value={Number(
               telemetry.financialBreakdown?.serviceChargeTotal ?? telemetry.serviceCharge ?? 0
-            ).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </Text>
+            )}
+            prefix="₱"
+            decimals={2}
+            className="text-2xl font-black text-[#810021] tracking-tight"
+          />
           <Text className="text-xs text-[#706864] mt-1">
             Cafe ₱
             {Number(telemetry.financialBreakdown?.cafeServiceCharge || 0).toLocaleString('en-US', {
@@ -325,14 +344,16 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
               </Text>
             </View>
           </View>
-          <Text className="text-2xl font-black text-[#1A1617] tracking-tight">
-            ₱
-            {Number(
+          <AnimatedNumber
+            value={Number(
               telemetry.doorChargeLedger?.paid_gross ??
                 telemetry.financialBreakdown?.doorChargeGross ??
                 0
-            ).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </Text>
+            )}
+            prefix="₱"
+            decimals={2}
+            className="text-2xl font-black text-[#1A1617] tracking-tight"
+          />
           <View className="flex-row items-center justify-between flex-wrap gap-2 mt-1">
             <Text className="text-xs font-semibold text-[#810021]">
               Band ₱
@@ -403,12 +424,12 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
             </Text>
           </View>
           <View className="h-2.5 w-full bg-stone-100 rounded-full overflow-hidden flex-row">
-            <View
-              style={{ width: `${telemetry.cafePercentage || 0}%` }}
+            <AnimatedProgressBar
+              percent={telemetry.cafePercentage || 0}
               className="h-full bg-[#810021]"
             />
-            <View
-              style={{ width: `${telemetry.eventPercentage || 0}%` }}
+            <AnimatedProgressBar
+              percent={telemetry.eventPercentage || 0}
               className="h-full bg-stone-900"
             />
           </View>
@@ -426,13 +447,12 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
                   {telemetry.cafePercentage || 0}%
                 </Text>
               </View>
-              <Text className="mt-2 text-xl font-black text-stone-900">
-                ₱
-                {Number(telemetry.cafeSales || 0).toLocaleString('en-US', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-              </Text>
+              <AnimatedNumber
+                value={Number(telemetry.cafeSales || 0)}
+                prefix="₱"
+                decimals={2}
+                className="mt-2 text-xl font-black text-stone-900"
+              />
             </View>
             <View className="mt-3 pt-2.5 border-t border-stone-200/80 flex-row items-center justify-between text-xs">
               <Text className="text-xs text-stone-500">
@@ -454,13 +474,12 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
                   {telemetry.eventPercentage || 0}%
                 </Text>
               </View>
-              <Text className="mt-2 text-xl font-black text-stone-900">
-                ₱
-                {Number(telemetry.eventSales || 0).toLocaleString('en-US', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-              </Text>
+              <AnimatedNumber
+                value={Number(telemetry.eventSales || 0)}
+                prefix="₱"
+                decimals={2}
+                className="mt-2 text-xl font-black text-stone-900"
+              />
             </View>
             <View className="mt-3 pt-2.5 border-t border-stone-200/80 flex-row items-center justify-between text-xs">
               <Text className="text-xs text-stone-500">
@@ -480,13 +499,12 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
                 </Text>
                 <Text className="text-xs font-bold text-stone-700">100%</Text>
               </View>
-              <Text className="mt-2 text-xl font-black text-stone-900">
-                ₱
-                {Number(telemetry.liveSalesTotal || 0).toLocaleString('en-US', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-              </Text>
+              <AnimatedNumber
+                value={Number(telemetry.liveSalesTotal || 0)}
+                prefix="₱"
+                decimals={2}
+                className="mt-2 text-xl font-black text-stone-900"
+              />
             </View>
             <View className="mt-3 pt-2.5 border-t border-stone-200/80 flex-row items-center justify-between text-xs">
               <Text className="text-xs text-stone-500">{telemetry.orderCount || 0} checks</Text>

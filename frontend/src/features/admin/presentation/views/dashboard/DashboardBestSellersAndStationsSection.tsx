@@ -1,7 +1,12 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { ArrowRight, Layers } from 'lucide-react-native';
-import { PosDropdown, PosDropdownOption } from '@/features/shared';
+import {
+  PosDropdown,
+  PosDropdownOption,
+  AnimatedNumber,
+  AnimatedProgressBar,
+} from '@/features/shared';
 import { getLiveStationTurnaround } from '@/features/shared/utils/elapsedTime';
 import type { DashboardTelemetry, AdminRoute } from '../../../domain/admin.types';
 import { BestSellerFilter, TimeframeOption } from './useAdminDashboardController';
@@ -98,21 +103,28 @@ export const DashboardBestSellersAndStationsSection: React.FC<
 
                   <View className="flex-row items-baseline gap-3 shrink-0">
                     <View className="items-end">
-                      <Text className="text-xs font-bold text-stone-900">{item.soldCount}</Text>
+                      <AnimatedNumber
+                        value={Number(item.soldCount || 0)}
+                        decimals={0}
+                        className="text-xs font-bold text-stone-900"
+                      />
                       <Text className="text-[10px] text-stone-400">sold</Text>
                     </View>
                     <View className="items-end min-w-[60px]">
-                      <Text className="text-xs font-black text-stone-900">
-                        ₱{Number(item.salesAmount || 0).toFixed(2)}
-                      </Text>
+                      <AnimatedNumber
+                        value={Number(item.salesAmount || 0)}
+                        prefix="₱"
+                        decimals={2}
+                        className="text-xs font-black text-stone-900"
+                      />
                       <Text className="text-[10px] text-stone-400">sales</Text>
                     </View>
                   </View>
                 </View>
 
                 <View className="mt-1.5 h-1.5 w-full rounded-full bg-stone-100 overflow-hidden">
-                  <View
-                    style={{ width: `${Math.min(100, Math.max(5, item.progressPercent))}%` }}
+                  <AnimatedProgressBar
+                    percent={Math.min(100, Math.max(5, item.progressPercent || 0))}
                     className="h-full rounded-full bg-[#810021]"
                   />
                 </View>
