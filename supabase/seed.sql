@@ -14,7 +14,7 @@ VALUES
   ('66666666-6666-6666-6666-666666666666', 'chet_kitchen', 'Chet (Head Chef)', 'station_food', 'Head Chef', '5555', true, 645.00, 'chet@monksdream.com', '+63 917 666 5555', 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150', true),
   ('77777777-7777-7777-7777-777777777777', 'max_runner', 'Max (Floor Server)', 'waiter', 'Floor Waiter & Server', '6666', true, 645.00, 'max@monksdream.com', '+63 917 777 6666', 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150', true),
   ('88888888-8888-8888-8888-888888888888', 'rosa_dish', 'Rosa (Dishwasher)', 'waiter', 'Dishwasher', NULL, false, 645.00, 'rosa@monksdream.com', '+63 917 888 7777', 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150', true),
-  ('99999999-9999-9999-9999-999999999999', 'marcus_sound', 'Marcus (Sound Tech)', 'admin', 'Sound Tech', NULL, false, 645.00, 'marcus@monksdream.com', '+63 917 999 8888', 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150', true)
+  ('99999999-9999-9999-9999-999999999999', 'marcus_sound', 'Marcus (Sound Tech)', 'waiter', 'Sound Tech', NULL, false, 645.00, 'marcus@monksdream.com', '+63 917 999 8888', 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150', true)
 ON CONFLICT (username) DO UPDATE SET
   job_title = EXCLUDED.job_title,
   base_daily_rate = EXCLUDED.base_daily_rate,
