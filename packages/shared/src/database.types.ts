@@ -23,25 +23,77 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "attendance_records": {
+            "attendance_punches": {
+                  Row: {
+                    "actor_user_id": string | null,"attendance_record_id": string,"business_date": string,"created_at": string,"id": string,"notes": string | null,"punch_type": string,"punched_at": string,"source": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_user_id"?: string | null,"attendance_record_id": string,"business_date": string,"created_at"?: string,"id"?: string,"notes"?: string | null,"punch_type": string,"punched_at"?: string,"source"?: string,"user_id": string
+                  }
+                  Update: {
+                    "actor_user_id"?: string | null,"attendance_record_id"?: string,"business_date"?: string,"created_at"?: string,"id"?: string,"notes"?: string | null,"punch_type"?: string,"punched_at"?: string,"source"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "attendance_punches_actor_user_id_fkey"
+      columns: ["actor_user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_punches_attendance_record_id_fkey"
+      columns: ["attendance_record_id"]
+isOneToOne: false
+      referencedRelation: "attendance_records"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "attendance_punches_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"attendance_records": {
                   Row: {
                     "addon_pay": number,"base_daily_pay": number,"clock_in_at": string | null,"clock_out_at": string | null,"created_at": string,"date": string,"edit_reason": string | null,"edited_at": string | null,"edited_by_user_id": string | null,"first_clock_in_at": string | null,"hours_worked": number,"id": string,"is_present": boolean,"needs_review": boolean,"notes": string | null,"overtime_hours": number,"overtime_override": boolean,"overtime_pay": number,"overtime_rate_applied": number,"regular_hours": number,"review_reason": string | null,"shift_status": string,"total_day_pay": number,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "addon_pay"?: number,"base_daily_pay"?: number,"clock_in_at"?: string | null,"clock_out_at"?: string | null,"created_at"?: string,"date": string,"hours_worked"?: number,"id"?: string,"is_present"?: boolean,"notes"?: string | null,"shift_status"?: string,"total_day_pay"?: number,"updated_at"?: string,"user_id": string
+                    "addon_pay"?: number,"base_daily_pay"?: number,"clock_in_at"?: string | null,"clock_out_at"?: string | null,"created_at"?: string,"date": string,"edit_reason"?: string | null,"edited_at"?: string | null,"edited_by_user_id"?: string | null,"first_clock_in_at"?: string | null,"hours_worked"?: number,"id"?: string,"is_present"?: boolean,"needs_review"?: boolean,"notes"?: string | null,"overtime_hours"?: number,"overtime_override"?: boolean,"overtime_pay"?: number,"overtime_rate_applied"?: number,"regular_hours"?: number,"review_reason"?: string | null,"shift_status"?: string,"total_day_pay"?: number,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "addon_pay"?: number,"base_daily_pay"?: number,"clock_in_at"?: string | null,"clock_out_at"?: string | null,"created_at"?: string,"date"?: string,"hours_worked"?: number,"id"?: string,"is_present"?: boolean,"notes"?: string | null,"shift_status"?: string,"total_day_pay"?: number,"updated_at"?: string,"user_id"?: string
+                    "addon_pay"?: number,"base_daily_pay"?: number,"clock_in_at"?: string | null,"clock_out_at"?: string | null,"created_at"?: string,"date"?: string,"edit_reason"?: string | null,"edited_at"?: string | null,"edited_by_user_id"?: string | null,"first_clock_in_at"?: string | null,"hours_worked"?: number,"id"?: string,"is_present"?: boolean,"needs_review"?: boolean,"notes"?: string | null,"overtime_hours"?: number,"overtime_override"?: boolean,"overtime_pay"?: number,"overtime_rate_applied"?: number,"regular_hours"?: number,"review_reason"?: string | null,"shift_status"?: string,"total_day_pay"?: number,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "attendance_records_edited_by_user_id_fkey"
+      columns: ["edited_by_user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "attendance_records_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "users"
       referencedColumns: ["id"]
     }
+                  ]
+                },"auth_rate_limits": {
+                  Row: {
+                    "action": string,"attempt_count": number,"id": string,"last_attempt_at": string,"locked_until": string | null,"scope_key": string,"updated_at": string,"window_started_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"attempt_count"?: number,"id"?: string,"last_attempt_at"?: string,"locked_until"?: string | null,"scope_key": string,"updated_at"?: string,"window_started_at"?: string
+                  }
+                  Update: {
+                    "action"?: string,"attempt_count"?: number,"id"?: string,"last_attempt_at"?: string,"locked_until"?: string | null,"scope_key"?: string,"updated_at"?: string,"window_started_at"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"cash_drawer_transactions": {
                   Row: {
@@ -149,19 +201,39 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"inventory_items": {
+                },"inventory_categories": {
                   Row: {
-                    "category": Database["public"]['Enums']["inventory_category"],"created_at": string,"current_stock": number,"grocery_note": string | null,"id": string,"min_alert_level": number,"name": string,"reference_image_storage_path": string | null,"reference_image_url": string | null,"sku": string,"supplier_id": string | null,"supplier_name": string | null,"target_stock_level": number | null,"unit": string,"unit_cost": number,"updated_at": string
+                    "created_at": string,"department": Database["public"]['Enums']["inventory_department"],"id": string,"is_active": boolean,"name": string,"slug": string,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": Database["public"]['Enums']["inventory_category"],"created_at"?: string,"current_stock"?: number,"grocery_note"?: string | null,"id"?: string,"min_alert_level"?: number,"name": string,"reference_image_storage_path"?: string | null,"reference_image_url"?: string | null,"sku": string,"supplier_id"?: string | null,"supplier_name"?: string | null,"target_stock_level"?: number | null,"unit": string,"unit_cost"?: number,"updated_at"?: string
+                    "created_at"?: string,"department"?: Database["public"]['Enums']["inventory_department"],"id"?: string,"is_active"?: boolean,"name": string,"slug": string,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "category"?: Database["public"]['Enums']["inventory_category"],"created_at"?: string,"current_stock"?: number,"grocery_note"?: string | null,"id"?: string,"min_alert_level"?: number,"name"?: string,"reference_image_storage_path"?: string | null,"reference_image_url"?: string | null,"sku"?: string,"supplier_id"?: string | null,"supplier_name"?: string | null,"target_stock_level"?: number | null,"unit"?: string,"unit_cost"?: number,"updated_at"?: string
+                    "created_at"?: string,"department"?: Database["public"]['Enums']["inventory_department"],"id"?: string,"is_active"?: boolean,"name"?: string,"slug"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"inventory_items": {
+                  Row: {
+                    "brand": string | null,"category": Database["public"]['Enums']["inventory_category"],"category_id": string | null,"created_at": string,"current_stock": number,"department": Database["public"]['Enums']["inventory_department"],"description": string | null,"grocery_note": string | null,"id": string,"is_vat_exempt": boolean,"item_name": string | null,"last_purchase_cost": number,"min_alert_level": number,"name": string,"pack_size": number,"purchase_price_gross": number,"purchase_price_net_vat": number,"purchase_unit": string,"reference_image_storage_path": string | null,"reference_image_url": string | null,"sku": string,"supplier_id": string | null,"supplier_name": string | null,"target_stock_level": number | null,"unit": string,"unit_cost": number,"updated_at": string,"yield_percent": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand"?: string | null,"category": Database["public"]['Enums']["inventory_category"],"category_id"?: string | null,"created_at"?: string,"current_stock"?: number,"department"?: Database["public"]['Enums']["inventory_department"],"description"?: string | null,"grocery_note"?: string | null,"id"?: string,"is_vat_exempt"?: boolean,"item_name"?: string | null,"last_purchase_cost"?: number,"min_alert_level"?: number,"name": string,"pack_size"?: number,"purchase_price_gross"?: number,"purchase_price_net_vat"?: number,"purchase_unit"?: string,"reference_image_storage_path"?: string | null,"reference_image_url"?: string | null,"sku": string,"supplier_id"?: string | null,"supplier_name"?: string | null,"target_stock_level"?: number | null,"unit": string,"unit_cost"?: number,"updated_at"?: string,"yield_percent"?: number
+                  }
+                  Update: {
+                    "brand"?: string | null,"category"?: Database["public"]['Enums']["inventory_category"],"category_id"?: string | null,"created_at"?: string,"current_stock"?: number,"department"?: Database["public"]['Enums']["inventory_department"],"description"?: string | null,"grocery_note"?: string | null,"id"?: string,"is_vat_exempt"?: boolean,"item_name"?: string | null,"last_purchase_cost"?: number,"min_alert_level"?: number,"name"?: string,"pack_size"?: number,"purchase_price_gross"?: number,"purchase_price_net_vat"?: number,"purchase_unit"?: string,"reference_image_storage_path"?: string | null,"reference_image_url"?: string | null,"sku"?: string,"supplier_id"?: string | null,"supplier_name"?: string | null,"target_stock_level"?: number | null,"unit"?: string,"unit_cost"?: number,"updated_at"?: string,"yield_percent"?: number
                   }
                   Relationships: [
                     {
+      foreignKeyName: "inventory_items_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "inventory_categories"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "inventory_items_supplier_id_fkey"
       columns: ["supplier_id"]
 isOneToOne: false
@@ -217,58 +289,61 @@ isOneToOne: false
                   ]
                 },"order_item_variant_selections": {
                   Row: {
-                    "created_at": string,"group_id": string,"group_name_snapshot": string,"id": string,"option_id": string,"option_name_snapshot": string,"order_item_id": string,"price_delta_snapshot": number,"product_id": string
+                    "created_at": string,"group_id": string,"group_name_snapshot": string,"id": string,"option_id": string,"option_name_snapshot": string,"order_item_id": string,"price_delta_snapshot": number,"product_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"group_id": string,"group_name_snapshot": string,"id"?: string,"option_id": string,"option_name_snapshot": string,"order_item_id": string,"price_delta_snapshot"?: number,"product_id": string
+                    "created_at"?: string,"group_id": string,"group_name_snapshot": string,"id"?: string,"option_id": string,"option_name_snapshot": string,"order_item_id": string,"price_delta_snapshot"?: number,"product_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"group_id"?: string,"group_name_snapshot"?: string,"id"?: string,"option_id"?: string,"option_name_snapshot"?: string,"order_item_id"?: string,"price_delta_snapshot"?: number,"product_id"?: string
+                    "created_at"?: string,"group_id"?: string,"group_name_snapshot"?: string,"id"?: string,"option_id"?: string,"option_name_snapshot"?: string,"order_item_id"?: string,"price_delta_snapshot"?: number,"product_id"?: string | null
                   }
                   Relationships: [
                     {
-                      foreignKeyName: "order_item_variant_selections_group_id_fkey"
-                      columns: ["group_id"]
-                      isOneToOne: false
-                      referencedRelation: "product_variant_groups"
-                      referencedColumns: ["id"]
-                    },
-                    {
-                      foreignKeyName: "order_item_variant_selections_option_id_fkey"
-                      columns: ["option_id"]
-                      isOneToOne: false
-                      referencedRelation: "product_variant_options"
-                      referencedColumns: ["id"]
-                    },
-                    {
-                      foreignKeyName: "order_item_variant_selections_order_item_id_fkey"
-                      columns: ["order_item_id"]
-                      isOneToOne: false
-                      referencedRelation: "order_items"
-                      referencedColumns: ["id"]
-                    },
-                    {
-                      foreignKeyName: "order_item_variant_selections_product_id_fkey"
-                      columns: ["product_id"]
-                      isOneToOne: false
-                      referencedRelation: "products"
-                      referencedColumns: ["id"]
-                    }
+      foreignKeyName: "order_item_variant_selections_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "product_variant_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_item_variant_selections_option_id_fkey"
+      columns: ["option_id"]
+isOneToOne: false
+      referencedRelation: "product_variant_options"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_item_variant_selections_order_item_id_fkey"
+      columns: ["order_item_id"]
+isOneToOne: false
+      referencedRelation: "order_items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_item_variant_selections_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"order_items": {
                   Row: {
-                    "created_at": string,"delivered_at": string | null,"id": string,"is_depleted": boolean,"modifiers": Json | null,"notes": string | null,"order_id": string,"product_id": string,"quantity": number,"size_label": string | null,"station_target": Database["public"]['Enums']["station_target"],"status": Database["public"]['Enums']["item_status"],"temperature": string | null,"unit_price": number,"updated_at": string,"variant_id": string | null
+                    "created_at": string,"delivered_at": string | null,"event_id": string | null,"id": string,"is_depleted": boolean,"modifiers": Json | null,"notes": string | null,"order_id": string,"preparing_at": string | null,"product_id": string | null,"quantity": number,"ready_at": string | null,"size_label": string | null,"state_changed_at": string | null,"station_target": Database["public"]['Enums']["station_target"],"status": Database["public"]['Enums']["item_status"],"temperature": string | null,"unit_price": number,"updated_at": string,"variant_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"delivered_at"?: string | null,"id"?: string,"is_depleted"?: boolean,"modifiers"?: Json | null,"notes"?: string | null,"order_id": string,"product_id": string,"quantity"?: number,"size_label"?: string | null,"station_target"?: Database["public"]['Enums']["station_target"],"status"?: Database["public"]['Enums']["item_status"],"temperature"?: string | null,"unit_price": number,"updated_at"?: string,"variant_id"?: string | null
+                    "created_at"?: string,"delivered_at"?: string | null,"event_id"?: string | null,"id"?: string,"is_depleted"?: boolean,"modifiers"?: Json | null,"notes"?: string | null,"order_id": string,"preparing_at"?: string | null,"product_id"?: string | null,"quantity"?: number,"ready_at"?: string | null,"size_label"?: string | null,"state_changed_at"?: string | null,"station_target"?: Database["public"]['Enums']["station_target"],"status"?: Database["public"]['Enums']["item_status"],"temperature"?: string | null,"unit_price": number,"updated_at"?: string,"variant_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"delivered_at"?: string | null,"id"?: string,"is_depleted"?: boolean,"modifiers"?: Json | null,"notes"?: string | null,"order_id"?: string,"product_id"?: string,"quantity"?: number,"size_label"?: string | null,"station_target"?: Database["public"]['Enums']["station_target"],"status"?: Database["public"]['Enums']["item_status"],"temperature"?: string | null,"unit_price"?: number,"updated_at"?: string,"variant_id"?: string | null
+                    "created_at"?: string,"delivered_at"?: string | null,"event_id"?: string | null,"id"?: string,"is_depleted"?: boolean,"modifiers"?: Json | null,"notes"?: string | null,"order_id"?: string,"preparing_at"?: string | null,"product_id"?: string | null,"quantity"?: number,"ready_at"?: string | null,"size_label"?: string | null,"state_changed_at"?: string | null,"station_target"?: Database["public"]['Enums']["station_target"],"status"?: Database["public"]['Enums']["item_status"],"temperature"?: string | null,"unit_price"?: number,"updated_at"?: string,"variant_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "order_items_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "venue_events"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "order_items_order_id_fkey"
       columns: ["order_id"]
 isOneToOne: false
@@ -308,16 +383,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"payments": {
+                },"override_approval_tokens": {
                   Row: {
-                    "amount": number,"corkage_amount": number,"created_at": string,"discount_amount": number,"discount_type": string | null,"drawer_target": string,"id": string,"notes": string | null,"operating_mode": Database["public"]['Enums']["operating_mode"],"payment_channel": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"reference_number": string | null,"senior_pwd_id": string | null,"senior_pwd_name": string | null,"service_charge": number,"staff_id": string | null,"tab_id": string,"tip_amount": number,"vat_amount": number,"vat_exempt_sales": number,"vatable_sales": number
+                    "action": string,"consumed_at": string | null,"created_at": string,"expires_at": string,"id": string,"manager_id": string,"staff_user_id": string,"target_id": string | null,"token_hash": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"corkage_amount"?: number,"created_at"?: string,"discount_amount"?: number,"discount_type"?: string | null,"drawer_target"?: string,"id"?: string,"notes"?: string | null,"operating_mode"?: Database["public"]['Enums']["operating_mode"],"payment_channel"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"reference_number"?: string | null,"senior_pwd_id"?: string | null,"senior_pwd_name"?: string | null,"service_charge"?: number,"staff_id"?: string | null,"tab_id": string,"tip_amount"?: number,"vat_amount"?: number,"vat_exempt_sales"?: number,"vatable_sales"?: number
+                    "action": string,"consumed_at"?: string | null,"created_at"?: string,"expires_at": string,"id"?: string,"manager_id": string,"staff_user_id": string,"target_id"?: string | null,"token_hash": string
                   }
                   Update: {
-                    "amount"?: number,"corkage_amount"?: number,"created_at"?: string,"discount_amount"?: number,"discount_type"?: string | null,"drawer_target"?: string,"id"?: string,"notes"?: string | null,"operating_mode"?: Database["public"]['Enums']["operating_mode"],"payment_channel"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"reference_number"?: string | null,"senior_pwd_id"?: string | null,"senior_pwd_name"?: string | null,"service_charge"?: number,"staff_id"?: string | null,"tab_id"?: string,"tip_amount"?: number,"vat_amount"?: number,"vat_exempt_sales"?: number,"vatable_sales"?: number
+                    "action"?: string,"consumed_at"?: string | null,"created_at"?: string,"expires_at"?: string,"id"?: string,"manager_id"?: string,"staff_user_id"?: string,"target_id"?: string | null,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "override_approval_tokens_manager_id_fkey"
+      columns: ["manager_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "override_approval_tokens_staff_user_id_fkey"
+      columns: ["staff_user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount": number,"corkage_amount": number,"created_at": string,"discount_amount": number,"discount_type": string | null,"drawer_target": string,"group_tab_ids": (string)[] | null,"id": string,"notes": string | null,"operating_mode": Database["public"]['Enums']["operating_mode"],"payment_channel": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"receipt_number": string | null,"reference_number": string | null,"senior_pwd_id": string | null,"senior_pwd_name": string | null,"service_charge": number,"staff_id": string | null,"tab_id": string,"tip_amount": number,"vat_amount": number,"vat_exempt_sales": number,"vatable_sales": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"corkage_amount"?: number,"created_at"?: string,"discount_amount"?: number,"discount_type"?: string | null,"drawer_target"?: string,"group_tab_ids"?: (string)[] | null,"id"?: string,"notes"?: string | null,"operating_mode"?: Database["public"]['Enums']["operating_mode"],"payment_channel"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"receipt_number"?: string | null,"reference_number"?: string | null,"senior_pwd_id"?: string | null,"senior_pwd_name"?: string | null,"service_charge"?: number,"staff_id"?: string | null,"tab_id": string,"tip_amount"?: number,"vat_amount"?: number,"vat_exempt_sales"?: number,"vatable_sales"?: number
+                  }
+                  Update: {
+                    "amount"?: number,"corkage_amount"?: number,"created_at"?: string,"discount_amount"?: number,"discount_type"?: string | null,"drawer_target"?: string,"group_tab_ids"?: (string)[] | null,"id"?: string,"notes"?: string | null,"operating_mode"?: Database["public"]['Enums']["operating_mode"],"payment_channel"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"receipt_number"?: string | null,"reference_number"?: string | null,"senior_pwd_id"?: string | null,"senior_pwd_name"?: string | null,"service_charge"?: number,"staff_id"?: string | null,"tab_id"?: string,"tip_amount"?: number,"vat_amount"?: number,"vat_exempt_sales"?: number,"vatable_sales"?: number
                   }
                   Relationships: [
                     {
@@ -331,6 +432,102 @@ isOneToOne: false
       columns: ["tab_id"]
 isOneToOne: false
       referencedRelation: "tabs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payroll_audit_logs": {
+                  Row: {
+                    "action": string,"actor_user_id": string | null,"created_at": string,"details": NonNullable<Json>,"id": string,"payroll_run_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_user_id"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: string,"payroll_run_id": string
+                  }
+                  Update: {
+                    "action"?: string,"actor_user_id"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: string,"payroll_run_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payroll_audit_logs_actor_user_id_fkey"
+      columns: ["actor_user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payroll_audit_logs_payroll_run_id_fkey"
+      columns: ["payroll_run_id"]
+isOneToOne: false
+      referencedRelation: "payroll_runs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payroll_run_items": {
+                  Row: {
+                    "additions_notes": string | null,"base_pay_total": number,"cash_advance_deduction": number,"cash_drawer_tx_id": string | null,"created_at": string,"cutoff_bonus": number,"deductions_notes": string | null,"employee_name": string,"employee_role": string,"employee_username": string,"gross_pay": number,"hours_worked": number,"id": string,"is_payroll_exempt": boolean,"is_workflow_staff": boolean,"job_title": string | null,"net_pay": number,"other_additions": number,"other_deductions": number,"overtime_hours": number,"overtime_pay_total": number,"pagibig_deduction": number,"paid_amount": number,"paid_at": string | null,"paid_by_id": string | null,"payment_method": string | null,"payment_notes": string | null,"payment_reference": string | null,"payout_status": string,"payroll_run_id": string,"philhealth_deduction": number,"regular_hours": number,"service_charge_share": number,"shift_bonus_total": number,"shifts_worked": number,"sss_deduction": number,"tax_deduction": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "additions_notes"?: string | null,"base_pay_total"?: number,"cash_advance_deduction"?: number,"cash_drawer_tx_id"?: string | null,"created_at"?: string,"cutoff_bonus"?: number,"deductions_notes"?: string | null,"employee_name": string,"employee_role": string,"employee_username": string,"gross_pay"?: number,"hours_worked"?: number,"id"?: string,"is_payroll_exempt"?: boolean,"is_workflow_staff"?: boolean,"job_title"?: string | null,"net_pay"?: number,"other_additions"?: number,"other_deductions"?: number,"overtime_hours"?: number,"overtime_pay_total"?: number,"pagibig_deduction"?: number,"paid_amount"?: number,"paid_at"?: string | null,"paid_by_id"?: string | null,"payment_method"?: string | null,"payment_notes"?: string | null,"payment_reference"?: string | null,"payout_status"?: string,"payroll_run_id": string,"philhealth_deduction"?: number,"regular_hours"?: number,"service_charge_share"?: number,"shift_bonus_total"?: number,"shifts_worked"?: number,"sss_deduction"?: number,"tax_deduction"?: number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "additions_notes"?: string | null,"base_pay_total"?: number,"cash_advance_deduction"?: number,"cash_drawer_tx_id"?: string | null,"created_at"?: string,"cutoff_bonus"?: number,"deductions_notes"?: string | null,"employee_name"?: string,"employee_role"?: string,"employee_username"?: string,"gross_pay"?: number,"hours_worked"?: number,"id"?: string,"is_payroll_exempt"?: boolean,"is_workflow_staff"?: boolean,"job_title"?: string | null,"net_pay"?: number,"other_additions"?: number,"other_deductions"?: number,"overtime_hours"?: number,"overtime_pay_total"?: number,"pagibig_deduction"?: number,"paid_amount"?: number,"paid_at"?: string | null,"paid_by_id"?: string | null,"payment_method"?: string | null,"payment_notes"?: string | null,"payment_reference"?: string | null,"payout_status"?: string,"payroll_run_id"?: string,"philhealth_deduction"?: number,"regular_hours"?: number,"service_charge_share"?: number,"shift_bonus_total"?: number,"shifts_worked"?: number,"sss_deduction"?: number,"tax_deduction"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payroll_run_items_cash_drawer_tx_id_fkey"
+      columns: ["cash_drawer_tx_id"]
+isOneToOne: false
+      referencedRelation: "cash_drawer_transactions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payroll_run_items_paid_by_id_fkey"
+      columns: ["paid_by_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payroll_run_items_payroll_run_id_fkey"
+      columns: ["payroll_run_id"]
+isOneToOne: false
+      referencedRelation: "payroll_runs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payroll_run_items_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"payroll_runs": {
+                  Row: {
+                    "additions_total": number,"cadence": string,"created_at": string,"created_by_id": string | null,"deductions_total": number,"finalized_at": string | null,"finalized_by_id": string | null,"gross_pay_total": number,"id": string,"net_pay_total": number,"notes": string | null,"paid_amount_total": number,"payday_date": string,"period_end": string,"period_start": string,"run_code": string,"staff_count": number,"status": string,"title": string,"total_hours": number,"total_shifts": number,"updated_at": string,"void_reason": string | null,"voided_at": string | null,"voided_by_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "additions_total"?: number,"cadence"?: string,"created_at"?: string,"created_by_id"?: string | null,"deductions_total"?: number,"finalized_at"?: string | null,"finalized_by_id"?: string | null,"gross_pay_total"?: number,"id"?: string,"net_pay_total"?: number,"notes"?: string | null,"paid_amount_total"?: number,"payday_date": string,"period_end": string,"period_start": string,"run_code": string,"staff_count"?: number,"status"?: string,"title": string,"total_hours"?: number,"total_shifts"?: number,"updated_at"?: string,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by_id"?: string | null
+                  }
+                  Update: {
+                    "additions_total"?: number,"cadence"?: string,"created_at"?: string,"created_by_id"?: string | null,"deductions_total"?: number,"finalized_at"?: string | null,"finalized_by_id"?: string | null,"gross_pay_total"?: number,"id"?: string,"net_pay_total"?: number,"notes"?: string | null,"paid_amount_total"?: number,"payday_date"?: string,"period_end"?: string,"period_start"?: string,"run_code"?: string,"staff_count"?: number,"status"?: string,"title"?: string,"total_hours"?: number,"total_shifts"?: number,"updated_at"?: string,"void_reason"?: string | null,"voided_at"?: string | null,"voided_by_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payroll_runs_created_by_id_fkey"
+      columns: ["created_by_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payroll_runs_finalized_by_id_fkey"
+      columns: ["finalized_by_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payroll_runs_voided_by_id_fkey"
+      columns: ["voided_by_id"]
+isOneToOne: false
+      referencedRelation: "users"
       referencedColumns: ["id"]
     }
                   ]
@@ -515,19 +712,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
-                      foreignKeyName: "product_variant_group_assignments_group_id_fkey"
-                      columns: ["group_id"]
-                      isOneToOne: false
-                      referencedRelation: "product_variant_groups"
-                      referencedColumns: ["id"]
-                    },
-                    {
-                      foreignKeyName: "product_variant_group_assignments_product_id_fkey"
-                      columns: ["product_id"]
-                      isOneToOne: false
-                      referencedRelation: "products"
-                      referencedColumns: ["id"]
-                    }
+      foreignKeyName: "product_variant_group_assignments_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "product_variant_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_variant_group_assignments_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"product_variant_groups": {
                   Row: {
@@ -540,7 +736,9 @@ isOneToOne: false
                   Update: {
                     "allows_duplicates"?: boolean,"code"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"is_required"?: boolean,"max_selections"?: number,"min_selections"?: number,"name"?: string,"sort_order"?: number,"updated_at"?: string
                   }
-                  Relationships: []
+                  Relationships: [
+                    
+                  ]
                 },"product_variant_option_assignments": {
                   Row: {
                     "created_at": string,"is_available": boolean,"is_default": boolean,"option_id": string,"price_delta": number,"product_id": string,"sort_order": number,"updated_at": string
@@ -554,19 +752,18 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
-                      foreignKeyName: "product_variant_option_assignments_option_id_fkey"
-                      columns: ["option_id"]
-                      isOneToOne: false
-                      referencedRelation: "product_variant_options"
-                      referencedColumns: ["id"]
-                    },
-                    {
-                      foreignKeyName: "product_variant_option_assignments_product_id_fkey"
-                      columns: ["product_id"]
-                      isOneToOne: false
-                      referencedRelation: "products"
-                      referencedColumns: ["id"]
-                    }
+      foreignKeyName: "product_variant_option_assignments_option_id_fkey"
+      columns: ["option_id"]
+isOneToOne: false
+      referencedRelation: "product_variant_options"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_variant_option_assignments_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"product_variant_option_ingredients": {
                   Row: {
@@ -581,26 +778,24 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
-                      foreignKeyName: "product_variant_option_ingredients_inventory_item_id_fkey"
-                      columns: ["inventory_item_id"]
-                      isOneToOne: false
-                      referencedRelation: "inventory_items"
-                      referencedColumns: ["id"]
-                    },
-                    {
-                      foreignKeyName: "product_variant_option_ingredients_option_id_fkey"
-                      columns: ["option_id"]
-                      isOneToOne: false
-                      referencedRelation: "product_variant_options"
-                      referencedColumns: ["id"]
-                    },
-                    {
-                      foreignKeyName: "product_variant_option_ingredients_product_id_fkey"
-                      columns: ["product_id"]
-                      isOneToOne: false
-                      referencedRelation: "products"
-                      referencedColumns: ["id"]
-                    }
+      foreignKeyName: "product_variant_option_ingredients_inventory_item_id_fkey"
+      columns: ["inventory_item_id"]
+isOneToOne: false
+      referencedRelation: "inventory_items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_variant_option_ingredients_option_id_fkey"
+      columns: ["option_id"]
+isOneToOne: false
+      referencedRelation: "product_variant_options"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_variant_option_ingredients_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"product_variant_options": {
                   Row: {
@@ -615,12 +810,12 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
-                      foreignKeyName: "product_variant_options_group_id_fkey"
-                      columns: ["group_id"]
-                      isOneToOne: false
-                      referencedRelation: "product_variant_groups"
-                      referencedColumns: ["id"]
-                    }
+      foreignKeyName: "product_variant_options_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "product_variant_groups"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"product_variants": {
                   Row: {
@@ -644,14 +839,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "allergens": (string)[] | null,"auto_86": boolean,"base_price": number,"category_id": string,"created_at": string,"description": string | null,"dietary": (string)[] | null,"id": string,"image_mime_type": string | null,"image_size_bytes": number | null,"image_storage_path": string | null,"image_updated_at": string | null,"image_url": string | null,"is_available": boolean,"is_resold_outside_food": boolean,"name": string,"original_cost": number | null,"out_of_stock_reason": string | null,"station_target": Database["public"]['Enums']["station_target"],"updated_at": string
+                    "allergens": (string)[] | null,"auto_86": boolean,"base_price": number,"category_id": string,"created_at": string,"description": string | null,"dietary": (string)[] | null,"id": string,"image_mime_type": string | null,"image_size_bytes": number | null,"image_storage_path": string | null,"image_updated_at": string | null,"image_url": string | null,"is_available": boolean,"is_open_price": boolean,"is_resold_outside_food": boolean,"name": string,"original_cost": number | null,"out_of_stock_reason": string | null,"station_target": Database["public"]['Enums']["station_target"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "allergens"?: (string)[] | null,"auto_86"?: boolean,"base_price": number,"category_id": string,"created_at"?: string,"description"?: string | null,"dietary"?: (string)[] | null,"id"?: string,"image_mime_type"?: string | null,"image_size_bytes"?: number | null,"image_storage_path"?: string | null,"image_updated_at"?: string | null,"image_url"?: string | null,"is_available"?: boolean,"is_resold_outside_food"?: boolean,"name": string,"original_cost"?: number | null,"out_of_stock_reason"?: string | null,"station_target"?: Database["public"]['Enums']["station_target"],"updated_at"?: string
+                    "allergens"?: (string)[] | null,"auto_86"?: boolean,"base_price": number,"category_id": string,"created_at"?: string,"description"?: string | null,"dietary"?: (string)[] | null,"id"?: string,"image_mime_type"?: string | null,"image_size_bytes"?: number | null,"image_storage_path"?: string | null,"image_updated_at"?: string | null,"image_url"?: string | null,"is_available"?: boolean,"is_open_price"?: boolean,"is_resold_outside_food"?: boolean,"name": string,"original_cost"?: number | null,"out_of_stock_reason"?: string | null,"station_target"?: Database["public"]['Enums']["station_target"],"updated_at"?: string
                   }
                   Update: {
-                    "allergens"?: (string)[] | null,"auto_86"?: boolean,"base_price"?: number,"category_id"?: string,"created_at"?: string,"description"?: string | null,"dietary"?: (string)[] | null,"id"?: string,"image_mime_type"?: string | null,"image_size_bytes"?: number | null,"image_storage_path"?: string | null,"image_updated_at"?: string | null,"image_url"?: string | null,"is_available"?: boolean,"is_resold_outside_food"?: boolean,"name"?: string,"original_cost"?: number | null,"out_of_stock_reason"?: string | null,"station_target"?: Database["public"]['Enums']["station_target"],"updated_at"?: string
+                    "allergens"?: (string)[] | null,"auto_86"?: boolean,"base_price"?: number,"category_id"?: string,"created_at"?: string,"description"?: string | null,"dietary"?: (string)[] | null,"id"?: string,"image_mime_type"?: string | null,"image_size_bytes"?: number | null,"image_storage_path"?: string | null,"image_updated_at"?: string | null,"image_url"?: string | null,"is_available"?: boolean,"is_open_price"?: boolean,"is_resold_outside_food"?: boolean,"name"?: string,"original_cost"?: number | null,"out_of_stock_reason"?: string | null,"station_target"?: Database["public"]['Enums']["station_target"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -659,6 +854,90 @@ isOneToOne: false
       columns: ["category_id"]
 isOneToOne: false
       referencedRelation: "categories"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"security_audit_logs": {
+                  Row: {
+                    "actor_user_id": string | null,"actor_username": string | null,"created_at": string,"event_type": string,"id": string,"ip_hash": string | null,"metadata": NonNullable<Json>,"reason": string | null,"station_id": string | null,"success": boolean,"target_user_id": string | null,"user_agent": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_user_id"?: string | null,"actor_username"?: string | null,"created_at"?: string,"event_type": string,"id"?: string,"ip_hash"?: string | null,"metadata"?: NonNullable<Json>,"reason"?: string | null,"station_id"?: string | null,"success": boolean,"target_user_id"?: string | null,"user_agent"?: string | null
+                  }
+                  Update: {
+                    "actor_user_id"?: string | null,"actor_username"?: string | null,"created_at"?: string,"event_type"?: string,"id"?: string,"ip_hash"?: string | null,"metadata"?: NonNullable<Json>,"reason"?: string | null,"station_id"?: string | null,"success"?: boolean,"target_user_id"?: string | null,"user_agent"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "security_audit_logs_actor_user_id_fkey"
+      columns: ["actor_user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "security_audit_logs_station_id_fkey"
+      columns: ["station_id"]
+isOneToOne: false
+      referencedRelation: "station_credentials"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "security_audit_logs_target_user_id_fkey"
+      columns: ["target_user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"station_credentials": {
+                  Row: {
+                    "auth_user_id": string | null,"created_at": string,"device_name": string,"id": string,"is_active": boolean,"last_used_at": string | null,"paired_at": string,"paired_by": string | null,"revoked_at": string | null,"revoked_by": string | null,"station_type": string,"token_hash": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth_user_id"?: string | null,"created_at"?: string,"device_name": string,"id"?: string,"is_active"?: boolean,"last_used_at"?: string | null,"paired_at"?: string,"paired_by"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"station_type": string,"token_hash": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "auth_user_id"?: string | null,"created_at"?: string,"device_name"?: string,"id"?: string,"is_active"?: boolean,"last_used_at"?: string | null,"paired_at"?: string,"paired_by"?: string | null,"revoked_at"?: string | null,"revoked_by"?: string | null,"station_type"?: string,"token_hash"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "station_credentials_paired_by_fkey"
+      columns: ["paired_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "station_credentials_revoked_by_fkey"
+      columns: ["revoked_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"station_pairing_codes": {
+                  Row: {
+                    "code_hash": string,"consumed_at": string | null,"consumed_by_station_id": string | null,"created_at": string,"created_by": string | null,"device_name": string,"expires_at": string,"id": string,"station_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code_hash": string,"consumed_at"?: string | null,"consumed_by_station_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"device_name": string,"expires_at": string,"id"?: string,"station_type": string
+                  }
+                  Update: {
+                    "code_hash"?: string,"consumed_at"?: string | null,"consumed_by_station_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"device_name"?: string,"expires_at"?: string,"id"?: string,"station_type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "station_pairing_codes_consumed_by_station_id_fkey"
+      columns: ["consumed_by_station_id"]
+isOneToOne: false
+      referencedRelation: "station_credentials"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "station_pairing_codes_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "users"
       referencedColumns: ["id"]
     }
                   ]
@@ -704,14 +983,14 @@ isOneToOne: false
                   ]
                 },"stocktake_items": {
                   Row: {
-                    "actual_quantity": number,"created_at": string,"expected_quantity": number,"id": string,"inventory_item_id": string,"session_id": string,"unit_cost": number,"variance_cost": number,"variance_quantity": number
+                    "actual_quantity": number,"created_at": string,"expected_quantity": number,"id": string,"inventory_item_id": string,"notes": string | null,"opening_quantity": number,"pack_count": number,"remainder_quantity": number,"restock_quantity": number,"session_id": string,"theoretical_usage_quantity": number,"unit_cost": number,"variance_cost": number,"variance_percent": number,"variance_quantity": number,"variance_reason": string | null,"waste_quantity": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "actual_quantity": number,"created_at"?: string,"expected_quantity": number,"id"?: string,"inventory_item_id": string,"session_id": string,"unit_cost": number,"variance_cost": number,"variance_quantity": number
+                    "actual_quantity": number,"created_at"?: string,"expected_quantity": number,"id"?: string,"inventory_item_id": string,"notes"?: string | null,"opening_quantity"?: number,"pack_count"?: number,"remainder_quantity"?: number,"restock_quantity"?: number,"session_id": string,"theoretical_usage_quantity"?: number,"unit_cost": number,"variance_cost": number,"variance_percent"?: number,"variance_quantity": number,"variance_reason"?: string | null,"waste_quantity"?: number
                   }
                   Update: {
-                    "actual_quantity"?: number,"created_at"?: string,"expected_quantity"?: number,"id"?: string,"inventory_item_id"?: string,"session_id"?: string,"unit_cost"?: number,"variance_cost"?: number,"variance_quantity"?: number
+                    "actual_quantity"?: number,"created_at"?: string,"expected_quantity"?: number,"id"?: string,"inventory_item_id"?: string,"notes"?: string | null,"opening_quantity"?: number,"pack_count"?: number,"remainder_quantity"?: number,"restock_quantity"?: number,"session_id"?: string,"theoretical_usage_quantity"?: number,"unit_cost"?: number,"variance_cost"?: number,"variance_percent"?: number,"variance_quantity"?: number,"variance_reason"?: string | null,"waste_quantity"?: number
                   }
                   Relationships: [
                     {
@@ -730,14 +1009,14 @@ isOneToOne: false
                   ]
                 },"stocktake_sessions": {
                   Row: {
-                    "conducted_by_id": string | null,"created_at": string,"id": string,"notes": string | null,"status": string,"total_variance_cost": number
+                    "conducted_by_id": string | null,"created_at": string,"department": Database["public"]['Enums']["inventory_department"] | null,"id": string,"notes": string | null,"period_end_at": string | null,"period_start_at": string | null,"status": string,"total_variance_cost": number,"updated_at": string,"variance_tolerance_percent": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "conducted_by_id"?: string | null,"created_at"?: string,"id"?: string,"notes"?: string | null,"status"?: string,"total_variance_cost"?: number
+                    "conducted_by_id"?: string | null,"created_at"?: string,"department"?: Database["public"]['Enums']["inventory_department"] | null,"id"?: string,"notes"?: string | null,"period_end_at"?: string | null,"period_start_at"?: string | null,"status"?: string,"total_variance_cost"?: number,"updated_at"?: string,"variance_tolerance_percent"?: number
                   }
                   Update: {
-                    "conducted_by_id"?: string | null,"created_at"?: string,"id"?: string,"notes"?: string | null,"status"?: string,"total_variance_cost"?: number
+                    "conducted_by_id"?: string | null,"created_at"?: string,"department"?: Database["public"]['Enums']["inventory_department"] | null,"id"?: string,"notes"?: string | null,"period_end_at"?: string | null,"period_start_at"?: string | null,"status"?: string,"total_variance_cost"?: number,"updated_at"?: string,"variance_tolerance_percent"?: number
                   }
                   Relationships: [
                     {
@@ -816,14 +1095,14 @@ isOneToOne: false
                   ]
                 },"tabs": {
                   Row: {
-                    "corkage_amount": number,"created_at": string,"customer_name": string,"external_order_ref": string | null,"has_corkage_fee": boolean,"id": string,"is_prepaid": boolean,"notes": string | null,"opened_by_id": string | null,"operating_mode": Database["public"]['Enums']["operating_mode"],"order_channel": Database["public"]['Enums']["order_channel"],"order_type": Database["public"]['Enums']["order_type"],"rider_name": string | null,"status": Database["public"]['Enums']["tab_status"],"table_id": string | null,"ticket_number": string | null,"transferred_at": string | null,"transferred_from_table_code": string | null,"updated_at": string
+                    "bill_number": string | null,"corkage_amount": number,"created_at": string,"customer_name": string,"external_order_ref": string | null,"has_corkage_fee": boolean,"id": string,"is_prepaid": boolean,"notes": string | null,"opened_by_id": string | null,"operating_mode": Database["public"]['Enums']["operating_mode"],"order_channel": Database["public"]['Enums']["order_channel"],"order_type": Database["public"]['Enums']["order_type"],"rider_name": string | null,"status": Database["public"]['Enums']["tab_status"],"table_id": string | null,"ticket_number": string | null,"transferred_at": string | null,"transferred_from_table_code": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "corkage_amount"?: number,"created_at"?: string,"customer_name": string,"external_order_ref"?: string | null,"has_corkage_fee"?: boolean,"id"?: string,"is_prepaid"?: boolean,"notes"?: string | null,"opened_by_id"?: string | null,"operating_mode"?: Database["public"]['Enums']["operating_mode"],"order_channel"?: Database["public"]['Enums']["order_channel"],"order_type"?: Database["public"]['Enums']["order_type"],"rider_name"?: string | null,"status"?: Database["public"]['Enums']["tab_status"],"table_id"?: string | null,"ticket_number"?: string | null,"transferred_at"?: string | null,"transferred_from_table_code"?: string | null,"updated_at"?: string
+                    "bill_number"?: string | null,"corkage_amount"?: number,"created_at"?: string,"customer_name": string,"external_order_ref"?: string | null,"has_corkage_fee"?: boolean,"id"?: string,"is_prepaid"?: boolean,"notes"?: string | null,"opened_by_id"?: string | null,"operating_mode"?: Database["public"]['Enums']["operating_mode"],"order_channel"?: Database["public"]['Enums']["order_channel"],"order_type"?: Database["public"]['Enums']["order_type"],"rider_name"?: string | null,"status"?: Database["public"]['Enums']["tab_status"],"table_id"?: string | null,"ticket_number"?: string | null,"transferred_at"?: string | null,"transferred_from_table_code"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "corkage_amount"?: number,"created_at"?: string,"customer_name"?: string,"external_order_ref"?: string | null,"has_corkage_fee"?: boolean,"id"?: string,"is_prepaid"?: boolean,"notes"?: string | null,"opened_by_id"?: string | null,"operating_mode"?: Database["public"]['Enums']["operating_mode"],"order_channel"?: Database["public"]['Enums']["order_channel"],"order_type"?: Database["public"]['Enums']["order_type"],"rider_name"?: string | null,"status"?: Database["public"]['Enums']["tab_status"],"table_id"?: string | null,"ticket_number"?: string | null,"transferred_at"?: string | null,"transferred_from_table_code"?: string | null,"updated_at"?: string
+                    "bill_number"?: string | null,"corkage_amount"?: number,"created_at"?: string,"customer_name"?: string,"external_order_ref"?: string | null,"has_corkage_fee"?: boolean,"id"?: string,"is_prepaid"?: boolean,"notes"?: string | null,"opened_by_id"?: string | null,"operating_mode"?: Database["public"]['Enums']["operating_mode"],"order_channel"?: Database["public"]['Enums']["order_channel"],"order_type"?: Database["public"]['Enums']["order_type"],"rider_name"?: string | null,"status"?: Database["public"]['Enums']["tab_status"],"table_id"?: string | null,"ticket_number"?: string | null,"transferred_at"?: string | null,"transferred_from_table_code"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -842,31 +1121,43 @@ isOneToOne: false
                   ]
                 },"users": {
                   Row: {
-                    "avatar_url": string | null,"base_daily_rate": number,"created_at": string,"display_name": string,"email": string | null,"id": string,"is_active": boolean,"is_workflow_staff": boolean,"job_title": string | null,"last_activity_at": string | null,"last_login_at": string | null,"password_hash": string | null,"password_updated_at": string | null,"phone": string | null,"pin": string | null,"pin_hash": string | null,"pin_updated_at": string | null,"role": Database["public"]['Enums']["role"],"updated_at": string,"username": string
+                    "auth_user_id": string | null,"avatar_url": string | null,"base_daily_rate": number,"created_at": string,"display_name": string,"email": string | null,"id": string,"is_active": boolean,"is_workflow_staff": boolean,"job_title": string | null,"last_activity_at": string | null,"last_login_at": string | null,"must_rotate_credentials": boolean,"overtime_hourly_rate_override": number | null,"password_hash": string | null,"password_updated_at": string | null,"phone": string | null,"pin": string | null,"pin_hash": string | null,"pin_updated_at": string | null,"role": Database["public"]['Enums']["role"],"updated_at": string,"username": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_url"?: string | null,"base_daily_rate"?: number,"created_at"?: string,"display_name": string,"email"?: string | null,"id"?: string,"is_active"?: boolean,"is_workflow_staff"?: boolean,"job_title"?: string | null,"last_activity_at"?: string | null,"last_login_at"?: string | null,"password_hash"?: string | null,"password_updated_at"?: string | null,"phone"?: string | null,"pin"?: string | null,"pin_hash"?: string | null,"pin_updated_at"?: string | null,"role"?: Database["public"]['Enums']["role"],"updated_at"?: string,"username": string
+                    "auth_user_id"?: string | null,"avatar_url"?: string | null,"base_daily_rate"?: number,"created_at"?: string,"display_name": string,"email"?: string | null,"id"?: string,"is_active"?: boolean,"is_workflow_staff"?: boolean,"job_title"?: string | null,"last_activity_at"?: string | null,"last_login_at"?: string | null,"must_rotate_credentials"?: boolean,"overtime_hourly_rate_override"?: number | null,"password_hash"?: string | null,"password_updated_at"?: string | null,"phone"?: string | null,"pin"?: string | null,"pin_hash"?: string | null,"pin_updated_at"?: string | null,"role"?: Database["public"]['Enums']["role"],"updated_at"?: string,"username": string
                   }
                   Update: {
-                    "avatar_url"?: string | null,"base_daily_rate"?: number,"created_at"?: string,"display_name"?: string,"email"?: string | null,"id"?: string,"is_active"?: boolean,"is_workflow_staff"?: boolean,"job_title"?: string | null,"last_activity_at"?: string | null,"last_login_at"?: string | null,"password_hash"?: string | null,"password_updated_at"?: string | null,"phone"?: string | null,"pin"?: string | null,"pin_hash"?: string | null,"pin_updated_at"?: string | null,"role"?: Database["public"]['Enums']["role"],"updated_at"?: string,"username"?: string
+                    "auth_user_id"?: string | null,"avatar_url"?: string | null,"base_daily_rate"?: number,"created_at"?: string,"display_name"?: string,"email"?: string | null,"id"?: string,"is_active"?: boolean,"is_workflow_staff"?: boolean,"job_title"?: string | null,"last_activity_at"?: string | null,"last_login_at"?: string | null,"must_rotate_credentials"?: boolean,"overtime_hourly_rate_override"?: number | null,"password_hash"?: string | null,"password_updated_at"?: string | null,"phone"?: string | null,"pin"?: string | null,"pin_hash"?: string | null,"pin_updated_at"?: string | null,"role"?: Database["public"]['Enums']["role"],"updated_at"?: string,"username"?: string
                   }
                   Relationships: [
                     
                   ]
                 },"venue_events": {
                   Row: {
-                    "created_at": string,"description": string | null,"end_time": string | null,"event_date": string,"gear_requirements": string | null,"genre": string | null,"id": string,"performer_name": string | null,"poster_storage_path": string | null,"poster_url": string | null,"reserved_tables": string | null,"sound_check_time": string | null,"special_requests": string | null,"start_time": string,"status": string,"title": string,"updated_at": string
+                    "artist_paid_by_id": string | null,"artist_payout_amount": number | null,"artist_payout_at": string | null,"artist_payout_drawer_tx_id": string | null,"artist_payout_method": string | null,"artist_payout_notes": string | null,"artist_payout_status": string,"artist_split_value": number,"created_at": string,"description": string | null,"door_charge_amount": number,"end_time": string | null,"event_date": string,"gear_requirements": string | null,"genre": string | null,"has_door_charge": boolean,"id": string,"performer_name": string | null,"poster_storage_path": string | null,"poster_url": string | null,"reserved_tables": string | null,"sound_check_time": string | null,"special_requests": string | null,"split_type": string,"start_time": string,"status": string,"title": string,"updated_at": string,"venue_split_value": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"description"?: string | null,"end_time"?: string | null,"event_date": string,"gear_requirements"?: string | null,"genre"?: string | null,"id"?: string,"performer_name"?: string | null,"poster_storage_path"?: string | null,"poster_url"?: string | null,"reserved_tables"?: string | null,"sound_check_time"?: string | null,"special_requests"?: string | null,"start_time": string,"status"?: string,"title": string,"updated_at"?: string
+                    "artist_paid_by_id"?: string | null,"artist_payout_amount"?: number | null,"artist_payout_at"?: string | null,"artist_payout_drawer_tx_id"?: string | null,"artist_payout_method"?: string | null,"artist_payout_notes"?: string | null,"artist_payout_status"?: string,"artist_split_value"?: number,"created_at"?: string,"description"?: string | null,"door_charge_amount"?: number,"end_time"?: string | null,"event_date": string,"gear_requirements"?: string | null,"genre"?: string | null,"has_door_charge"?: boolean,"id"?: string,"performer_name"?: string | null,"poster_storage_path"?: string | null,"poster_url"?: string | null,"reserved_tables"?: string | null,"sound_check_time"?: string | null,"special_requests"?: string | null,"split_type"?: string,"start_time": string,"status"?: string,"title": string,"updated_at"?: string,"venue_split_value"?: number
                   }
                   Update: {
-                    "created_at"?: string,"description"?: string | null,"end_time"?: string | null,"event_date"?: string,"gear_requirements"?: string | null,"genre"?: string | null,"id"?: string,"performer_name"?: string | null,"poster_storage_path"?: string | null,"poster_url"?: string | null,"reserved_tables"?: string | null,"sound_check_time"?: string | null,"special_requests"?: string | null,"start_time"?: string,"status"?: string,"title"?: string,"updated_at"?: string
+                    "artist_paid_by_id"?: string | null,"artist_payout_amount"?: number | null,"artist_payout_at"?: string | null,"artist_payout_drawer_tx_id"?: string | null,"artist_payout_method"?: string | null,"artist_payout_notes"?: string | null,"artist_payout_status"?: string,"artist_split_value"?: number,"created_at"?: string,"description"?: string | null,"door_charge_amount"?: number,"end_time"?: string | null,"event_date"?: string,"gear_requirements"?: string | null,"genre"?: string | null,"has_door_charge"?: boolean,"id"?: string,"performer_name"?: string | null,"poster_storage_path"?: string | null,"poster_url"?: string | null,"reserved_tables"?: string | null,"sound_check_time"?: string | null,"special_requests"?: string | null,"split_type"?: string,"start_time"?: string,"status"?: string,"title"?: string,"updated_at"?: string,"venue_split_value"?: number
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "venue_events_artist_paid_by_id_fkey"
+      columns: ["artist_paid_by_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "venue_events_artist_payout_drawer_tx_id_fkey"
+      columns: ["artist_payout_drawer_tx_id"]
+isOneToOne: false
+      referencedRelation: "cash_drawer_transactions"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"venue_qr_payment_channels": {
                   Row: {
@@ -884,28 +1175,28 @@ isOneToOne: false
                   ]
                 },"venue_settings": {
                   Row: {
-                    "cafe_food_service_charge_rate": number,"daily_overhead_cost": number,"discounts_config": NonNullable<Json>,"event_service_charge_rate": number,"id": string,"mode_switched_at": string,"operating_mode": Database["public"]['Enums']["operating_mode"],"overtime_flat_hourly_rate": number,"overtime_grace_minutes": number,"overtime_multiplier": number,"overtime_rate_mode": string,"printer_routing_config": NonNullable<Json>,"service_charge_enabled": boolean,"service_charge_rate": number,"standard_shift_hours": number,"station_metrics_reset_at": string | null,"updated_at": string,"vat_inclusive": boolean,"vat_rate": number,"venue_name": string
+                    "cafe_food_service_charge_rate": number,"daily_overhead_cost": number,"discounts_config": NonNullable<Json>,"event_service_charge_rate": number,"id": string,"mode_switched_at": string,"non_vat_costing_enabled": boolean,"operating_mode": Database["public"]['Enums']["operating_mode"],"overtime_flat_hourly_rate": number,"overtime_grace_minutes": number,"overtime_multiplier": number,"overtime_rate_mode": string,"payroll_cadence": string,"payroll_cutoff_day_1": number,"payroll_cutoff_day_2": number,"payroll_payday_lag_days": number,"printer_routing_config": NonNullable<Json>,"service_charge_enabled": boolean,"service_charge_rate": number,"show_vat_on_receipt": boolean,"standard_shift_hours": number,"station_metrics_reset_at": string | null,"updated_at": string,"vat_inclusive": boolean,"vat_rate": number,"venue_name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cafe_food_service_charge_rate"?: number,"daily_overhead_cost"?: number,"discounts_config"?: NonNullable<Json>,"event_service_charge_rate"?: number,"id"?: string,"mode_switched_at"?: string,"operating_mode"?: Database["public"]['Enums']["operating_mode"],"printer_routing_config"?: NonNullable<Json>,"service_charge_enabled"?: boolean,"service_charge_rate"?: number,"station_metrics_reset_at"?: string | null,"updated_at"?: string,"vat_inclusive"?: boolean,"vat_rate"?: number,"venue_name"?: string
+                    "cafe_food_service_charge_rate"?: number,"daily_overhead_cost"?: number,"discounts_config"?: NonNullable<Json>,"event_service_charge_rate"?: number,"id"?: string,"mode_switched_at"?: string,"non_vat_costing_enabled"?: boolean,"operating_mode"?: Database["public"]['Enums']["operating_mode"],"overtime_flat_hourly_rate"?: number,"overtime_grace_minutes"?: number,"overtime_multiplier"?: number,"overtime_rate_mode"?: string,"payroll_cadence"?: string,"payroll_cutoff_day_1"?: number,"payroll_cutoff_day_2"?: number,"payroll_payday_lag_days"?: number,"printer_routing_config"?: NonNullable<Json>,"service_charge_enabled"?: boolean,"service_charge_rate"?: number,"show_vat_on_receipt"?: boolean,"standard_shift_hours"?: number,"station_metrics_reset_at"?: string | null,"updated_at"?: string,"vat_inclusive"?: boolean,"vat_rate"?: number,"venue_name"?: string
                   }
                   Update: {
-                    "cafe_food_service_charge_rate"?: number,"daily_overhead_cost"?: number,"discounts_config"?: NonNullable<Json>,"event_service_charge_rate"?: number,"id"?: string,"mode_switched_at"?: string,"operating_mode"?: Database["public"]['Enums']["operating_mode"],"printer_routing_config"?: NonNullable<Json>,"service_charge_enabled"?: boolean,"service_charge_rate"?: number,"station_metrics_reset_at"?: string | null,"updated_at"?: string,"vat_inclusive"?: boolean,"vat_rate"?: number,"venue_name"?: string
+                    "cafe_food_service_charge_rate"?: number,"daily_overhead_cost"?: number,"discounts_config"?: NonNullable<Json>,"event_service_charge_rate"?: number,"id"?: string,"mode_switched_at"?: string,"non_vat_costing_enabled"?: boolean,"operating_mode"?: Database["public"]['Enums']["operating_mode"],"overtime_flat_hourly_rate"?: number,"overtime_grace_minutes"?: number,"overtime_multiplier"?: number,"overtime_rate_mode"?: string,"payroll_cadence"?: string,"payroll_cutoff_day_1"?: number,"payroll_cutoff_day_2"?: number,"payroll_payday_lag_days"?: number,"printer_routing_config"?: NonNullable<Json>,"service_charge_enabled"?: boolean,"service_charge_rate"?: number,"show_vat_on_receipt"?: boolean,"standard_shift_hours"?: number,"station_metrics_reset_at"?: string | null,"updated_at"?: string,"vat_inclusive"?: boolean,"vat_rate"?: number,"venue_name"?: string
                   }
                   Relationships: [
                     
                   ]
                 },"waste_logs": {
                   Row: {
-                    "cost_lost": number,"created_at": string,"id": string,"inventory_item_id": string,"quantity": number,"reason": Database["public"]['Enums']["waste_reason"],"reported_by_id": string | null
+                    "cost_lost": number,"created_at": string,"entry_quantity": number | null,"entry_unit": string | null,"id": string,"inventory_item_id": string,"notes": string | null,"quantity": number,"reason": Database["public"]['Enums']["waste_reason"],"reported_by_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cost_lost": number,"created_at"?: string,"id"?: string,"inventory_item_id": string,"quantity": number,"reason": Database["public"]['Enums']["waste_reason"],"reported_by_id"?: string | null
+                    "cost_lost": number,"created_at"?: string,"entry_quantity"?: number | null,"entry_unit"?: string | null,"id"?: string,"inventory_item_id": string,"notes"?: string | null,"quantity": number,"reason": Database["public"]['Enums']["waste_reason"],"reported_by_id"?: string | null
                   }
                   Update: {
-                    "cost_lost"?: number,"created_at"?: string,"id"?: string,"inventory_item_id"?: string,"quantity"?: number,"reason"?: Database["public"]['Enums']["waste_reason"],"reported_by_id"?: string | null
+                    "cost_lost"?: number,"created_at"?: string,"entry_quantity"?: number | null,"entry_unit"?: string | null,"id"?: string,"inventory_item_id"?: string,"notes"?: string | null,"quantity"?: number,"reason"?: Database["public"]['Enums']["waste_reason"],"reported_by_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -941,6 +1232,8 @@ isOneToOne: false
 { Args: { "p_inventory_item_id": string,"p_new_par": number }; Returns: Json
                            },
 "admin_upsert_attendance_record":
+{ Args: { "p_addon_pay"?: number,"p_base_daily_pay"?: number,"p_clear_review"?: boolean,"p_clock_in_at"?: string,"p_clock_out_at"?: string,"p_date": string,"p_edit_reason"?: string,"p_edited_by"?: string,"p_hours_worked"?: number,"p_is_present": boolean,"p_notes"?: string,"p_overtime_override"?: boolean,"p_overtime_pay"?: number,"p_shift_status": string,"p_user_id": string }; Returns: Json
+                           } |
 { Args: { "p_addon_pay": number,"p_base_daily_pay": number,"p_date": string,"p_is_present": boolean,"p_notes"?: string,"p_shift_status": string,"p_user_id": string }; Returns: Json
                            },
 "authenticate_admin_credentials":
@@ -952,16 +1245,23 @@ isOneToOne: false
 "authenticate_staff_pin":
 { Args: { "p_pin": string }; Returns: Json
                            },
+"auto_clock_out_inactive_user":
+{ Args: { "p_last_activity_at"?: string,"p_user_id": string }; Returns: Json
+                           },
 "cancel_order_item_with_restoral":
 { Args: { "p_order_item_id": string,"p_reason"?: string,"p_staff_id"?: string }; Returns: Json
-                           } |
-{ Args: { "p_order_item_id": string,"p_reason"?: string,"p_staff_id"?: string }; Returns: Json
+                           },
+"cancel_station_ticket_with_restoral":
+{ Args: { "p_order_id": string,"p_reason"?: string,"p_staff_id"?: string,"p_station_target": string }; Returns: Json
                            },
 "change_admin_override_pin":
 { Args: { "p_current_password": string,"p_new_pin": string,"p_user_id": string }; Returns: Json
                            },
 "change_admin_password":
 { Args: { "p_current_password": string,"p_new_password": string,"p_user_id": string }; Returns: Json
+                           },
+"check_date_payroll_lock":
+{ Args: { "p_date": string }; Returns: Json
                            },
 "check_unsettled_tabs":
 { Args: { "p_drawer"?: string }; Returns: Json
@@ -975,8 +1275,16 @@ isOneToOne: false
 "close_shift_and_generate_z_reading":
 { Args: { "p_counted_cash"?: number,"p_drawer"?: string,"p_notes"?: string,"p_performed_by"?: string }; Returns: Json
                            },
+"commit_stocktake_session":
+{ Args: { "p_conducted_by_id"?: string,"p_notes"?: string,"p_session_id": string }; Returns: Json
+                           },
 "complete_off_premise_tab":
 { Args: { "p_staff_id"?: string,"p_tab_id": string }; Returns: Json
+                           },
+"compute_shift_overtime":
+{ Args: { "p_base_daily_pay"?: number,"p_hours_worked": number,"p_is_admin"?: boolean,"p_user_ot_override"?: number }; Returns: {
+              "overtime_hours": number,"overtime_pay": number,"overtime_rate_applied": number,"regular_hours": number
+            }[]
                            },
 "create_staff_account_with_secrets":
 { Args: { "p_base_daily_rate"?: number,"p_display_name": string,"p_email"?: string,"p_job_title"?: string,"p_password"?: string,"p_phone"?: string,"p_pin": string,"p_role": string,"p_username": string }; Returns: Json
@@ -987,31 +1295,76 @@ isOneToOne: false
 "dispatch_order_with_depletion":
 { Args: { "p_order_id": string }; Returns: Json
                            },
+"dispatch_order_with_selections":
+{ Args: { "p_items": Json,"p_order_id": string }; Returns: Json
+                           },
+"finalize_payroll_run":
+{ Args: { "p_actor_id"?: string,"p_allow_unresolved"?: boolean,"p_run_id": string }; Returns: Json
+                           },
 "fn_normalize_modifiers_jsonb":
 { Args: { "p_value": Json }; Returns: Json
                            },
 "get_actual_cogs":
 { Args: { "p_end"?: string,"p_start"?: string,"p_station"?: string }; Returns: Json
+                           } |
+{ Args: { "p_end"?: string,"p_mode"?: string,"p_start"?: string,"p_station"?: string }; Returns: Json
                            },
 "get_current_x_reading":
-{ Args: { "p_drawer"?: string }; Returns: Json
-                           } |
 { Args: { "p_drawer"?: string,"p_scope"?: string }; Returns: Json
+                           },
+"get_door_charge_ledger":
+{ Args: { "p_end"?: string,"p_mode"?: string,"p_start"?: string,"p_station"?: string }; Returns: Json
+                           },
+"get_event_door_charge_summary":
+{ Args: { "p_event_id": string }; Returns: Json
                            },
 "get_financial_summary":
 { Args: { "p_end"?: string,"p_mode"?: string,"p_start"?: string,"p_station"?: string }; Returns: Json
                            },
+"get_or_assign_tab_bill_number":
+{ Args: { "p_tab_id": string }; Returns: string
+                           },
+"get_staff_today_clock_status":
+{ Args: { "p_user_id": string }; Returns: Json
+                           },
+"get_stocktake_period_snapshot":
+{ Args: { "p_department"?: Database["public"]['Enums']["inventory_department"],"p_period_start"?: string }; Returns: Json
+                           },
 "intake_inventory_restock":
 { Args: { "p_inventory_item_id": string,"p_invoice_number"?: string,"p_invoice_unit_cost": number,"p_quantity": number,"p_supplier_name"?: string }; Returns: Json
+                           } |
+{ Args: { "p_inventory_item_id": string,"p_invoice_number"?: string,"p_invoice_unit_cost": number,"p_quantity": number,"p_supplier_id"?: string,"p_supplier_name"?: string }; Returns: Json
+                           } |
+{ Args: { "p_entry_unit"?: string,"p_inventory_item_id": string,"p_invoice_number"?: string,"p_invoice_unit_cost": number,"p_quantity": number,"p_supplier_id"?: string,"p_supplier_name"?: string }; Returns: Json
                            },
 "log_inventory_waste":
 { Args: { "p_inventory_item_id": string,"p_quantity": number,"p_reason": Database["public"]['Enums']["waste_reason"],"p_reported_by_id"?: string }; Returns: Json
+                           } |
+{ Args: { "p_entry_unit"?: string,"p_inventory_item_id": string,"p_notes"?: string,"p_quantity": number,"p_reason": Database["public"]['Enums']["waste_reason"],"p_reported_by_id"?: string }; Returns: Json
                            },
 "mark_order_items_ready":
 { Args: { "p_item_ids": (string)[] }; Returns: Json
                            },
+"next_bill_serial":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"next_receipt_serial":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"preview_or_create_payroll_run":
+{ Args: { "p_actor_id"?: string,"p_cadence"?: string,"p_payday_date"?: string,"p_period_end": string,"p_period_start": string,"p_preview_only"?: boolean,"p_title"?: string }; Returns: Json
+                           },
 "punch_staff_timeclock":
 { Args: { "p_action"?: string,"p_pin": string,"p_username": string }; Returns: Json
+                           },
+"recalculate_inventory_costing":
+{ Args: { "p_use_non_vat"?: boolean }; Returns: Json
+                           },
+"recompute_payroll_run_totals":
+{ Args: { "p_run_id": string }; Returns: undefined
+                           },
+"reconcile_inactive_attendance_shifts":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "reconcile_operating_mode_6am":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -1019,11 +1372,23 @@ isOneToOne: false
 "reconcile_stale_open_orders":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"record_payroll_payout":
+{ Args: { "p_actor_id"?: string,"p_deduct_cash_drawer"?: boolean,"p_drawer_target"?: string,"p_item_ids": (string)[],"p_notes"?: string,"p_payment_method"?: string,"p_reference"?: string,"p_run_id": string }; Returns: Json
+                           },
 "record_pos_staff_logout_punch":
 { Args: { "p_user_id": string }; Returns: Json
                            },
 "record_product_image_upload":
 { Args: { "p_height"?: number,"p_mime_type"?: string,"p_original_filename"?: string,"p_product_id": string,"p_public_url": string,"p_size_bytes"?: number,"p_storage_path": string,"p_uploaded_by"?: string,"p_width"?: number }; Returns: Json
+                           },
+"refresh_draft_payroll_run":
+{ Args: { "p_actor_id"?: string,"p_run_id": string }; Returns: Json
+                           },
+"reopen_artist_door_charge_payout":
+{ Args: { "p_event_id": string }; Returns: Json
+                           },
+"reopen_payroll_run_to_draft":
+{ Args: { "p_actor_id"?: string,"p_reason"?: string,"p_run_id": string }; Returns: Json
                            },
 "report_station_heartbeat":
 { Args: { "p_is_online"?: boolean,"p_station_key": string,"p_user_id"?: string }; Returns: Json
@@ -1031,11 +1396,30 @@ isOneToOne: false
 "reset_station_turnaround_metrics":
 { Args: { "p_manager_pin": string }; Returns: Json
                            },
+"resolve_door_charge_split":
+{ Args: { "p_artist_split": number,"p_gross": number,"p_qty": number,"p_split_type": string }; Returns: {
+              "artist_share": number,"venue_share": number
+            }[]
+                           },
+"save_stocktake_draft":
+{ Args: { "p_conducted_by_id"?: string,"p_department"?: Database["public"]['Enums']["inventory_department"],"p_items"?: Json,"p_notes"?: string,"p_session_id"?: string,"p_status"?: string,"p_tolerance_percent"?: number }; Returns: Json
+                           },
+"settle_artist_door_charge_payout":
+{ Args: { "p_event_id": string,"p_notes"?: string,"p_staff_id": string }; Returns: Json
+                           } |
+{ Args: { "p_event_id": string,"p_notes"?: string,"p_payout_source"?: string,"p_staff_id": string }; Returns: Json
+                           },
 "settle_tab_and_record_payment":
-{ Args: { "p_amount": number,"p_corkage_amount"?: number,"p_discount_amount"?: number,"p_discount_type"?: string,"p_drawer_target"?: string,"p_keep_open_for_prep"?: boolean,"p_notes"?: string,"p_payment_channel"?: string,"p_payment_method": Database["public"]['Enums']["payment_method"],"p_reference_number"?: string,"p_senior_pwd_id"?: string,"p_senior_pwd_name"?: string,"p_service_charge"?: number,"p_should_print_receipt"?: boolean,"p_staff_id": string,"p_tab_id": string,"p_tendered_amount"?: number,"p_tip_amount"?: number,"p_vat_amount"?: number,"p_vat_exempt_sales"?: number,"p_vatable_sales"?: number }; Returns: Json
+{ Args: { "p_amount": number,"p_corkage_amount"?: number,"p_discount_amount"?: number,"p_discount_type"?: string,"p_drawer_target"?: string,"p_group_tab_ids"?: (string)[],"p_keep_open_for_prep"?: boolean,"p_notes"?: string,"p_payment_channel"?: string,"p_payment_method": Database["public"]['Enums']["payment_method"],"p_reference_number"?: string,"p_senior_pwd_id"?: string,"p_senior_pwd_name"?: string,"p_service_charge"?: number,"p_should_print_receipt"?: boolean,"p_staff_id": string,"p_tab_id": string,"p_tendered_amount"?: number,"p_tenders"?: Json,"p_tip_amount"?: number,"p_vat_amount"?: number,"p_vat_exempt_sales"?: number,"p_vatable_sales"?: number }; Returns: Json
                            },
 "submit_stocktake_session":
 { Args: { "p_conducted_by_id": string,"p_items": Json,"p_notes": string }; Returns: Json
+                           },
+"sync_products_auto_86_for_inventory_item":
+{ Args: { "p_inventory_item_id": string }; Returns: undefined
+                           },
+"touch_user_activity":
+{ Args: { "p_user_id": string }; Returns: Json
                            },
 "transfer_order_items_to_tab":
 { Args: { "p_item_transfers"?: Json,"p_new_tab_name"?: string,"p_source_tab_id": string,"p_staff_id"?: string,"p_table_id"?: string,"p_target_tab_id"?: string }; Returns: Json
@@ -1046,15 +1430,30 @@ isOneToOne: false
 "update_admin_profile":
 { Args: { "p_display_name": string,"p_email"?: string,"p_job_title"?: string,"p_phone"?: string,"p_user_id": string,"p_username": string }; Returns: Json
                            },
+"update_payroll_run_item_adjustments":
+{ Args: { "p_actor_id"?: string,"p_additions_notes"?: string,"p_cash_advance_deduction"?: number,"p_cutoff_bonus"?: number,"p_deductions_notes"?: string,"p_item_id": string,"p_other_additions"?: number,"p_other_deductions"?: number,"p_pagibig_deduction"?: number,"p_philhealth_deduction"?: number,"p_service_charge_share"?: number,"p_sss_deduction"?: number,"p_tax_deduction"?: number }; Returns: Json
+                           },
 "update_product_image":
 { Args: { "p_image_url": string,"p_product_id": string }; Returns: Json
                            },
+"upsert_inventory_master_batch":
+{ Args: { "p_items": Json }; Returns: Json
+                           },
+"upsert_tab_door_charge":
+{ Args: { "p_event_id"?: string,"p_notes"?: string,"p_quantity": number,"p_tab_id": string,"p_unit_price": number }; Returns: Json
+                           },
 "verify_manager_override_pin":
 { Args: { "p_pin": string }; Returns: Json
+                           },
+"verify_timeclock_staff_status":
+{ Args: { "p_pin": string,"p_username": string }; Returns: Json
+                           },
+"void_payroll_run":
+{ Args: { "p_actor_id"?: string,"p_manager_pin"?: string,"p_reason"?: string,"p_run_id": string }; Returns: Json
                            }
           }
           Enums: {
-            "allergen": "DAIRY"|"GLUTEN"|"PEANUTS"|"TREE_NUTS"|"SHELLFISH"|"EGGS"|"SOY"|"FISH"|"SESAME","cash_drawer_action_type": "FLOAT"|"CASH_IN"|"CASH_OUT"|"DROP"|"SALE","inventory_category": "COFFEE_TEA"|"DAIRY_PLANT"|"SPIRITS_LIQUOR"|"WINE_BEER"|"SYRUPS_MIXERS"|"KITCHEN_MEAT"|"PRODUCE"|"DRY_GOODS"|"PACKAGING","item_status": "PENDING"|"PREPARING"|"READY"|"SERVED"|"CANCELLED","operating_mode": "CAFE"|"EVENT","order_channel": "CAFE_AREA"|"BAR_AREA"|"TAKEOUT_COUNTER"|"GRAB_FOOD"|"FOODPANDA"|"OTHER_ONLINE","order_status": "OPEN"|"IN_PREPARATION"|"READY_TO_SERVE"|"SERVED"|"COMPLETED"|"CANCELLED","order_type": "DINE_IN"|"TAKEOUT"|"ONLINE_DELIVERY","payment_method": "CASH"|"CARD"|"DIGITAL_WALLET"|"GRAB_PAY_IN_APP"|"FOODPANDA_IN_APP"|"COMP","print_job_status": "PENDING"|"PRINTING"|"COMPLETED"|"FAILED","role": "admin"|"accountant"|"cashier"|"waiter"|"station_bar"|"station_cafe"|"station_food"|"foh_runner"|"printer_station","station_target": "bar"|"kitchen","stock_movement_type": "SALE_DEPLETION"|"RESTOCK_DELIVERY"|"SPOILAGE_WASTE"|"STOCKTAKE_ADJUST"|"CANCEL_RESTORE"|"MANUAL_ADJUST","tab_status": "OPEN"|"BILLED"|"CLOSED"|"CANCELLED","table_zone": "CAFE_AREA"|"BAR_AREA","waste_reason": "DROPPED_SPILL"|"EXPIRED"|"PREPARATION_ERROR"|"CUSTOMER_RETURN"|"STAFF_TASTING"
+            "allergen": "DAIRY"|"GLUTEN"|"PEANUTS"|"TREE_NUTS"|"SHELLFISH"|"EGGS"|"SOY"|"FISH"|"SESAME","cash_drawer_action_type": "FLOAT"|"CASH_IN"|"CASH_OUT"|"DROP"|"SALE","inventory_category": "COFFEE_TEA"|"DAIRY_PLANT"|"SPIRITS_LIQUOR"|"WINE_BEER"|"SYRUPS_MIXERS"|"KITCHEN_MEAT"|"PRODUCE"|"DRY_GOODS"|"PACKAGING","inventory_department": "BAR"|"CAFE"|"KITCHEN"|"SHARED","item_status": "PENDING"|"PREPARING"|"READY"|"SERVED"|"CANCELLED","operating_mode": "CAFE"|"EVENT","order_channel": "CAFE_AREA"|"BAR_AREA"|"TAKEOUT_COUNTER"|"GRAB_FOOD"|"FOODPANDA"|"OTHER_ONLINE","order_status": "OPEN"|"IN_PREPARATION"|"READY_TO_SERVE"|"SERVED"|"COMPLETED"|"CANCELLED","order_type": "DINE_IN"|"TAKEOUT"|"ONLINE_DELIVERY","payment_method": "CASH"|"CARD"|"DIGITAL_WALLET"|"GRAB_PAY_IN_APP"|"FOODPANDA_IN_APP"|"COMP","print_job_status": "PENDING"|"PRINTING"|"COMPLETED"|"FAILED","role": "admin"|"cashier"|"waiter"|"station_bar"|"station_cafe"|"station_food"|"foh_runner"|"printer_station"|"accountant","station_target": "bar"|"kitchen","stock_movement_type": "SALE_DEPLETION"|"RESTOCK_DELIVERY"|"SPOILAGE_WASTE"|"STOCKTAKE_ADJUST"|"CANCEL_RESTORE"|"MANUAL_ADJUST","tab_status": "OPEN"|"BILLED"|"CLOSED"|"CANCELLED","table_zone": "CAFE_AREA"|"BAR_AREA","waste_reason": "DROPPED_SPILL"|"EXPIRED"|"PREPARATION_ERROR"|"CUSTOMER_RETURN"|"STAFF_TASTING"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1174,7 +1573,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "allergen": ["DAIRY", "GLUTEN", "PEANUTS", "TREE_NUTS", "SHELLFISH", "EGGS", "SOY", "FISH", "SESAME"],"cash_drawer_action_type": ["FLOAT", "CASH_IN", "CASH_OUT", "DROP", "SALE"],"inventory_category": ["COFFEE_TEA", "DAIRY_PLANT", "SPIRITS_LIQUOR", "WINE_BEER", "SYRUPS_MIXERS", "KITCHEN_MEAT", "PRODUCE", "DRY_GOODS", "PACKAGING"],"item_status": ["PENDING", "PREPARING", "READY", "SERVED", "CANCELLED"],"operating_mode": ["CAFE", "EVENT"],"order_channel": ["CAFE_AREA", "BAR_AREA", "TAKEOUT_COUNTER", "GRAB_FOOD", "FOODPANDA", "OTHER_ONLINE"],"order_status": ["OPEN", "IN_PREPARATION", "READY_TO_SERVE", "SERVED", "COMPLETED", "CANCELLED"],"order_type": ["DINE_IN", "TAKEOUT", "ONLINE_DELIVERY"],"payment_method": ["CASH", "CARD", "DIGITAL_WALLET", "GRAB_PAY_IN_APP", "FOODPANDA_IN_APP", "COMP"],"print_job_status": ["PENDING", "PRINTING", "COMPLETED", "FAILED"],"role": ["admin", "accountant", "cashier", "waiter", "station_bar", "station_cafe", "station_food", "foh_runner", "printer_station"],"station_target": ["bar", "kitchen"],"stock_movement_type": ["SALE_DEPLETION", "RESTOCK_DELIVERY", "SPOILAGE_WASTE", "STOCKTAKE_ADJUST", "CANCEL_RESTORE", "MANUAL_ADJUST"],"tab_status": ["OPEN", "BILLED", "CLOSED", "CANCELLED"],"table_zone": ["CAFE_AREA", "BAR_AREA"],"waste_reason": ["DROPPED_SPILL", "EXPIRED", "PREPARATION_ERROR", "CUSTOMER_RETURN", "STAFF_TASTING"]
+            "allergen": ["DAIRY", "GLUTEN", "PEANUTS", "TREE_NUTS", "SHELLFISH", "EGGS", "SOY", "FISH", "SESAME"],"cash_drawer_action_type": ["FLOAT", "CASH_IN", "CASH_OUT", "DROP", "SALE"],"inventory_category": ["COFFEE_TEA", "DAIRY_PLANT", "SPIRITS_LIQUOR", "WINE_BEER", "SYRUPS_MIXERS", "KITCHEN_MEAT", "PRODUCE", "DRY_GOODS", "PACKAGING"],"inventory_department": ["BAR", "CAFE", "KITCHEN", "SHARED"],"item_status": ["PENDING", "PREPARING", "READY", "SERVED", "CANCELLED"],"operating_mode": ["CAFE", "EVENT"],"order_channel": ["CAFE_AREA", "BAR_AREA", "TAKEOUT_COUNTER", "GRAB_FOOD", "FOODPANDA", "OTHER_ONLINE"],"order_status": ["OPEN", "IN_PREPARATION", "READY_TO_SERVE", "SERVED", "COMPLETED", "CANCELLED"],"order_type": ["DINE_IN", "TAKEOUT", "ONLINE_DELIVERY"],"payment_method": ["CASH", "CARD", "DIGITAL_WALLET", "GRAB_PAY_IN_APP", "FOODPANDA_IN_APP", "COMP"],"print_job_status": ["PENDING", "PRINTING", "COMPLETED", "FAILED"],"role": ["admin", "cashier", "waiter", "station_bar", "station_cafe", "station_food", "foh_runner", "printer_station", "accountant"],"station_target": ["bar", "kitchen"],"stock_movement_type": ["SALE_DEPLETION", "RESTOCK_DELIVERY", "SPOILAGE_WASTE", "STOCKTAKE_ADJUST", "CANCEL_RESTORE", "MANUAL_ADJUST"],"tab_status": ["OPEN", "BILLED", "CLOSED", "CANCELLED"],"table_zone": ["CAFE_AREA", "BAR_AREA"],"waste_reason": ["DROPPED_SPILL", "EXPIRED", "PREPARATION_ERROR", "CUSTOMER_RETURN", "STAFF_TASTING"]
           }
         }
 } as const
