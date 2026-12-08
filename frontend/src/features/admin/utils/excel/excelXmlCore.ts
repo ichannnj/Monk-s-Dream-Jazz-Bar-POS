@@ -23,8 +23,20 @@ export function formatMoney(amount: number = 0): string {
   });
 }
 
+/**
+ * Strips illegal XML 1.0 control characters, neutralizes leading SpreadsheetML
+ * formula triggers (=, +, -, @, tab, CR), and applies XML entity escaping.
+ */
 export function escapeXml(unsafe: string = ''): string {
-  return unsafe
+  const withoutControlChars = String(unsafe).replace(
+    // eslint-disable-next-line no-control-regex
+    /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g,
+    ''
+  );
+  const formulaSafe = /^[=+\-@\t\r]/.test(withoutControlChars)
+    ? `'${withoutControlChars}`
+    : withoutControlChars;
+  return formulaSafe
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')

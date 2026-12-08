@@ -1,4 +1,5 @@
 import { supabase } from '../../shared/infrastructure/supabase';
+import { escapeLikePattern } from '@/features/shared/utils/postgrestSanitize';
 
 export const tableUuidCache = new Map<string, string>();
 
@@ -32,7 +33,7 @@ export async function resolveTableUuid(
       const { data } = await supabase
         .from('tables')
         .select('id')
-        .ilike('table_number', target)
+        .ilike('table_number', escapeLikePattern(target))
         .limit(1);
       if (data && data.length > 0) {
         tableUuidCache.set(input, data[0].id);
@@ -53,7 +54,9 @@ export async function resolveTableUuid(
       const { data } = await supabase
         .from('tables')
         .select('id')
-        .or(`table_number.ilike.${candidateCode},table_number.ilike.%${num}%`)
+        .or(
+          `table_number.ilike.${escapeLikePattern(candidateCode)},table_number.ilike.%${escapeLikePattern(num)}%`
+        )
         .limit(1);
       if (data && data.length > 0) {
         tableUuidCache.set(input, data[0].id);
@@ -67,7 +70,7 @@ export async function resolveTableUuid(
       const { data } = await supabase
         .from('tables')
         .select('id')
-        .ilike('table_number', `%${cleanNum}%`)
+        .ilike('table_number', `%${escapeLikePattern(cleanNum)}%`)
         .limit(1);
       if (data && data.length > 0) {
         tableUuidCache.set(input, data[0].id);

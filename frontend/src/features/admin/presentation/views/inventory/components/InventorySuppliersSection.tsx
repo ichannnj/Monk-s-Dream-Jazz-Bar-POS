@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, Linking } from 'react-native';
 import { Building2, Phone, Mail, Clock, MapPin, Edit, Trash2 } from 'lucide-react-native';
 import { SupplierAdmin } from '../../../../data/admin.api';
+import { sanitizePhoneForTel } from '@/features/shared/utils/postgrestSanitize';
 
 interface InventorySuppliersSectionProps {
   suppliers: SupplierAdmin[];
@@ -57,7 +58,7 @@ export const InventorySuppliersSection: React.FC<InventorySuppliersSectionProps>
                 <View className="gap-2 pt-1">
                   {sup.phone ? (
                     <Pressable
-                      onPress={() => Linking.openURL(`tel:${sup.phone}`)}
+                      onPress={() => Linking.openURL(`tel:${sanitizePhoneForTel(sup.phone)}`)}
                       className="flex-row items-center gap-2 active:opacity-75"
                     >
                       <Phone size={16} color="#810021" />

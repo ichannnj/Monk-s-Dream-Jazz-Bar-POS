@@ -164,7 +164,7 @@ export const ShiftSettingsModal: React.FC<ShiftSettingsModalProps> = ({ onLogout
               <Pressable
                 onPress={() => {
                   if (typeof window !== 'undefined') {
-                    window.open('?mode=printer', '_blank');
+                    window.open('?mode=printer', '_blank', 'noopener,noreferrer');
                   }
                 }}
                 className="min-h-[48px] flex-1 min-w-[200px] rounded-xl bg-white border border-[#E2DED6] px-4 flex-row items-center justify-center gap-2 active:opacity-80"

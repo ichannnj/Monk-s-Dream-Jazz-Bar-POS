@@ -179,7 +179,7 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
         <View className="flex-row flex-wrap items-center gap-2">
           {Platform.OS === 'web' && (
             <Pressable
-              onPress={() => window.open('?mode=timeclock', '_blank')}
+              onPress={() => window.open('?mode=timeclock', '_blank', 'noopener,noreferrer')}
               className="h-10 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50 shadow-xs"
               accessibilityLabel="Launch Timeclock Kiosk in new tab"
             >

@@ -49,7 +49,7 @@ export const ShareCalendarModal: React.FC<ShareCalendarModalProps> = ({
 
   const handleOpenLiveTab = () => {
     if (typeof window !== 'undefined') {
-      window.open(shareUrl, '_blank');
+      window.open(shareUrl, '_blank', 'noopener,noreferrer');
     }
   };
 

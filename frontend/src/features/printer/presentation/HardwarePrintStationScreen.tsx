@@ -168,7 +168,7 @@ export const HardwarePrintStationScreen: React.FC = () => {
             )}
 
             <Pressable
-              onPress={() => window.open('/', '_blank')}
+              onPress={() => window.open('/', '_blank', 'noopener,noreferrer')}
               className="hidden sm:flex flex-row items-center rounded-xl bg-stone-800 px-3 py-1.5 active:bg-stone-700"
             >
               <ExternalLink size={14} color="#d6d3d1" />

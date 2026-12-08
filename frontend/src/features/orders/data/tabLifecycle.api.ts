@@ -1,4 +1,5 @@
 import { supabase } from '../../shared/infrastructure/supabase';
+import { escapeLikePattern } from '@/features/shared/utils/postgrestSanitize';
 import { resolveTableUuid } from '../../floor/data/resolver';
 
 export const DOOR_CHARGE_PRODUCT_ID = 'd1000001-0000-0000-0000-000000000001';
@@ -30,7 +31,7 @@ export async function resolveProductId(rawIdOrName: string): Promise<string | nu
     const { data } = await supabase
       .from('products')
       .select('id, name')
-      .ilike('name', `%${cleaned}%`)
+      .ilike('name', `%${escapeLikePattern(cleaned)}%`)
       .limit(1);
 
     if (data && data.length > 0) {

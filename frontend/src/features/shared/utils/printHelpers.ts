@@ -4,7 +4,6 @@ export interface PrintOptions {
   title?: string;
   isThermal?: boolean;
   pageSize?: 'A4' | '80mm' | '57mm';
-  customStyles?: string;
 }
 
 /**
@@ -218,8 +217,6 @@ export function printHtmlElement(elementId: string, options?: PrintOptions): boo
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-
-      ${options?.customStyles || ''}
     }
   `;
 

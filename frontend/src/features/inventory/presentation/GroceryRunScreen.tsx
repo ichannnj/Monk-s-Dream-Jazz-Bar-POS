@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, Text, Pressable, ScrollView, Linking, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
+import { sanitizePhoneForTel } from '@/features/shared/utils/postgrestSanitize';
 import {
   ShoppingBag,
   Search,
@@ -385,7 +386,7 @@ export const GroceryRunScreen: React.FC = () => {
                   <View className="flex-row items-center gap-2 pt-1">
                     {supplierPhone ? (
                       <Pressable
-                        onPress={() => Linking.openURL(`tel:${supplierPhone}`)}
+                        onPress={() => Linking.openURL(`tel:${sanitizePhoneForTel(supplierPhone)}`)}
                         className="min-h-[48px] px-4 rounded-xl border border-[#E2DED6] bg-white flex-row items-center justify-center active:opacity-80"
                       >
                         <Phone size={18} color="#810021" />
