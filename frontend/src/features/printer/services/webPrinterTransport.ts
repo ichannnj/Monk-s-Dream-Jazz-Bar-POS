@@ -40,6 +40,35 @@ export interface HardwareBridgeStatus {
 
 export const BRIDGE_URL = 'http://127.0.0.1:12111';
 export const MINIMUM_WINDOWS_BRIDGE_VERSION = '2.1.0';
+const BRIDGE_TOKEN_STORAGE_KEY = 'monks_dream_bridge_token';
+
+export function getBridgeToken(): string {
+  try {
+    if (typeof localStorage === 'undefined') return '';
+    return localStorage.getItem(BRIDGE_TOKEN_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setBridgeToken(token: string): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const trimmed = token.trim();
+    if (trimmed) {
+      localStorage.setItem(BRIDGE_TOKEN_STORAGE_KEY, trimmed);
+    } else {
+      localStorage.removeItem(BRIDGE_TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getBridgeAuthHeaders(): Record<string, string> {
+  const token = getBridgeToken();
+  return token ? { 'X-Bridge-Token': token } : {};
+}
 
 export function isBridgeUpdateRecommended(version?: string): boolean {
   if (!version) return false;
@@ -129,7 +158,10 @@ export async function selectBridgePrinter(printerName: string): Promise<boolean>
   try {
     const res = await fetch(`${BRIDGE_URL}/select-printer`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...getBridgeAuthHeaders(),
+      },
       body: JSON.stringify({ printerName }),
     });
     if (!res.ok) return false;

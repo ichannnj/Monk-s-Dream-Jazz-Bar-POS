@@ -10,6 +10,7 @@ import {
   type BoundPrinterDevice,
   type HardwareBridgeStatus,
   BRIDGE_URL,
+  getBridgeAuthHeaders,
   checkHardwareBridge,
   getHardwareBridgeStatus,
   selectBridgePrinter,
@@ -689,6 +690,7 @@ export class WebSerialPrinterService {
     if (this.connectionType === 'bridge') {
       const headers: Record<string, string> = {
         'Content-Type': 'application/octet-stream',
+        ...getBridgeAuthHeaders(),
       };
       if (this.selectedBridgePrinterName) {
         headers['X-Printer-Name'] = encodeURIComponent(this.selectedBridgePrinterName);
@@ -721,7 +723,10 @@ export class WebSerialPrinterService {
   public async kickCashDrawer(): Promise<boolean> {
     if (this.connectionType === 'bridge') {
       try {
-        const res = await fetch(`${BRIDGE_URL}/kick`, { method: 'POST' });
+        const res = await fetch(`${BRIDGE_URL}/kick`, {
+          method: 'POST',
+          headers: getBridgeAuthHeaders(),
+        });
         const data = await res.json();
         return data.success === true;
       } catch {

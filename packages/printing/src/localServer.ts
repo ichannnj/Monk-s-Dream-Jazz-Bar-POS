@@ -2,6 +2,7 @@ import http from 'http';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import crypto from 'crypto';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
 
@@ -10,6 +11,60 @@ const execFileAsync = promisify(execFile);
 const PORT = 12111;
 const IS_WINDOWS = process.platform === 'win32';
 const DEFAULT_DEVICE = process.env.PRINTER_DEVICE || '/dev/usb/lp0';
+const TOKEN_FILE = path.join(os.homedir(), '.monks-dream-bridge-token');
+
+const ALLOWED_ORIGINS = new Set(
+  [
+    'http://localhost:8081',
+    'http://127.0.0.1:8081',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'https://monks-dream-pos.onrender.com',
+    'capacitor://localhost',
+    'http://localhost',
+    'https://localhost',
+    ...(process.env.ALLOWED_BRIDGE_ORIGINS || '').split(',').map((s) => s.trim()),
+  ].filter(Boolean)
+);
+
+function isAllowedOrigin(origin: string | undefined): boolean {
+  if (!origin) return true; // Non-browser / curl / Electron file:// without Origin
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  if (/^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(origin)) return true;
+  return false;
+}
+
+function getOrCreateBridgeToken(): string {
+  if (process.env.BRIDGE_TOKEN) return process.env.BRIDGE_TOKEN.trim();
+  try {
+    if (fs.existsSync(TOKEN_FILE)) {
+      const existing = fs.readFileSync(TOKEN_FILE, 'utf8').trim();
+      if (existing.length >= 16) return existing;
+    }
+  } catch {
+    // Fall through to generate
+  }
+  const token = crypto.randomBytes(32).toString('hex');
+  try {
+    fs.writeFileSync(TOKEN_FILE, token, { mode: 0o600 });
+  } catch {
+    // Ignore write failure in read-only environments
+  }
+  return token;
+}
+
+const BRIDGE_TOKEN = getOrCreateBridgeToken();
+
+function isValidBridgeToken(req: http.IncomingMessage): boolean {
+  const provided = req.headers['x-bridge-token'];
+  if (typeof provided !== 'string' || !provided) return false;
+  const a = Buffer.from(provided.trim(), 'utf8');
+  const b = Buffer.from(BRIDGE_TOKEN, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
 function findLinuxPrinterDevice(): string {
   if (fs.existsSync(DEFAULT_DEVICE)) return DEFAULT_DEVICE;
@@ -152,12 +207,22 @@ async function sendRawBytes(buffer: Buffer): Promise<void> {
 }
 
 const server = http.createServer(async (req, res) => {
-  // CORS + Chrome Private Network Access headers so web-hosted HTTPS pages can reach 127.0.0.1
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const origin = req.headers.origin;
+  if (!isAllowedOrigin(origin)) {
+    res.writeHead(403, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ success: false, error: 'Origin not allowed' }));
+    return;
+  }
+
+  // CORS + Chrome Private Network Access headers so verified HTTPS pages can reach 127.0.0.1
+  if (origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader(
     'Access-Control-Allow-Headers',
-    'Content-Type, Access-Control-Request-Private-Network, X-Printer-Name'
+    'Content-Type, Access-Control-Request-Private-Network, X-Printer-Name, X-Bridge-Token'
   );
   res.setHeader('Access-Control-Allow-Private-Network', 'true');
   res.setHeader('Cache-Control', 'no-store');
@@ -166,6 +231,15 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(204);
     res.end();
     return;
+  }
+
+  // Require X-Bridge-Token on mutating / sensitive hardware endpoints
+  if (req.url === '/kick' || req.url === '/print' || req.url === '/select-printer') {
+    if (!isValidBridgeToken(req)) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Missing or invalid X-Bridge-Token' }));
+      return;
+    }
   }
 
   // Health check & status
@@ -223,15 +297,44 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Select active Windows printer
+  // Select active Windows printer (validated against OS-enumerated printers)
   if (req.method === 'POST' && req.url === '/select-printer') {
     const chunks: Buffer[] = [];
     req.on('data', (chunk) => chunks.push(chunk));
-    req.on('end', () => {
+    req.on('end', async () => {
       try {
         const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
-        if (body.printerName) {
-          cachedWindowsPrinter = String(body.printerName);
+        const requested = body.printerName ? String(body.printerName).trim() : '';
+        if (!requested) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, error: 'printerName is required' }));
+          return;
+        }
+        if (IS_WINDOWS) {
+          const detected = await findWindowsPrinter();
+          if (!detected || detected !== requested) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(
+              JSON.stringify({
+                success: false,
+                error: 'Printer name is not in OS-enumerated printers',
+              })
+            );
+            return;
+          }
+          cachedWindowsPrinter = requested;
+        } else {
+          const device = findLinuxPrinterDevice();
+          if (requested !== device || !fs.existsSync(device)) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(
+              JSON.stringify({
+                success: false,
+                error: 'Printer device is not in OS-enumerated devices',
+              })
+            );
+            return;
+          }
         }
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: true, selectedPrinter: cachedWindowsPrinter }));
