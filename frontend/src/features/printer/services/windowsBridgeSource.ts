@@ -558,6 +558,8 @@ namespace MonksDreamPrintBridge {
           string path = reqParts[1].Split('?')[0];
           int contentLength = 0;
           string headerPrinter = null;
+          string origin = null;
+          string bridgeTokenHeader = null;
 
           for (int i = 1; i < lines.Length; i++) {
             int colon = lines[i].IndexOf(':');
@@ -568,7 +570,16 @@ namespace MonksDreamPrintBridge {
               int.TryParse(v, out contentLength);
             } else if (string.Equals(k, "X-Printer-Name", StringComparison.OrdinalIgnoreCase)) {
               headerPrinter = Uri.UnescapeDataString(v);
+            } else if (string.Equals(k, "Origin", StringComparison.OrdinalIgnoreCase)) {
+              origin = v;
+            } else if (string.Equals(k, "X-Bridge-Token", StringComparison.OrdinalIgnoreCase)) {
+              bridgeTokenHeader = v;
             }
+          }
+
+          if (!IsAllowedOrigin(origin)) {
+            WriteJson(stream, 403, "Forbidden", "{\\"success\\":false,\\"error\\":\\"Origin not allowed\\"}", null);
+            return;
           }
 
           byte[] body = new byte[contentLength];
@@ -580,8 +591,15 @@ namespace MonksDreamPrintBridge {
           }
 
           if (method == "OPTIONS") {
-            WriteResponse(stream, 204, "No Content", "text/plain", new byte[0]);
+            WriteResponse(stream, 204, "No Content", "text/plain", new byte[0], origin);
             return;
+          }
+
+          if (path == "/kick" || path == "/print" || path == "/select-printer") {
+            if (!ConstantTimeEquals(bridgeTokenHeader, GetOrCreateBridgeToken())) {
+              WriteJson(stream, 401, "Unauthorized", "{\\"success\\":false,\\"error\\":\\"Missing or invalid X-Bridge-Token\\"}", origin);
+              return;
+            }
           }
 
           if (method == "GET" && path == "/status") {
@@ -662,18 +680,73 @@ namespace MonksDreamPrintBridge {
       }
     }
 
-    private static void WriteJson(NetworkStream stream, int code, string reason, string jsonBody) {
-      WriteResponse(stream, code, reason, "application/json; charset=utf-8", Encoding.UTF8.GetBytes(jsonBody));
+    private static readonly string TokenPath = Path.Combine(
+      Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+      "MonksDream", "bridge-token.txt"
+    );
+    private static string cachedBridgeToken = null;
+
+    private static string GetOrCreateBridgeToken() {
+      if (!string.IsNullOrEmpty(cachedBridgeToken)) return cachedBridgeToken;
+      try {
+        if (File.Exists(TokenPath)) {
+          string existing = File.ReadAllText(TokenPath).Trim();
+          if (existing.Length >= 16) {
+            cachedBridgeToken = existing;
+            return cachedBridgeToken;
+          }
+        }
+      } catch {}
+      byte[] bytes = new byte[32];
+      using (var rng = new System.Security.Cryptography.RNGCryptoServiceProvider()) {
+        rng.GetBytes(bytes);
+      }
+      string token = BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
+      try {
+        Directory.CreateDirectory(Path.GetDirectoryName(TokenPath));
+        File.WriteAllText(TokenPath, token);
+      } catch {}
+      cachedBridgeToken = token;
+      return cachedBridgeToken;
     }
 
-    private static void WriteResponse(NetworkStream stream, int code, string reason, string contentType, byte[] body) {
+    private static bool IsAllowedOrigin(string origin) {
+      if (string.IsNullOrEmpty(origin)) return true;
+      string o = origin.Trim().ToLowerInvariant();
+      if (o == "http://localhost:8081" || o == "http://127.0.0.1:8081" ||
+          o == "http://localhost:3000" || o == "http://127.0.0.1:3000" ||
+          o == "http://localhost:5173" || o == "http://127.0.0.1:5173" ||
+          o == "https://monks-dream-pos.onrender.com" ||
+          o == "capacitor://localhost" || o == "http://localhost" || o == "https://localhost") {
+        return true;
+      }
+      if (o.StartsWith("https://") && o.EndsWith(".onrender.com")) return true;
+      return false;
+    }
+
+    private static bool ConstantTimeEquals(string a, string b) {
+      if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return false;
+      if (a.Length != b.Length) return false;
+      int diff = 0;
+      for (int i = 0; i < a.Length; i++) diff |= a[i] ^ b[i];
+      return diff == 0;
+    }
+
+    private static void WriteJson(NetworkStream stream, int code, string reason, string jsonBody, string origin = null) {
+      WriteResponse(stream, code, reason, "application/json; charset=utf-8", Encoding.UTF8.GetBytes(jsonBody), origin);
+    }
+
+    private static void WriteResponse(NetworkStream stream, int code, string reason, string contentType, byte[] body, string origin = null) {
+      string corsOriginHeader = !string.IsNullOrEmpty(origin)
+        ? "Access-Control-Allow-Origin: " + origin + "\\r\\nVary: Origin\\r\\n"
+        : "";
       string headers =
         "HTTP/1.1 " + code + " " + reason + "\\r\\n" +
         "Content-Type: " + contentType + "\\r\\n" +
         "Content-Length: " + body.Length + "\\r\\n" +
-        "Access-Control-Allow-Origin: *\\r\\n" +
+        corsOriginHeader +
         "Access-Control-Allow-Methods: GET, POST, OPTIONS\\r\\n" +
-        "Access-Control-Allow-Headers: Content-Type, Access-Control-Request-Private-Network, X-Printer-Name\\r\\n" +
+        "Access-Control-Allow-Headers: Content-Type, Access-Control-Request-Private-Network, X-Printer-Name, X-Bridge-Token\\r\\n" +
         "Access-Control-Allow-Private-Network: true\\r\\n" +
         "Cache-Control: no-store\\r\\n" +
         "Connection: close\\r\\n\\r\\n";

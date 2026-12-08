@@ -63,15 +63,19 @@ function createWindow() {
     }
   });
 
-  // 2. Grant permissions without user prompt
-  mainWindow.webContents.session.setPermissionCheckHandler((webContents, permission) => {
-    if (permission === 'serial' || permission === 'usb') return true;
-    return true;
+  // 2. Grant USB/Serial permissions without user prompt; deny all others
+  mainWindow.webContents.session.setPermissionCheckHandler((_webContents, permission) => {
+    return permission === 'serial' || permission === 'usb';
   });
 
+  mainWindow.webContents.session.setPermissionRequestHandler(
+    (_webContents, permission, callback) => {
+      callback(permission === 'serial' || permission === 'usb');
+    }
+  );
+
   mainWindow.webContents.session.setDevicePermissionHandler((details) => {
-    if (details.deviceType === 'serial' || details.deviceType === 'usb') return true;
-    return true;
+    return details.deviceType === 'serial' || details.deviceType === 'usb';
   });
 
   // Load from local web export or dev server

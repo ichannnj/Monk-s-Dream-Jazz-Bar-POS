@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useBackOverlay } from '@/features/shared';
-import { View, Text, Modal, Pressable, StyleSheet, Switch } from 'react-native';
+import { View, Text, Modal, Pressable, StyleSheet, Switch, TextInput } from 'react-native';
 import { Printer, X, ShieldCheck, RefreshCw } from 'lucide-react-native';
+import { getBridgeToken, setBridgeToken } from '../../services/webPrinterTransport';
 import { useDeviceHardwareStation } from '../../application/useDeviceHardwareStation';
 import {
   usePrinterStationStore,
@@ -46,6 +47,15 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
     testKickDrawer,
     isSupported,
   } = usePrinterStationStore();
+
+  const [bridgeTokenInput, setBridgeTokenInput] = useState(() => getBridgeToken());
+  const [tokenSaved, setTokenSaved] = useState(false);
+
+  const handleSaveBridgeToken = () => {
+    setBridgeToken(bridgeTokenInput);
+    setTokenSaved(true);
+    setTimeout(() => setTokenSaved(false), 1800);
+  };
 
   if (!visible) return null;
 
@@ -245,6 +255,32 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
                         </Pressable>
                       );
                     })}
+                  </View>
+                </View>
+
+                {/* Bridge Token Pairing */}
+                <View className="mt-2.5 pt-2 border-t border-stone-100">
+                  <Text className="text-[10px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">
+                    Local Bridge Token (X-Bridge-Token)
+                  </Text>
+                  <View className="flex-row items-center gap-1.5">
+                    <TextInput
+                      value={bridgeTokenInput}
+                      onChangeText={setBridgeTokenInput}
+                      placeholder="Paste per-install bridge token..."
+                      secureTextEntry
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      className="flex-1 bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1.5 text-[16px] text-stone-800"
+                    />
+                    <Pressable
+                      onPress={handleSaveBridgeToken}
+                      className="px-3 py-1.5 rounded-lg bg-stone-900 active:bg-stone-800"
+                    >
+                      <Text className="text-[11px] font-bold text-white">
+                        {tokenSaved ? 'Saved' : 'Pair'}
+                      </Text>
+                    </Pressable>
                   </View>
                 </View>
               </View>
