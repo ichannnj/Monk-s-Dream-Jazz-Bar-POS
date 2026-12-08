@@ -11,3 +11,4 @@ packages/*/src/**/*.d.ts
 packages/*/src/**/*.js
 *.sql
 supabase/
+packages/tablet-apk/android/app/src/main/assets/

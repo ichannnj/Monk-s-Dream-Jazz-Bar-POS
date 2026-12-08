@@ -1,6 +1,10 @@
 name: Monk's Dream CI Guardrails
 
 on:
+  pull_request:
+    branches:
+      - dev
+      - main
   workflow_dispatch:
 
 
@@ -36,6 +40,9 @@ jobs:
 
       - name: 🏗️ Turbo Build Verification
         run: pnpm build
+
+      - name: 🧪 Unit Test Suite (Vitest)
+        run: pnpm test
 
       - name: 🛡️ Supabase SQL Migration & RLS Linter
         run: pnpm db:lint
