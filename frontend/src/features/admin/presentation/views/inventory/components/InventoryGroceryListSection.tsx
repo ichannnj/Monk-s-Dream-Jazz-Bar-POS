@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, Pressable, Linking } from 'react-native';
 import { Image } from 'expo-image';
+import { sanitizePhoneForTel } from '@/features/shared/utils/postgrestSanitize';
 import {
   ShoppingBag,
   ExternalLink,
@@ -51,7 +52,7 @@ export const InventoryGroceryListSection: React.FC<InventoryGroceryListSectionPr
 
   const handleOpenMobileView = () => {
     if (typeof window !== 'undefined') {
-      window.open('?mode=grocery', '_blank');
+      window.open('?mode=grocery', '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -214,7 +215,9 @@ export const InventoryGroceryListSection: React.FC<InventoryGroceryListSectionPr
                         </Text>
                         {supplierPhone ? (
                           <Pressable
-                            onPress={() => Linking.openURL(`tel:${supplierPhone}`)}
+                            onPress={() =>
+                              Linking.openURL(`tel:${sanitizePhoneForTel(supplierPhone)}`)
+                            }
                             className="min-h-[48px] px-3 rounded-xl border border-[#E2DED6] bg-white flex-row items-center active:opacity-80"
                           >
                             <Phone size={16} color="#810021" />

@@ -1,6 +1,7 @@
 import { toast } from '@/features/shared/toast/useToastStore';
 import { adminApi, ProductAdmin, ProductVariantAdmin } from '../../../../data/admin.api';
 import { supabase } from '@/features/shared/infrastructure/supabase';
+import { isValidUuid } from '@/features/shared/utils/postgrestSanitize';
 import {
   uploadAndRecordProductImage,
   cleanupStorageObject,
@@ -263,11 +264,13 @@ async function saveFlavorAssignments(
         .replace(/[^a-z0-9]+/g, '_') || 'flavor';
     let targetGroupId = flavorOptions.find((o) => o.groupId)?.groupId;
 
+    const safeGroupId = isValidUuid(targetGroupId)
+      ? targetGroupId
+      : '00000000-0000-0000-0000-000000000000';
+
     const { data: existingGroup } = await (supabase.from as any)('product_variant_groups')
       .select('id, code, name')
-      .or(
-        `code.eq.${cleanGroupCode},id.eq.${targetGroupId || '00000000-0000-0000-0000-000000000000'}`
-      )
+      .or(`code.eq.${cleanGroupCode},id.eq.${safeGroupId}`)
       .maybeSingle();
 
     if (existingGroup) {

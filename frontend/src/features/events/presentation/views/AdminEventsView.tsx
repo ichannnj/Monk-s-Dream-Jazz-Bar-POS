@@ -100,7 +100,7 @@ export const AdminEventsView: React.FC = () => {
 
   const handleOpenLiveView = () => {
     if (typeof window !== 'undefined') {
-      window.open('?mode=events', '_blank');
+      window.open('?mode=events', '_blank', 'noopener,noreferrer');
     }
   };
 

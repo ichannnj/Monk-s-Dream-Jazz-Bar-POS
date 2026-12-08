@@ -272,7 +272,9 @@ export const TimeclockKioskScreen: React.FC<TimeclockKioskScreenProps> = ({
                   ) : (
                     Platform.OS === 'web' && (
                       <Pressable
-                        onPress={() => window.open(window.location.origin, '_blank')}
+                        onPress={() =>
+                          window.open(window.location.origin, '_blank', 'noopener,noreferrer')
+                        }
                         className="min-h-[44px] px-3.5 flex-row items-center rounded-xl bg-stone-100 active:bg-stone-200"
                       >
                         <ExternalLink size={16} color="#44403c" />

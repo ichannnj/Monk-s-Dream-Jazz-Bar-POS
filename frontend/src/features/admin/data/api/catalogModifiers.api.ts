@@ -1,4 +1,5 @@
 import { supabase } from '@/features/shared/infrastructure/supabase';
+import { isValidUuid } from '@/features/shared/utils/postgrestSanitize';
 import type { Tables } from '@monks/shared';
 import type { ModifierGroupAdmin, ProductModifierOptionAdmin } from '../admin.types';
 
@@ -22,6 +23,9 @@ export const catalogModifiersApi = {
       .order('sort_order', { ascending: true });
 
     if (productId) {
+      if (!isValidUuid(productId)) {
+        throw new Error('Invalid productId');
+      }
       query = query.or(`product_id.is.null,product_id.eq.${productId}`);
     }
 

@@ -1,24 +1,38 @@
 import type { VenueEvent } from '../domain/event.types';
 
-function formatDateToICS(dateStr: string, timeStr?: string | null): string {
+export function formatDateToICS(dateStr: string, timeStr?: string | null): string {
   // dateStr is 'YYYY-MM-DD'
-  const [year, month, day] = dateStr.split('-');
+  const [rawYear = '1970', rawMonth = '01', rawDay = '01'] = String(dateStr || '').split('-');
+  const year = rawYear.replace(/\D/g, '').padStart(4, '0').slice(0, 4);
+  const month = rawMonth.replace(/\D/g, '').padStart(2, '0').slice(0, 2);
+  const day = rawDay.replace(/\D/g, '').padStart(2, '0').slice(0, 2);
+
   let hours = '20';
   let minutes = '00';
 
   if (timeStr) {
-    const parts = timeStr.split(':');
-    hours = parts[0].padStart(2, '0');
-    minutes = parts[1] ? parts[1].padStart(2, '0') : '00';
+    const parts = String(timeStr).split(':');
+    hours = (parts[0] || '20').replace(/\D/g, '').padStart(2, '0').slice(0, 2) || '20';
+    minutes = (parts[1] || '00').replace(/\D/g, '').padStart(2, '0').slice(0, 2) || '00';
   }
 
   // Local floating time format: YYYYMMDDTHHMMSS
   return `${year}${month}${day}T${hours}${minutes}00`;
 }
 
-function escapeICS(str?: string | null): string {
+export function sanitizeIcsIdentifier(id?: string | null): string {
+  return String(id || 'event').replace(/[^a-zA-Z0-9._-]/g, '');
+}
+
+export function escapeICS(str?: string | null): string {
   if (!str) return '';
-  return str.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  return str
+    .replace(/\\/g, '\\\\')
+    .replace(/\r\n/g, '\\n')
+    .replace(/\r/g, '\\n')
+    .replace(/\n/g, '\\n')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,');
 }
 
 export function generateEventIcs(event: VenueEvent): string {
@@ -40,7 +54,7 @@ export function generateEventIcs(event: VenueEvent): string {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${event.id}@monksdreamjazzbar.com`,
+    `UID:${sanitizeIcsIdentifier(event.id)}@monksdreamjazzbar.com`,
     `DTSTAMP:${formatDateToICS(new Date().toISOString().slice(0, 10), '12:00:00')}Z`,
     `DTSTART:${dtStart}`,
     `DTEND:${dtEnd}`,
@@ -69,7 +83,7 @@ export function generateMonthScheduleIcs(
 
     return [
       'BEGIN:VEVENT',
-      `UID:${event.id}@monksdreamjazzbar.com`,
+      `UID:${sanitizeIcsIdentifier(event.id)}@monksdreamjazzbar.com`,
       `DTSTAMP:${formatDateToICS(new Date().toISOString().slice(0, 10), '12:00:00')}Z`,
       `DTSTART:${dtStart}`,
       `DTEND:${dtEnd}`,

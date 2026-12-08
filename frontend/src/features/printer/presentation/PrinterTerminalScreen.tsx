@@ -234,7 +234,7 @@ export const PrinterTerminalScreen: React.FC = () => {
             </Pressable>
 
             <Pressable
-              onPress={() => window.open('?mode=printer', '_blank')}
+              onPress={() => window.open('?mode=printer', '_blank', 'noopener,noreferrer')}
               className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl bg-[#810021] active:opacity-85"
               accessibilityRole="button"
               accessibilityLabel="Launch dedicated print station tab"

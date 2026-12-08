@@ -63,7 +63,7 @@ export const AttendanceClockInReminderBanner: React.FC = () => {
       setIsKioskOpen(true);
       return;
     }
-    window.open('?mode=timeclock', '_blank');
+    window.open('?mode=timeclock', '_blank', 'noopener,noreferrer');
   };
 
   return (

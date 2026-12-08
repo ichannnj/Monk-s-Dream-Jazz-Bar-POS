@@ -455,7 +455,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
                 </Text>
               </View>
               <Pressable
-                onPress={() => window.open('?mode=printer', '_blank')}
+                onPress={() => window.open('?mode=printer', '_blank', 'noopener,noreferrer')}
                 className="h-9 px-3 rounded-xl bg-[#810021] active:bg-[#600018] flex-row items-center"
               >
                 <Printer size={14} color="#F7F5F2" />

@@ -121,7 +121,7 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
 
               {!isReadOnly && (
                 <Pressable
-                  onPress={() => window.open('?mode=timeclock', '_blank')}
+                  onPress={() => window.open('?mode=timeclock', '_blank', 'noopener,noreferrer')}
                   className="h-10 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50 shadow-xs"
                   accessibilityLabel="Launch Timeclock Kiosk in new tab"
                 >
