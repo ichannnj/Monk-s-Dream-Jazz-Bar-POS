@@ -70,10 +70,10 @@ export const ReadingReportModal: React.FC<ReadingReportModalProps> = ({
     }
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     try {
-      exportSingleReadingToExcel(reading);
-      toast.success('Reading report exported to Excel (.xls)', { title: 'Excel Export Ready' });
+      await exportSingleReadingToExcel(reading);
+      toast.success('Reading report exported to Excel (.xlsx)', { title: 'Excel Export Ready' });
     } catch (err: any) {
       console.error('[ReadingReportModal] Excel export error:', err);
       toast.error('Failed to export report to Excel', { title: 'Export Error' });
@@ -236,7 +236,7 @@ ${reading.counted_cash !== undefined ? `COUNTED CASH:     ${reading.counted_cash
                 className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 active:bg-emerald-100 min-h-[48px]"
               >
                 <FileSpreadsheet size={18} color="#047857" />
-                <Text className="text-base font-bold text-emerald-800">Excel (.xls)</Text>
+                <Text className="text-base font-bold text-emerald-800">Excel (.xlsx)</Text>
               </Pressable>
 
               <Pressable

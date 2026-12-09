@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import ExcelJS from 'exceljs';
 import { mapRawPaymentToCheck, filterSettledChecks } from '../checkMapper';
 import { exportChecksRegisterToExcel } from '@/features/admin/utils/excel/exportFinancialAndChecks';
-import * as excelXmlCore from '@/features/admin/utils/excel/excelXmlCore';
+import * as downloadHelpers from '@/features/shared/utils/downloadHelpers';
 
 describe('Sequential Receipt & Bill Serial Numbers', () => {
   it('maps receipt_number and bill_number from PostgreSQL payment + tab rows', () => {
@@ -91,16 +92,18 @@ describe('Sequential Receipt & Bill Serial Numbers', () => {
   });
 
   describe('exportChecksRegisterToExcel', () => {
-    let capturedBlobContent = '';
+    let capturedFilename = '';
 
     beforeEach(() => {
-      capturedBlobContent = '';
-      vi.spyOn(excelXmlCore, 'triggerDownload').mockImplementation((xml: string) => {
-        capturedBlobContent = xml;
-      });
+      capturedFilename = '';
+      vi.spyOn(downloadHelpers, 'downloadBinaryFile').mockImplementation(
+        (_bytes: Uint8Array, filename: string) => {
+          capturedFilename = filename;
+        }
+      );
     });
 
-    it('sorts checks ascending by Receipt # and includes Receipt # and Bill # headers', () => {
+    it('sorts checks ascending by Receipt # and includes Receipt # and Bill # headers in .xlsx', async () => {
       const newestFirst = [
         mapRawPaymentToCheck(
           {
@@ -126,14 +129,17 @@ describe('Sequential Receipt & Bill Serial Numbers', () => {
         ),
       ];
 
-      exportChecksRegisterToExcel(newestFirst, 'Test');
+      const bytes = await exportChecksRegisterToExcel(newestFirst, 'Test');
+      expect(capturedFilename).toMatch(/\.xlsx$/);
 
-      expect(capturedBlobContent).toContain('>Receipt #<');
-      expect(capturedBlobContent).toContain('>Bill #<');
-      const idx1 = capturedBlobContent.indexOf('MD-000001');
-      const idx2 = capturedBlobContent.indexOf('MD-000002');
-      expect(idx1).toBeGreaterThan(-1);
-      expect(idx2).toBeGreaterThan(idx1);
+      const wb = new ExcelJS.Workbook();
+      await wb.xlsx.load(bytes.buffer as ArrayBuffer);
+      const sheet = wb.getWorksheet('Checks Register');
+      expect(sheet).toBeDefined();
+      expect(sheet!.getRow(4).getCell(1).value).toBe('Receipt #');
+      expect(sheet!.getRow(4).getCell(2).value).toBe('Bill #');
+      expect(sheet!.getRow(5).getCell(1).value).toBe('MD-000001');
+      expect(sheet!.getRow(6).getCell(1).value).toBe('MD-000002');
     });
   });
 });

@@ -1,12 +1,12 @@
 /**
  * Reading Excel Export Facade
  *
- * Provides company-grade SpreadsheetML (.xls) workbook generators.
+ * Provides company-grade .xlsx workbook generators powered by ExcelJS.
  * Callers can use direct exports or lazy dynamic imports to ensure
  * zero spreadsheet parsing overhead on floor POS tablets.
  */
 
-export * from './excel/excelXmlCore';
+export * from './excel/excelWorkbookCore';
 export * from './excel/exportSingleReading';
 export * from './excel/exportReadingsArchive';
 export * from './excel/exportFinancialAndChecks';
@@ -21,21 +21,21 @@ export * from './excel/exportTrendsReport';
  */
 export async function lazyExportChecksRegister(
   ...args: Parameters<typeof import('./excel/exportFinancialAndChecks').exportChecksRegisterToExcel>
-): Promise<void> {
+): Promise<Uint8Array> {
   const { exportChecksRegisterToExcel } = await import('./excel/exportFinancialAndChecks');
   return exportChecksRegisterToExcel(...args);
 }
 
 export async function lazyExportTrendsReport(
   ...args: Parameters<typeof import('./excel/exportTrendsReport').exportTrendsReportToExcel>
-): Promise<void> {
+): Promise<Uint8Array> {
   const { exportTrendsReportToExcel } = await import('./excel/exportTrendsReport');
   return exportTrendsReportToExcel(...args);
 }
 
 export async function lazyExportEventsSchedule(
   ...args: Parameters<typeof import('./excel/exportEventsSchedule').exportEventsScheduleToExcel>
-): Promise<void> {
+): Promise<Uint8Array> {
   const { exportEventsScheduleToExcel } = await import('./excel/exportEventsSchedule');
   return exportEventsScheduleToExcel(...args);
 }

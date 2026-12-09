@@ -98,7 +98,7 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
         station === 'ALL' ? 'All Stations' : station
       } · ${mode === 'ALL' ? 'Consolidated' : mode === 'CAFE' ? 'Cafe Mode' : 'Event Mode'}`;
       await lazyExportTrendsReport(trends, scopeLabel);
-      toast.success('Sales & Product Trends exported to Excel (.xls)', {
+      toast.success('Sales & Product Trends exported to Excel (.xlsx)', {
         title: 'Excel Ready',
       });
     } catch (err) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { escapeLikePattern, isValidUuid, sanitizePhoneForTel } from '../postgrestSanitize';
-import { escapeXml } from '@/features/admin/utils/excel/excelXmlCore';
+import { sanitizeExcelText } from '@/features/admin/utils/excel/excelWorkbookCore';
 import {
   escapeICS,
   formatDateToICS,
@@ -24,20 +24,18 @@ describe('PostgREST filter sanitization', () => {
   });
 });
 
-describe('Excel SpreadsheetML sanitization (escapeXml)', () => {
+describe('Excel .xlsx sanitization (sanitizeExcelText)', () => {
   it('neutralizes leading formula triggers (=, +, -, @, tab, CR)', () => {
-    expect(escapeXml('=CMD()')).toBe('&apos;=CMD()');
-    expect(escapeXml('+1+1')).toBe('&apos;+1+1');
-    expect(escapeXml('-1+1')).toBe('&apos;-1+1');
-    expect(escapeXml('@SUM(A1)')).toBe('&apos;@SUM(A1)');
-    expect(escapeXml('\t=1+1')).toBe('&apos;\t=1+1');
-    expect(escapeXml('\r=1+1')).toBe('&apos;\r=1+1');
+    expect(sanitizeExcelText('=CMD()')).toBe("'=CMD()");
+    expect(sanitizeExcelText('+1+1')).toBe("'+1+1");
+    expect(sanitizeExcelText('-1+1')).toBe("'-1+1");
+    expect(sanitizeExcelText('@SUM(A1)')).toBe("'@SUM(A1)");
+    expect(sanitizeExcelText('\t=1+1')).toBe("'\t=1+1");
+    expect(sanitizeExcelText('\r=1+1')).toBe("'\r=1+1");
   });
 
-  it('strips illegal XML 1.0 control characters and escapes XML entities', () => {
-    expect(escapeXml('Hello\u0000\u0007\u001F <World> & "Co"\'s')).toBe(
-      'Hello &lt;World&gt; &amp; &quot;Co&quot;&apos;s'
-    );
+  it('strips illegal XML 1.0 control characters', () => {
+    expect(sanitizeExcelText('Hello\u0000\u0007\u001F World')).toBe('Hello World');
   });
 });
 

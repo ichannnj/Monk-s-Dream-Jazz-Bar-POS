@@ -322,16 +322,16 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
         }));
   }, [dateRange.isSingleDay, filteredSingleDayList, multiDayAggregates]);
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     try {
-      exportAttendancePayrollToExcel({
+      await exportAttendancePayrollToExcel({
         dateRangeLabel: dateRange.label,
         isSingleDay: dateRange.isSingleDay,
         items: exportItems,
         totals: periodTotals,
       });
 
-      toast.success('Attendance report exported to Excel (.xls)', {
+      toast.success('Daily Time Record exported to Excel (.xlsx)', {
         title: 'Excel Export Ready',
       });
     } catch (err: any) {

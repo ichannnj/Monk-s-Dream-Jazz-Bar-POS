@@ -136,12 +136,12 @@ export function useTransactionsOverviewController(
     }
   };
 
-  const handleExportFinancialExcel = () => {
+  const handleExportFinancialExcel = async () => {
     if (!effectiveAnalytics) return;
     try {
       const filterLabel = `${timeframeDisplayLabel} · ${activeStationOption.label}`;
-      exportFinancialOverviewToExcel(effectiveAnalytics, filterLabel);
-      toast.success('Executive Financial Overview exported to Excel (.xls)', {
+      await exportFinancialOverviewToExcel(effectiveAnalytics, filterLabel);
+      toast.success('Executive Financial Overview exported to Excel (.xlsx)', {
         title: 'Export Ready',
       });
     } catch (err: any) {

@@ -89,7 +89,7 @@ export const AdminEventsView: React.FC = () => {
           await import('@/features/admin/utils/readingExcelExport');
         await lazyExportEventsSchedule(events, currentPeriodTitle());
       });
-      toast.success('Event run-of-show exported to Excel (.xls)', {
+      toast.success('Event run-of-show exported to Excel (.xlsx)', {
         title: 'Excel export ready',
       });
     } catch (err) {

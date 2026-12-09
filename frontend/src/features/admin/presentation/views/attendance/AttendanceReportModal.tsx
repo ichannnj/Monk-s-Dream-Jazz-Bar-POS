@@ -41,10 +41,10 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
     }
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     try {
-      exportAttendancePayrollToExcel({ dateRangeLabel, isSingleDay, items, totals });
-      toast.success('Attendance report exported to Excel (.xls)', { title: 'Excel Export Ready' });
+      await exportAttendancePayrollToExcel({ dateRangeLabel, isSingleDay, items, totals });
+      toast.success('Daily Time Record exported to Excel (.xlsx)', { title: 'Excel Export Ready' });
     } catch (err: any) {
       console.error('[AttendanceReportModal] Excel export error:', err);
       toast.error('Failed to export report to Excel', { title: 'Export Error' });
@@ -316,7 +316,7 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
                 accessibilityLabel="Export Attendance to Excel"
               >
                 <FileSpreadsheet size={18} color="#047857" />
-                <Text className="text-base font-bold text-emerald-800">Export Excel (.xls)</Text>
+                <Text className="text-base font-bold text-emerald-800">Export Excel (.xlsx)</Text>
               </Pressable>
             </View>
 

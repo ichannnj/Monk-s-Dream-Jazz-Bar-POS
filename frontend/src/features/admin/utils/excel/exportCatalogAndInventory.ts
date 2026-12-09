@@ -1,417 +1,407 @@
-import type { ReadingData, ZReadingRecord, YReadingRecord } from '../../data/readings.api';
-import type {
-  SalesAnalyticsOverview,
-  InventoryItemAdmin,
-  ProductAdmin,
-} from '../../data/admin.api';
-import type { SettledCheckItem } from '@/features/check-history/domain/check.types';
-import type { VenueEvent } from '@/features/events/domain/event.types';
-import type { SalesTrendsReport } from '../../domain/trends.types';
-import { FEATURE_FLAGS } from '@/features/shared';
-import { formatMoney, escapeXml, triggerDownload, EXCEL_STYLES } from './excelXmlCore';
+import type { InventoryItemAdmin, ProductAdmin } from '../../data/admin.api';
+import { FEATURE_FLAGS } from '@/features/shared/config/featureFlags';
+import { VENUE_BRAND } from '@monks/shared';
+import {
+  EXCEL_NUM_FORMATS,
+  addBrandBanner,
+  addBrandedSheet,
+  createBrandedWorkbook,
+  downloadWorkbookAsXlsx,
+  sanitizeExcelText,
+  setColumnWidths,
+  setFormulaCell,
+  styleDataRow,
+  styleMetaLabelCell,
+  styleStatusCell,
+  styleTableHeaderRow,
+  styleTotalRow,
+} from './excelWorkbookCore';
 
-export function exportInventoryValuationToExcel(
+const STOCK_HEADERS = [
+  'SKU Code',
+  'Ingredient / Item Name',
+  'Category',
+  'Supplier / Vendor',
+  'Current Stock',
+  'UOM',
+  'Par Level',
+  'Stock Health',
+];
+
+const VALUATION_HEADERS = [
+  'SKU Code',
+  'Department',
+  'Category',
+  'Ingredient / Item Name',
+  'Description',
+  'Brand',
+  'Supplier / Vendor',
+  'Purchase Price (Gross)',
+  'Purchase Price (Net VAT)',
+  'UOM',
+  'Pack Size',
+  'Yield %',
+  'Usable Yield',
+  'Moving Avg Cost',
+  'Current Stock',
+  'Par Level',
+  'Total Valuation',
+  'Stock Health',
+];
+
+export async function exportInventoryValuationToExcel(
   items: InventoryItemAdmin[],
   categoryFilter: string = 'ALL'
-): void {
+): Promise<Uint8Array> {
   const filtered =
     categoryFilter === 'ALL' ? items : items.filter((i) => i.category === categoryFilter);
+  const wb = createBrandedWorkbook();
 
   if (!FEATURE_FLAGS.COSTING_ENABLED) {
-    let reorderAlertCount = 0;
-    const stockRows = filtered
-      .map((item, idx) => {
-        const isZebra = idx % 2 === 1;
-        const labelStyle = isZebra ? 'DataLabelZebra' : 'DataLabel';
-        const numStyle = isZebra ? 'DataNumberZebra' : 'DataNumber';
-        const isLowStock = item.current_stock <= item.min_alert_level;
-        if (isLowStock) reorderAlertCount++;
+    const colCount = STOCK_HEADERS.length; // 8
+    const reorderAlertCount = filtered.filter((i) => i.current_stock <= i.min_alert_level).length;
+    const sheet = addBrandedSheet(wb, 'Inventory Stock', {
+      freezeRow: 4,
+      autoFilter: { from: { row: 4, column: 1 }, to: { row: 4, column: colCount } },
+    });
+    setColumnWidths(sheet, [14, 28, 16, 20, 15, 10, 14, 16]);
+    addBrandBanner(
+      sheet,
+      `${VENUE_BRAND.venueNameUpper} — INVENTORY STOCK LEVELS`,
+      `Category Scope: ${categoryFilter} • Exported on ${new Date().toLocaleString()} • Total SKUs: ${filtered.length} • Reorder Alerts: ${reorderAlertCount}`,
+      colCount
+    );
 
-        return `
-      <Row ss:Height="20">
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.sku)}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.item_name || item.name)}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.category)}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.supplier?.name || item.supplier_name || 'Direct')}</Data></Cell>
-        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${item.current_stock}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.unit)}</Data></Cell>
-        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${item.min_alert_level}</Data></Cell>
-        <Cell ss:StyleID="${isLowStock ? 'VarianceDiscrepancy' : 'VarianceBalanced'}">
-          <Data ss:Type="String">${isLowStock ? 'REORDER LOW' : 'OPTIMAL'}</Data>
-        </Cell>
-      </Row>`;
-      })
-      .join('');
+    const headerRow = sheet.getRow(4);
+    headerRow.values = STOCK_HEADERS;
+    styleTableHeaderRow(headerRow, colCount);
 
-    const stockXml = `<?xml version="1.0"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:o="urn:schemas-microsoft-com:office:office"
- xmlns:x="urn:schemas-microsoft-com:office:excel"
- xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  ${EXCEL_STYLES}
-  <Worksheet ss:Name="Inventory Stock">
-    <Table ss:DefaultColumnWidth="90" ss:DefaultRowHeight="20">
-      <Column ss:Width="90"/>
-      <Column ss:Width="200"/>
-      <Column ss:Width="120"/>
-      <Column ss:Width="150"/>
-      <Column ss:Width="95"/>
-      <Column ss:Width="65"/>
-      <Column ss:Width="95"/>
-      <Column ss:Width="110"/>
+    const startRow = 5;
+    let rowIdx = startRow;
+    let totalStock = 0;
 
-      <Row ss:Height="30">
-        <Cell ss:MergeAcross="7" ss:StyleID="TitleBanner">
-          <Data ss:Type="String">MONK'S DREAM JAZZ BAR &amp; BISTRO — INVENTORY STOCK LEVELS</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:MergeAcross="7" ss:StyleID="SubtitleBanner">
-          <Data ss:Type="String">Category Scope: ${escapeXml(categoryFilter)} • Exported on ${new Date().toLocaleString()} • Total SKUs: ${filtered.length} • Reorder Alerts: ${reorderAlertCount}</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="10"/>
+    filtered.forEach((item, idx) => {
+      const r = sheet.getRow(rowIdx++);
+      const isLowStock = item.current_stock <= item.min_alert_level;
+      const stock = Number(item.current_stock || 0);
+      totalStock += stock;
 
-      <Row ss:Height="24">
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">SKU Code</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Ingredient / Item Name</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Category</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Supplier / Vendor</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Current Stock</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">UOM</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Par Level</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Stock Health</Data></Cell>
-      </Row>
+      r.values = [
+        sanitizeExcelText(item.sku),
+        sanitizeExcelText(item.item_name || item.name),
+        sanitizeExcelText(item.category),
+        sanitizeExcelText(item.supplier?.name || item.supplier_name || 'Direct'),
+        stock,
+        sanitizeExcelText(item.unit),
+        Number(item.min_alert_level || 0),
+        isLowStock ? 'REORDER LOW' : 'OPTIMAL',
+      ];
+      styleDataRow(r, colCount, idx % 2 === 1);
+      r.getCell(5).numFmt = EXCEL_NUM_FORMATS.DECIMAL;
+      r.getCell(7).numFmt = EXCEL_NUM_FORMATS.DECIMAL;
+      styleStatusCell(r.getCell(8), isLowStock);
+    });
 
-      ${stockRows}
-    </Table>
-  </Worksheet>
-</Workbook>`;
+    if (filtered.length > 0) {
+      const endRow = rowIdx - 1;
+      const totalRow = sheet.getRow(rowIdx);
+      totalRow.getCell(1).value = `TOTALS (${filtered.length} SKUs)`;
+      styleTotalRow(totalRow, colCount);
+      setFormulaCell(
+        totalRow.getCell(5),
+        `SUM(E${startRow}:E${endRow})`,
+        totalStock,
+        EXCEL_NUM_FORMATS.DECIMAL
+      );
+    }
 
-    const stockFilename = `INVENTORY_STOCK_${new Date().toISOString().slice(0, 10)}.xls`;
-    triggerDownload(stockXml, stockFilename);
-    return;
+    const stockFilename = `INVENTORY_STOCK_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    return downloadWorkbookAsXlsx(wb, stockFilename);
   }
 
+  // Costing Enabled: Full 18-column Valuation & Costing
+  const colCount = VALUATION_HEADERS.length; // 18
+  const sheet = addBrandedSheet(wb, 'Inventory Valuation', {
+    freezeRow: 4,
+    autoFilter: { from: { row: 4, column: 1 }, to: { row: 4, column: colCount } },
+  });
+  setColumnWidths(sheet, [14, 14, 16, 26, 22, 14, 20, 18, 18, 10, 12, 12, 14, 16, 15, 13, 18, 16]);
+  addBrandBanner(
+    sheet,
+    `${VENUE_BRAND.venueNameUpper} — INVENTORY VALUATION & COSTING`,
+    `Category Scope: ${categoryFilter} • Exported on ${new Date().toLocaleString()} • Total SKUs: ${filtered.length}`,
+    colCount
+  );
+
+  const headerRow = sheet.getRow(4);
+  headerRow.values = VALUATION_HEADERS;
+  styleTableHeaderRow(headerRow, colCount);
+
+  const startRow = 5;
+  let rowIdx = startRow;
   let totalValue = 0;
+  let totalStock = 0;
   let reorderAlertCount = 0;
 
-  const rows = filtered
-    .map((item, idx) => {
-      const isZebra = idx % 2 === 1;
-      const labelStyle = isZebra ? 'DataLabelZebra' : 'DataLabel';
-      const numStyle = isZebra ? 'DataNumberZebra' : 'DataNumber';
-      const currStyle = isZebra ? 'DataCurrencyZebra' : 'DataCurrency';
+  filtered.forEach((item, idx) => {
+    const r = sheet.getRow(rowIdx++);
+    const currentStock = Number(item.current_stock || 0);
+    const unitCost = Number(item.unit_cost || 0);
+    const lineTotal = currentStock * unitCost;
+    totalValue += lineTotal;
+    totalStock += currentStock;
 
-      const lineTotal = (item.current_stock || 0) * (item.unit_cost || 0);
-      totalValue += lineTotal;
+    const isLowStock = currentStock <= item.min_alert_level;
+    if (isLowStock) reorderAlertCount++;
 
-      const isLowStock = item.current_stock <= item.min_alert_level;
-      if (isLowStock) reorderAlertCount++;
+    const packSize = Number(item.pack_size || 1);
+    const yieldPct = Number(item.yield_percent || 1);
+    const usableYield = Number((packSize * yieldPct).toFixed(4));
 
-      return `
-      <Row ss:Height="20">
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.sku)}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.department || 'SHARED')}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.category)}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.item_name || item.name)}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.description || '')}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.brand || '')}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.supplier?.name || item.supplier_name || 'Direct')}</Data></Cell>
-        <Cell ss:StyleID="${currStyle}"><Data ss:Type="Number">${Number(item.purchase_price_gross || 0)}</Data></Cell>
-        <Cell ss:StyleID="${currStyle}"><Data ss:Type="Number">${Number(item.purchase_price_net_vat || 0)}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.unit)}</Data></Cell>
-        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${Number(item.pack_size || 1)}</Data></Cell>
-        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${Number(item.yield_percent || 1)}</Data></Cell>
-        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${Number((Number(item.pack_size || 1) * Number(item.yield_percent || 1)).toFixed(4))}</Data></Cell>
-        <Cell ss:StyleID="${currStyle}"><Data ss:Type="Number">${item.unit_cost}</Data></Cell>
-        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${item.current_stock}</Data></Cell>
-        <Cell ss:StyleID="${numStyle}"><Data ss:Type="Number">${item.min_alert_level}</Data></Cell>
-        <Cell ss:StyleID="${currStyle}"><Data ss:Type="Number">${lineTotal}</Data></Cell>
-        <Cell ss:StyleID="${isLowStock ? 'VarianceDiscrepancy' : 'VarianceBalanced'}">
-          <Data ss:Type="String">${isLowStock ? 'REORDER LOW' : 'OPTIMAL'}</Data>
-        </Cell>
-      </Row>`;
-    })
-    .join('');
+    r.values = [
+      sanitizeExcelText(item.sku),
+      sanitizeExcelText(item.department || 'SHARED'),
+      sanitizeExcelText(item.category),
+      sanitizeExcelText(item.item_name || item.name),
+      sanitizeExcelText(item.description || ''),
+      sanitizeExcelText(item.brand || ''),
+      sanitizeExcelText(item.supplier?.name || item.supplier_name || 'Direct'),
+      Number(item.purchase_price_gross || 0),
+      Number(item.purchase_price_net_vat || 0),
+      sanitizeExcelText(item.unit),
+      packSize,
+      yieldPct,
+      usableYield,
+      unitCost,
+      currentStock,
+      Number(item.min_alert_level || 0),
+      0,
+      isLowStock ? 'REORDER LOW' : 'OPTIMAL',
+    ];
+    styleDataRow(r, colCount, idx % 2 === 1);
+    r.getCell(8).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    r.getCell(9).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    r.getCell(11).numFmt = EXCEL_NUM_FORMATS.DECIMAL;
+    r.getCell(12).numFmt = EXCEL_NUM_FORMATS.DECIMAL;
+    r.getCell(13).numFmt = EXCEL_NUM_FORMATS.DECIMAL;
+    r.getCell(14).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    r.getCell(15).numFmt = EXCEL_NUM_FORMATS.DECIMAL;
+    r.getCell(16).numFmt = EXCEL_NUM_FORMATS.DECIMAL;
+    const curRow = rowIdx - 1;
+    setFormulaCell(r.getCell(17), `N${curRow}*O${curRow}`, lineTotal, EXCEL_NUM_FORMATS.CURRENCY);
+    styleStatusCell(r.getCell(18), isLowStock);
+  });
 
-  const xml = `<?xml version="1.0"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:o="urn:schemas-microsoft-com:office:office"
- xmlns:x="urn:schemas-microsoft-com:office:excel"
- xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  ${EXCEL_STYLES}
-  <Worksheet ss:Name="Inventory Valuation">
-    <Table ss:DefaultColumnWidth="90" ss:DefaultRowHeight="20">
-      <Column ss:Width="90"/>
-      <Column ss:Width="190"/>
-      <Column ss:Width="120"/>
-      <Column ss:Width="150"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="65"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="105"/>
-      <Column ss:Width="125"/>
-      <Column ss:Width="110"/>
-
-      <Row ss:Height="30">
-        <Cell ss:MergeAcross="9" ss:StyleID="TitleBanner">
-          <Data ss:Type="String">MONK'S DREAM JAZZ BAR &amp; BISTRO — INVENTORY VALUATION &amp; COSTING</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:MergeAcross="9" ss:StyleID="SubtitleBanner">
-          <Data ss:Type="String">Category Scope: ${escapeXml(categoryFilter)} • Exported on ${new Date().toLocaleString()} • Total SKUs: ${filtered.length}</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="10"/>
-
-      <Row ss:Height="24">
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">SKU Code</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Ingredient / Item Name</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Category</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Supplier / Vendor</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Current Stock</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">UOM</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Par Level</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Moving Avg Cost</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Total Valuation</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Stock Health</Data></Cell>
-      </Row>
-
-      ${rows}
-
-      <Row ss:Height="8"/>
-      <Row ss:Height="24">
-        <Cell ss:MergeAcross="3" ss:StyleID="TotalLabel"><Data ss:Type="String">CONSOLIDATED INVENTORY VALUATION</Data></Cell>
-        <Cell ss:MergeAcross="4" ss:StyleID="TotalLabel"><Data ss:Type="String">Reorder Triggers: ${reorderAlertCount} item(s)</Data></Cell>
-        <Cell ss:StyleID="TotalCurrency"><Data ss:Type="Number">${totalValue}</Data></Cell>
-        <Cell ss:StyleID="TotalLabel"><Data ss:Type="String"></Data></Cell>
-      </Row>
-
-      <!-- Signature Blocks -->
-      <Row ss:Height="24"/>
-      <Row>
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Audit Verification &amp; Stocktake Sign-off:</Data></Cell>
-      </Row>
-      <Row ss:Height="30">
-        <Cell ss:MergeAcross="4" ss:StyleID="SignatureBox"><Data ss:Type="String">Inventory Officer / Bar Manager: _____________________________</Data></Cell>
-        <Cell ss:MergeAcross="4" ss:StyleID="SignatureBox"><Data ss:Type="String">Verified by General Manager: _____________________________</Data></Cell>
-      </Row>
-    </Table>
-  </Worksheet>
-</Workbook>`;
-
-  const filename = `INVENTORY_VALUATION_${new Date().toISOString().slice(0, 10)}.xls`;
-  triggerDownload(xml, filename);
-}
-
-/**
- * Company-Grade Menu Catalog & Recipe BOM Food Costing Excel Export
- */
-export function exportMenuCatalogToExcel(products: ProductAdmin[]): void {
-  if (!FEATURE_FLAGS.COSTING_ENABLED) {
-    const depletionRows = products
-      .map((prod, idx) => {
-        const isZebra = idx % 2 === 1;
-        const labelStyle = isZebra ? 'DataLabelZebra' : 'DataLabel';
-        const currStyle = isZebra ? 'DataCurrencyZebra' : 'DataCurrency';
-        const stationLabel =
-          prod.station_target === 'bar'
-            ? 'Bar Station'
-            : prod.station_target === 'cafe'
-              ? 'Cafe / Barista'
-              : 'Kitchen Station';
-
-        return `
-      <Row ss:Height="20">
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(prod.name)}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(prod.categories?.name || 'Unassigned')}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(stationLabel)}</Data></Cell>
-        <Cell ss:StyleID="${currStyle}"><Data ss:Type="Number">${prod.base_price}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${prod.ingredients?.length || 0} item(s)</Data></Cell>
-        <Cell ss:StyleID="${prod.auto_86 ? 'VarianceDiscrepancy' : 'VarianceBalanced'}">
-          <Data ss:Type="String">${prod.auto_86 ? '86 (SOLD OUT)' : 'ACTIVE'}</Data>
-        </Cell>
-      </Row>`;
-      })
-      .join('');
-
-    const depletionXml = `<?xml version="1.0"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:o="urn:schemas-microsoft-com:office:office"
- xmlns:x="urn:schemas-microsoft-com:office:excel"
- xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  ${EXCEL_STYLES}
-  <Worksheet ss:Name="Menu &amp; Recipe Depletion">
-    <Table ss:DefaultColumnWidth="90" ss:DefaultRowHeight="20">
-      <Column ss:Width="200"/>
-      <Column ss:Width="130"/>
-      <Column ss:Width="110"/>
-      <Column ss:Width="105"/>
-      <Column ss:Width="110"/>
-      <Column ss:Width="110"/>
-
-      <Row ss:Height="30">
-        <Cell ss:MergeAcross="5" ss:StyleID="TitleBanner">
-          <Data ss:Type="String">MONK'S DREAM JAZZ BAR &amp; BISTRO — MENU &amp; RECIPE DEPLETION</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:MergeAcross="5" ss:StyleID="SubtitleBanner">
-          <Data ss:Type="String">Menu Catalog &amp; Ingredient Depletion Mapping • Exported on ${new Date().toLocaleString()} • Products: ${products.length}</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="10"/>
-
-      <Row ss:Height="24">
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Product Name</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Category</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Destination Station</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Menu Selling Price</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">BOM Ingredients</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Status</Data></Cell>
-      </Row>
-
-      ${depletionRows}
-    </Table>
-  </Worksheet>
-</Workbook>`;
-
-    const depletionFilename = `MENU_RECIPE_DEPLETION_${new Date().toISOString().slice(0, 10)}.xls`;
-    triggerDownload(depletionXml, depletionFilename);
-    return;
+  if (filtered.length > 0) {
+    const endRow = rowIdx - 1;
+    const totalRow = sheet.getRow(rowIdx++);
+    totalRow.getCell(1).value = 'CONSOLIDATED INVENTORY VALUATION';
+    totalRow.getCell(7).value = `Reorder Triggers: ${reorderAlertCount} item(s)`;
+    styleTotalRow(totalRow, colCount);
+    setFormulaCell(
+      totalRow.getCell(15),
+      `SUM(O${startRow}:O${endRow})`,
+      totalStock,
+      EXCEL_NUM_FORMATS.DECIMAL
+    );
+    setFormulaCell(
+      totalRow.getCell(17),
+      `SUM(Q${startRow}:Q${endRow})`,
+      totalValue,
+      EXCEL_NUM_FORMATS.CURRENCY
+    );
   }
 
+  rowIdx += 1;
+  const sigHeader = sheet.getRow(rowIdx++);
+  sigHeader.getCell(1).value = 'Audit Verification & Stocktake Sign-off:';
+  styleMetaLabelCell(sigHeader.getCell(1));
+  const sigRow = sheet.getRow(rowIdx);
+  sheet.mergeCells(rowIdx, 1, rowIdx, 8);
+  sigRow.getCell(1).value = 'Inventory Officer / Bar Manager: _____________________________';
+  sheet.mergeCells(rowIdx, 9, rowIdx, colCount);
+  sigRow.getCell(9).value = 'Verified by General Manager: _____________________________';
+  sigRow.height = 28;
+
+  const filename = `INVENTORY_VALUATION_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  return downloadWorkbookAsXlsx(wb, filename);
+}
+
+const DEPLETION_HEADERS = [
+  'Product Name',
+  'Category',
+  'Destination Station',
+  'Menu Selling Price',
+  'BOM Ingredients',
+  'Status',
+];
+
+const BOM_HEADERS = [
+  'Product Name',
+  'Category',
+  'Destination Station',
+  'Menu Selling Price',
+  'Recipe COGS (BOM)',
+  'Gross Profit Yield',
+  'Margin %',
+  'BOM Ingredients',
+  'Status',
+];
+
+function getStationLabel(station: ProductAdmin['station_target']): string {
+  if (station === 'bar') return 'Bar Station';
+  if (station === 'cafe') return 'Cafe / Barista';
+  return 'Kitchen Station';
+}
+
+export async function exportMenuCatalogToExcel(products: ProductAdmin[]): Promise<Uint8Array> {
+  const wb = createBrandedWorkbook();
+
+  if (!FEATURE_FLAGS.COSTING_ENABLED) {
+    const colCount = DEPLETION_HEADERS.length; // 6
+    const sheet = addBrandedSheet(wb, 'Menu & Recipe Depletion', {
+      freezeRow: 4,
+      autoFilter: { from: { row: 4, column: 1 }, to: { row: 4, column: colCount } },
+    });
+    setColumnWidths(sheet, [28, 18, 18, 18, 16, 16]);
+    addBrandBanner(
+      sheet,
+      `${VENUE_BRAND.venueNameUpper} — MENU & RECIPE DEPLETION`,
+      `Menu Catalog & Ingredient Depletion Mapping • Exported on ${new Date().toLocaleString()} • Products: ${products.length}`,
+      colCount
+    );
+
+    const headerRow = sheet.getRow(4);
+    headerRow.values = DEPLETION_HEADERS;
+    styleTableHeaderRow(headerRow, colCount);
+
+    products.forEach((prod, idx) => {
+      const r = sheet.getRow(5 + idx);
+      r.values = [
+        sanitizeExcelText(prod.name),
+        sanitizeExcelText(prod.categories?.name || 'Unassigned'),
+        getStationLabel(prod.station_target),
+        Number(prod.base_price || 0),
+        `${prod.ingredients?.length || 0} item(s)`,
+        prod.auto_86 ? '86 (SOLD OUT)' : 'ACTIVE',
+      ];
+      styleDataRow(r, colCount, idx % 2 === 1);
+      r.getCell(4).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+      styleStatusCell(r.getCell(6), Boolean(prod.auto_86));
+    });
+
+    const depletionFilename = `MENU_RECIPE_DEPLETION_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    return downloadWorkbookAsXlsx(wb, depletionFilename);
+  }
+
+  const colCount = BOM_HEADERS.length; // 9
+  const sheet = addBrandedSheet(wb, 'Recipe BOM & Costing', {
+    freezeRow: 4,
+    autoFilter: { from: { row: 4, column: 1 }, to: { row: 4, column: colCount } },
+  });
+  setColumnWidths(sheet, [28, 18, 18, 18, 18, 18, 14, 16, 16]);
+  addBrandBanner(
+    sheet,
+    `${VENUE_BRAND.venueNameUpper} — MENU & RECIPE BOM COSTING`,
+    `Official Recipe Engineering & Profitability Audit • Exported on ${new Date().toLocaleString()} • Products: ${products.length}`,
+    colCount
+  );
+
+  const headerRow = sheet.getRow(4);
+  headerRow.values = BOM_HEADERS;
+  styleTableHeaderRow(headerRow, colCount);
+
+  const startRow = 5;
+  let rowIdx = startRow;
   let totalRevenuePotential = 0;
   let totalBOMCostPotential = 0;
 
-  const rows = products
-    .map((prod, idx) => {
-      const isZebra = idx % 2 === 1;
-      const labelStyle = isZebra ? 'DataLabelZebra' : 'DataLabel';
-      const currStyle = isZebra ? 'DataCurrencyZebra' : 'DataCurrency';
+  products.forEach((prod, idx) => {
+    const r = sheet.getRow(rowIdx++);
+    let bomCost = 0;
+    if (prod.ingredients && prod.ingredients.length > 0) {
+      bomCost = prod.ingredients.reduce((acc, ing) => {
+        const unitCost = ing.inventory_item?.unit_cost || 0;
+        return acc + Number(ing.amount || 0) * unitCost;
+      }, 0);
+    } else if (prod.original_cost) {
+      bomCost = Number(prod.original_cost);
+    }
 
-      // Compute recipe BOM cost from ingredients
-      let bomCost = 0;
-      if (prod.ingredients && prod.ingredients.length > 0) {
-        bomCost = prod.ingredients.reduce((acc, ing) => {
-          const unitCost = ing.inventory_item?.unit_cost || 0;
-          return acc + Number(ing.amount || 0) * unitCost;
-        }, 0);
-      } else if (prod.original_cost) {
-        bomCost = Number(prod.original_cost);
-      }
+    const basePrice = Number(prod.base_price || 0);
+    const grossProfit = basePrice - bomCost;
+    const grossMargin = basePrice > 0 ? grossProfit / basePrice : 0;
+    totalRevenuePotential += basePrice;
+    totalBOMCostPotential += bomCost;
 
-      const grossMargin =
-        prod.base_price > 0 ? ((prod.base_price - bomCost) / prod.base_price) * 100 : 0;
-      totalRevenuePotential += prod.base_price;
-      totalBOMCostPotential += bomCost;
+    const curRow = rowIdx - 1;
+    r.values = [
+      sanitizeExcelText(prod.name),
+      sanitizeExcelText(prod.categories?.name || 'Unassigned'),
+      getStationLabel(prod.station_target),
+      basePrice,
+      Number(bomCost.toFixed(2)),
+      0,
+      grossMargin,
+      `${prod.ingredients?.length || 0} item(s)`,
+      prod.auto_86 ? '86 (SOLD OUT)' : 'ACTIVE',
+    ];
+    styleDataRow(r, colCount, idx % 2 === 1);
+    r.getCell(4).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    r.getCell(5).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    setFormulaCell(
+      r.getCell(6),
+      `D${curRow}-E${curRow}`,
+      Number(grossProfit.toFixed(2)),
+      EXCEL_NUM_FORMATS.CURRENCY
+    );
+    r.getCell(7).numFmt = EXCEL_NUM_FORMATS.PERCENT;
+    styleStatusCell(r.getCell(7), grossMargin < 0.65);
+    styleStatusCell(r.getCell(9), Boolean(prod.auto_86));
+  });
 
-      const stationLabel =
-        prod.station_target === 'bar'
-          ? 'Bar Station'
-          : prod.station_target === 'cafe'
-            ? 'Cafe / Barista'
-            : 'Kitchen Station';
+  if (products.length > 0) {
+    const endRow = rowIdx - 1;
+    const totalRow = sheet.getRow(rowIdx++);
+    totalRow.getCell(1).value = 'CATALOG PORTFOLIO TOTALS';
+    styleTotalRow(totalRow, colCount);
+    setFormulaCell(
+      totalRow.getCell(4),
+      `SUM(D${startRow}:D${endRow})`,
+      totalRevenuePotential,
+      EXCEL_NUM_FORMATS.CURRENCY
+    );
+    setFormulaCell(
+      totalRow.getCell(5),
+      `SUM(E${startRow}:E${endRow})`,
+      Number(totalBOMCostPotential.toFixed(2)),
+      EXCEL_NUM_FORMATS.CURRENCY
+    );
+    setFormulaCell(
+      totalRow.getCell(6),
+      `SUM(F${startRow}:F${endRow})`,
+      Number((totalRevenuePotential - totalBOMCostPotential).toFixed(2)),
+      EXCEL_NUM_FORMATS.CURRENCY
+    );
+    const avgMargin =
+      totalRevenuePotential > 0
+        ? (totalRevenuePotential - totalBOMCostPotential) / totalRevenuePotential
+        : 0;
+    totalRow.getCell(7).value = avgMargin;
+    totalRow.getCell(7).numFmt = EXCEL_NUM_FORMATS.PERCENT;
+  }
 
-      return `
-      <Row ss:Height="20">
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(prod.name)}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(prod.categories?.name || 'Unassigned')}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(stationLabel)}</Data></Cell>
-        <Cell ss:StyleID="${currStyle}"><Data ss:Type="Number">${prod.base_price}</Data></Cell>
-        <Cell ss:StyleID="${currStyle}"><Data ss:Type="Number">${bomCost.toFixed(2)}</Data></Cell>
-        <Cell ss:StyleID="${currStyle}"><Data ss:Type="Number">${(prod.base_price - bomCost).toFixed(2)}</Data></Cell>
-        <Cell ss:StyleID="${grossMargin < 65 ? 'VarianceDiscrepancy' : 'VarianceBalanced'}">
-          <Data ss:Type="String">${grossMargin.toFixed(1)}%</Data>
-        </Cell>
-        <Cell ss:StyleID="${labelStyle}">
-          <Data ss:Type="String">${prod.ingredients?.length || 0} item(s)</Data>
-        </Cell>
-        <Cell ss:StyleID="${prod.auto_86 ? 'VarianceDiscrepancy' : 'VarianceBalanced'}">
-          <Data ss:Type="String">${prod.auto_86 ? '86 (SOLD OUT)' : 'ACTIVE'}</Data>
-        </Cell>
-      </Row>`;
-    })
-    .join('');
+  rowIdx += 1;
+  const sigHeader = sheet.getRow(rowIdx++);
+  sigHeader.getCell(1).value = 'Executive Sign-off:';
+  styleMetaLabelCell(sigHeader.getCell(1));
+  const sigRow = sheet.getRow(rowIdx);
+  sheet.mergeCells(rowIdx, 1, rowIdx, 4);
+  sigRow.getCell(1).value = 'Beverage Director / Head Chef: _____________________________';
+  sheet.mergeCells(rowIdx, 5, rowIdx, colCount);
+  sigRow.getCell(5).value = 'Approved by General Manager: _____________________________';
+  sigRow.height = 28;
 
-  const xml = `<?xml version="1.0"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:o="urn:schemas-microsoft-com:office:office"
- xmlns:x="urn:schemas-microsoft-com:office:excel"
- xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  ${EXCEL_STYLES}
-  <Worksheet ss:Name="Recipe BOM &amp; Costing">
-    <Table ss:DefaultColumnWidth="90" ss:DefaultRowHeight="20">
-      <Column ss:Width="200"/>
-      <Column ss:Width="130"/>
-      <Column ss:Width="110"/>
-      <Column ss:Width="105"/>
-      <Column ss:Width="105"/>
-      <Column ss:Width="105"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="110"/>
-
-      <Row ss:Height="30">
-        <Cell ss:MergeAcross="8" ss:StyleID="TitleBanner">
-          <Data ss:Type="String">MONK'S DREAM JAZZ BAR &amp; BISTRO — MENU &amp; RECIPE BOM COSTING</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:MergeAcross="8" ss:StyleID="SubtitleBanner">
-          <Data ss:Type="String">Official Recipe Engineering &amp; Profitability Audit • Exported on ${new Date().toLocaleString()} • Products: ${products.length}</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="10"/>
-
-      <Row ss:Height="24">
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Product Name</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Category</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Destination Station</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Menu Selling Price</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Recipe COGS (BOM)</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Gross Profit Yield</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Margin %</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">BOM Ingredients</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Status</Data></Cell>
-      </Row>
-
-      ${rows}
-
-      <Row ss:Height="8"/>
-      <Row ss:Height="24">
-        <Cell ss:MergeAcross="2" ss:StyleID="TotalLabel"><Data ss:Type="String">CATALOG PORTFOLIO TOTALS</Data></Cell>
-        <Cell ss:StyleID="TotalCurrency"><Data ss:Type="Number">${totalRevenuePotential}</Data></Cell>
-        <Cell ss:StyleID="TotalCurrency"><Data ss:Type="Number">${totalBOMCostPotential.toFixed(2)}</Data></Cell>
-        <Cell ss:StyleID="TotalCurrency"><Data ss:Type="Number">${(totalRevenuePotential - totalBOMCostPotential).toFixed(2)}</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="TotalLabel">
-          <Data ss:Type="String">Avg Margin: ${totalRevenuePotential > 0 ? (((totalRevenuePotential - totalBOMCostPotential) / totalRevenuePotential) * 100).toFixed(1) : 0}%</Data>
-        </Cell>
-      </Row>
-
-      <!-- Signature Blocks -->
-      <Row ss:Height="24"/>
-      <Row>
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Executive Sign-off:</Data></Cell>
-      </Row>
-      <Row ss:Height="30">
-        <Cell ss:MergeAcross="3" ss:StyleID="SignatureBox"><Data ss:Type="String">Beverage Director / Head Chef: _____________________________</Data></Cell>
-        <Cell ss:MergeAcross="4" ss:StyleID="SignatureBox"><Data ss:Type="String">Approved by General Manager: _____________________________</Data></Cell>
-      </Row>
-    </Table>
-  </Worksheet>
-</Workbook>`;
-
-  const filename = `MENU_RECIPES_BOM_${new Date().toISOString().slice(0, 10)}.xls`;
-  triggerDownload(xml, filename);
+  const filename = `MENU_RECIPES_BOM_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  return downloadWorkbookAsXlsx(wb, filename);
 }
-
-/**
- * Company-Grade Event Schedule & Production Run-of-Show Excel Export
- */

@@ -1,265 +1,336 @@
 import type { SalesTrendsReport } from '../../domain/trends.types';
-import { formatMoney, escapeXml, triggerDownload, EXCEL_STYLES } from './excelXmlCore';
+import { VENUE_BRAND } from '@monks/shared';
+import {
+  EXCEL_NUM_FORMATS,
+  addBrandBanner,
+  addBrandedSheet,
+  createBrandedWorkbook,
+  downloadWorkbookAsXlsx,
+  sanitizeExcelText,
+  setColumnWidths,
+  setFormulaCell,
+  styleDataRow,
+  styleMetaLabelCell,
+  styleSectionHeaderRow,
+  styleTableHeaderRow,
+  styleTotalRow,
+} from './excelWorkbookCore';
 
-export function exportTrendsReportToExcel(trends: SalesTrendsReport, periodLabel: string): void {
-  // Worksheet 2: Day of Week Rows
-  const dayRows = trends.dayOfWeekTrends
-    .map((day, idx) => {
-      const isZebra = idx % 2 === 1;
-      const labelStyle = isZebra ? 'DataLabelZebra' : 'DataLabel';
-      const curStyle = isZebra ? 'DataCurrencyZebra' : 'DataCurrency';
-      const intStyle = isZebra ? 'DataIntegerZebra' : 'DataInteger';
-      const isWeekend = [5, 6, 0].includes(day.dayIndex);
+export async function exportTrendsReportToExcel(
+  trends: SalesTrendsReport,
+  periodLabel: string
+): Promise<Uint8Array> {
+  const wb = createBrandedWorkbook();
 
-      return `
-      <Row ss:Height="22">
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(day.dayName)}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${isWeekend ? 'Weekend Set' : 'Weekday'}</Data></Cell>
-        <Cell ss:StyleID="${curStyle}"><Data ss:Type="Number">${day.totalSales}</Data></Cell>
-        <Cell ss:StyleID="${intStyle}"><Data ss:Type="Number">${day.orderCount}</Data></Cell>
-        <Cell ss:StyleID="${curStyle}"><Data ss:Type="Number">${day.averageSales}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${day.percentageOfWeeklyTotal}%</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${day.isBestDay ? '★ BEST DAY OF WEEK' : ''}</Data></Cell>
-      </Row>`;
-    })
-    .join('');
+  // =========================================================================
+  // SHEET 1: Executive Trends
+  // =========================================================================
+  const execSheet = addBrandedSheet(wb, 'Executive Trends', { landscape: false });
+  setColumnWidths(execSheet, [28, 30, 18, 16, 18]);
+  let rowIdx = addBrandBanner(
+    execSheet,
+    `${VENUE_BRAND.venueNameUpper} — SALES & PRODUCT TRENDS`,
+    `Scope: ${periodLabel} • Generated on ${new Date().toLocaleString()}`,
+    5
+  );
+  rowIdx += 1;
 
-  // Worksheet 3: Daily Timeline Rows
-  const timelineRows = trends.dailyTimeline
-    .map((d, idx) => {
-      const isZebra = idx % 2 === 1;
-      const labelStyle = isZebra ? 'DataLabelZebra' : 'DataLabel';
-      const curStyle = isZebra ? 'DataCurrencyZebra' : 'DataCurrency';
-      const intStyle = isZebra ? 'DataIntegerZebra' : 'DataInteger';
+  styleSectionHeaderRow(execSheet, rowIdx++, '1. EXECUTIVE TREND ACCOLADES & PEAKS', 5);
+  const accolades: Array<[string, string, number, string, number, boolean]> = [
+    [
+      'Best-Selling Day of Week:',
+      trends.bestDayOfWeek
+        ? `${trends.bestDayOfWeek.dayName} (${trends.bestDayOfWeek.percentage}% of weekly sales)`
+        : 'N/A',
+      Number(trends.bestDayOfWeek?.totalSales || 0),
+      'Avg/Day:',
+      Number(trends.bestDayOfWeek?.averageSales || 0),
+      true,
+    ],
+    [
+      'Best-Selling Date (Peak):',
+      trends.bestDate ? trends.bestDate.formattedDate : 'N/A',
+      Number(trends.bestDate?.sales || 0),
+      'Settled Checks:',
+      Number(trends.bestDate?.orderCount || 0),
+      false,
+    ],
+    [
+      'Best-Selling Week:',
+      trends.bestWeek ? trends.bestWeek.weekLabel : 'N/A',
+      Number(trends.bestWeek?.sales || 0),
+      'Settled Checks:',
+      Number(trends.bestWeek?.orderCount || 0),
+      false,
+    ],
+    [
+      'Best-Selling Month:',
+      trends.bestMonth ? trends.bestMonth.monthLabel : 'N/A',
+      Number(trends.bestMonth?.sales || 0),
+      'Settled Checks:',
+      Number(trends.bestMonth?.orderCount || 0),
+      false,
+    ],
+    [
+      'Top Earning Menu Item:',
+      trends.topSellingProduct
+        ? `${trends.topSellingProduct.name} [${trends.topSellingProduct.category}]`
+        : 'N/A',
+      Number(trends.topSellingProduct?.salesAmount || 0),
+      'Volume Sold:',
+      Number(trends.topSellingProduct?.soldCount || 0),
+      false,
+    ],
+  ];
 
-      return `
-      <Row ss:Height="22">
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(d.label)}</Data></Cell>
-        <Cell ss:StyleID="${curStyle}"><Data ss:Type="Number">${d.sales}</Data></Cell>
-        <Cell ss:StyleID="${intStyle}"><Data ss:Type="Number">${d.orderCount}</Data></Cell>
-        <Cell ss:StyleID="${curStyle}"><Data ss:Type="Number">${d.averageTicket}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${d.isPeak ? '★ PEAK SALES DATE' : ''}</Data></Cell>
-      </Row>`;
-    })
-    .join('');
+  accolades.forEach(
+    ([label, desc, primaryVal, secondaryLabel, secondaryVal, isSecondaryCurrency], idx) => {
+      const r = execSheet.getRow(rowIdx++);
+      r.values = [label, sanitizeExcelText(desc), primaryVal, secondaryLabel, secondaryVal];
+      styleDataRow(r, 5, idx % 2 === 1);
+      styleMetaLabelCell(r.getCell(1));
+      styleMetaLabelCell(r.getCell(4));
+      r.getCell(3).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+      r.getCell(5).numFmt = isSecondaryCurrency
+        ? EXCEL_NUM_FORMATS.CURRENCY
+        : EXCEL_NUM_FORMATS.INTEGER;
+    }
+  );
 
-  // Worksheet 4: Best Sellers Ranked Rows
-  const bestSellerRows = trends.bestSellers
-    .map((item, idx) => {
-      const isZebra = idx % 2 === 1;
-      const labelStyle = isZebra ? 'DataLabelZebra' : 'DataLabel';
-      const curStyle = isZebra ? 'DataCurrencyZebra' : 'DataCurrency';
-      const intStyle = isZebra ? 'DataIntegerZebra' : 'DataInteger';
+  rowIdx += 1;
+  styleSectionHeaderRow(execSheet, rowIdx++, '2. OVERALL FINANCIAL PERFORMANCE SUMMARY', 5);
+  const perfRows: Array<[string, number, string]> = [
+    ['Total Gross Revenue:', Number(trends.totalGrossSales || 0), EXCEL_NUM_FORMATS.CURRENCY],
+    ['Total Settled Checks:', Number(trends.totalOrders || 0), EXCEL_NUM_FORMATS.INTEGER],
+    ['Average Ticket Size:', Number(trends.averageTicket || 0), EXCEL_NUM_FORMATS.CURRENCY],
+  ];
+  perfRows.forEach(([label, val, fmt], idx) => {
+    const r = execSheet.getRow(rowIdx++);
+    r.getCell(1).value = label;
+    r.getCell(2).value = val;
+    r.getCell(2).numFmt = fmt;
+    styleDataRow(r, 5, idx % 2 === 1);
+    styleMetaLabelCell(r.getCell(1));
+  });
 
-      return `
-      <Row ss:Height="22">
-        <Cell ss:StyleID="${intStyle}"><Data ss:Type="Number">${item.rank}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.name)}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${escapeXml(item.category)}</Data></Cell>
-        <Cell ss:StyleID="${curStyle}"><Data ss:Type="Number">${item.unitPrice}</Data></Cell>
-        <Cell ss:StyleID="${intStyle}"><Data ss:Type="Number">${item.soldCount}</Data></Cell>
-        <Cell ss:StyleID="${curStyle}"><Data ss:Type="Number">${item.salesAmount}</Data></Cell>
-        <Cell ss:StyleID="${labelStyle}"><Data ss:Type="String">${item.revenueSharePercent}%</Data></Cell>
-      </Row>`;
-    })
-    .join('');
+  rowIdx += 1;
+  const sigHeader = execSheet.getRow(rowIdx++);
+  sigHeader.getCell(1).value = 'Management Review & Sign-off:';
+  styleMetaLabelCell(sigHeader.getCell(1));
+  const sigRow = execSheet.getRow(rowIdx);
+  execSheet.mergeCells(rowIdx, 1, rowIdx, 2);
+  sigRow.getCell(1).value = 'Prepared by Duty Manager: _____________________________';
+  execSheet.mergeCells(rowIdx, 3, rowIdx, 5);
+  sigRow.getCell(3).value = 'Approved by General Manager: _____________________________';
+  sigRow.height = 28;
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:o="urn:schemas-microsoft-com:office:office"
- xmlns:x="urn:schemas-microsoft-com:office:excel"
- xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:html="http://www.w3.org/TR/REC-html40">
-  ${EXCEL_STYLES}
-  <!-- SHEET 1: EXECUTIVE TRENDS & ACCOLADES -->
-  <Worksheet ss:Name="Executive Trends">
-    <Table ss:DefaultColumnWidth="110" ss:DefaultRowHeight="20">
-      <Column ss:Width="160"/>
-      <Column ss:Width="200"/>
-      <Column ss:Width="120"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="130"/>
+  // =========================================================================
+  // SHEET 2: Day of Week Trends
+  // =========================================================================
+  const dowHeaders = [
+    'Day of Week',
+    'Set Type',
+    'Total Sales (₱)',
+    'Checks',
+    'Avg Daily Sales',
+    '% of Week',
+    'Peak Status',
+  ];
+  const dowSheet = addBrandedSheet(wb, 'Day of Week Trends', {
+    freezeRow: 4,
+    autoFilter: { from: { row: 4, column: 1 }, to: { row: 4, column: dowHeaders.length } },
+  });
+  setColumnWidths(dowSheet, [16, 15, 18, 12, 18, 13, 22]);
+  addBrandBanner(
+    dowSheet,
+    'DAY-OF-WEEK REVENUE PACING & SET COMPARISON',
+    `Timeframe: ${periodLabel}`,
+    dowHeaders.length
+  );
+  const dowHeaderRow = dowSheet.getRow(4);
+  dowHeaderRow.values = dowHeaders;
+  styleTableHeaderRow(dowHeaderRow, dowHeaders.length);
 
-      <Row ss:Height="30">
-        <Cell ss:MergeAcross="4" ss:StyleID="TitleBanner">
-          <Data ss:Type="String">MONK'S DREAM JAZZ BAR &amp; BISTRO — SALES &amp; PRODUCT TRENDS</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:MergeAcross="4" ss:StyleID="SubtitleBanner">
-          <Data ss:Type="String">Scope: ${escapeXml(periodLabel)} • Generated on ${new Date().toLocaleString()}</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="12"/>
+  const dowStart = 5;
+  let dowRowIdx = dowStart;
+  let dowSalesSum = 0;
+  let dowOrdersSum = 0;
 
-      <Row ss:Height="24">
-        <Cell ss:MergeAcross="4" ss:StyleID="SectionHeader"><Data ss:Type="String">1. EXECUTIVE TREND ACCOLADES &amp; PEAKS</Data></Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Best-Selling Day of Week:</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${trends.bestDayOfWeek ? `${escapeXml(trends.bestDayOfWeek.dayName)} (${trends.bestDayOfWeek.percentage}% of weekly sales)` : 'N/A'}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${trends.bestDayOfWeek?.totalSales || 0}</Data></Cell>
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Avg/Day:</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${trends.bestDayOfWeek?.averageSales || 0}</Data></Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Best-Selling Date (Peak):</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${trends.bestDate ? escapeXml(trends.bestDate.formattedDate) : 'N/A'}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${trends.bestDate?.sales || 0}</Data></Cell>
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Settled Checks:</Data></Cell>
-        <Cell ss:StyleID="DataInteger"><Data ss:Type="Number">${trends.bestDate?.orderCount || 0}</Data></Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Best-Selling Week:</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${trends.bestWeek ? escapeXml(trends.bestWeek.weekLabel) : 'N/A'}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${trends.bestWeek?.sales || 0}</Data></Cell>
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Settled Checks:</Data></Cell>
-        <Cell ss:StyleID="DataInteger"><Data ss:Type="Number">${trends.bestWeek?.orderCount || 0}</Data></Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Best-Selling Month:</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${trends.bestMonth ? escapeXml(trends.bestMonth.monthLabel) : 'N/A'}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${trends.bestMonth?.sales || 0}</Data></Cell>
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Settled Checks:</Data></Cell>
-        <Cell ss:StyleID="DataInteger"><Data ss:Type="Number">${trends.bestMonth?.orderCount || 0}</Data></Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Top Earning Menu Item:</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${trends.topSellingProduct ? `${escapeXml(trends.topSellingProduct.name)} [${escapeXml(trends.topSellingProduct.category)}]` : 'N/A'}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${trends.topSellingProduct?.salesAmount || 0}</Data></Cell>
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Volume Sold:</Data></Cell>
-        <Cell ss:StyleID="DataInteger"><Data ss:Type="Number">${trends.topSellingProduct?.soldCount || 0}</Data></Cell>
-      </Row>
+  trends.dayOfWeekTrends.forEach((day, idx) => {
+    const r = dowSheet.getRow(dowRowIdx++);
+    const isWeekend = [5, 6, 0].includes(day.dayIndex);
+    dowSalesSum += Number(day.totalSales || 0);
+    dowOrdersSum += Number(day.orderCount || 0);
+    r.values = [
+      sanitizeExcelText(day.dayName),
+      isWeekend ? 'Weekend Set' : 'Weekday',
+      Number(day.totalSales || 0),
+      Number(day.orderCount || 0),
+      Number(day.averageSales || 0),
+      Number(day.percentageOfWeeklyTotal || 0) / 100,
+      day.isBestDay ? '★ BEST DAY OF WEEK' : '',
+    ];
+    styleDataRow(r, dowHeaders.length, idx % 2 === 1);
+    r.getCell(3).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    r.getCell(4).numFmt = EXCEL_NUM_FORMATS.INTEGER;
+    r.getCell(5).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    r.getCell(6).numFmt = EXCEL_NUM_FORMATS.PERCENT;
+  });
 
-      <Row ss:Height="14"/>
-      <Row ss:Height="24">
-        <Cell ss:MergeAcross="4" ss:StyleID="SectionHeader"><Data ss:Type="String">2. OVERALL FINANCIAL PERFORMANCE SUMMARY</Data></Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Total Gross Revenue:</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${trends.totalGrossSales}</Data></Cell>
-        <Cell ss:MergeAcross="2"/>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Total Settled Checks:</Data></Cell>
-        <Cell ss:StyleID="DataInteger"><Data ss:Type="Number">${trends.totalOrders}</Data></Cell>
-        <Cell ss:MergeAcross="2"/>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Average Ticket Size:</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${trends.averageTicket}</Data></Cell>
-        <Cell ss:MergeAcross="2"/>
-      </Row>
+  if (trends.dayOfWeekTrends.length > 0) {
+    const dowEnd = dowRowIdx - 1;
+    const totalRow = dowSheet.getRow(dowRowIdx);
+    totalRow.getCell(1).value = 'WEEKLY TOTALS';
+    styleTotalRow(totalRow, dowHeaders.length);
+    setFormulaCell(
+      totalRow.getCell(3),
+      `SUM(C${dowStart}:C${dowEnd})`,
+      dowSalesSum,
+      EXCEL_NUM_FORMATS.CURRENCY
+    );
+    setFormulaCell(
+      totalRow.getCell(4),
+      `SUM(D${dowStart}:D${dowEnd})`,
+      dowOrdersSum,
+      EXCEL_NUM_FORMATS.INTEGER
+    );
+    totalRow.getCell(6).value = 1;
+    totalRow.getCell(6).numFmt = EXCEL_NUM_FORMATS.PERCENT;
+  }
 
-      <Row ss:Height="24"/>
-      <Row>
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Management Review &amp; Sign-off:</Data></Cell>
-      </Row>
-      <Row ss:Height="30">
-        <Cell ss:MergeAcross="2" ss:StyleID="SignatureBox"><Data ss:Type="String">Prepared by Duty Manager: _____________________________</Data></Cell>
-        <Cell ss:MergeAcross="1" ss:StyleID="SignatureBox"><Data ss:Type="String">Approved by General Manager: _____________________________</Data></Cell>
-      </Row>
-    </Table>
-  </Worksheet>
+  // =========================================================================
+  // SHEET 3: Daily Timeline
+  // =========================================================================
+  const tlHeaders = ['Date', 'Gross Sales (₱)', 'Checks Settled', 'Average Ticket', 'Peak Status'];
+  const tlSheet = addBrandedSheet(wb, 'Daily Timeline', {
+    freezeRow: 4,
+    autoFilter: { from: { row: 4, column: 1 }, to: { row: 4, column: tlHeaders.length } },
+  });
+  setColumnWidths(tlSheet, [20, 18, 16, 18, 22]);
+  addBrandBanner(
+    tlSheet,
+    'CHRONOLOGICAL DAILY SALES TIMELINE',
+    `Timeframe: ${periodLabel}`,
+    tlHeaders.length
+  );
+  const tlHeaderRow = tlSheet.getRow(4);
+  tlHeaderRow.values = tlHeaders;
+  styleTableHeaderRow(tlHeaderRow, tlHeaders.length);
 
-  <!-- SHEET 2: DAY OF WEEK PACING -->
-  <Worksheet ss:Name="Day of Week Trends">
-    <Table ss:DefaultColumnWidth="110" ss:DefaultRowHeight="20">
-      <Column ss:Width="120"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="120"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="120"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="160"/>
+  const tlStart = 5;
+  let tlRowIdx = tlStart;
+  let tlSalesSum = 0;
+  let tlOrdersSum = 0;
 
-      <Row ss:Height="28">
-        <Cell ss:MergeAcross="6" ss:StyleID="TitleBanner"><Data ss:Type="String">DAY-OF-WEEK REVENUE PACING &amp; SET COMPARISON</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:MergeAcross="6" ss:StyleID="SubtitleBanner"><Data ss:Type="String">Timeframe: ${escapeXml(periodLabel)}</Data></Cell>
-      </Row>
-      <Row ss:Height="10"/>
+  trends.dailyTimeline.forEach((d, idx) => {
+    const r = tlSheet.getRow(tlRowIdx++);
+    tlSalesSum += Number(d.sales || 0);
+    tlOrdersSum += Number(d.orderCount || 0);
+    r.values = [
+      sanitizeExcelText(d.label),
+      Number(d.sales || 0),
+      Number(d.orderCount || 0),
+      Number(d.averageTicket || 0),
+      d.isPeak ? '★ PEAK SALES DATE' : '',
+    ];
+    styleDataRow(r, tlHeaders.length, idx % 2 === 1);
+    r.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    r.getCell(3).numFmt = EXCEL_NUM_FORMATS.INTEGER;
+    r.getCell(4).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+  });
 
-      <Row ss:Height="24">
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Day of Week</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Set Type</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Total Sales (₱)</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Checks</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Avg Daily Sales</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">% of Week</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Peak Status</Data></Cell>
-      </Row>
+  if (trends.dailyTimeline.length > 0) {
+    const tlEnd = tlRowIdx - 1;
+    const totalRow = tlSheet.getRow(tlRowIdx);
+    totalRow.getCell(1).value = `TOTALS (${trends.dailyTimeline.length} Days)`;
+    styleTotalRow(totalRow, tlHeaders.length);
+    setFormulaCell(
+      totalRow.getCell(2),
+      `SUM(B${tlStart}:B${tlEnd})`,
+      tlSalesSum,
+      EXCEL_NUM_FORMATS.CURRENCY
+    );
+    setFormulaCell(
+      totalRow.getCell(3),
+      `SUM(C${tlStart}:C${tlEnd})`,
+      tlOrdersSum,
+      EXCEL_NUM_FORMATS.INTEGER
+    );
+  }
 
-      ${dayRows}
-    </Table>
-  </Worksheet>
+  // =========================================================================
+  // SHEET 4: Best Sellers Register
+  // =========================================================================
+  const bsHeaders = [
+    'Rank',
+    'Menu Item Name',
+    'Category',
+    'Unit Price (₱)',
+    'Units Sold',
+    'Total Sales (₱)',
+    'Sales Share',
+  ];
+  const bsSheet = addBrandedSheet(wb, 'Best Sellers Register', {
+    freezeRow: 4,
+    autoFilter: { from: { row: 4, column: 1 }, to: { row: 4, column: bsHeaders.length } },
+  });
+  setColumnWidths(bsSheet, [10, 28, 18, 16, 14, 18, 14]);
+  addBrandBanner(
+    bsSheet,
+    'MENU BEST SELLERS & PRODUCT DEMAND REGISTER',
+    `Ranked by Gross Earnings • Timeframe: ${periodLabel}`,
+    bsHeaders.length
+  );
+  const bsHeaderRow = bsSheet.getRow(4);
+  bsHeaderRow.values = bsHeaders;
+  styleTableHeaderRow(bsHeaderRow, bsHeaders.length);
 
-  <!-- SHEET 3: DAILY TIMELINE -->
-  <Worksheet ss:Name="Daily Timeline">
-    <Table ss:DefaultColumnWidth="110" ss:DefaultRowHeight="20">
-      <Column ss:Width="150"/>
-      <Column ss:Width="130"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="130"/>
-      <Column ss:Width="160"/>
+  const bsStart = 5;
+  let bsRowIdx = bsStart;
+  let bsUnitsSum = 0;
+  let bsSalesSum = 0;
 
-      <Row ss:Height="28">
-        <Cell ss:MergeAcross="4" ss:StyleID="TitleBanner"><Data ss:Type="String">CHRONOLOGICAL DAILY SALES TIMELINE</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:MergeAcross="4" ss:StyleID="SubtitleBanner"><Data ss:Type="String">Timeframe: ${escapeXml(periodLabel)}</Data></Cell>
-      </Row>
-      <Row ss:Height="10"/>
+  trends.bestSellers.forEach((item, idx) => {
+    const r = bsSheet.getRow(bsRowIdx++);
+    bsUnitsSum += Number(item.soldCount || 0);
+    bsSalesSum += Number(item.salesAmount || 0);
+    r.values = [
+      Number(item.rank || idx + 1),
+      sanitizeExcelText(item.name),
+      sanitizeExcelText(item.category),
+      Number(item.unitPrice || 0),
+      Number(item.soldCount || 0),
+      Number(item.salesAmount || 0),
+      Number(item.revenueSharePercent || 0) / 100,
+    ];
+    styleDataRow(r, bsHeaders.length, idx % 2 === 1);
+    r.getCell(1).numFmt = EXCEL_NUM_FORMATS.INTEGER;
+    r.getCell(4).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    r.getCell(5).numFmt = EXCEL_NUM_FORMATS.INTEGER;
+    r.getCell(6).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    r.getCell(7).numFmt = EXCEL_NUM_FORMATS.PERCENT;
+  });
 
-      <Row ss:Height="24">
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Date</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Gross Sales (₱)</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Checks Settled</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Average Ticket</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Peak Status</Data></Cell>
-      </Row>
-
-      ${timelineRows}
-    </Table>
-  </Worksheet>
-
-  <!-- SHEET 4: BEST SELLERS REGISTER -->
-  <Worksheet ss:Name="Best Sellers Register">
-    <Table ss:DefaultColumnWidth="110" ss:DefaultRowHeight="20">
-      <Column ss:Width="60"/>
-      <Column ss:Width="200"/>
-      <Column ss:Width="140"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="130"/>
-      <Column ss:Width="100"/>
-
-      <Row ss:Height="28">
-        <Cell ss:MergeAcross="6" ss:StyleID="TitleBanner"><Data ss:Type="String">MENU BEST SELLERS &amp; PRODUCT DEMAND REGISTER</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:MergeAcross="6" ss:StyleID="SubtitleBanner"><Data ss:Type="String">Ranked by Gross Earnings • Timeframe: ${escapeXml(periodLabel)}</Data></Cell>
-      </Row>
-      <Row ss:Height="10"/>
-
-      <Row ss:Height="24">
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Rank</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Menu Item Name</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Category</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Unit Price (₱)</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Units Sold</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Total Sales (₱)</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Sales Share</Data></Cell>
-      </Row>
-
-      ${bestSellerRows}
-    </Table>
-  </Worksheet>
-</Workbook>`;
+  if (trends.bestSellers.length > 0) {
+    const bsEnd = bsRowIdx - 1;
+    const totalRow = bsSheet.getRow(bsRowIdx);
+    totalRow.getCell(1).value = `TOTALS (${trends.bestSellers.length} Items)`;
+    styleTotalRow(totalRow, bsHeaders.length);
+    setFormulaCell(
+      totalRow.getCell(5),
+      `SUM(E${bsStart}:E${bsEnd})`,
+      bsUnitsSum,
+      EXCEL_NUM_FORMATS.INTEGER
+    );
+    setFormulaCell(
+      totalRow.getCell(6),
+      `SUM(F${bsStart}:F${bsEnd})`,
+      bsSalesSum,
+      EXCEL_NUM_FORMATS.CURRENCY
+    );
+  }
 
   const cleanPeriod = periodLabel.replace(/[^a-zA-Z0-9_-]/g, '_');
-  const filename = `SALES_TRENDS_REPORT_${cleanPeriod}.xls`;
-  triggerDownload(xml, filename);
+  const filename = `SALES_TRENDS_REPORT_${cleanPeriod}.xlsx`;
+  return downloadWorkbookAsXlsx(wb, filename);
 }

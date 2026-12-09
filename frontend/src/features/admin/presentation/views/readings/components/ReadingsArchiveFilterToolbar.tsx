@@ -101,7 +101,7 @@ export const ReadingsArchiveFilterToolbar: React.FC<ReadingsArchiveFilterToolbar
         className="flex-row items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 active:bg-emerald-100 shadow-xs min-h-[48px] justify-center"
       >
         <FileSpreadsheet size={16} color="#047857" />
-        <Text className="text-base font-bold text-emerald-800">Export Archive (.xls)</Text>
+        <Text className="text-base font-bold text-emerald-800">Export Archive (.xlsx)</Text>
       </Pressable>
     </View>
   );

@@ -123,8 +123,8 @@ export const YCloseShiftModal: React.FC<YCloseShiftModalProps> = ({
 
       if (autoDownloadExcel) {
         try {
-          exportSingleReadingToExcel(readingData);
-          toast.info('Excel handover workbook downloaded.', {
+          await exportSingleReadingToExcel(readingData);
+          toast.info('Excel handover workbook (.xlsx) downloaded.', {
             title: 'Excel Exported',
           });
         } catch (excelErr: any) {
