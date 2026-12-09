@@ -82,3 +82,31 @@ export async function cancelOrderItem(
     throw err;
   }
 }
+
+/**
+ * Cancel multiple order items atomically (e.g. full KDS ticket void) using a single override token.
+ */
+export async function cancelOrderItemsBatch(
+  orderItemIds: string[],
+  staffId: string,
+  reason: string,
+  overrideToken?: string
+): Promise<{ success: boolean; cancelled_items_count?: number }> {
+  try {
+    const { data, error } = await (supabase.rpc as any)('cancel_order_items_batch_with_restoral', {
+      p_order_item_ids: orderItemIds,
+      p_reason: reason,
+      p_staff_id: staffId,
+      p_override_token: overrideToken ?? null,
+    });
+
+    if (error) {
+      throw new Error(error.message || 'Failed to void order items');
+    }
+
+    return (data as any) || { success: true, cancelled_items_count: orderItemIds.length };
+  } catch (err: any) {
+    console.error('cancelOrderItemsBatch error:', err);
+    throw err;
+  }
+}

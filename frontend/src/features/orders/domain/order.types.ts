@@ -219,6 +219,14 @@ export interface OrderState {
     tabIndex?: number,
     overrideToken?: string
   ) => Promise<boolean>;
+  voidOrderItems: (
+    itemIds: string[],
+    staffId: string,
+    reason: string,
+    tableId?: string,
+    tabIndex?: number,
+    overrideToken?: string
+  ) => Promise<boolean>;
   hydrateFromSupabase: () => Promise<void>;
   drainOfflineQueue: () => Promise<void>;
   initRealtimeSync: () => () => void;

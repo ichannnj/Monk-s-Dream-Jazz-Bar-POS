@@ -76,24 +76,46 @@ export async function redeemStationPairingCode(
     return { success: false, error: 'Enter the 6-character pairing code from Admin Settings.' };
   }
 
-  const { data, error } = await (supabase as any).rpc('redeem_station_pairing_code', {
-    p_pairing_code: normalized,
-    p_station_type: stationType,
+  const { data, error } = await supabase.functions.invoke('auth-gateway', {
+    body: {
+      action: 'station-pair',
+      pairingCode: normalized,
+      stationType,
+    },
   });
 
   if (error) {
-    return { success: false, error: error.message || 'Failed to redeem pairing code.' };
+    let message = error.message || 'Failed to redeem pairing code.';
+    const ctx = (error as any)?.context;
+    if (ctx && typeof ctx.json === 'function') {
+      try {
+        const body = await ctx.json();
+        if (typeof body?.error === 'string' && body.error.trim()) {
+          message = body.error;
+        }
+      } catch {
+        // ignore non-JSON error body
+      }
+    }
+    return { success: false, error: message };
   }
 
-  if (!data?.success || !data?.station_id || !data?.station_token) {
+  if (!data?.success || !data?.stationId || !data?.stationToken) {
     return { success: false, error: data?.error || 'Invalid or expired pairing code.' };
   }
 
+  if (data.session?.access_token && data.session?.refresh_token) {
+    await supabase.auth.setSession({
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token,
+    });
+  }
+
   const session: PersistedStationSession = {
-    stationId: data.station_id,
-    stationToken: data.station_token,
+    stationId: data.stationId,
+    stationToken: data.stationToken,
     stationType,
-    stationName: data.station_name || stationType,
+    stationName: data.stationName || stationType,
   };
   savePersistedStationSession(session);
   return { success: true, session };
@@ -105,15 +127,26 @@ export async function validatePersistedStationCredential(
   const session = getPersistedStationSession(stationType);
   if (!session) return { valid: false };
 
-  const { data, error } = await (supabase as any).rpc('validate_station_credential', {
-    p_station_id: session.stationId,
-    p_station_token: session.stationToken,
-    p_station_type: stationType,
+  const { data, error } = await supabase.functions.invoke('auth-gateway', {
+    body: {
+      action: 'station-validate',
+      stationId: session.stationId,
+      stationToken: session.stationToken,
+      stationType,
+    },
   });
 
   if (error || !data?.valid) {
     clearPersistedStationSession(stationType);
+    await supabase.auth.signOut().catch(() => {});
     return { valid: false };
+  }
+
+  if (data.session?.access_token && data.session?.refresh_token) {
+    await supabase.auth.setSession({
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token,
+    });
   }
 
   return { valid: true, session };

@@ -25,8 +25,8 @@ import { isTabletApkRuntime } from '../utils/platformCapabilities';
 
 const MONKS_DREAM_LOGO = require('../../../../assets/images/logo-white-bg.jpeg');
 
-export type NavTabId =
-  'tables' | 'foh' | 'board' | 'chat' | 'checks' | 'drawer' | 'printer' | 'alerts' | 'settings';
+import type { NavTabId } from './navigationHistory.store';
+export type { NavTabId };
 
 export interface SidebarProps {
   activeTab: NavTabId;

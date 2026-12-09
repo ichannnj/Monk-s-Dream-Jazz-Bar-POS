@@ -1,5 +1,5 @@
 import React from 'react';
-import { useBackOverlay } from '@/features/shared';
+import { useBackOverlay } from '@/features/shared/navigation/useBackOverlay';
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import { Clock, AlertTriangle, LogOut, ShieldAlert } from 'lucide-react-native';
 import { formatRemainingSeconds } from '../../utils/inactivityPolicy';

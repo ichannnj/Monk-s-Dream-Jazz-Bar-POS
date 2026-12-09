@@ -94,8 +94,18 @@ STABLE
 SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
-  SELECT public.current_pos_role() = 'PRINTER_STATION'
-      OR public.current_station_type() = 'PRINTER_STATION';
+  SELECT (
+    public.current_pos_role() = 'PRINTER_STATION'
+    OR public.current_station_type() = 'PRINTER_STATION'
+  )
+  AND EXISTS (
+    SELECT 1
+    FROM public.station_credentials sc
+    WHERE sc.auth_user_id = auth.uid()
+      AND sc.station_type = 'PRINTER_STATION'
+      AND sc.is_active = true
+      AND sc.revoked_at IS NULL
+  );
 $$;
 
 CREATE OR REPLACE FUNCTION public.is_timeclock_kiosk()
@@ -105,8 +115,18 @@ STABLE
 SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
-  SELECT public.current_pos_role() = 'TIMECLOCK_KIOSK'
-      OR public.current_station_type() = 'TIMECLOCK_KIOSK';
+  SELECT (
+    public.current_pos_role() = 'TIMECLOCK_KIOSK'
+    OR public.current_station_type() = 'TIMECLOCK_KIOSK'
+  )
+  AND EXISTS (
+    SELECT 1
+    FROM public.station_credentials sc
+    WHERE sc.auth_user_id = auth.uid()
+      AND sc.station_type = 'TIMECLOCK_KIOSK'
+      AND sc.is_active = true
+      AND sc.revoked_at IS NULL
+  );
 $$;
 
 -- 2. Drop all legacy permissive policies on public tables
@@ -362,7 +382,7 @@ CREATE POLICY "rbac_storage_admin_delete" ON storage.objects
     AND public.is_pos_admin()
   );
 
--- 5. Revoke anon EXECUTE on privileged RPCs
+-- 5. Revoke anon EXECUTE on privileged & gateway-mediated RPCs
 DO $$
 DECLARE
   fn RECORD;
@@ -373,8 +393,20 @@ DECLARE
     'admin_upsert_attendance_record',
     'close_shift_and_generate_z_reading',
     'generate_y_reading',
-    'generate_station_pairing_code',
-    'revoke_station_credential'
+    'create_station_pairing_code',
+    'list_station_credentials',
+    'revoke_station_credential',
+    'reconcile_operating_mode_6am',
+    'set_operating_mode',
+    'cancel_order_item_with_restoral',
+    'cancel_order_items_batch_with_restoral',
+    'cancel_station_ticket_with_restoral'
+  ];
+  gateway_only_names text[] := ARRAY[
+    'punch_staff_timeclock',
+    'verify_timeclock_staff_status',
+    'redeem_station_pairing_code',
+    'validate_station_credential'
   ];
 BEGIN
   FOR fn IN
@@ -386,5 +418,16 @@ BEGIN
   LOOP
     EXECUTE format('REVOKE ALL ON FUNCTION %s FROM anon, PUBLIC', fn.sig);
     EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated, service_role', fn.sig);
+  END LOOP;
+
+  FOR fn IN
+    SELECT p.oid::regprocedure AS sig
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.proname = ANY(gateway_only_names)
+  LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM anon, authenticated, PUBLIC', fn.sig);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO service_role', fn.sig);
   END LOOP;
 END $$;
