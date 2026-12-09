@@ -44,8 +44,19 @@ export class PosApiClient {
     return this.auth.loginAdminWithPassword(identifier, password);
   }
 
-  verifyManagerPin(pin: string) {
-    return this.auth.verifyManagerPin(pin);
+  listActiveAdmins() {
+    return this.auth.listActiveAdmins();
+  }
+
+  verifyManagerPin(
+    pin: string,
+    options?: {
+      managerId?: string;
+      staffUserId?: string;
+      targetAction?: 'post_prep_void' | 'operating_mode_switch';
+    }
+  ) {
+    return this.auth.verifyManagerPin(pin, options);
   }
 
   updateAdminProfile(payload: {

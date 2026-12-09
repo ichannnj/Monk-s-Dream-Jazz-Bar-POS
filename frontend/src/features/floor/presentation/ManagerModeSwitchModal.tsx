@@ -12,13 +12,14 @@ import {
 import { X, Sparkles, Coffee, ShieldCheck, Clock, AlertTriangle } from 'lucide-react-native';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { posApi } from '@/features/shared/infrastructure/api';
+import { useAuthStore } from '@/features/auth';
 
 interface ManagerModeSwitchModalProps {
   visible: boolean;
   currentMode: 'CAFE' | 'EVENT';
   isAdminUser: boolean;
   onClose: () => void;
-  onConfirmSwitch: (nextMode: 'CAFE' | 'EVENT') => Promise<void>;
+  onConfirmSwitch: (nextMode: 'CAFE' | 'EVENT', overrideToken?: string) => Promise<void>;
 }
 
 export const ManagerModeSwitchModal: React.FC<ManagerModeSwitchModalProps> = ({
@@ -30,6 +31,11 @@ export const ManagerModeSwitchModal: React.FC<ManagerModeSwitchModalProps> = ({
 }) => {
   useBackOverlay(visible, onClose, { label: 'ManagerModeSwitchModal' });
   const nextMode = currentMode === 'CAFE' ? 'EVENT' : 'CAFE';
+  const currentUser = useAuthStore((s) => s.currentUser);
+  const [admins, setAdmins] = useState<
+    Array<{ id: string; displayName: string; username: string }>
+  >([]);
+  const [selectedManagerId, setSelectedManagerId] = useState<string>('');
   const [managerPin, setManagerPin] = useState('');
   const [pinError, setPinError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -39,12 +45,31 @@ export const ManagerModeSwitchModal: React.FC<ManagerModeSwitchModalProps> = ({
       setManagerPin('');
       setPinError('');
       setIsSubmitting(false);
+      if (!isAdminUser) {
+        posApi.listActiveAdmins().then((list) => {
+          setAdmins(list);
+          if (list.length > 0) {
+            setSelectedManagerId((prev) =>
+              prev && list.some((a) => a.id === prev) ? prev : list[0].id
+            );
+          }
+        });
+      }
     }
-  }, [visible]);
+  }, [visible, isAdminUser]);
 
   const handleConfirm = async () => {
+    let overrideToken: string | undefined;
     if (!isAdminUser) {
-      const pinResult = await posApi.verifyManagerPin(managerPin);
+      if (!selectedManagerId) {
+        setPinError('Please select an approving Admin.');
+        return;
+      }
+      const pinResult = await posApi.verifyManagerPin(managerPin, {
+        managerId: selectedManagerId,
+        staffUserId: currentUser?.id,
+        targetAction: 'operating_mode_switch',
+      });
       if (!pinResult.success) {
         setPinError(pinResult.error || 'Invalid Manager PIN.');
         toast.error(pinResult.error || 'Invalid Manager PIN. Action denied.', {
@@ -52,11 +77,12 @@ export const ManagerModeSwitchModal: React.FC<ManagerModeSwitchModalProps> = ({
         });
         return;
       }
+      overrideToken = pinResult.overrideToken;
     }
 
     try {
       setIsSubmitting(true);
-      await onConfirmSwitch(nextMode);
+      await onConfirmSwitch(nextMode, overrideToken);
       onClose();
     } catch {
       toast.error('Failed to switch operating mode.', {
@@ -159,8 +185,37 @@ export const ManagerModeSwitchModal: React.FC<ManagerModeSwitchModalProps> = ({
             <View className="mb-5">
               <View className="flex-row items-center gap-2 mb-2">
                 <ShieldCheck size={18} color="#810021" />
-                <Text className="text-base font-bold text-stone-800">Enter Manager PIN</Text>
+                <Text className="text-base font-bold text-stone-800">Approving Admin & PIN</Text>
               </View>
+              {admins.length > 0 && (
+                <View className="flex-row flex-wrap gap-2 mb-3">
+                  {admins.map((admin) => {
+                    const isSelected = selectedManagerId === admin.id;
+                    return (
+                      <Pressable
+                        key={admin.id}
+                        onPress={() => {
+                          setSelectedManagerId(admin.id);
+                          setPinError('');
+                        }}
+                        className={`px-3 py-2 rounded-xl border min-h-[40px] justify-center ${
+                          isSelected
+                            ? 'bg-[#810021] border-[#810021]'
+                            : 'bg-stone-50 border-stone-300'
+                        }`}
+                      >
+                        <Text
+                          className={`text-sm font-bold ${
+                            isSelected ? 'text-white' : 'text-stone-800'
+                          }`}
+                        >
+                          {admin.displayName}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
               <TextInput
                 value={managerPin}
                 onChangeText={(val) => {

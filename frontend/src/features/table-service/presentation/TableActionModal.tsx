@@ -218,12 +218,19 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
     setIsVoidModalOpen(true);
   };
 
-  const handleConfirmVoid = async (reason: string, pin?: string) => {
+  const handleConfirmVoid = async (reason: string, overrideToken?: string) => {
     if (!itemToVoid || !table) return;
 
     const isPostPrep = itemToVoid.status === 'preparing' || itemToVoid.status === 'ready';
     const staffId = currentUser?.id || useAuthStore.getState().currentUser?.id || '';
-    const voided = await voidOrderItem(itemToVoid.id, staffId, reason, table.id, selectedTabIndex);
+    const voided = await voidOrderItem(
+      itemToVoid.id,
+      staffId,
+      reason,
+      table.id,
+      selectedTabIndex,
+      overrideToken
+    );
     if (voided === false) {
       toast.error('Failed to void item in database. Please verify connection and retry.');
       return;

@@ -60,44 +60,20 @@ export async function dispatchOrderWithDepletion(orderId: string): Promise<Dispa
 export async function cancelOrderItem(
   orderItemId: string,
   staffId: string,
-  reason: string
+  reason: string,
+  overrideToken?: string
 ): Promise<CancelOrderItemResult> {
   try {
-    // Attempt 1: Call canonical RPC signature (p_order_item_id, p_reason, p_staff_id)
-    let { data, error } = await supabase.rpc('cancel_order_item_with_restoral', {
+    // Call canonical RPC signature (p_order_item_id, p_reason, p_staff_id, p_override_token)
+    const { data, error } = await (supabase.rpc as any)('cancel_order_item_with_restoral', {
       p_order_item_id: orderItemId,
       p_reason: reason,
       p_staff_id: staffId,
+      p_override_token: overrideToken ?? null,
     });
 
-    // Attempt 2: If ambiguous candidate error occurred, try legacy parameter order
-    if (error && error.message?.includes('best candidate function')) {
-      const altRpc = await supabase.rpc('cancel_order_item_with_restoral', {
-        p_order_item_id: orderItemId,
-        p_staff_id: staffId,
-        p_reason: reason,
-      });
-      data = altRpc.data;
-      error = altRpc.error;
-    }
-
-    // Attempt 3: Direct table fallback if PostgREST RPC is ambiguous or fails
     if (error) {
-      console.warn(
-        'cancel_order_item_with_restoral RPC error, using direct order_items update fallback:',
-        error.message
-      );
-      const { error: directErr } = await (supabase.from as any)('order_items')
-        .update({
-          status: 'CANCELLED',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', orderItemId);
-
-      if (directErr) {
-        throw new Error(directErr.message || error.message || 'Failed to cancel order item.');
-      }
-      return { success: true, orderItemId };
+      throw new Error(error.message || 'Failed to void order item');
     }
 
     return (data as any) || { success: true, orderItemId };

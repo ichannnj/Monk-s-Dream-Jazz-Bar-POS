@@ -261,8 +261,8 @@ export const FloorWorkspaceView: React.FC<FloorWorkspaceViewProps> = ({
         currentMode={operatingMode}
         isAdminUser={currentUser?.role === 'admin'}
         onClose={() => setIsModeSwitchModalOpen(false)}
-        onConfirmSwitch={async (next) => {
-          await setOperatingMode(next);
+        onConfirmSwitch={async (next, overrideToken) => {
+          await setOperatingMode(next, overrideToken, currentUser?.id);
           toast.success(
             next === 'EVENT'
               ? '🎷 Event Mode Activated! New orders tagged for Live Jazz Set (auto-reverts to Cafe Mode at 6:00 AM).'

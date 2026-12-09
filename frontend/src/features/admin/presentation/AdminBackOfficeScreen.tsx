@@ -198,8 +198,8 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
     setIsModeSwitchModalOpen(true);
   };
 
-  const handleConfirmSwitchMode = async (nextMode: 'CAFE' | 'EVENT') => {
-    await setOperatingMode(nextMode);
+  const handleConfirmSwitchMode = async (nextMode: 'CAFE' | 'EVENT', overrideToken?: string) => {
+    await setOperatingMode(nextMode, overrideToken, currentUser?.id);
     toast.success(
       nextMode === 'EVENT'
         ? 'Event mode enabled. Orders tagged for Live Jazz Set (auto-reverts to Cafe Mode at 6:00 AM).'
