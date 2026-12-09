@@ -186,7 +186,10 @@ export const BestSellersRankingTable: React.FC<BestSellersRankingTableProps> = (
                     {getRankBadge(rank)}
                     <View className="flex-1 min-w-0">
                       <View className="flex-row items-center gap-1.5 flex-wrap">
-                        <Text className="text-sm font-bold text-stone-900" numberOfLines={1}>
+                        <Text
+                          className="text-sm font-bold text-stone-900 no-truncate-print"
+                          numberOfLines={1}
+                        >
                           {item.name}
                         </Text>
                         <View className="px-1.5 py-0.2 rounded bg-white border border-stone-200">

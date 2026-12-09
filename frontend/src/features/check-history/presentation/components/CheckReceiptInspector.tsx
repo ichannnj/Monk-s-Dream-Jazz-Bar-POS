@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { Printer, CheckCircle2, ShieldCheck } from 'lucide-react-native';
-import { ACCOUNTING_LABELS, formatCurrency } from '@monks/shared';
+import { ACCOUNTING_LABELS, VENUE_BRAND, formatCurrency } from '@monks/shared';
 import { computeRowVatSegregation } from '@/features/admin/data/api/financialSummary.api';
 import type { SettledCheckItem } from '../../domain/check.types';
 
@@ -52,7 +52,7 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
         className="rounded-3xl border border-stone-200/90 bg-white p-6 sm:p-8 shadow-xs max-w-2xl mx-auto w-full"
       >
         {/* Top Bar with Single Primary Reprint Action */}
-        <View className="flex-col sm:flex-row sm:flex-wrap items-start sm:items-center justify-between pb-5 border-b border-stone-200 gap-3 print:hidden">
+        <View className="flex-col sm:flex-row sm:flex-wrap items-start sm:items-center justify-between pb-5 border-b border-stone-200 gap-3 print-hidden">
           <View className="flex-1 min-w-[200px]">
             <View className="flex-row items-center gap-2 flex-wrap">
               <Text className="text-2xl font-black text-stone-900 tracking-tight">
@@ -107,8 +107,8 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
         </View>
 
         {/* Print-only Official Header */}
-        <View className="hidden print:block text-center pb-4 mb-4 border-b border-dashed border-stone-400">
-          <Text className="text-xl font-bold text-center">MONK'S DREAM JAZZ BAR AND CAFE</Text>
+        <View className="print-only text-center pb-4 mb-4 border-b border-dashed border-stone-400">
+          <Text className="text-xl font-bold text-center">{VENUE_BRAND.venueNameUpper}</Text>
           <Text className="text-xs text-center text-stone-500">
             Craft Cocktails &amp; Fine Jazz
           </Text>
@@ -122,7 +122,7 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
         </View>
 
         {reprintSuccess && (
-          <View className="mt-4 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex-row items-center gap-2 print:hidden">
+          <View className="mt-4 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex-row items-center gap-2 print-hidden">
             <CheckCircle2 size={18} color="#059669" />
             <Text className="text-base font-bold text-emerald-800">
               Signal sent! Receipt enqueued to 80mm POS Thermal Printer queue.
@@ -328,7 +328,7 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
 
         {/* Internal-Only Accounting Audit Breakdown (Never Shown in Printed / Thermal Receipts) */}
         {showInternalAuditBreakdown && auditVat && (
-          <View className="mt-6 rounded-2xl border border-stone-200 bg-[#EFECE6] p-4 sm:p-5 print:hidden">
+          <View className="mt-6 rounded-2xl border border-stone-200 bg-[#EFECE6] p-4 sm:p-5 print-hidden">
             <View className="flex-row items-center justify-between flex-wrap gap-2 pb-3 mb-3 border-b border-stone-300/80">
               <View className="flex-row items-center gap-2 shrink-0">
                 <ShieldCheck size={16} color="#810021" />
@@ -451,7 +451,7 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
         )}
 
         {/* Print Footer */}
-        <View className="hidden print:block text-center pt-6 mt-6 border-t border-dashed border-stone-400">
+        <View className="print-only text-center pt-6 mt-6 border-t border-dashed border-stone-400">
           <Text className="text-xs font-bold text-stone-800 tracking-wider">
             "WRITING ABOUT MUSIC IS LIKE DANCING ABOUT ARCHITECTURE"
           </Text>

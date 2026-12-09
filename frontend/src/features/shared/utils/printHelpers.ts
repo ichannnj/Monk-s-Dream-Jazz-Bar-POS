@@ -187,6 +187,16 @@ export function printHtmlElement(elementId: string, options?: PrintOptions): boo
         gap: 8px !important;
       }
 
+      .report-grid-5col {
+        display: grid !important;
+        grid-template-columns: repeat(5, 1fr) !important;
+        gap: 8px !important;
+      }
+      .report-grid-5col > * {
+        width: auto !important;
+        min-width: 0 !important;
+      }
+
       /* Print color fidelity */
       * {
         -webkit-print-color-adjust: exact !important;

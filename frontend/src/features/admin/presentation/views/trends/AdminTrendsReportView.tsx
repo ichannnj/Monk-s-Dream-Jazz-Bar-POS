@@ -15,7 +15,7 @@ import {
   Wine,
   Layers,
 } from 'lucide-react-native';
-import { formatCurrency } from '@monks/shared';
+import { formatCurrency, VENUE_BRAND } from '@monks/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { printHtmlElement } from '@/features/shared/utils/printHelpers';
 import { trendsApi } from '../../../data/trends.api';
@@ -182,7 +182,7 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
           <View className="flex-row justify-between items-end">
             <View>
               <Text className="text-xs font-bold tracking-widest text-[#810021] uppercase">
-                Monk's Dream Jazz Bar &amp; Bistro
+                {VENUE_BRAND.venueNameUpper}
               </Text>
               <Text className="text-2xl font-black text-stone-900 mt-0.5">
                 Sales &amp; Product Demand Trends Report
@@ -251,7 +251,10 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
                   <Calendar size={16} color="#7c3aed" />
                 </View>
               </View>
-              <Text className="text-xl font-black text-stone-900" numberOfLines={1}>
+              <Text
+                className="text-xl font-black text-stone-900 no-truncate-print"
+                numberOfLines={1}
+              >
                 {effectiveTrends.bestDate ? effectiveTrends.bestDate.formattedDate : 'N/A'}
               </Text>
               <Text className="text-lg font-black text-stone-900 mt-1">
@@ -279,7 +282,10 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
                   <TrendingUp size={16} color="#2563eb" />
                 </View>
               </View>
-              <Text className="text-lg font-black text-stone-900" numberOfLines={1}>
+              <Text
+                className="text-lg font-black text-stone-900 no-truncate-print"
+                numberOfLines={1}
+              >
                 {effectiveTrends.bestWeek ? effectiveTrends.bestWeek.weekLabel : 'N/A'}
               </Text>
               <Text className="text-lg font-black text-stone-900 mt-1">
@@ -307,7 +313,10 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
                   <Flame size={16} color="#e11d48" />
                 </View>
               </View>
-              <Text className="text-lg font-black text-stone-900" numberOfLines={1}>
+              <Text
+                className="text-lg font-black text-stone-900 no-truncate-print"
+                numberOfLines={1}
+              >
                 {effectiveTrends.topSellingProduct ? effectiveTrends.topSellingProduct.name : 'N/A'}
               </Text>
               <Text className="text-lg font-black text-[#810021] mt-1">

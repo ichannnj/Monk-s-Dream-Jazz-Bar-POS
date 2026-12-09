@@ -10,7 +10,7 @@ import {
   Sparkles,
   Ticket,
 } from 'lucide-react-native';
-import { ACCOUNTING_LABELS } from '@monks/shared';
+import { ACCOUNTING_LABELS, VENUE_BRAND } from '@monks/shared';
 import { FEATURE_FLAGS, AnimatedNumber } from '@/features/shared';
 import type { SalesAnalyticsOverview } from '../../../data/admin.api';
 import { type ModeFilter, type StationOption } from './transactionsOverview.types';
@@ -50,7 +50,7 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
         <View className="flex-row justify-between items-end">
           <View>
             <Text className="text-xs font-bold tracking-widest text-[#810021] uppercase">
-              Monk's Dream Jazz Bar &amp; Bistro
+              {VENUE_BRAND.venueNameUpper}
             </Text>
             <Text className="text-xl font-bold text-stone-900 mt-0.5">
               Financial &amp; Sales Summary
@@ -79,7 +79,7 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
       </View>
 
       {/* Top Executive KPI Grid (Responsive Flex-Wrap for Mobile/Tablet/Desktop) */}
-      <View className="flex-col sm:flex-row sm:flex-wrap gap-3 mb-5">
+      <View className="report-grid-5col flex-col sm:flex-row sm:flex-wrap gap-3 mb-5 print-avoid-break">
         {/* Total Collected */}
         <View className="w-full sm:w-[48%] lg:flex-1 min-w-0 rounded-xl border border-[#810021] bg-[#810021] p-3.5 sm:p-4 shadow-xs">
           <View className="flex-row items-center justify-between mb-1">
@@ -203,7 +203,10 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
             decimals={2}
             className="text-xl sm:text-2xl font-black text-[#1A1617] tracking-tight"
           />
-          <Text className="text-xs text-[#810021] font-semibold mt-1" numberOfLines={1}>
+          <Text
+            className="text-xs text-[#810021] font-semibold mt-1 no-truncate-print"
+            numberOfLines={1}
+          >
             Band ₱
             {(
               effectiveAnalytics?.doorChargeLedger?.paid_band_share ??
@@ -226,7 +229,7 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
           {(effectiveAnalytics?.doorChargeLedger?.pending_gross ??
             effectiveAnalytics?.financialBreakdown?.pendingDoorChargeGross ??
             0) > 0 && (
-            <Text className="text-[11px] text-stone-400 mt-0.5" numberOfLines={1}>
+            <Text className="text-[11px] text-stone-400 mt-0.5 no-truncate-print" numberOfLines={1}>
               Pending Open: ₱
               {(
                 effectiveAnalytics?.doorChargeLedger?.pending_gross ??
@@ -305,7 +308,7 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
         </View>
 
         {/* 3 Split Cards */}
-        <View className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <View className="report-grid-3col grid grid-cols-1 md:grid-cols-3 gap-2.5 print-avoid-break">
           <View className="p-3 rounded-xl border border-stone-200 bg-[#EFECE6] justify-between">
             <View>
               <View className="flex-row items-center justify-between">
