@@ -1,4 +1,4 @@
-import { ACCOUNTING_LABELS } from '@monks/shared';
+import { ACCOUNTING_LABELS, VENUE_BRAND } from '@monks/shared';
 import { getMonksDreamLogoRasterBytes, ThermalPaperWidth } from '../assets/logoRasterBytes';
 import { EscPosBuilder } from './escposEngine';
 import {
@@ -223,122 +223,202 @@ export function buildReadingSlipBytes(
   const is57mm = paperWidth === '57mm' || paperWidth === '58mm';
   const cols = is57mm ? 32 : 48;
   const builder = new EscPosBuilder();
+
+  const fit = (text: string) => sanitizeForEscPos(text).slice(0, cols);
+  const fitPad = (left: string, right: string) => {
+    const safeRight = sanitizeForEscPos(right);
+    const maxLeft = Math.max(1, cols - safeRight.length - 1);
+    const safeLeft = sanitizeForEscPos(left).slice(0, maxLeft);
+    return padLine(safeLeft, safeRight, cols);
+  };
+  const money = (val: unknown) => formatPhp(toPesos(val));
+
   const type = (reading.reading_type || 'X_READING').toUpperCase();
+  const readingNum = reading.z_number || reading.y_number || reading.reading_number;
   const title =
     type === 'Z_READING'
-      ? 'Z-READING (FINAL CLOSE)'
+      ? `Z-READING${readingNum ? ` #${readingNum}` : ''}`
       : type === 'Y_READING'
-        ? 'Y-READING (SHIFT CLOSE)'
-        : 'X-READING (SNAPSHOT)';
+        ? `Y-HANDOVER${readingNum ? ` #${readingNum}` : ''}`
+        : 'MID-SHIFT X-READING';
 
-  builder
-    .center()
-    .doubleHeight(true)
-    .bold(true)
-    .line("MONK'S DREAM")
-    .line('JAZZ BAR AND CAFE')
-    .doubleHeight(false)
-    .bold(false)
-    .line(title);
-
-  const readingNum = reading.z_number || reading.y_number || reading.reading_number;
-  if (readingNum) {
-    builder.bold(true).line(`#${readingNum}`).bold(false);
+  builder.center();
+  const logoBytes = getMonksDreamLogoRasterBytes(paperWidth);
+  if (logoBytes && logoBytes.length > 0) {
+    builder.imageRaster(logoBytes).feed(1);
+    builder.bold(true).line(VENUE_BRAND.thermalHeaderLines[1]).bold(false);
+  } else {
+    builder
+      .doubleHeight(true)
+      .bold(true)
+      .line(VENUE_BRAND.thermalHeaderLines[0])
+      .line(VENUE_BRAND.thermalHeaderLines[1])
+      .doubleHeight(false)
+      .bold(false);
   }
+  builder.bold(true).line(fit(title)).bold(false);
   builder.line(divider('-', cols));
 
   builder.left();
   const scopeLabel = (reading.drawer_target || reading.scope || 'Consolidated').toUpperCase();
-  builder.line(`Scope:       ${scopeLabel} TILL`);
-  builder.line(`Staff:       ${reading.performed_by_name || reading.staff_name || 'Manager'}`);
-  builder.line(
-    `Date/Time:   ${new Date(reading.closed_at || reading.created_at || Date.now()).toLocaleString()}`
-  );
+  const staffName =
+    reading.outgoing_staff_name || reading.performed_by_name || reading.staff_name || 'Manager';
+  const genTime = new Date(
+    reading.closed_at || reading.generated_at || reading.created_at || Date.now()
+  ).toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' });
+
+  builder.line(fit(`Scope: ${scopeLabel} TILL`));
+  builder.line(fit(`Staff: ${staffName}`));
+  if (type === 'Y_READING' && reading.incoming_staff_name) {
+    builder.line(fit(`In:    ${reading.incoming_staff_name}`));
+  }
+  builder.line(fit(`Date:  ${genTime}`));
   if (reading.first_receipt_no && reading.last_receipt_no) {
-    builder.line(`Checks:      ${reading.first_receipt_no} - ${reading.last_receipt_no}`);
+    builder.line(fit(`Checks: ${reading.first_receipt_no}-${reading.last_receipt_no}`));
+  }
+  if (reading.transaction_count !== undefined) {
+    builder.text(fitPad('Settled Tabs:', `${reading.transaction_count || 0}`));
   }
   builder.line(divider('=', cols));
 
   const gross = toPesos(reading.gross_sales || 0);
-  const discounts = toPesos(reading.discounts || reading.discount_total || 0);
-  const sc = toPesos(reading.service_charge || 0);
-  const netSales = toPesos(reading.net_sales || gross - discounts);
+  const discounts = toPesos(reading.discount_total ?? reading.discounts ?? 0);
+  const sc = toPesos(reading.service_charge ?? reading.service_charge_total ?? 0);
+  const netSales = toPesos(reading.net_sales ?? gross - discounts);
 
-  builder.text(padLine(ACCOUNTING_LABELS.thermal.grossSalesVatInc, formatPhp(gross), cols));
+  builder.text(
+    fitPad(is57mm ? 'GROSS (VAT-INC):' : ACCOUNTING_LABELS.thermal.grossSalesVatInc, money(gross))
+  );
   if (discounts > 0) {
     builder.text(
-      padLine(ACCOUNTING_LABELS.thermal.discountsAndComps, `-${formatPhp(discounts)}`, cols)
+      fitPad(
+        is57mm ? 'DISCOUNTS/COMPS:' : ACCOUNTING_LABELS.thermal.discountsAndComps,
+        `-${money(discounts)}`
+      )
     );
   }
   builder.line(divider('-', cols));
   builder.bold(true);
   builder.text(
-    padLine(ACCOUNTING_LABELS.thermal.totalSalesVatInc, `PHP ${formatPhp(netSales)}`, cols)
+    fitPad(
+      is57mm ? 'TOTAL SALES:' : ACCOUNTING_LABELS.thermal.totalSalesVatInc,
+      `PHP ${money(netSales)}`
+    )
   );
   builder.bold(false);
 
-  const cafeNet = toPesos(reading.cafe_net_sales || 0);
-  const eventNet = toPesos(reading.event_net_sales || 0);
+  const cafeNet = toPesos(reading.cafe_sales ?? reading.cafe_net_sales ?? 0);
+  const eventNet = toPesos(reading.event_sales ?? reading.event_net_sales ?? 0);
   if (cafeNet > 0 || eventNet > 0) {
-    builder.text(padLine(ACCOUNTING_LABELS.thermal.cafeSalesVatInc, formatPhp(cafeNet), cols));
-    builder.text(padLine(ACCOUNTING_LABELS.thermal.eventSalesVatInc, formatPhp(eventNet), cols));
+    builder.text(
+      fitPad(is57mm ? '  Cafe Sales:' : ACCOUNTING_LABELS.thermal.cafeSalesVatInc, money(cafeNet))
+    );
+    builder.text(
+      fitPad(
+        is57mm ? '  Event Sales:' : ACCOUNTING_LABELS.thermal.eventSalesVatInc,
+        money(eventNet)
+      )
+    );
   }
 
   builder.line(divider('-', cols));
-  builder.text(padLine(ACCOUNTING_LABELS.thermal.serviceCharge10, formatPhp(sc), cols));
+  builder.text(
+    fitPad(is57mm ? 'SVC CHG (10%):' : ACCOUNTING_LABELS.thermal.serviceCharge10, money(sc))
+  );
 
-  builder.line('TAX & STATUTORY BREAKDOWN:');
-  builder.text(
-    padLine('  VATable Sales (12%):', formatPhp(toPesos(reading.vatable_sales || 0)), cols)
-  );
-  builder.text(padLine('  VAT Amount (12%):', formatPhp(toPesos(reading.vat_amount || 0)), cols));
-  builder.text(
-    padLine('  VAT-Exempt Sales:', formatPhp(toPesos(reading.vat_exempt_sales || 0)), cols)
-  );
+  const doorBand = toPesos(reading.door_charge_band_share ?? 0);
+  const doorVenue = toPesos(reading.door_charge_venue_share ?? 0);
+  if (toPesos(reading.door_charge_gross ?? 0) > 0 || doorBand > 0 || doorVenue > 0) {
+    builder.text(
+      fitPad(
+        is57mm ? '  Band DC Share:' : ACCOUNTING_LABELS.thermal.doorChargeBandShare,
+        money(doorBand)
+      )
+    );
+    builder.text(
+      fitPad(
+        is57mm ? '  Venue DC:' : ACCOUNTING_LABELS.thermal.doorChargeVenueShare,
+        money(doorVenue)
+      )
+    );
+  }
+
+  builder.line(fit('TAX BREAKDOWN:'));
+  builder.text(fitPad('  VATable Sales:', money(reading.vatable_sales)));
+  builder.text(fitPad('  VAT (12%):', money(reading.vat_amount)));
+  builder.text(fitPad('  VAT-Exempt:', money(reading.vat_exempt_sales)));
 
   builder.line(divider('-', cols));
-  builder.line('PAYMENT TENDER BREAKDOWN:');
-  builder.text(padLine('  Cash Tendered:', formatPhp(toPesos(reading.tender_cash || 0)), cols));
-  builder.text(padLine('  Card Terminal:', formatPhp(toPesos(reading.tender_card || 0)), cols));
-  builder.text(padLine('  Digital QR:', formatPhp(toPesos(reading.tender_digital || 0)), cols));
-  builder.text(
-    padLine('  Online Delivery:', formatPhp(toPesos(reading.tender_delivery || 0)), cols)
-  );
+  builder.line(fit('PAYMENT TENDERS:'));
+  builder.text(fitPad('  Cash:', money(reading.tender_cash)));
+  builder.text(fitPad('  Card:', money(reading.tender_card)));
+  builder.text(fitPad('  Digital QR:', money(reading.tender_digital)));
+  builder.text(fitPad('  Delivery:', money(reading.tender_delivery)));
   builder.line(divider('-', cols));
   builder.bold(true);
-  builder.text(padLine('TOTAL TENDER:', formatPhp(toPesos(reading.total_tender || 0)), cols));
+  builder.text(fitPad('TOTAL TENDER:', `PHP ${money(reading.total_tender)}`));
   builder.bold(false);
+
+  const deptList = Array.isArray(reading.department_breakdown) ? reading.department_breakdown : [];
+  const voidCount = Number(reading.void_count || 0);
+  const voidAmount = toPesos(reading.void_amount || 0);
+  if (deptList.length > 0 || voidCount > 0) {
+    builder.line(divider('-', cols));
+    builder.line(fit('CATEGORY & VOID SUMMARY:'));
+    for (const dept of deptList) {
+      const catLabel = `  ${dept.category || 'Other'} (${dept.item_count || 0})`;
+      builder.text(fitPad(catLabel, money(dept.gross_sales)));
+    }
+    if (voidCount > 0) {
+      builder.text(fitPad(`  Voids (${voidCount}):`, money(voidAmount)));
+    }
+  }
 
   builder.line(divider('=', cols));
-  builder.line('CASH DRAWER RECONCILIATION:');
-  builder.text(padLine('  Opening Float:', formatPhp(toPesos(reading.opening_float || 0)), cols));
-  builder.text(padLine('  (+) Cash Sales:', formatPhp(toPesos(reading.tender_cash || 0)), cols));
-  builder.text(padLine('  (+) Cash In:', formatPhp(toPesos(reading.cash_in || 0)), cols));
-  builder.text(padLine('  (-) Petty Out:', `-${formatPhp(toPesos(reading.cash_out || 0))}`, cols));
-  builder.text(
-    padLine('  (-) Safe Drops:', `-${formatPhp(toPesos(reading.safe_drops || 0))}`, cols)
-  );
+  builder.line(fit('CASH DRAWER RECONCILIATION:'));
+  builder.text(fitPad('  Open Float:', money(reading.opening_float)));
+  builder.text(fitPad('  (+) Cash:', money(reading.tender_cash)));
+  builder.text(fitPad('  (+) Cash In:', money(reading.cash_in)));
+  builder.text(fitPad('  (-) Petty Out:', `-${money(reading.cash_out)}`));
+  builder.text(fitPad('  (-) Safe Drop:', `-${money(reading.safe_drops)}`));
   builder.line(divider('-', cols));
 
-  const cashExpected = toPesos(reading.expected_cash || 0);
-  const cashCounted = toPesos(reading.counted_cash || 0);
-  const variance = toPesos(reading.variance || 0);
+  const cashExpected = toPesos(reading.expected_cash);
+  const cashCounted = toPesos(reading.counted_cash);
+  const variance = toPesos(reading.variance);
 
   builder.bold(true);
-  builder.text(padLine('EXPECTED CASH:', `PHP ${formatPhp(cashExpected)}`, cols));
-  if (type !== 'X_READING') {
-    builder.text(padLine('COUNTED CASH:', `PHP ${formatPhp(cashCounted)}`, cols));
-    builder.text(padLine('VARIANCE:', `PHP ${formatPhp(variance)}`, cols));
+  builder.text(fitPad('EXPECTED CASH:', `PHP ${money(cashExpected)}`));
+  if (type !== 'X_READING' && reading.counted_cash !== undefined && reading.counted_cash !== null) {
+    builder.text(fitPad('COUNTED CASH:', `PHP ${money(cashCounted)}`));
+    const varPrefix = variance > 0 ? '+' : '';
+    builder.text(fitPad('VARIANCE:', `${varPrefix}PHP ${money(variance)}`));
   }
   builder.bold(false);
 
+  if (reading.notes && String(reading.notes).trim()) {
+    builder.line(divider('-', cols));
+    builder.line(fit(`Note: ${String(reading.notes).trim()}`));
+  }
+
   builder.line(divider('-', cols));
-  builder
-    .feed(2)
-    .line('Staff Signature:   __________________')
-    .feed(1)
-    .line('Manager Signature: __________________')
-    .cut(true);
+  const sigUnderline = is57mm ? '____________________' : '______________________________';
+  if (type === 'Y_READING') {
+    builder.bold(true).line(fit('STAFF SHIFT HANDOVER')).bold(false);
+    builder.line(fit(`Outgoing: ${staffName}`));
+    builder.line(fit(`Sig:      ${sigUnderline}`));
+    builder.feed(1);
+    builder.line(fit(`Incoming: ${reading.incoming_staff_name || 'Incoming Staff'}`));
+    builder.line(fit(`Sig:      ${sigUnderline}`));
+    builder.cut(true);
+  } else {
+    builder
+      .feed(2)
+      .line(fit(`Staff Sig:  ${sigUnderline}`))
+      .feed(1)
+      .line(fit(`Mgr Sig:    ${sigUnderline}`))
+      .cut(true);
+  }
 
   return builder.toBytes();
 }

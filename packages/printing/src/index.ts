@@ -1,5 +1,5 @@
 import * as fs from 'node:fs/promises';
-import { ACCOUNTING_LABELS } from '@monks/shared';
+import { ACCOUNTING_LABELS, VENUE_BRAND } from '@monks/shared';
 import { getMonksDreamLogoRasterBytes } from './assets/logoRasterBytes.js';
 
 export function sanitizeForEscPos(text: string): string {
@@ -222,10 +222,18 @@ export interface FiscalReadingSlipPayload {
   gross_sales?: number;
   discount_total?: number;
   net_sales?: number;
+  cafe_sales?: number;
+  cafe_net_sales?: number;
+  event_sales?: number;
+  event_net_sales?: number;
   vatable_sales?: number;
   vat_amount?: number;
+  vat_exempt_sales?: number;
   service_charge?: number;
   service_charge_total?: number;
+  door_charge_gross?: number;
+  door_charge_band_share?: number;
+  door_charge_venue_share?: number;
   tender_cash?: number;
   tender_card?: number;
   tender_digital?: number;
@@ -238,6 +246,15 @@ export interface FiscalReadingSlipPayload {
   expected_cash?: number;
   counted_cash?: number;
   variance?: number;
+  void_count?: number;
+  void_amount?: number;
+  department_breakdown?: Array<{
+    category?: string;
+    station?: string;
+    item_count?: number;
+    gross_sales?: number;
+  }>;
+  notes?: string;
   [key: string]: unknown;
 }
 
@@ -1132,6 +1149,7 @@ export class UsbEscPosPrinter implements IPrinterService {
 
     const cols = this.columns;
     const is57mm = cols === 32;
+    const paperWidth = is57mm ? '57mm' : '80mm';
 
     const fmt = (num: unknown = 0) =>
       toPesos(num).toLocaleString('en-PH', {
@@ -1139,9 +1157,13 @@ export class UsbEscPosPrinter implements IPrinterService {
         maximumFractionDigits: 2,
       });
     const parseDate = (d: unknown) => (d ? new Date(d as string | number | Date) : new Date());
+    const fitLine = (text: string) => sanitizeForEscPos(text).slice(0, cols) + '\n';
     const padLine = (label: string, value: string) => {
-      const spaceCount = Math.max(1, cols - label.length - value.length);
-      return label + ' '.repeat(spaceCount) + value + '\n';
+      const safeRight = sanitizeForEscPos(value);
+      const maxLeft = Math.max(1, cols - safeRight.length - 1);
+      const safeLeft = sanitizeForEscPos(label).slice(0, maxLeft);
+      const spaceCount = Math.max(1, cols - safeLeft.length - safeRight.length);
+      return safeLeft + ' '.repeat(spaceCount) + safeRight + '\n';
     };
 
     const type = (reading.reading_type || 'X_READING').toUpperCase();
@@ -1164,15 +1186,29 @@ export class UsbEscPosPrinter implements IPrinterService {
 
     // Center header: ESC a 1
     cmd([0x1b, 0x61, 0x01]);
-    cmd([0x1d, 0x21, 0x11]); // Double height/width
-    push("MONK'S DREAM JAZZ BAR\n");
-    cmd([0x1d, 0x21, 0x00]); // Normal text
+    const logoBytes = getMonksDreamLogoRasterBytes(paperWidth);
+    if (logoBytes && logoBytes.length > 0) {
+      parts.push(Buffer.from(logoBytes));
+      push('\n');
+      cmd([0x1b, 0x45, 0x01]);
+      push(`${VENUE_BRAND.thermalHeaderLines[1]}\n`);
+      cmd([0x1b, 0x45, 0x00]);
+    } else {
+      cmd([0x1d, 0x21, 0x11]); // Double height/width
+      push(`${VENUE_BRAND.thermalHeaderLines[0]}\n`);
+      cmd([0x1d, 0x21, 0x00]); // Normal text
+      push(`${VENUE_BRAND.thermalHeaderLines[1]}\n`);
+    }
     push('OFFICIAL FISCAL AUDIT REPORT\n');
     cmd([0x1b, 0x45, 0x01]); // Bold
-    push(`*** ${title} ***\n`);
+    push(fitLine(`*** ${title} ***`));
     cmd([0x1b, 0x45, 0x00]);
-    push(`Scope: ${drawer.toUpperCase()}\n`);
-    push(`Generated: ${parseDate(reading.generated_at || reading.closed_at).toLocaleString()}\n`);
+    push(fitLine(`Scope: ${drawer.toUpperCase()}`));
+    push(
+      fitLine(
+        `Gen: ${parseDate(reading.generated_at || reading.closed_at).toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short' })}`
+      )
+    );
     push(divider('=', cols));
 
     // Left alignment: ESC a 0
@@ -1186,15 +1222,15 @@ export class UsbEscPosPrinter implements IPrinterService {
     );
     push(
       padLine(
-        'Staff / Manager:',
+        is57mm ? 'Staff:' : 'Staff / Manager:',
         String(reading.outgoing_staff_name || reading.performed_by_name || 'Admin')
       )
     );
     if (reading.first_receipt_no || reading.last_receipt_no) {
       push(
         padLine(
-          'Receipt Range:',
-          `${reading.first_receipt_no || 'N/A'} - ${reading.last_receipt_no || 'N/A'}`
+          is57mm ? 'Checks:' : 'Receipt Range:',
+          `${reading.first_receipt_no || 'N/A'}-${reading.last_receipt_no || 'N/A'}`
         )
       );
     }
@@ -1203,29 +1239,81 @@ export class UsbEscPosPrinter implements IPrinterService {
 
     // 1. Sales Breakdown
     cmd([0x1b, 0x45, 0x01]);
-    push('1. SALES & REVENUE\n');
+    push(fitLine('1. SALES & REVENUE'));
     cmd([0x1b, 0x45, 0x00]);
-    push(padLine(ACCOUNTING_LABELS.thermal.grossSalesTitle, `P ${fmt(reading.gross_sales)}`));
-    push(padLine(`${ACCOUNTING_LABELS.discountsAndComps}:`, `-P ${fmt(reading.discount_total)}`));
+    push(
+      padLine(
+        is57mm ? 'Gross (VAT-Inc):' : ACCOUNTING_LABELS.thermal.grossSalesTitle,
+        `P ${fmt(reading.gross_sales)}`
+      )
+    );
+    push(
+      padLine(
+        is57mm ? 'Discounts/Comps:' : `${ACCOUNTING_LABELS.discountsAndComps}:`,
+        `-P ${fmt(reading.discount_total)}`
+      )
+    );
     cmd([0x1b, 0x45, 0x01]);
-    push(padLine(ACCOUNTING_LABELS.thermal.totalSalesTitle, `P ${fmt(reading.net_sales)}`));
+    push(
+      padLine(
+        is57mm ? 'Total Sales:' : ACCOUNTING_LABELS.thermal.totalSalesTitle,
+        `P ${fmt(reading.net_sales)}`
+      )
+    );
     cmd([0x1b, 0x45, 0x00]);
+
+    const cafeNet = toPesos(reading.cafe_sales ?? reading.cafe_net_sales ?? 0);
+    const eventNet = toPesos(reading.event_sales ?? reading.event_net_sales ?? 0);
+    if (cafeNet > 0 || eventNet > 0) {
+      push(
+        padLine(
+          is57mm ? '  Cafe Sales:' : ACCOUNTING_LABELS.thermal.cafeSalesVatInc,
+          `P ${fmt(cafeNet)}`
+        )
+      );
+      push(
+        padLine(
+          is57mm ? '  Event Sales:' : ACCOUNTING_LABELS.thermal.eventSalesVatInc,
+          `P ${fmt(eventNet)}`
+        )
+      );
+    }
     push(divider('-', cols));
 
     // 2. Tax & Charges
     cmd([0x1b, 0x45, 0x01]);
-    push('2. TAX & SERVICE CHARGE (BIR)\n');
+    push(fitLine('2. TAX & SERVICE CHARGE (BIR)'));
     cmd([0x1b, 0x45, 0x00]);
     push(padLine('VATable Sales:', `P ${fmt(reading.vatable_sales)}`));
     push(padLine('12% VAT:', `P ${fmt(reading.vat_amount)}`));
+    push(padLine('VAT-Exempt:', `P ${fmt(reading.vat_exempt_sales || 0)}`));
     push(
-      padLine(ACCOUNTING_LABELS.thermal.serviceCharge10Title, `P ${fmt(reading.service_charge)}`)
+      padLine(
+        is57mm ? 'Svc Chg (10%):' : ACCOUNTING_LABELS.thermal.serviceCharge10Title,
+        `P ${fmt(reading.service_charge ?? reading.service_charge_total)}`
+      )
     );
+    const doorBand = toPesos(reading.door_charge_band_share ?? 0);
+    const doorVenue = toPesos(reading.door_charge_venue_share ?? 0);
+    if (toPesos(reading.door_charge_gross ?? 0) > 0 || doorBand > 0 || doorVenue > 0) {
+      push(
+        padLine(
+          is57mm ? '  Band DC Share:' : ACCOUNTING_LABELS.thermal.doorChargeBandShare,
+          `P ${fmt(doorBand)}`
+        )
+      );
+      push(
+        padLine(
+          is57mm ? '  Venue DC:' : ACCOUNTING_LABELS.thermal.doorChargeVenueShare,
+          `P ${fmt(doorVenue)}`
+        )
+      );
+    }
     push(divider('-', cols));
 
     // 3. Tenders
     cmd([0x1b, 0x45, 0x01]);
-    push('3. TENDER SUMMARY\n');
+    push(fitLine('3. TENDER SUMMARY'));
     cmd([0x1b, 0x45, 0x00]);
     push(padLine('Cash Tender:', `P ${fmt(reading.tender_cash)}`));
     push(padLine('Card Tender:', `P ${fmt(reading.tender_card)}`));
@@ -1236,24 +1324,59 @@ export class UsbEscPosPrinter implements IPrinterService {
     cmd([0x1b, 0x45, 0x01]);
     push(padLine('TOTAL TENDER:', `P ${fmt(reading.total_tender)}`));
     cmd([0x1b, 0x45, 0x00]);
+
+    const deptList = Array.isArray(reading.department_breakdown)
+      ? reading.department_breakdown
+      : [];
+    const voidCount = Number(reading.void_count || 0);
+    const voidAmount = toPesos(reading.void_amount || 0);
+    if (deptList.length > 0 || voidCount > 0) {
+      push(divider('-', cols));
+      cmd([0x1b, 0x45, 0x01]);
+      push(fitLine('CATEGORY & VOID SUMMARY'));
+      cmd([0x1b, 0x45, 0x00]);
+      for (const dept of deptList) {
+        const label = is57mm
+          ? `  ${dept.category || 'Other'}`
+          : `  ${dept.category || 'Other'} (${dept.item_count || 0}):`;
+        const val = is57mm ? fmt(dept.gross_sales) : `P ${fmt(dept.gross_sales)}`;
+        push(padLine(label, val));
+      }
+      if (voidCount > 0) {
+        push(padLine(`  Voids (${voidCount}):`, `P ${fmt(voidAmount)}`));
+      }
+    }
+
     push(divider('-', cols));
 
     // 4. Drawer Reconciliation
     cmd([0x1b, 0x45, 0x01]);
-    push('4. CASH DRAWER RECONCILIATION\n');
+    push(fitLine('4. CASH DRAWER RECONCILIATION'));
     cmd([0x1b, 0x45, 0x00]);
     push(padLine('Opening Float:', `P ${fmt(reading.opening_float)}`));
-    push(padLine('Cash Sales Intake (+):', `P ${fmt(reading.tender_cash)}`));
+    push(
+      padLine(
+        is57mm ? 'Cash Sales (+):' : 'Cash Sales Intake (+):',
+        `P ${fmt(reading.tender_cash)}`
+      )
+    );
     if (reading.cash_in) push(padLine('Cash In (+):', `P ${fmt(reading.cash_in)}`));
     if (reading.cash_out) push(padLine('Cash Out (-):', `P ${fmt(reading.cash_out)}`));
     if (reading.safe_drops) push(padLine('Safe Drops (-):', `P ${fmt(reading.safe_drops)}`));
     cmd([0x1b, 0x45, 0x01]);
-    push(padLine('EXPECTED SYSTEM CASH:', `P ${fmt(reading.expected_cash)}`));
+    push(
+      padLine(
+        is57mm ? 'EXPECTED CASH:' : 'EXPECTED SYSTEM CASH:',
+        `P ${fmt(reading.expected_cash)}`
+      )
+    );
     if (reading.counted_cash !== undefined && reading.counted_cash !== null) {
-      push(padLine('ACTUAL COUNTED CASH:', `P ${fmt(reading.counted_cash)}`));
+      push(
+        padLine(is57mm ? 'COUNTED CASH:' : 'ACTUAL COUNTED CASH:', `P ${fmt(reading.counted_cash)}`)
+      );
       const varNum = toPesos(reading.variance);
       const varSign = varNum > 0 ? '+' : '';
-      push(padLine('VARIANCE (OVER/SHORT):', `${varSign}P ${fmt(varNum)}`));
+      push(padLine(is57mm ? 'VARIANCE:' : 'VARIANCE (OVER/SHORT):', `${varSign}P ${fmt(varNum)}`));
     }
     cmd([0x1b, 0x45, 0x00]);
 
@@ -1261,13 +1384,19 @@ export class UsbEscPosPrinter implements IPrinterService {
     if (type === 'Y_READING') {
       push(divider('-', cols));
       cmd([0x1b, 0x45, 0x01]);
-      push('STAFF SHIFT HANDOVER\n');
+      push(fitLine('STAFF SHIFT HANDOVER'));
       cmd([0x1b, 0x45, 0x00]);
-      push(`Outgoing: ${reading.outgoing_staff_name || 'Staff'}\n`);
+      push(fitLine(`Outgoing: ${reading.outgoing_staff_name || 'Staff'}`));
       const sigLine = is57mm ? '____________________' : '___________________________';
-      push(`Signature: ${sigLine}\n\n`);
-      push(`Incoming: ${reading.incoming_staff_name || 'Staff'}\n`);
-      push(`Signature: ${sigLine}\n`);
+      push(fitLine(`Signature: ${sigLine}`));
+      push('\n');
+      push(fitLine(`Incoming: ${reading.incoming_staff_name || 'Staff'}`));
+      push(fitLine(`Signature: ${sigLine}`));
+    }
+
+    if (reading.notes && String(reading.notes).trim()) {
+      push(divider('-', cols));
+      push(fitLine(`Note: ${String(reading.notes).trim()}`));
     }
 
     // Cut paper: GS V 0

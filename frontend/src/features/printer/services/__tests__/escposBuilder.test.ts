@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { buildReceiptBytes } from '../escposBuilder';
-import { buildBillStatementBytes } from '../escposSpecialSlips';
+import { buildBillStatementBytes, buildReadingSlipBytes } from '../escposSpecialSlips';
 
 describe('ESC/POS Receipt & Bill Statement Generation', () => {
   const sampleItems = [
@@ -246,5 +246,94 @@ describe('ESC/POS Receipt & Bill Statement Generation', () => {
     expect(billText).toContain('-85.71');
     expect(billText).toContain('514.29');
     expect(billText).toContain('574.29');
+  });
+
+  it('buildReadingSlipBytes (57mm) includes bitonal logo, unified telemetry, and zero lines > 32 cols', () => {
+    const reading = {
+      reading_type: 'Y_READING',
+      y_number: 14,
+      drawer_target: 'main',
+      opened_at: '2026-12-09T08:00:00Z',
+      closed_at: '2026-12-09T16:00:00Z',
+      outgoing_staff_name: 'Maria Santos',
+      incoming_staff_name: 'Juan Dela Cruz',
+      first_receipt_no: 'MD-0001',
+      last_receipt_no: 'MD-0042',
+      transaction_count: 42,
+      gross_sales: 999999.99,
+      discount_total: 12500.0,
+      net_sales: 987499.99,
+      cafe_net_sales: 650000.0,
+      event_net_sales: 337499.99,
+      service_charge: 88169.64,
+      vatable_sales: 850000.0,
+      vat_amount: 102000.0,
+      vat_exempt_sales: 35499.99,
+      door_charge_gross: 15000.0,
+      door_charge_band_share: 10500.0,
+      door_charge_venue_share: 4500.0,
+      tender_cash: 400000.0,
+      tender_card: 300000.0,
+      tender_digital: 200000.0,
+      tender_delivery: 87499.99,
+      total_tender: 987499.99,
+      opening_float: 5000.0,
+      cash_in: 2000.0,
+      cash_out: 1500.0,
+      safe_drops: 100000.0,
+      expected_cash: 305500.0,
+      counted_cash: 305500.0,
+      variance: 0,
+      void_count: 3,
+      void_amount: 1450.0,
+      department_breakdown: [
+        { category: 'Artisan Coffee', station: 'BAR', item_count: 25, gross_sales: 4500.0 },
+        { category: 'Hot Kitchen Mains', station: 'KITCHEN', item_count: 18, gross_sales: 12400.0 },
+      ],
+    };
+
+    const bytes = buildReadingSlipBytes(reading, '57mm');
+
+    // Verify GS v 0 bitonal logo raster header is present
+    let gsV0Idx = -1;
+    for (let i = 0; i < bytes.length - 7; i++) {
+      if (bytes[i] === 0x1d && bytes[i + 1] === 0x76 && bytes[i + 2] === 0x30) {
+        gsV0Idx = i;
+        break;
+      }
+    }
+    expect(gsV0Idx).toBeGreaterThanOrEqual(0);
+
+    // Skip binary raster payload and strip ESC/POS control sequences so we only inspect printed text lines
+    const xBytes = bytes[gsV0Idx + 4] + bytes[gsV0Idx + 5] * 256;
+    const yRows = bytes[gsV0Idx + 6] + bytes[gsV0Idx + 7] * 256;
+    const textBytes = bytes.slice(gsV0Idx + 8 + xBytes * yRows);
+    const printable: number[] = [];
+    for (let i = 0; i < textBytes.length; i++) {
+      const b = textBytes[i];
+      if (b === 0x1b || b === 0x1d) {
+        if (textBytes[i + 1] !== 0x40) i += 2;
+        else i += 1;
+        continue;
+      }
+      if (b === 0x0a || (b >= 0x20 && b <= 0x7e)) {
+        printable.push(b);
+      }
+    }
+    const text = new TextDecoder().decode(new Uint8Array(printable));
+
+    expect(text).toContain('650,000.00');
+    expect(text).toContain('337,499.99');
+    expect(text).toContain('Maria Santos');
+    expect(text).toContain('Juan Dela Cruz');
+    expect(text).toContain('10,500.00');
+    expect(text).toContain('4,500.00');
+    expect(text).toContain('Artisan Coffee');
+    expect(text).toContain('1,450.00');
+
+    const lines = text.split('\n');
+    for (const line of lines) {
+      expect(line.length).toBeLessThanOrEqual(32);
+    }
   });
 });
