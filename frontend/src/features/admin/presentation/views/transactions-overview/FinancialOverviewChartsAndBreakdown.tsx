@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { Coffee, Wine, ShoppingBag, Bike, Layers } from 'lucide-react-native';
-import { ACCOUNTING_LABELS } from '@monks/shared';
+import { ACCOUNTING_LABELS, VENUE_BRAND } from '@monks/shared';
 import { FEATURE_FLAGS } from '@/features/shared';
 import { HourlySalesVelocityChart } from '../analytics/HourlySalesVelocityChart';
 import { PaymentTenderMixBar } from '../analytics/PaymentTenderMixBar';
@@ -67,24 +67,28 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
   return (
     <>
       {/* Visual Analytics Suite: Hourly Pacing & Payment Tender Mix */}
-      <View className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 mb-5 print-hidden">
-        <HourlySalesVelocityChart
-          data={effectiveAnalytics?.hourlySales || []}
-          peakHourLabel={effectiveAnalytics?.peakHourLabel}
-          totalSales={grossSales}
-        />
+      <View className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 mb-5">
+        <View className="print-hidden">
+          <HourlySalesVelocityChart
+            data={effectiveAnalytics?.hourlySales || []}
+            peakHourLabel={effectiveAnalytics?.peakHourLabel}
+            totalSales={grossSales}
+          />
+        </View>
 
-        <PaymentTenderMixBar
-          data={
-            effectiveAnalytics?.tenderBreakdown || {
-              cash: 0,
-              card: 0,
-              digital: 0,
-              delivery: 0,
-              total: effectiveAnalytics?.totalTender ?? grossSales,
+        <View className="print-avoid-break">
+          <PaymentTenderMixBar
+            data={
+              effectiveAnalytics?.tenderBreakdown || {
+                cash: 0,
+                card: 0,
+                digital: 0,
+                delivery: 0,
+                total: effectiveAnalytics?.totalTender ?? grossSales,
+              }
             }
-          }
-        />
+          />
+        </View>
       </View>
 
       {/* Channel Breakdown Card */}
@@ -172,7 +176,7 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
 
       {/* Financial Breakdown & Margin Cards */}
       {FEATURE_FLAGS.COSTING_ENABLED && (
-        <View className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 print-avoid-break">
+        <View className="report-grid-3col grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 print-avoid-break">
           <View className="rounded-xl border border-stone-200/90 bg-white p-4 shadow-xs">
             <Text className="text-xs font-bold text-stone-500">
               {ACCOUNTING_LABELS.totalSalesVatIncShort}
@@ -227,7 +231,9 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
         <View className="report-grid-2col grid grid-cols-2 gap-8">
           <View className="border-t border-stone-400 pt-2">
             <Text className="text-xs font-bold">Manager On Duty Signature</Text>
-            <Text className="text-xs text-stone-500 mt-0.5">Monk's Dream Jazz Bar Back-Office</Text>
+            <Text className="text-xs text-stone-500 mt-0.5">
+              {VENUE_BRAND.venueName} Back-Office
+            </Text>
           </View>
           <View className="border-t border-stone-400 pt-2">
             <Text className="text-xs font-bold">Accounting &amp; Audit Acknowledgment</Text>

@@ -118,6 +118,7 @@ describe('printHtmlElement (Static-Flow A4 @media print Engine)', () => {
     expect(css).toContain('table.monks-print-table');
     expect(css).toContain('table-header-group');
     expect(css).toContain('.print\\:hidden');
+    expect(css).toContain('.report-grid-5col');
 
     expect(target.classList.contains('monks-active-print-target')).toBe(true);
     expect(modal.classList.contains('monks-active-print-ancestor')).toBe(true);

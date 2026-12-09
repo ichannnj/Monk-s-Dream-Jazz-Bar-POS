@@ -25,7 +25,7 @@ export const ReadingDocumentSheet: React.FC<ReadingDocumentSheetProps> = ({
       {/* Brand Header */}
       <View className="items-center pb-2.5 border-b-2 border-stone-800 mb-3 print-avoid-break">
         <Text className="text-[11px] font-bold tracking-widest text-[#810021] uppercase">
-          {VENUE_BRAND.venueName}
+          {VENUE_BRAND.venueNameUpper}
         </Text>
         <Text className="text-xl sm:text-2xl font-black text-stone-900 mt-0.5">{title}</Text>
         <Text className="text-xs sm:text-sm font-medium text-stone-500 mt-0.5">
