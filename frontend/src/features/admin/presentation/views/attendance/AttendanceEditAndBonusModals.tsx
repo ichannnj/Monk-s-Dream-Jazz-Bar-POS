@@ -99,7 +99,7 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
       {editingRecord && (
         <View className="space-y-4">
           {editingRecord.needsReview && (
-            <View className="rounded-xl border border-[#B86B12] bg-[#F7F5F2] p-3.5">
+            <View className="rounded-xl border border-[#B86B12] bg-[#F5F3EB] p-3.5">
               <Text className="text-base font-bold text-[#B86B12]">
                 Missed Clock-Out Flagged · Enter the actual Clock-Out time below to resolve.
               </Text>
@@ -109,7 +109,7 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
           {/* Shift Status Selector */}
           <View>
             <Text className="mb-2 text-base font-bold text-[#1A1617]">Shift Status</Text>
-            <View className="flex-row rounded-xl bg-[#EFECE6] border border-[#E2DED6] p-1 gap-1">
+            <View className="flex-row rounded-xl bg-[#EAE6DA] border border-[#E2DED6] p-1 gap-1">
               {(
                 [
                   { key: 'CLOCKED_IN', label: 'Clocked In', present: true },
@@ -141,7 +141,7 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
                       )
                     }
                     className={`flex-1 min-h-[48px] items-center justify-center rounded-lg ${
-                      isSel ? 'bg-white border border-[#E2DED6]' : 'active:opacity-85'
+                      isSel ? 'bg-[#F5F3EB] border border-[#E2DED6]' : 'active:opacity-85'
                     }`}
                   >
                     <Text
@@ -158,7 +158,7 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
           {editingRecord.isPresent && (
             <>
               {/* Exact Clock-In / Clock-Out Time Editor */}
-              <View className="rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-3.5 space-y-3">
+              <View className="rounded-xl border border-[#E2DED6] bg-[#F5F3EB] p-3.5 space-y-3">
                 <View className="flex-row flex-wrap items-center justify-between gap-2">
                   <View className="flex-row items-center gap-1.5">
                     <Clock size={16} color="#810021" />
@@ -180,7 +180,7 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
                             : null
                         )
                       }
-                      className="min-h-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-white px-3.5 active:opacity-85"
+                      className="min-h-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] px-3.5 active:opacity-85"
                     >
                       <Text className="text-base font-bold text-[#1A1617]">8h Preset</Text>
                     </Pressable>
@@ -196,7 +196,7 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
                             : null
                         )
                       }
-                      className="min-h-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-white px-3.5 active:opacity-85"
+                      className="min-h-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] px-3.5 active:opacity-85"
                     >
                       <Text className="text-base font-bold text-[#810021]">Out = Now</Text>
                     </Pressable>
@@ -254,7 +254,7 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
           )}
 
           {!editingRecord.isPresent && (
-            <View className="rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-4">
+            <View className="rounded-xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
               <Text className="text-base font-bold text-[#1A1617]">Staff Marked Absent</Text>
               <Text className="text-base text-[#706864] mt-1">
                 0.00 hours logged for this shift.
@@ -263,7 +263,7 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
           )}
 
           {punches.length > 0 && (
-            <View className="rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-3.5">
+            <View className="rounded-xl border border-[#E2DED6] bg-[#F5F3EB] p-3.5">
               <Pressable
                 onPress={() => setShowPunches(!showPunches)}
                 className="min-h-[48px] flex-row items-center justify-between"

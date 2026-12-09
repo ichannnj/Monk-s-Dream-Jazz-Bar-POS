@@ -174,7 +174,7 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
           <Pressable
             onPress={onClose}
             disabled={isSubmitting}
-            className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50"
+            className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-stone-200 bg-[#F5F3EB] active:bg-stone-50"
           >
             <Text className="text-base font-bold text-stone-600">Cancel</Text>
           </Pressable>
@@ -194,7 +194,7 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
     >
       <View className="space-y-4">
         {/* Identity & Login Credentials Banner */}
-        <View className="rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-3.5">
+        <View className="rounded-xl border border-[#E2DED6] bg-[#F5F3EB] p-3.5">
           <Text className="text-base font-bold text-[#1A1617]">
             Operational Staff &amp; Back-Office Account
           </Text>
@@ -261,7 +261,7 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
         </View>
 
         {(role === 'admin' || role === 'accountant') && (
-          <View className="rounded-xl border border-[#810021]/30 bg-[#F7F5F2] p-3.5 space-y-2">
+          <View className="rounded-xl border border-[#810021]/30 bg-[#F5F3EB] p-3.5 space-y-2">
             <View className="flex-row items-center gap-2">
               <Lock size={16} color="#810021" />
               <Text className="text-base font-bold text-[#1A1617]">
@@ -271,7 +271,7 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
                 <Text className="text-[#9F1239] font-bold">*</Text>
               </Text>
             </View>
-            <View className="flex-row items-center rounded-xl border border-[#E2DED6] bg-white px-3.5 min-h-[48px]">
+            <View className="flex-row items-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] px-3.5 min-h-[48px]">
               <TextInput
                 value={adminPassword}
                 onChangeText={setAdminPassword}
@@ -315,8 +315,8 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
                   onPress={() => setRole(item.value)}
                   className={`min-w-[150px] min-h-[48px] flex-1 rounded-xl border p-3.5 ${
                     isSelected
-                      ? 'border-[#810021] bg-[#F7F5F2]'
-                      : 'border-[#E2DED6] bg-white active:opacity-85'
+                      ? 'border-[#810021] bg-[#F5F3EB]'
+                      : 'border-[#E2DED6] bg-[#F5F3EB] active:opacity-85'
                   }`}
                 >
                   <View className="flex-row items-center justify-between">
@@ -329,10 +329,12 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
                     </Text>
                     <View
                       className={`h-4 w-4 rounded-full border items-center justify-center ${
-                        isSelected ? 'border-[#810021] bg-[#810021]' : 'border-[#E2DED6] bg-white'
+                        isSelected
+                          ? 'border-[#810021] bg-[#810021]'
+                          : 'border-[#E2DED6] bg-[#F5F3EB]'
                       }`}
                     >
-                      {isSelected && <View className="h-1.5 w-1.5 rounded-full bg-white" />}
+                      {isSelected && <View className="h-1.5 w-1.5 rounded-full bg-[#F5F3EB]" />}
                     </View>
                   </View>
                   <Text className="mt-1 text-base text-[#706864]">{item.desc}</Text>

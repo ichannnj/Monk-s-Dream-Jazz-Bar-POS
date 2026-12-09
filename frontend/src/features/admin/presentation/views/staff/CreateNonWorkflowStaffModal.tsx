@@ -111,7 +111,7 @@ export const CreateNonWorkflowStaffModal: React.FC<CreateNonWorkflowStaffModalPr
           <Pressable
             onPress={onClose}
             disabled={isSubmitting}
-            className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50"
+            className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-stone-200 bg-[#F5F3EB] active:bg-stone-50"
           >
             <Text className="text-base font-bold text-stone-600">Cancel</Text>
           </Pressable>
@@ -131,7 +131,7 @@ export const CreateNonWorkflowStaffModal: React.FC<CreateNonWorkflowStaffModalPr
     >
       <View className="space-y-4">
         {/* Support Personnel Info Banner */}
-        <View className="rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-3.5">
+        <View className="rounded-xl border border-[#E2DED6] bg-[#F5F3EB] p-3.5">
           <Text className="text-base font-bold text-[#1A1617]">
             Support Personnel (Timeclock Kiosk Only)
           </Text>
@@ -164,7 +164,7 @@ export const CreateNonWorkflowStaffModal: React.FC<CreateNonWorkflowStaffModalPr
                   className={`min-h-[48px] items-center justify-center rounded-xl border px-4 ${
                     isSelected
                       ? 'border-[#810021] bg-[#810021]'
-                      : 'border-[#E2DED6] bg-[#F7F5F2] active:opacity-85'
+                      : 'border-[#E2DED6] bg-[#F5F3EB] active:opacity-85'
                   }`}
                 >
                   <Text

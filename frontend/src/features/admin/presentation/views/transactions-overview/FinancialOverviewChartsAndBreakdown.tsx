@@ -92,7 +92,7 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
       </View>
 
       {/* Channel Breakdown Card (Flattened rows, zero nested cards) */}
-      <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-6 mb-5 print-avoid-break">
+      <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-6 mb-5 print-avoid-break">
         <View className="flex-row items-center justify-between pb-3.5 mb-2 border-b border-[#E2DED6] flex-wrap gap-2">
           <View className="flex-1 min-w-[200px]">
             <View className="flex-row items-center gap-2">
@@ -149,7 +149,7 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
                 </View>
 
                 {/* Progress Bar Container */}
-                <View className="mt-2.5 w-full bg-[#EFECE6] h-1.5 rounded-full overflow-hidden">
+                <View className="mt-2.5 w-full bg-[#EAE6DA] h-1.5 rounded-full overflow-hidden">
                   <View
                     className={`h-full rounded-full ${meta.progressBg}`}
                     style={{ width: `${Math.min(100, Math.max(percentOfTotal, 0))}%` }}
@@ -164,7 +164,7 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
       {/* Financial Breakdown & Margin Cards */}
       {FEATURE_FLAGS.COSTING_ENABLED && (
         <View className="report-grid-3col grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 print-avoid-break">
-          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+          <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
             <Text className="text-base font-bold text-[#706864]">
               {ACCOUNTING_LABELS.totalSalesVatIncShort}
             </Text>
@@ -183,7 +183,7 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
             </View>
           </View>
 
-          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+          <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
             <Text className="text-base font-bold text-[#706864]">Cost of Goods Sold (COGS)</Text>
             <Text className="text-xl sm:text-2xl font-black text-[#1A1617] mt-1 tabular-nums">
               ₱
@@ -200,7 +200,7 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
             </View>
           </View>
 
-          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+          <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
             <Text className="text-base font-bold text-[#706864]">Net Estimated Profit</Text>
             <Text className="text-xl sm:text-2xl font-black text-[#810021] mt-1 tabular-nums">
               ₱

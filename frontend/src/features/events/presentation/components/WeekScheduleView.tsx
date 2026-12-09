@@ -74,7 +74,9 @@ export const WeekScheduleView: React.FC<WeekScheduleViewProps> = ({
             <View
               key={col.dateString}
               className={`rounded-2xl border p-4 shadow-xs space-y-3 ${
-                col.isToday ? 'border-[#810021]/40 bg-rose-50/15' : 'border-stone-200/90 bg-white'
+                col.isToday
+                  ? 'border-[#810021]/40 bg-rose-50/15'
+                  : 'border-stone-200/90 bg-[#F5F3EB]'
               }`}
             >
               {/* Day Header */}
@@ -136,7 +138,7 @@ export const WeekScheduleView: React.FC<WeekScheduleViewProps> = ({
 
   // Tablet & Desktop: 7-column Week Board
   return (
-    <View className="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-xs">
+    <View className="overflow-hidden rounded-2xl border border-stone-200/90 bg-[#F5F3EB] shadow-xs">
       <View className="flex-row divide-x divide-stone-200/70">
         {weekDays.map((col) => {
           const canAddHere = isAdmin && onAddEvent;
@@ -145,7 +147,7 @@ export const WeekScheduleView: React.FC<WeekScheduleViewProps> = ({
             <View
               key={col.dateString}
               className={`flex-1 min-w-0 p-3 flex-col justify-between min-h-[300px] ${
-                col.isToday ? 'bg-rose-50/15' : 'bg-white'
+                col.isToday ? 'bg-rose-50/15' : 'bg-[#F5F3EB]'
               }`}
             >
               {/* Day Header */}

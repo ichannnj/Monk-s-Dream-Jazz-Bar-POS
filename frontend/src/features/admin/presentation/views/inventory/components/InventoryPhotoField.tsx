@@ -84,7 +84,7 @@ export const InventoryPhotoField: React.FC<InventoryPhotoFieldProps> = ({
       <View className="flex-row items-center justify-between flex-wrap gap-2">
         <Text className="text-base font-bold text-[#1A1617]">Grocery Reference Photo</Text>
         {stagedImage && (
-          <View className="flex-row items-center rounded-lg bg-[#EFECE6] border border-[#E2DED6] px-2.5 py-1">
+          <View className="flex-row items-center rounded-lg bg-[#EAE6DA] border border-[#E2DED6] px-2.5 py-1">
             <Check size={14} color="#10b981" />
             <Text className="ml-1.5 text-base font-semibold text-[#1A1617] tabular-nums">
               {formatKb(stagedImage.sizeBytes)} WebP
@@ -93,9 +93,9 @@ export const InventoryPhotoField: React.FC<InventoryPhotoFieldProps> = ({
         )}
       </View>
 
-      <View className="flex-col sm:flex-row gap-3 items-stretch sm:items-center rounded-xl border border-[#E2DED6] bg-[#EFECE6] p-3">
+      <View className="flex-col sm:flex-row gap-3 items-stretch sm:items-center rounded-xl border border-[#E2DED6] bg-[#EAE6DA] p-3">
         {/* Compact Preview Thumbnail */}
-        <View className="h-28 w-full sm:w-28 rounded-xl border border-[#E2DED6] bg-white overflow-hidden items-center justify-center shrink-0">
+        <View className="h-28 w-full sm:w-28 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] overflow-hidden items-center justify-center shrink-0">
           {hasPhoto && !imageLoadError ? (
             <Image
               source={{ uri: activeDisplayUri }}
@@ -123,7 +123,7 @@ export const InventoryPhotoField: React.FC<InventoryPhotoFieldProps> = ({
               accessibilityRole="button"
               accessibilityLabel="Upload or capture grocery reference photo"
             >
-              <Camera size={18} color="#F7F5F2" />
+              <Camera size={18} color="#F5F3EB" />
               <Text className="ml-2 text-base font-bold text-white">
                 {isProcessing ? 'Processing...' : hasPhoto ? 'Replace Photo' : 'Add Photo'}
               </Text>
@@ -131,7 +131,7 @@ export const InventoryPhotoField: React.FC<InventoryPhotoFieldProps> = ({
 
             <Pressable
               onPress={() => setShowUrlInput((prev) => !prev)}
-              className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
+              className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
               accessibilityRole="button"
               accessibilityLabel="Toggle image URL input"
             >
@@ -146,7 +146,7 @@ export const InventoryPhotoField: React.FC<InventoryPhotoFieldProps> = ({
                   setImageLoadError(false);
                   onClearPhoto();
                 }}
-                className="min-h-[48px] min-w-[48px] px-3 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
+                className="min-h-[48px] min-w-[48px] px-3 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
                 accessibilityRole="button"
                 accessibilityLabel="Remove reference photo"
               >

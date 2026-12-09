@@ -80,11 +80,11 @@ export const ResetStationBaselineModal: React.FC<ResetStationBaselineModalProps>
     <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
       <View className="flex-1 items-center justify-center bg-black/60 p-4">
         <Pressable className="absolute inset-0" onPress={handleClose} />
-        <View className="w-full max-w-md rounded-2xl border border-[#E2DED6] bg-white p-6">
+        <View className="w-full max-w-md rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-6">
           {/* Header */}
           <View className="flex-row items-center justify-between border-b border-[#E2DED6] pb-4">
             <View className="flex-row items-center gap-3 flex-1 min-w-0">
-              <View className="h-12 w-12 items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6]">
+              <View className="h-12 w-12 items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6]">
                 <RotateCcw size={20} color="#810021" />
               </View>
               <View className="flex-1 min-w-0">
@@ -94,7 +94,7 @@ export const ResetStationBaselineModal: React.FC<ResetStationBaselineModalProps>
             </View>
             <Pressable
               onPress={handleClose}
-              className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85"
+              className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85"
               accessibilityLabel="Close reset modal"
             >
               <X size={20} color="#1A1617" />
@@ -102,7 +102,7 @@ export const ResetStationBaselineModal: React.FC<ResetStationBaselineModalProps>
           </View>
 
           {/* Body Notice */}
-          <View className="mt-4 rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-3.5">
+          <View className="mt-4 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] p-3.5">
             <View className="flex-row items-start gap-2.5">
               <ShieldAlert size={18} color="#810021" />
               <View className="flex-1">
@@ -130,7 +130,7 @@ export const ResetStationBaselineModal: React.FC<ResetStationBaselineModalProps>
                   <View
                     key={idx}
                     className={`h-12 w-12 items-center justify-center rounded-xl border-2 ${
-                      filled ? 'border-[#810021] bg-[#F7F5F2]' : 'border-[#E2DED6] bg-white'
+                      filled ? 'border-[#810021] bg-[#F5F3EB]' : 'border-[#E2DED6] bg-[#F5F3EB]'
                     }`}
                   >
                     {filled ? (
@@ -161,7 +161,7 @@ export const ResetStationBaselineModal: React.FC<ResetStationBaselineModalProps>
                   <Pressable
                     key={num}
                     onPress={() => handleKeyPress(num)}
-                    className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F7F5F2] active:opacity-85"
+                    className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
                   >
                     <Text
                       className="text-lg font-bold text-[#1A1617]"
@@ -176,13 +176,13 @@ export const ResetStationBaselineModal: React.FC<ResetStationBaselineModalProps>
             <View className="flex-row gap-2">
               <Pressable
                 onPress={handleClear}
-                className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
+                className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
               >
                 <Text className="text-base font-semibold text-[#706864]">Clear</Text>
               </Pressable>
               <Pressable
                 onPress={() => handleKeyPress('0')}
-                className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F7F5F2] active:opacity-85"
+                className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
               >
                 <Text
                   className="text-lg font-bold text-[#1A1617]"
@@ -193,7 +193,7 @@ export const ResetStationBaselineModal: React.FC<ResetStationBaselineModalProps>
               </Pressable>
               <Pressable
                 onPress={handleBackspace}
-                className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
+                className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
                 accessibilityLabel="Backspace"
               >
                 <Text className="text-base font-semibold text-[#706864]">⌫</Text>
@@ -206,7 +206,7 @@ export const ResetStationBaselineModal: React.FC<ResetStationBaselineModalProps>
             <Pressable
               onPress={handleClose}
               disabled={isSubmitting}
-              className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F7F5F2] active:opacity-85"
+              className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
             >
               <Text className="text-base font-semibold text-[#1A1617]">Cancel</Text>
             </Pressable>
@@ -220,10 +220,10 @@ export const ResetStationBaselineModal: React.FC<ResetStationBaselineModalProps>
               }`}
             >
               {isSubmitting ? (
-                <ActivityIndicator size="small" color="#F7F5F2" />
+                <ActivityIndicator size="small" color="#F5F3EB" />
               ) : (
                 <>
-                  <Check size={16} color="#F7F5F2" />
+                  <Check size={16} color="#F5F3EB" />
                   <Text className="ml-1.5 text-base font-bold text-white">Confirm Reset</Text>
                 </>
               )}

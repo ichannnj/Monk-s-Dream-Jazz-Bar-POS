@@ -107,7 +107,7 @@ export const AdminRecipesView: React.FC<AdminRecipesViewProps> = ({ products, on
 
   return (
     <ScrollView
-      className="flex-1 bg-[#EFECE6] p-4 sm:p-6 lg:p-8"
+      className="flex-1 bg-[#EAE6DA] p-4 sm:p-6 lg:p-8"
       showsVerticalScrollIndicator={false}
     >
       <View className="w-full max-w-[1440px] mx-auto">
@@ -139,7 +139,7 @@ export const AdminRecipesView: React.FC<AdminRecipesViewProps> = ({ products, on
                   toast.error('Failed to export recipe spreadsheet', { title: 'Export Error' });
                 }
               }}
-              className="min-h-[48px] flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white px-4 active:bg-[#F7F5F2]"
+              className="min-h-[48px] flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] px-4 active:bg-[#F5F3EB]"
               accessibilityLabel="Export Recipe Catalog & BOM to Excel"
             >
               <FileSpreadsheet size={18} color="#810021" />
@@ -154,7 +154,7 @@ export const AdminRecipesView: React.FC<AdminRecipesViewProps> = ({ products, on
                 }}
                 className="min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:bg-[#600018] w-full sm:w-auto"
               >
-                <Plus size={18} color="#F7F5F2" />
+                <Plus size={18} color="#F5F3EB" />
                 <Text className="ml-2 text-base font-bold text-white">Add Item</Text>
               </Pressable>
             )}
@@ -167,7 +167,7 @@ export const AdminRecipesView: React.FC<AdminRecipesViewProps> = ({ products, on
                 }}
                 className="min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:bg-[#600018] w-full sm:w-auto"
               >
-                <FolderPlus size={18} color="#F7F5F2" />
+                <FolderPlus size={18} color="#F5F3EB" />
                 <Text className="ml-2 text-base font-bold text-white">Add Category</Text>
               </Pressable>
             )}
@@ -180,7 +180,7 @@ export const AdminRecipesView: React.FC<AdminRecipesViewProps> = ({ products, on
                 }}
                 className="min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:bg-[#600018] w-full sm:w-auto"
               >
-                <Sliders size={18} color="#F7F5F2" />
+                <Sliders size={18} color="#F5F3EB" />
                 <Text className="ml-2 text-base font-bold text-white">Add Group</Text>
               </Pressable>
             )}
@@ -209,7 +209,7 @@ export const AdminRecipesView: React.FC<AdminRecipesViewProps> = ({ products, on
               />
             </View>
 
-            <View className="rounded-2xl border border-[#E2DED6] bg-white p-3.5 sm:p-5 lg:p-6">
+            <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-3.5 sm:p-5 lg:p-6">
               {filteredProducts.length === 0 ? (
                 <View className="py-12 items-center justify-center">
                   <Utensils size={36} color="#a8a29e" />

@@ -126,7 +126,7 @@ export const MenuItemModifiersSection: React.FC<MenuItemModifiersSectionProps> =
                 className={`min-h-[48px] px-3.5 py-1.5 rounded-xl border flex-row items-center space-x-1.5 ${
                   isActive
                     ? 'bg-purple-900 border-purple-900'
-                    : 'bg-white border-stone-200 active:bg-stone-100'
+                    : 'bg-[#F5F3EB] border-stone-200 active:bg-stone-100'
                 }`}
               >
                 <Text
@@ -163,7 +163,7 @@ export const MenuItemModifiersSection: React.FC<MenuItemModifiersSectionProps> =
       </View>
 
       {/* Modifiers List Grid */}
-      <View className="rounded-xl border border-stone-200 bg-white overflow-hidden divide-y divide-stone-100">
+      <View className="rounded-xl border border-stone-200 bg-[#F5F3EB] overflow-hidden divide-y divide-stone-100">
         {allVisibleModifiers.length === 0 ? (
           <View className="p-4 items-center justify-center">
             <Text className="text-base text-stone-400">
@@ -183,7 +183,7 @@ export const MenuItemModifiersSection: React.FC<MenuItemModifiersSectionProps> =
             return (
               <View
                 key={mod.id || mod.name}
-                className={`p-3 flex-row items-center justify-between gap-3 ${isSelected ? 'bg-purple-50/40' : 'bg-white'}`}
+                className={`p-3 flex-row items-center justify-between gap-3 ${isSelected ? 'bg-purple-50/40' : 'bg-[#F5F3EB]'}`}
               >
                 <Pressable
                   onPress={() => onToggleModifierOption(mod)}
@@ -191,10 +191,12 @@ export const MenuItemModifiersSection: React.FC<MenuItemModifiersSectionProps> =
                 >
                   <View
                     className={`h-5 w-5 rounded items-center justify-center border ${
-                      isSelected ? 'bg-purple-900 border-purple-900' : 'bg-white border-stone-300'
+                      isSelected
+                        ? 'bg-purple-900 border-purple-900'
+                        : 'bg-[#F5F3EB] border-stone-300'
                     }`}
                   >
-                    {isSelected && <Check size={14} color="#F7F5F2" />}
+                    {isSelected && <Check size={14} color="#F5F3EB" />}
                   </View>
                   <View className="ml-2">
                     <Text

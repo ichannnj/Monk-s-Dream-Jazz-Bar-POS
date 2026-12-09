@@ -68,13 +68,13 @@ export const AccountingTerminologyModal: React.FC<AccountingTerminologyModalProp
 
         <View
           onStartShouldSetResponder={() => true}
-          className="bg-[#F7F5F2] rounded-3xl w-full max-w-2xl max-h-[88vh] border border-stone-200 shadow-2xl overflow-hidden flex-col"
+          className="bg-[#F5F3EB] rounded-3xl w-full max-w-2xl max-h-[88vh] border border-stone-200 shadow-2xl overflow-hidden flex-col"
         >
           {/* Header */}
-          <View className="flex-row items-center justify-between px-4 sm:px-6 py-4 bg-white border-b border-stone-200">
+          <View className="flex-row items-center justify-between px-4 sm:px-6 py-4 bg-[#F5F3EB] border-b border-stone-200">
             <View className="flex-row items-center gap-2.5 flex-1 min-w-0 pr-2">
               <View className="w-9 h-9 rounded-xl bg-[#810021] items-center justify-center shrink-0">
-                <BookOpen size={18} color="#F7F5F2" />
+                <BookOpen size={18} color="#F5F3EB" />
               </View>
               <View className="flex-1 min-w-0">
                 <Text
@@ -92,7 +92,7 @@ export const AccountingTerminologyModal: React.FC<AccountingTerminologyModalProp
             <Pressable
               onPress={onClose}
               accessibilityLabel="Close terminology guide"
-              className="w-12 h-12 rounded-xl bg-[#EFECE6] items-center justify-center active:bg-stone-200 shrink-0"
+              className="w-12 h-12 rounded-xl bg-[#EAE6DA] items-center justify-center active:bg-stone-200 shrink-0"
             >
               <X size={20} color="#1A1617" />
             </Pressable>
@@ -118,14 +118,14 @@ export const AccountingTerminologyModal: React.FC<AccountingTerminologyModalProp
               {TERMS.map((item) => (
                 <View
                   key={item.term}
-                  className="rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4"
+                  className="rounded-xl border border-stone-200/90 bg-[#F5F3EB] p-3.5 sm:p-4"
                 >
                   <View className="flex-row items-center gap-2">
                     <CheckCircle2 size={15} color="#810021" />
                     <Text className="text-base font-bold text-[#1A1617] flex-1">{item.term}</Text>
                   </View>
                   {item.formula && (
-                    <View className="mt-1.5 px-2.5 py-1 rounded-lg bg-[#EFECE6] self-start">
+                    <View className="mt-1.5 px-2.5 py-1 rounded-lg bg-[#EAE6DA] self-start">
                       <Text className="text-base font-bold text-[#810021]">{item.formula}</Text>
                     </View>
                   )}

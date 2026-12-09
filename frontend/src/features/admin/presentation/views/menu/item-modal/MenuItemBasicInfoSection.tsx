@@ -114,10 +114,12 @@ export const MenuItemBasicInfoSection: React.FC<MenuItemBasicInfoSectionProps> =
           </View>
           <View
             className={`h-6 w-6 rounded-md items-center justify-center border ${
-              isResoldOutsideFood ? 'bg-[#810021] border-[#810021]' : 'bg-white border-stone-400'
+              isResoldOutsideFood
+                ? 'bg-[#810021] border-[#810021]'
+                : 'bg-[#F5F3EB] border-stone-400'
             }`}
           >
-            {isResoldOutsideFood && <Check size={16} color="#F7F5F2" />}
+            {isResoldOutsideFood && <Check size={16} color="#F5F3EB" />}
           </View>
         </Pressable>
       )}

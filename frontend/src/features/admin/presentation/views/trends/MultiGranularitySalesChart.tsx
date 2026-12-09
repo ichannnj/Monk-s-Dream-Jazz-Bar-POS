@@ -57,7 +57,7 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
   const peakBadgeText = getPeakAccoladeLabel();
 
   return (
-    <View className="w-full min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-6 overflow-hidden">
+    <View className="w-full min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-6 overflow-hidden">
       {/* Header & Granularity Toggle */}
       <View className="flex-row items-center justify-between mb-4 flex-wrap gap-3">
         <View className="flex-row items-center gap-3 flex-1 min-w-[200px]">
@@ -73,14 +73,14 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
         </View>
 
         {/* Granularity Switcher Pills */}
-        <View className="flex-row items-center bg-[#EFECE6] p-1 rounded-xl border border-[#E2DED6] shrink-0">
+        <View className="flex-row items-center bg-[#EAE6DA] p-1 rounded-xl border border-[#E2DED6] shrink-0">
           <Pressable
             onPress={() => {
               setMode('day');
               setSelectedPoint(null);
             }}
             className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center gap-1.5 ${
-              mode === 'day' ? 'bg-white border border-[#E2DED6]' : 'active:opacity-80'
+              mode === 'day' ? 'bg-[#F5F3EB] border border-[#E2DED6]' : 'active:opacity-80'
             }`}
           >
             <Calendar size={16} color={mode === 'day' ? '#810021' : '#706864'} />
@@ -99,7 +99,7 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
               setSelectedPoint(null);
             }}
             className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center gap-1.5 ${
-              mode === 'week' ? 'bg-white border border-[#E2DED6]' : 'active:opacity-80'
+              mode === 'week' ? 'bg-[#F5F3EB] border border-[#E2DED6]' : 'active:opacity-80'
             }`}
           >
             <BarChart2 size={16} color={mode === 'week' ? '#810021' : '#706864'} />
@@ -118,7 +118,7 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
               setSelectedPoint(null);
             }}
             className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center gap-1.5 ${
-              mode === 'month' ? 'bg-white border border-[#E2DED6]' : 'active:opacity-80'
+              mode === 'month' ? 'bg-[#F5F3EB] border border-[#E2DED6]' : 'active:opacity-80'
             }`}
           >
             <Layers size={16} color={mode === 'month' ? '#810021' : '#706864'} />
@@ -135,7 +135,7 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
 
       {/* Peak Badge Banner */}
       {peakBadgeText && (
-        <View className="mb-4 flex-row flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#F7F5F2] border border-[#E2DED6]">
+        <View className="mb-4 flex-row flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#F5F3EB] border border-[#E2DED6]">
           <View className="flex-row items-center gap-2">
             <Crown size={18} color="#810021" />
             <Text className="text-base font-bold text-[#810021] tabular-nums">{peakBadgeText}</Text>
@@ -152,7 +152,7 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
 
       {/* Selected Point Insight Banner */}
       {selectedPoint && (
-        <View className="bg-[#F7F5F2] rounded-xl p-3.5 mb-4 border border-[#E2DED6] flex-row flex-wrap justify-between items-center gap-2">
+        <View className="bg-[#F5F3EB] rounded-xl p-3.5 mb-4 border border-[#E2DED6] flex-row flex-wrap justify-between items-center gap-2">
           <View className="flex-row items-center gap-2.5">
             {selectedPoint.isPeak ? (
               <Crown size={18} color="#810021" />

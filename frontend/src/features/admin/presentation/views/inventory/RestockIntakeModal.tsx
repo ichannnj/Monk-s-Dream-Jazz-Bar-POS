@@ -145,7 +145,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
       <Pressable
         onPress={onClose}
         disabled={isSubmitting}
-        className="min-h-[48px] px-5 rounded-xl border border-[#E2DED6] bg-white items-center justify-center active:opacity-80"
+        className="min-h-[48px] px-5 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] items-center justify-center active:opacity-80"
       >
         <Text className="text-base font-bold text-[#1A1617]">Cancel</Text>
       </Pressable>
@@ -158,7 +158,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
         <Text className="text-base font-bold text-white">
           {isSubmitting ? 'Saving...' : 'Confirm Delivery'}
         </Text>
-        <ArrowRight size={18} color="#F7F5F2" style={{ marginLeft: 8 }} />
+        <ArrowRight size={18} color="#F5F3EB" style={{ marginLeft: 8 }} />
       </Pressable>
     </View>
   );
@@ -175,7 +175,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
     >
       <View className="gap-4">
         {/* Item Snapshot */}
-        <View className="flex-row items-center gap-3 rounded-xl border border-[#E2DED6] bg-[#EFECE6] p-3.5">
+        <View className="flex-row items-center gap-3 rounded-xl border border-[#E2DED6] bg-[#EAE6DA] p-3.5">
           {item.reference_image_url ? (
             <Image
               source={{ uri: item.reference_image_url }}
@@ -184,7 +184,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
               cachePolicy="memory-disk"
             />
           ) : (
-            <View className="h-[52px] w-[52px] rounded-xl border border-[#E2DED6] bg-white items-center justify-center">
+            <View className="h-[52px] w-[52px] rounded-xl border border-[#E2DED6] bg-[#F5F3EB] items-center justify-center">
               <Package size={22} color="#78716C" />
             </View>
           )}
@@ -203,7 +203,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
         {suggestedQty > 0 && (
           <Pressable
             onPress={() => setQty(String(suggestedQty))}
-            className="min-h-[48px] flex-row items-center justify-between rounded-xl border border-[#E2DED6] bg-white px-4 active:opacity-80"
+            className="min-h-[48px] flex-row items-center justify-between rounded-xl border border-[#E2DED6] bg-[#F5F3EB] px-4 active:opacity-80"
           >
             <Text className="text-base font-medium text-[#1A1617]">
               Suggested buy to reach target
@@ -235,7 +235,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
                     );
                   }}
                   className={`flex-1 min-h-[48px] rounded-xl border items-center justify-center px-3 ${
-                    active ? 'bg-[#810021] border-[#810021]' : 'bg-white border-[#E2DED6]'
+                    active ? 'bg-[#810021] border-[#810021]' : 'bg-[#F5F3EB] border-[#E2DED6]'
                   }`}
                 >
                   <Text
@@ -306,7 +306,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
 
         {/* Live Weighted MAC Preview */}
         {hasValidPreview && (
-          <View className="rounded-xl border border-[#E2DED6] bg-[#EFECE6] p-4 gap-2">
+          <View className="rounded-xl border border-[#E2DED6] bg-[#EAE6DA] p-4 gap-2">
             <View className="flex-row items-center justify-between">
               <Text className="text-base text-[#78716C]">New Stock Balance</Text>
               <Text className="text-base font-bold text-[#1A1617] tabular-nums">

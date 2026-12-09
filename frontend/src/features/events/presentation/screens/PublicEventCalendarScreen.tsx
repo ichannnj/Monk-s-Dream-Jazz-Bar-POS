@@ -76,11 +76,11 @@ export const PublicEventCalendarScreen: React.FC = () => {
       isLoading={isLoading && events.length === 0}
       bannerSlot={<TodaysEventBanner />}
       headerSlot={
-        <View className="border-b border-stone-200 bg-white px-4 py-3 sm:px-6 sm:py-3.5 shadow-xs">
+        <View className="border-b border-stone-200 bg-[#F5F3EB] px-4 py-3 sm:px-6 sm:py-3.5 shadow-xs">
           <View className="max-w-7xl mx-auto flex-row items-center justify-between gap-3">
             <View className="flex-row items-center gap-3">
-              <View className="h-10 w-10 rounded-2xl bg-[#810021] items-center justify-center text-white shadow-xs flex-shrink-0">
-                <Music size={20} color="#F7F5F2" aria-hidden={true} />
+              <View className="h-10 w-10 rounded-2xl bg-[#810021] items-center justify-center text-[#F5F3EB] shadow-xs flex-shrink-0">
+                <Music size={20} color="#F5F3EB" aria-hidden={true} />
               </View>
               <View>
                 <Text className="text-base font-extrabold text-stone-900 tracking-wide uppercase">

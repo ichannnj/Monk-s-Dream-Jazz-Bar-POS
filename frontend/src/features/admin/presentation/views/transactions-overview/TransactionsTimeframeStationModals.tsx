@@ -68,7 +68,7 @@ export const TransactionsTimeframeStationModals: React.FC<
                 className={`w-[48%] flex-grow min-h-[48px] px-3.5 py-2.5 rounded-xl border flex-row items-center justify-between transition-all active:scale-[0.98] ${
                   isSelected
                     ? 'bg-[#810021] border-[#810021]'
-                    : 'bg-white border-stone-200 active:bg-stone-50 hover:bg-stone-50'
+                    : 'bg-[#F5F3EB] border-stone-200 active:bg-stone-50 hover:bg-stone-50'
                 }`}
               >
                 <Text
@@ -79,7 +79,7 @@ export const TransactionsTimeframeStationModals: React.FC<
                 >
                   {opt.label}
                 </Text>
-                {isSelected && <Check size={16} color="#F7F5F2" />}
+                {isSelected && <Check size={16} color="#F5F3EB" />}
               </Pressable>
             );
           })}
@@ -107,7 +107,7 @@ export const TransactionsTimeframeStationModals: React.FC<
                 className={`min-h-[48px] px-4 py-2.5 rounded-xl border flex-row items-center justify-between transition-all active:scale-[0.98] ${
                   isSelected
                     ? 'bg-[#810021] border-[#810021]'
-                    : 'bg-white border-stone-200 active:bg-stone-50 hover:bg-stone-50'
+                    : 'bg-[#F5F3EB] border-stone-200 active:bg-stone-50 hover:bg-stone-50'
                 }`}
               >
                 <Text
@@ -115,7 +115,7 @@ export const TransactionsTimeframeStationModals: React.FC<
                 >
                   {opt.label}
                 </Text>
-                {isSelected && <Check size={16} color="#F7F5F2" />}
+                {isSelected && <Check size={16} color="#F5F3EB" />}
               </Pressable>
             );
           })}

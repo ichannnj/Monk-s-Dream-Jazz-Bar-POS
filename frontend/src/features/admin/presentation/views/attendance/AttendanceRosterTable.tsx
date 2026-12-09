@@ -19,7 +19,7 @@ const ProportionalHoursBar: React.FC<{
 
   return (
     <View className="w-full sm:w-44">
-      <View className="h-2.5 w-full rounded-full bg-[#EFECE6] overflow-hidden flex-row">
+      <View className="h-2.5 w-full rounded-full bg-[#EAE6DA] overflow-hidden flex-row">
         {regPct > 0 && <View className="h-full bg-[#1A1617]" style={{ width: `${regPct}%` }} />}
         {otPct > 0 && <View className="h-full bg-[#810021]" style={{ width: `${otPct}%` }} />}
       </View>
@@ -64,7 +64,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
     const maxSingleDayHours = Math.max(8, ...filteredSingleDayList.map((i) => i.hoursWorked || 0));
 
     return (
-      <View className="rounded-2xl border border-[#E2DED6] bg-white p-3 sm:p-5">
+      <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-3 sm:p-5">
         {filteredSingleDayList.length === 0 ? (
           <View className="py-10 items-center justify-center">
             <Users size={32} color="#706864" />
@@ -97,10 +97,10 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                   key={item.staff.id}
                   className={`flex-col md:flex-row md:items-center justify-between rounded-xl border p-3.5 sm:p-4 gap-3 ${
                     isClockedIn
-                      ? 'border-[#810021]/40 bg-[#EFECE6]'
+                      ? 'border-[#810021]/40 bg-[#EAE6DA]'
                       : isCompleted
-                        ? 'border-[#E2DED6] bg-white'
-                        : 'border-[#E2DED6] bg-[#F7F5F2]'
+                        ? 'border-[#E2DED6] bg-[#F5F3EB]'
+                        : 'border-[#E2DED6] bg-[#F5F3EB]'
                   }`}
                 >
                   {/* Left: Staff Identity & Role */}
@@ -109,7 +109,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                       className={`h-11 w-11 items-center justify-center rounded-xl border ${
                         isClockedIn
                           ? 'bg-[#810021] border-[#810021]'
-                          : 'bg-[#F7F5F2] border-[#E2DED6]'
+                          : 'bg-[#F5F3EB] border-[#E2DED6]'
                       }`}
                     >
                       <Text
@@ -126,20 +126,20 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                         <Text className="text-base font-bold text-[#1A1617]">
                           {item.staff.display_name}
                         </Text>
-                        <View className="rounded-full bg-white px-2.5 py-0.5 border border-[#E2DED6]">
+                        <View className="rounded-full bg-[#F5F3EB] px-2.5 py-0.5 border border-[#E2DED6]">
                           <Text className="text-base font-semibold text-[#1A1617] capitalize">
                             {roleDisplay}
                           </Text>
                         </View>
                         {item.needsReview && (
-                          <View className="rounded-full bg-[#F7F5F2] border border-[#B86B12] px-2.5 py-0.5">
+                          <View className="rounded-full bg-[#F5F3EB] border border-[#B86B12] px-2.5 py-0.5">
                             <Text className="text-base font-bold text-[#B86B12]">
                               Needs Review · Missed Out
                             </Text>
                           </View>
                         )}
                         {item.editedAt && (
-                          <View className="rounded-full bg-[#F7F5F2] border border-[#E2DED6] px-2.5 py-0.5">
+                          <View className="rounded-full bg-[#F5F3EB] border border-[#E2DED6] px-2.5 py-0.5">
                             <Text className="text-base font-semibold text-[#706864]">
                               Admin Edited
                             </Text>
@@ -234,7 +234,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                             }}
                             className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl bg-[#810021] active:opacity-90"
                           >
-                            <CheckCircle2 size={16} color="#F7F5F2" />
+                            <CheckCircle2 size={16} color="#F5F3EB" />
                             <Text className="ml-1.5 text-base font-bold text-white">Clock In</Text>
                           </Pressable>
                         ) : isClockedIn ? (
@@ -255,7 +255,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                             }}
                             className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl bg-[#810021] active:opacity-90"
                           >
-                            <Clock size={16} color="#F7F5F2" />
+                            <Clock size={16} color="#F5F3EB" />
                             <Text className="ml-1.5 text-base font-bold text-white">Clock Out</Text>
                           </Pressable>
                         ) : isCompleted ? (
@@ -274,7 +274,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                                 toast.error(err?.message || 'Resume failed');
                               }
                             }}
-                            className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
+                            className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
                           >
                             <CheckCircle2 size={16} color="#810021" />
                             <Text className="ml-1.5 text-base font-bold text-[#810021]">
@@ -303,8 +303,8 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                           }}
                           className={`min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border ${
                             item.needsReview
-                              ? 'border-[#B86B12] bg-[#F7F5F2] active:opacity-85'
-                              : 'border-[#E2DED6] bg-[#F7F5F2] active:opacity-85'
+                              ? 'border-[#B86B12] bg-[#F5F3EB] active:opacity-85'
+                              : 'border-[#E2DED6] bg-[#F5F3EB] active:opacity-85'
                           }`}
                         >
                           <Edit3 size={16} color="#1A1617" />
@@ -328,7 +328,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
   const maxMultiDayHours = Math.max(8, ...multiDayAggregates.map((i) => i.hoursLogged || 0));
 
   return (
-    <View className="rounded-2xl border border-[#E2DED6] bg-white p-3 sm:p-5">
+    <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-3 sm:p-5">
       {multiDayAggregates.length === 0 ? (
         <View className="py-10 items-center justify-center">
           <FileText size={32} color="#706864" />
@@ -350,11 +350,11 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
             return (
               <View
                 key={item.staff.id}
-                className="rounded-xl border border-[#E2DED6] bg-white p-3.5 sm:p-4 gap-3"
+                className="rounded-xl border border-[#E2DED6] bg-[#F5F3EB] p-3.5 sm:p-4 gap-3"
               >
                 <View className="flex-col md:flex-row md:items-center justify-between gap-3">
                   <View className="flex-row items-center gap-3 min-w-0">
-                    <View className="h-11 w-11 items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6]">
+                    <View className="h-11 w-11 items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6]">
                       <Text className="text-base font-bold text-[#1A1617]">{initials}</Text>
                     </View>
                     <View className="w-full md:flex-1 min-w-0">
@@ -402,9 +402,9 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                         className={`rounded-xl border px-3 py-1.5 ${
                           d.isPresent
                             ? d.overtimeHours > 0
-                              ? 'border-[#810021]/40 bg-[#EFECE6]'
-                              : 'border-[#E2DED6] bg-[#F7F5F2]'
-                            : 'border-[#E2DED6] bg-white opacity-60'
+                              ? 'border-[#810021]/40 bg-[#EAE6DA]'
+                              : 'border-[#E2DED6] bg-[#F5F3EB]'
+                            : 'border-[#E2DED6] bg-[#F5F3EB] opacity-60'
                         }`}
                       >
                         <Text className="text-base font-semibold text-[#706864]">

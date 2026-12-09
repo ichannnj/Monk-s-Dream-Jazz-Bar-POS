@@ -102,7 +102,7 @@ export const WasteLoggerModal: React.FC<WasteLoggerModalProps> = ({
       <Pressable
         onPress={onClose}
         disabled={isSubmitting}
-        className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-80"
+        className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-80"
       >
         <Text className="text-base font-bold text-[#1A1617]">Cancel</Text>
       </Pressable>
@@ -139,7 +139,7 @@ export const WasteLoggerModal: React.FC<WasteLoggerModalProps> = ({
             leftElement={<Search size={18} color="#78716C" />}
             clearable
           />
-          <View className="rounded-xl border border-[#E2DED6] bg-[#EFECE6] max-h-48 overflow-hidden">
+          <View className="rounded-xl border border-[#E2DED6] bg-[#EAE6DA] max-h-48 overflow-hidden">
             <ScrollView nestedScrollEnabled showsVerticalScrollIndicator>
               <View className="divide-y divide-[#E2DED6]">
                 {filteredItems.map((inv) => {
@@ -152,7 +152,7 @@ export const WasteLoggerModal: React.FC<WasteLoggerModalProps> = ({
                         setSelectedItemId(inv.id);
                       }}
                       className={`min-h-[48px] px-3.5 py-2.5 flex-row items-center justify-between gap-2 ${
-                        isSel ? 'bg-[#810021]' : 'bg-white'
+                        isSel ? 'bg-[#810021]' : 'bg-[#F5F3EB]'
                       }`}
                     >
                       <Text
@@ -208,7 +208,7 @@ export const WasteLoggerModal: React.FC<WasteLoggerModalProps> = ({
                   key={r.key}
                   onPress={() => setReason(r.key)}
                   className={`min-h-[48px] px-4 flex-row items-center justify-between rounded-xl border ${
-                    isSel ? 'bg-[#810021] border-[#810021]' : 'bg-white border-[#E2DED6]'
+                    isSel ? 'bg-[#810021] border-[#810021]' : 'bg-[#F5F3EB] border-[#E2DED6]'
                   }`}
                 >
                   <Text
@@ -223,7 +223,7 @@ export const WasteLoggerModal: React.FC<WasteLoggerModalProps> = ({
         </View>
 
         {/* Financial Loss & Remaining Stock Preview */}
-        <View className="rounded-xl bg-[#EFECE6] p-4 border border-[#E2DED6] gap-2">
+        <View className="rounded-xl bg-[#EAE6DA] p-4 border border-[#E2DED6] gap-2">
           <View className="flex-row items-center justify-between">
             <Text className="text-base text-[#78716C]">Estimated Loss</Text>
             <Text className="text-lg font-extrabold text-[#b32638] tabular-nums">

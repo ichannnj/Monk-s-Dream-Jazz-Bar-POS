@@ -263,7 +263,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
         />
 
         <View
-          className="relative max-h-[94vh] sm:max-h-[88vh] w-full max-w-xl overflow-hidden rounded-t-3xl sm:rounded-3xl border border-stone-200 bg-white shadow-2xl flex-col"
+          className="relative max-h-[94vh] sm:max-h-[88vh] w-full max-w-xl overflow-hidden rounded-t-3xl sm:rounded-3xl border border-stone-200 bg-[#F5F3EB] shadow-2xl flex-col"
           style={Platform.OS === 'web' ? ({ overscrollBehavior: 'contain' } as any) : undefined}
         >
           {/* Header */}
@@ -388,7 +388,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     onChangeText={setTitle}
                     placeholder="e.g., Thelonious Monk Birthday Set"
                     placeholderTextColor="#706864"
-                    className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
+                    className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                     accessibilityLabel="Event title"
                   />
                   {errors.title ? (
@@ -404,7 +404,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     onChangeText={setPerformerName}
                     placeholder="e.g., Manila Bebop Collective"
                     placeholderTextColor="#706864"
-                    className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
+                    className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                     accessibilityLabel="Performer or band name"
                   />
                 </View>
@@ -420,7 +420,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                       onChangeText={setEventDate}
                       placeholder="YYYY-MM-DD"
                       placeholderTextColor="#706864"
-                      className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
+                      className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                       accessibilityLabel="Event date in YYYY-MM-DD format"
                     />
                     {errors.eventDate ? (
@@ -437,7 +437,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                       onChangeText={setStartTime}
                       placeholder="HH:MM (e.g. 20:00)"
                       placeholderTextColor="#706864"
-                      className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
+                      className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                       accessibilityLabel="Start time in 24-hour format"
                     />
                     {errors.startTime ? (
@@ -452,7 +452,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                       onChangeText={setEndTime}
                       placeholder="HH:MM (e.g. 23:30)"
                       placeholderTextColor="#706864"
-                      className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
+                      className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                       accessibilityLabel="End time in 24-hour format"
                     />
                   </View>
@@ -470,7 +470,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                           onPress={() => setGenre(p)}
                           className={`rounded-lg px-2.5 py-1 border text-base font-medium ${
                             isSel
-                              ? 'bg-[#810021] border-[#810021] text-white'
+                              ? 'bg-[#810021] border-[#810021] text-[#F5F3EB]'
                               : 'bg-stone-50 border-stone-200 text-stone-700 hover:bg-stone-100'
                           }`}
                         >
@@ -500,7 +500,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                           className={`flex-1 items-center justify-center py-2 rounded-xl border ${
                             isSel
                               ? 'bg-rose-50 border-[#810021] text-[#810021]'
-                              : 'bg-white border-stone-200 text-stone-700'
+                              : 'bg-[#F5F3EB] border-stone-200 text-stone-700'
                           }`}
                         >
                           <Text
@@ -528,7 +528,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     placeholderTextColor="#706864"
                     multiline
                     numberOfLines={3}
-                    className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
+                    className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                     accessibilityLabel="Event description"
                   />
                 </View>
@@ -555,7 +555,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                       <Pressable
                         onPress={triggerFileBrowser}
                         disabled={isUploading}
-                        className="flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2"
+                        className="flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-[#F5F3EB] px-3 py-2"
                       >
                         <Upload size={14} color="#44403c" aria-hidden={true} />
                         <Text className="text-base font-semibold text-stone-700">Change image</Text>
@@ -617,7 +617,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     onChangeText={setSoundCheckTime}
                     placeholder="HH:MM (e.g. 18:00)"
                     placeholderTextColor="#706864"
-                    className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
+                    className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                     accessibilityLabel="Sound check time"
                   />
                 </View>
@@ -634,7 +634,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     placeholderTextColor="#706864"
                     multiline
                     numberOfLines={2}
-                    className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
+                    className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                     accessibilityLabel="Backline and gear requirements"
                   />
                 </View>
@@ -649,7 +649,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     onChangeText={setReservedTables}
                     placeholder="e.g. T1 and T2 reserved for artist guests…"
                     placeholderTextColor="#706864"
-                    className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
+                    className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                     accessibilityLabel="Reserved tables note"
                   />
                 </View>
@@ -666,7 +666,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     placeholderTextColor="#706864"
                     multiline
                     numberOfLines={2}
-                    className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
+                    className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                     accessibilityLabel="Hospitality rider or special requests"
                   />
                 </View>
@@ -691,7 +691,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                         hasDoorCharge ? 'bg-[#810021]' : 'bg-stone-200'
                       }`}
                     >
-                      <Ticket size={20} color={hasDoorCharge ? '#F7F5F2' : '#57534e'} />
+                      <Ticket size={20} color={hasDoorCharge ? '#F5F3EB' : '#57534e'} />
                     </View>
                     <View className="flex-1">
                       <Text className="text-base font-extrabold text-stone-900">
@@ -708,7 +708,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     }`}
                   >
                     <View
-                      className={`h-5 w-5 rounded-full bg-white shadow-xs transition-transform ${
+                      className={`h-5 w-5 rounded-full bg-[#F5F3EB] shadow-xs transition-transform ${
                         hasDoorCharge ? 'translate-x-5' : 'translate-x-0'
                       }`}
                     />
@@ -738,7 +738,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                           }}
                           keyboardType="numeric"
                           placeholder="300"
-                          className="w-full rounded-xl border border-stone-300 bg-white pl-8 pr-3.5 py-2.5 text-base font-bold text-stone-900 focus:border-[#810021]"
+                          className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] pl-8 pr-3.5 py-2.5 text-base font-bold text-stone-900 focus:border-[#810021]"
                           accessibilityLabel="Door charge price per guest"
                         />
                       </View>
@@ -759,7 +759,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                             className={`px-2.5 py-1 rounded-lg border text-base font-semibold ${
                               doorChargeAmount === preset
                                 ? 'border-[#810021] bg-rose-50 text-[#810021]'
-                                : 'border-stone-200 bg-white text-stone-600'
+                                : 'border-stone-200 bg-[#F5F3EB] text-stone-600'
                             }`}
                           >
                             <Text
@@ -787,7 +787,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                             setVenueSplitValue('50');
                           }}
                           className={`flex-1 py-2 rounded-lg items-center justify-center ${
-                            splitType === 'percentage' ? 'bg-white shadow-xs' : 'bg-transparent'
+                            splitType === 'percentage' ? 'bg-[#F5F3EB] shadow-xs' : 'bg-transparent'
                           }`}
                         >
                           <Text
@@ -808,7 +808,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                           }}
                           className={`flex-1 py-2 rounded-lg items-center justify-center ${
                             splitType === 'flat_per_ticket'
-                              ? 'bg-white shadow-xs'
+                              ? 'bg-[#F5F3EB] shadow-xs'
                               : 'bg-transparent'
                           }`}
                         >
@@ -845,7 +845,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                                 className={`px-2.5 py-1 rounded-lg border ${
                                   isActive
                                     ? 'border-[#810021] bg-rose-50'
-                                    : 'border-stone-200 bg-white'
+                                    : 'border-stone-200 bg-[#F5F3EB]'
                                 }`}
                               >
                                 <Text
@@ -875,7 +875,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                                   setVenueSplitValue(String(100 - num));
                                 }}
                                 keyboardType="numeric"
-                                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base font-bold text-stone-900 focus:border-[#810021]"
+                                className="w-full rounded-lg border border-stone-300 bg-[#F5F3EB] px-3 py-2 text-base font-bold text-stone-900 focus:border-[#810021]"
                               />
                               <Text className="ml-2 font-bold text-stone-600">%</Text>
                             </View>
@@ -913,7 +913,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                                 setVenueSplitValue(String(Math.max(0, total - artistAmt)));
                               }}
                               keyboardType="numeric"
-                              className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base font-bold text-stone-900 focus:border-[#810021]"
+                              className="w-full rounded-lg border border-stone-300 bg-[#F5F3EB] px-3 py-2 text-base font-bold text-stone-900 focus:border-[#810021]"
                             />
                           </View>
                         </View>
@@ -994,7 +994,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
               disabled={isSubmitting || isUploading}
               accessibilityRole="button"
               accessibilityLabel="Cancel editing"
-              className={`min-h-[48px] px-4 py-2.5 rounded-xl border border-stone-300 bg-white items-center justify-center ${
+              className={`min-h-[48px] px-4 py-2.5 rounded-xl border border-stone-300 bg-[#F5F3EB] items-center justify-center ${
                 isSubmitting || isUploading ? 'opacity-40' : 'active:bg-stone-100'
               }`}
             >
@@ -1011,9 +1011,9 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
               } shadow-xs`}
             >
               {isSubmitting ? (
-                <ActivityIndicator size="small" color="#F7F5F2" />
+                <ActivityIndicator size="small" color="#F5F3EB" />
               ) : (
-                <Check size={18} color="#F7F5F2" aria-hidden={true} />
+                <Check size={18} color="#F5F3EB" aria-hidden={true} />
               )}
               <Text className="text-base font-bold text-white">
                 {isSubmitting ? 'Saving…' : event ? 'Save changes' : 'Schedule event'}

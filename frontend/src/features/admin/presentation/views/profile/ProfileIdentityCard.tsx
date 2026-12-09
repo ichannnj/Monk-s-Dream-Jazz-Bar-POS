@@ -34,7 +34,7 @@ export const ProfileIdentityCard: React.FC<ProfileIdentityCardProps> = ({
   onSaveProfile,
 }) => {
   return (
-    <View className="rounded-2xl border border-stone-200/80 bg-white p-5 sm:p-6 shadow-xs">
+    <View className="rounded-2xl border border-stone-200/80 bg-[#F5F3EB] p-5 sm:p-6 shadow-xs">
       <View className="flex-row items-center justify-between border-b border-stone-100 pb-4 mb-5">
         <View className="flex-row items-center gap-3">
           <View className="h-14 w-14 items-center justify-center rounded-full bg-[#810021]/10 border border-[#810021]/25">

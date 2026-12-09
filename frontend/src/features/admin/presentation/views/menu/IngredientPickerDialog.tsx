@@ -37,7 +37,7 @@ export const IngredientPickerDialog: React.FC<IngredientPickerDialogProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Close ingredient picker"
         />
-        <View className="w-full max-w-lg max-h-[85%] rounded-2xl border border-[#E2DED6] bg-white overflow-hidden flex-col z-10">
+        <View className="w-full max-w-lg max-h-[85%] rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] overflow-hidden flex-col z-10">
           <View className="flex-row items-center justify-between border-b border-stone-200 bg-stone-50 px-5 py-4">
             <Text className="text-lg font-bold text-stone-900">Select Raw Ingredient</Text>
             <Pressable
@@ -48,7 +48,7 @@ export const IngredientPickerDialog: React.FC<IngredientPickerDialogProps> = ({
             </Pressable>
           </View>
 
-          <View className="p-4 border-b border-stone-200 bg-white">
+          <View className="p-4 border-b border-stone-200 bg-[#F5F3EB]">
             <AdminInput
               value={search}
               onChangeText={onSearchChange}
@@ -73,7 +73,7 @@ export const IngredientPickerDialog: React.FC<IngredientPickerDialogProps> = ({
                     className={`min-h-[48px] flex-row items-center justify-between rounded-xl p-3.5 border transition-all ${
                       isSelected
                         ? 'bg-[#810021]/10 border-[#810021]'
-                        : 'bg-white border-stone-200 active:bg-stone-50'
+                        : 'bg-[#F5F3EB] border-stone-200 active:bg-stone-50'
                     }`}
                   >
                     <View className="flex-1 pr-3">

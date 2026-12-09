@@ -70,20 +70,20 @@ export const BestSellersRankingTable: React.FC<BestSellersRankingTableProps> = (
   const getRankBadge = (rank: number) => {
     if (rank === 1) {
       return (
-        <View className="w-8 h-8 rounded-full bg-[#F7F5F2] border border-[#810021] items-center justify-center shrink-0">
+        <View className="w-8 h-8 rounded-full bg-[#F5F3EB] border border-[#810021] items-center justify-center shrink-0">
           <Crown size={16} color="#810021" />
         </View>
       );
     }
     return (
-      <View className="w-8 h-8 rounded-full bg-[#F7F5F2] border border-[#E2DED6] items-center justify-center shrink-0">
+      <View className="w-8 h-8 rounded-full bg-[#F5F3EB] border border-[#E2DED6] items-center justify-center shrink-0">
         <Text className="text-base font-bold text-[#1A1617] tabular-nums">{rank}</Text>
       </View>
     );
   };
 
   return (
-    <View className="w-full min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-6 overflow-hidden">
+    <View className="w-full min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-6 overflow-hidden">
       {/* Header */}
       <View className="flex-row items-center justify-between mb-4 flex-wrap gap-3">
         <View className="flex-row items-center gap-2.5 flex-1 min-w-[200px]">
@@ -97,11 +97,11 @@ export const BestSellersRankingTable: React.FC<BestSellersRankingTableProps> = (
         </View>
 
         {/* Dual Metric Toggle Buttons */}
-        <View className="flex-row items-center bg-[#EFECE6] p-1 rounded-xl border border-[#E2DED6] shrink-0">
+        <View className="flex-row items-center bg-[#EAE6DA] p-1 rounded-xl border border-[#E2DED6] shrink-0">
           <Pressable
             onPress={() => setMetric('revenue')}
             className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center gap-1.5 ${
-              metric === 'revenue' ? 'bg-white border border-[#E2DED6]' : 'active:opacity-80'
+              metric === 'revenue' ? 'bg-[#F5F3EB] border border-[#E2DED6]' : 'active:opacity-80'
             }`}
           >
             <DollarSign size={16} color={metric === 'revenue' ? '#810021' : '#706864'} />
@@ -117,7 +117,7 @@ export const BestSellersRankingTable: React.FC<BestSellersRankingTableProps> = (
           <Pressable
             onPress={() => setMetric('quantity')}
             className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center gap-1.5 ${
-              metric === 'quantity' ? 'bg-white border border-[#E2DED6]' : 'active:opacity-80'
+              metric === 'quantity' ? 'bg-[#F5F3EB] border border-[#E2DED6]' : 'active:opacity-80'
             }`}
           >
             <ShoppingBag size={16} color={metric === 'quantity' ? '#810021' : '#706864'} />
@@ -214,7 +214,7 @@ export const BestSellersRankingTable: React.FC<BestSellersRankingTableProps> = (
                 </View>
 
                 {/* Progress Bar */}
-                <View className="mt-2.5 h-1.5 w-full rounded-full bg-[#EFECE6] overflow-hidden">
+                <View className="mt-2.5 h-1.5 w-full rounded-full bg-[#EAE6DA] overflow-hidden">
                   <View
                     style={{ width: `${progress}%` }}
                     className="h-full rounded-full bg-[#810021]"

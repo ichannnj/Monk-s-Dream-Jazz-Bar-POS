@@ -79,7 +79,7 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
     (b.discountSeniorPwd || 0) + (b.discountPromoCustom || 0) + (b.discountOther || 0);
 
   return (
-    <View className="w-full min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-6 overflow-hidden print-avoid-break">
+    <View className="w-full min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-6 overflow-hidden print-avoid-break">
       {/* Header Row */}
       <View className="flex-row items-center justify-between flex-wrap gap-3 pb-4 border-b border-[#E2DED6]">
         <View className="flex-1 min-w-[220px]">
@@ -88,7 +88,7 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
               {ACCOUNTING_LABELS.breakdownTitle}
             </Text>
             {isReconciled && (
-              <View className="flex-row items-center gap-1.5 rounded-full bg-[#F7F5F2] border border-[#E2DED6] px-3 py-0.5">
+              <View className="flex-row items-center gap-1.5 rounded-full bg-[#F5F3EB] border border-[#E2DED6] px-3 py-0.5">
                 <CheckCircle2 size={15} color="#1F7A4C" />
                 <Text className="text-base font-semibold text-[#1A1617]">Reconciled</Text>
               </View>
@@ -104,7 +104,7 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
           onPress={() => setIsGlossaryOpen(true)}
           accessibilityRole="button"
           accessibilityLabel="Open accounting terminology and formulas guide"
-          className="min-h-[48px] min-w-[48px] px-4 py-2 rounded-xl border border-[#E2DED6] bg-[#F7F5F2] flex-row items-center gap-2 active:opacity-85 print-hidden shrink-0"
+          className="min-h-[48px] min-w-[48px] px-4 py-2 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] flex-row items-center gap-2 active:opacity-85 print-hidden shrink-0"
         >
           <HelpCircle size={18} color="#810021" />
           <Text className="text-base font-bold text-[#1A1617]">Terms &amp; Formulas</Text>
@@ -196,7 +196,7 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
             </View>
 
             {/* Total Sales (VAT-Inclusive) */}
-            <View className="flex-row items-center justify-between py-3 gap-3 bg-[#F7F5F2] px-3">
+            <View className="flex-row items-center justify-between py-3 gap-3 bg-[#F5F3EB] px-3">
               <Text className="text-base font-bold text-[#1A1617] flex-1 min-w-0">
                 {ACCOUNTING_LABELS.totalSalesVatInc}
               </Text>
@@ -348,7 +348,7 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
               <Text className="text-base font-bold uppercase tracking-wide text-[#810021]">
                 Service Charge (RA 11360)
               </Text>
-              <View className="px-3 py-1 rounded-full bg-[#F7F5F2] border border-[#E2DED6]">
+              <View className="px-3 py-1 rounded-full bg-[#F5F3EB] border border-[#E2DED6]">
                 <Text className="text-base font-bold text-[#1A1617]">100% Staff Pool</Text>
               </View>
             </View>

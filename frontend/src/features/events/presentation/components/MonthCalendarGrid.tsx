@@ -115,7 +115,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
 
     return (
       <View className="space-y-4">
-        <View className="overflow-hidden rounded-2xl border border-stone-200/90 bg-white p-2.5 sm:p-3 shadow-xs">
+        <View className="overflow-hidden rounded-2xl border border-stone-200/90 bg-[#F5F3EB] p-2.5 sm:p-3 shadow-xs">
           {/* Weekday labels */}
           <View className="flex-row items-center justify-between mb-1.5 pb-1.5 border-b border-stone-100">
             {WEEKDAYS.map((day) => (
@@ -219,7 +219,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
         </View>
 
         {/* Selected Date Detail Drawer */}
-        <View className="rounded-2xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs space-y-3">
+        <View className="rounded-2xl border border-stone-200/90 bg-[#F5F3EB] p-3.5 sm:p-4 shadow-xs space-y-3">
           <View className="flex-row items-center justify-between pb-2 border-b border-stone-100">
             <View>
               <Text className="text-[11px] font-bold text-[#810021] uppercase tracking-wider">
@@ -235,9 +235,9 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                 onPress={() => onAddEvent(selectedDateStr)}
                 accessibilityRole="button"
                 accessibilityLabel={`Schedule event on ${formatShortDate(selectedDateStr)}`}
-                className="flex-row items-center gap-1.5 rounded-xl bg-[#810021] px-3 py-1.5 text-white active:bg-[#66001a]"
+                className="flex-row items-center gap-1.5 rounded-xl bg-[#810021] px-3 py-1.5 text-[#F5F3EB] active:bg-[#66001a]"
               >
-                <Plus size={14} color="#F7F5F2" aria-hidden={true} />
+                <Plus size={14} color="#F5F3EB" aria-hidden={true} />
                 <Text className="text-base font-bold text-white">Add</Text>
               </Pressable>
             ) : null}
@@ -270,7 +270,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
 
   // Tablet & Desktop (>=768px): Full 7-column calendar with event poster thumbnails inside boxes
   return (
-    <View className="overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-xs">
+    <View className="overflow-hidden rounded-2xl border border-stone-200/90 bg-[#F5F3EB] shadow-xs">
       {/* Weekday Header */}
       <View className="flex-row border-b border-stone-200 bg-stone-50/90">
         {WEEKDAYS.map((day, idx) => (
@@ -300,7 +300,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                   ? 'bg-stone-50/40 opacity-40'
                   : cell.isToday
                     ? 'bg-rose-50/20'
-                    : 'bg-white'
+                    : 'bg-[#F5F3EB]'
               }`}
             >
               {/* Day Number Header */}
@@ -308,7 +308,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                 <Text
                   className={`text-base font-semibold ${
                     cell.isToday
-                      ? 'h-6 w-6 rounded-full bg-[#810021] text-center font-bold text-white leading-6 text-[11px]'
+                      ? 'h-6 w-6 rounded-full bg-[#810021] text-center font-bold text-[#F5F3EB] leading-6 text-[11px]'
                       : cell.isCurrentMonth
                         ? 'text-stone-800'
                         : 'text-stone-400'
@@ -340,7 +340,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                       onPress={() => onSelectEvent(ev)}
                       accessibilityRole="button"
                       accessibilityLabel={`View ${ev.title}`}
-                      className="group/card relative overflow-hidden rounded-lg border border-stone-200/90 bg-white hover:border-[#810021] active:bg-rose-50 transition-colors shadow-2xs"
+                      className="group/card relative overflow-hidden rounded-lg border border-stone-200/90 bg-[#F5F3EB] hover:border-[#810021] active:bg-rose-50 transition-colors shadow-2xs"
                       style={
                         Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined
                       }
@@ -377,7 +377,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                       )}
 
                       {/* Event Meta Line */}
-                      <View className="flex-row items-center justify-between bg-white px-1.5 py-0.5 border-t border-stone-100">
+                      <View className="flex-row items-center justify-between bg-[#F5F3EB] px-1.5 py-0.5 border-t border-stone-100">
                         {showtime ? (
                           <View className="flex-row items-center gap-0.5">
                             <Clock size={9} color="#810021" aria-hidden={true} />

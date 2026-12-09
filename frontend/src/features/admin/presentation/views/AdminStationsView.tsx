@@ -188,7 +188,7 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
     : null;
 
   return (
-    <ScrollView className="flex-1 min-w-0 bg-[#EFECE6]" showsVerticalScrollIndicator={false}>
+    <ScrollView className="flex-1 min-w-0 bg-[#EAE6DA]" showsVerticalScrollIndicator={false}>
       <View className="w-full min-w-0 max-w-[1440px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
         {/* 1. Header & Title */}
         <View className="mb-5 flex-row flex-wrap items-center justify-between gap-3">
@@ -198,7 +198,7 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
 
           <Pressable
             onPress={() => setShowResetModal(true)}
-            className="min-h-[48px] flex-row items-center rounded-xl border border-[#E2DED6] bg-white px-4 active:opacity-85"
+            className="min-h-[48px] flex-row items-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] px-4 active:opacity-85"
           >
             <RotateCcw size={16} color="#810021" />
             <Text className="ml-2 text-base font-bold text-[#1A1617]">Reset Shift</Text>
@@ -206,7 +206,7 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
         </View>
 
         {/* 2. Filter Bar: Today, Yesterday, This Week, This Month */}
-        <View className="mb-5 flex-row flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2DED6] bg-white p-3">
+        <View className="mb-5 flex-row flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-3">
           <View className="flex-row items-center flex-wrap gap-2">
             <View className="flex-row items-center mr-1 pl-1">
               <Calendar size={16} color="#706864" />
@@ -221,7 +221,7 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
                   className={`min-h-[48px] items-center justify-center rounded-xl px-4 ${
                     isActive
                       ? 'bg-[#810021]'
-                      : 'bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85'
+                      : 'bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85'
                   }`}
                 >
                   <Text
@@ -244,7 +244,7 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
 
         {/* 2b. Shift Baseline Active Notice (if reset was triggered) */}
         {timeframe === 'today' && telemetry?.stationMetricsResetAt && (
-          <View className="mb-5 flex-col sm:flex-row sm:items-center justify-between rounded-2xl border border-[#E2DED6] bg-white p-4 gap-3">
+          <View className="mb-5 flex-col sm:flex-row sm:items-center justify-between rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 gap-3">
             <View className="flex-row items-center gap-2.5">
               <Sparkles size={18} color="#810021" />
               <Text className="text-base font-bold text-[#1A1617]">
@@ -254,7 +254,7 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
             <View className="flex-row flex-wrap items-center gap-2">
               <Pressable
                 onPress={onToggleIgnoreReset}
-                className="min-h-[48px] items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] px-4 active:opacity-85"
+                className="min-h-[48px] items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] px-4 active:opacity-85"
               >
                 <Text className="text-base font-bold text-[#1A1617]">
                   {isShowingFullDay ? 'Active Shift' : 'Full Day'}
@@ -263,7 +263,7 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
               <Pressable
                 onPress={handleClearBaseline}
                 disabled={isClearingReset}
-                className="min-h-[48px] items-center justify-center rounded-xl bg-[#EFECE6] border border-[#E2DED6] px-4 active:opacity-85"
+                className="min-h-[48px] items-center justify-center rounded-xl bg-[#EAE6DA] border border-[#E2DED6] px-4 active:opacity-85"
               >
                 <Text className="text-base font-semibold text-[#1A1617]">Clear</Text>
               </Pressable>
@@ -274,7 +274,7 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
         {/* 3. Executive Overview Banner (Table Turnover & Aggregated SLA in 3-Color Scheme) */}
         <View className="mb-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           {/* Card 1: Avg Table Turnover Time */}
-          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+          <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
             <View className="flex-row items-center justify-between">
               <Text className="text-base font-bold text-[#706864]">Avg Turnover</Text>
               <Clock size={18} color="#706864" />
@@ -294,7 +294,7 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
           </View>
 
           {/* Card 2: Overall SLA Compliance % */}
-          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+          <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
             <View className="flex-row items-center justify-between">
               <Text className="text-base font-bold text-[#706864]">On-Time SLA</Text>
               <CheckCircle2 size={18} color="#810021" />
@@ -309,7 +309,7 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
           </View>
 
           {/* Card 3: Total Completed Orders */}
-          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+          <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
             <View className="flex-row items-center justify-between">
               <Text className="text-base font-bold text-[#706864]">Total Fulfilled</Text>
               <PackageCheck size={18} color="#706864" />
@@ -326,7 +326,7 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
           </View>
 
           {/* Card 4: Active In-Flight Tickets */}
-          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+          <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
             <View className="flex-row items-center justify-between">
               <Text className="text-base font-bold text-[#706864]">Active Queue</Text>
               <Activity size={18} color="#810021" />
@@ -346,14 +346,17 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
           {stationData.map((st) => {
             const IconComp = st.icon;
             return (
-              <View key={st.id} className="rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5">
+              <View
+                key={st.id}
+                className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-5"
+              >
                 {/* Station Header */}
                 <View className="flex-row items-center justify-between mb-3 flex-wrap gap-2">
                   <View className="flex-row items-center gap-3 min-w-0 flex-1">
                     <View
                       className={`h-11 w-11 items-center justify-center rounded-xl ${st.color}`}
                     >
-                      <IconComp size={20} color="#F7F5F2" />
+                      <IconComp size={20} color="#F5F3EB" />
                     </View>
                     <View className="min-w-0 flex-1">
                       <Text className="text-base font-bold text-[#1A1617]">{st.name}</Text>
@@ -362,7 +365,7 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
                   </View>
 
                   {/* Online Heartbeat Indicator */}
-                  <View className="flex-row items-center rounded-full bg-[#F7F5F2] border border-[#E2DED6] px-3 py-1.5">
+                  <View className="flex-row items-center rounded-full bg-[#F5F3EB] border border-[#E2DED6] px-3 py-1.5">
                     <View
                       className={`h-2.5 w-2.5 rounded-full mr-2 ${
                         st.isOnline ? 'bg-[#1F7A4C]' : 'bg-[#706864]'
@@ -375,7 +378,7 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
                 </View>
 
                 {/* Station Metrics Grid */}
-                <View className="grid grid-cols-2 sm:grid-cols-4 rounded-xl bg-[#F7F5F2] border border-[#E2DED6] p-3.5 mb-3 gap-3">
+                <View className="grid grid-cols-2 sm:grid-cols-4 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] p-3.5 mb-3 gap-3">
                   <View>
                     <Text className="text-base font-medium text-[#706864]">Active Queue</Text>
                     <Text
@@ -444,7 +447,7 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
 
                 {/* Stock Notice */}
                 {st.stockoutCount > 0 ? (
-                  <View className="flex-row items-center rounded-xl bg-[#F7F5F2] border border-[#9F1239]/40 px-3.5 py-2.5">
+                  <View className="flex-row items-center rounded-xl bg-[#F5F3EB] border border-[#9F1239]/40 px-3.5 py-2.5">
                     <AlertTriangle size={16} color="#9F1239" />
                     <Text
                       className="ml-2 text-base font-semibold text-[#9F1239]"
@@ -454,7 +457,7 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
                     </Text>
                   </View>
                 ) : (
-                  <View className="flex-row items-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] px-3.5 py-2.5">
+                  <View className="flex-row items-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] px-3.5 py-2.5">
                     <CheckCircle2 size={16} color="#1F7A4C" />
                     <Text className="ml-2 text-base font-medium text-[#1A1617]">
                       All items healthy

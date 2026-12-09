@@ -72,7 +72,7 @@ export const DoorChargePanel: React.FC<DoorChargePanelProps> = ({
         </Text>
         <View
           className={`px-3 py-1 rounded-full border ${
-            hasUnsettled ? 'bg-[#810021] border-[#810021]' : 'bg-[#F7F5F2] border-[#E2DED6]'
+            hasUnsettled ? 'bg-[#810021] border-[#810021]' : 'bg-[#F5F3EB] border-[#E2DED6]'
           }`}
         >
           <Text
@@ -155,7 +155,7 @@ export const DoorChargePanel: React.FC<DoorChargePanelProps> = ({
                 </Text>
               </View>
               <View className="flex-row items-center gap-1.5 shrink-0">
-                <CheckCircle2 size={16} color="#F7F5F2" />
+                <CheckCircle2 size={16} color="#F5F3EB" />
                 <Text className="text-base font-bold text-white tabular-nums">
                   {fmtPhp(ev.paid_band_share)}
                 </Text>

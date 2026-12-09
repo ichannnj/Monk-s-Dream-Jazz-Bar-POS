@@ -12,7 +12,7 @@ export const ReadingKpiCardsRow: React.FC<ReadingKpiCardsRowProps> = ({ activeRe
   return (
     <View className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
       {/* Gross Sales */}
-      <View className="rounded-2xl border border-[#E2DED6] bg-white p-5">
+      <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-5">
         <View className="flex-row justify-between items-center mb-1">
           <Text className="text-base font-bold text-[#706864]">
             {ACCOUNTING_LABELS.grossSalesVatInc}
@@ -28,7 +28,7 @@ export const ReadingKpiCardsRow: React.FC<ReadingKpiCardsRowProps> = ({ activeRe
       </View>
 
       {/* Total Sales (VAT-Inc) */}
-      <View className="rounded-2xl border border-[#E2DED6] bg-white p-5">
+      <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-5">
         <Text className="text-base font-bold text-[#706864] mb-1">
           {ACCOUNTING_LABELS.totalSalesVatIncShort}
         </Text>
@@ -41,7 +41,7 @@ export const ReadingKpiCardsRow: React.FC<ReadingKpiCardsRowProps> = ({ activeRe
       </View>
 
       {/* Expected Cash in Drawer */}
-      <View className="rounded-2xl border border-[#E2DED6] bg-white p-5">
+      <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-5">
         <View className="flex-row justify-between items-center mb-1">
           <Text className="text-base font-bold text-[#706864]">Expected Cash in Till</Text>
           <Coins size={18} color="#1A1617" />
@@ -56,7 +56,7 @@ export const ReadingKpiCardsRow: React.FC<ReadingKpiCardsRowProps> = ({ activeRe
       </View>
 
       {/* Non-Cash Tenders */}
-      <View className="rounded-2xl border border-[#E2DED6] bg-white p-5">
+      <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-5">
         <Text className="text-base font-bold text-[#706864] mb-1">Card &amp; Digital Tenders</Text>
         <Text className="text-2xl sm:text-3xl font-black text-[#1A1617] tabular-nums">
           {formatCurrency((activeReading?.tender_card || 0) + (activeReading?.tender_digital || 0))}

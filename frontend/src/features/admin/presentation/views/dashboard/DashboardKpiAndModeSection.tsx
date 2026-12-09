@@ -35,7 +35,7 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
           <View className="min-w-0">
             <View className="flex-row items-center justify-between flex-wrap gap-2">
               <Text className="text-base font-semibold text-white/90">Total Collected</Text>
-              <View className="rounded-full bg-white/15 px-3 py-0.5 shrink-0">
+              <View className="rounded-full bg-[#F5F3EB]/15 px-3 py-0.5 shrink-0">
                 <Text className="text-base font-bold text-white">
                   {timeframe === 'today' ? 'Live' : activeTimeframeOption.shortLabel}
                 </Text>
@@ -62,7 +62,7 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
         </View>
 
         {/* Card 2: Average Ticket */}
-        <View className="min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-5 justify-between min-h-[156px]">
+        <View className="min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-5 justify-between min-h-[156px]">
           <View className="min-w-0">
             <Text className="text-base font-semibold text-[#706864]">Average Ticket</Text>
             <AnimatedNumber
@@ -85,7 +85,7 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
         </View>
 
         {/* Card 3: Settled Checks */}
-        <View className="min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-5 justify-between min-h-[156px]">
+        <View className="min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-5 justify-between min-h-[156px]">
           <View className="min-w-0">
             <Text className="text-base font-semibold text-[#706864]">Settled Checks</Text>
             <AnimatedNumber
@@ -104,7 +104,7 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
         </View>
 
         {/* Card 4: Floor Occupancy */}
-        <View className="min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-5 justify-between min-h-[156px]">
+        <View className="min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-5 justify-between min-h-[156px]">
           <View className="min-w-0">
             <View className="flex-row items-center justify-between flex-wrap gap-2">
               <Text className="text-base font-semibold text-[#706864]">Floor Occupancy</Text>
@@ -116,7 +116,7 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
               {telemetry.occupiedTables} / {telemetry.totalTables}{' '}
               <Text className="text-base font-normal text-[#706864]">Tables</Text>
             </Text>
-            <View className="mt-3 h-1.5 w-full rounded-full bg-[#EFECE6] overflow-hidden">
+            <View className="mt-3 h-1.5 w-full rounded-full bg-[#EAE6DA] overflow-hidden">
               <AnimatedProgressBar
                 percent={Math.min(100, Math.max(4, telemetry.occupancyPercent || 0))}
                 className="h-full rounded-full bg-[#810021]"
@@ -133,7 +133,7 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
                 onPress={() => onNavigateRoute('tables')}
                 accessibilityRole="button"
                 accessibilityLabel="Open floor tables"
-                className="min-h-[48px] min-w-[48px] px-3 flex-row items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85"
+                className="min-h-[48px] min-w-[48px] px-3 flex-row items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85"
               >
                 <Text className="text-base font-bold text-[#810021]">Floor</Text>
                 <ArrowRight size={16} color="#810021" className="ml-1.5" />
@@ -145,7 +145,7 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
 
       {/* Zero-State Callout */}
       {hasZeroOrders && (
-        <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5 flex-row items-center justify-between flex-wrap gap-4">
+        <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-5 flex-row items-center justify-between flex-wrap gap-4">
           <View className="flex-row items-center gap-3 flex-1 min-w-[220px]">
             <Clock size={20} color="#706864" />
             <Text className="text-base font-semibold text-[#1A1617] flex-1">

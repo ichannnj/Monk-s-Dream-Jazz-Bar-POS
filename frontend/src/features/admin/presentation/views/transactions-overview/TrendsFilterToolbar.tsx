@@ -35,12 +35,12 @@ export const TrendsFilterToolbar: React.FC<TrendsFilterToolbarProps> = ({
   setIsDatePickerModalOpen,
 }) => {
   return (
-    <View className="border-b border-[#E2DED6] bg-white px-4 sm:px-6 lg:px-8 py-3 print-hidden">
+    <View className="border-b border-[#E2DED6] bg-[#F5F3EB] px-4 sm:px-6 lg:px-8 py-3 print-hidden">
       <View className="w-full max-w-[1440px] mx-auto flex-row items-center gap-2 flex-wrap">
         {/* Period Dropdown Button */}
         <Pressable
           onPress={() => setIsTimeframeModalOpen(true)}
-          className="min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2DED6] bg-[#F7F5F2] active:opacity-90 flex-row items-center justify-between"
+          className="min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-90 flex-row items-center justify-between"
         >
           <View className="flex-row items-center gap-2">
             <Calendar size={18} color="#810021" />
@@ -58,8 +58,8 @@ export const TrendsFilterToolbar: React.FC<TrendsFilterToolbarProps> = ({
             selectedPeriod === 'custom' ||
             selectedPeriod === 'select_week' ||
             selectedPeriod === 'select_month'
-              ? 'border-[#810021] bg-white'
-              : 'border-[#E2DED6] bg-[#F7F5F2]'
+              ? 'border-[#810021] bg-[#F5F3EB]'
+              : 'border-[#E2DED6] bg-[#F5F3EB]'
           }`}
         >
           <View className="flex-row items-center gap-2">
@@ -90,7 +90,7 @@ export const TrendsFilterToolbar: React.FC<TrendsFilterToolbarProps> = ({
         {/* Station Dropdown Trigger */}
         <Pressable
           onPress={() => setIsStationModalOpen(true)}
-          className="min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2DED6] bg-[#F7F5F2] active:opacity-90 flex-row items-center justify-between"
+          className="min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-90 flex-row items-center justify-between"
         >
           <View className="flex-row items-center gap-2">
             <Filter size={18} color="#810021" />

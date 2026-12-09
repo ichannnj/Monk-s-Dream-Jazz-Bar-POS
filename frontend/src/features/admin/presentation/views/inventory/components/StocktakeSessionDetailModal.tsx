@@ -56,7 +56,7 @@ export const StocktakeSessionDetailModal: React.FC<StocktakeSessionDetailModalPr
     >
       <View className="gap-3">
         {session && (
-          <View className="flex-row flex-wrap gap-3 rounded-xl bg-[#EFECE6] p-3.5 border border-[#E2DED6]">
+          <View className="flex-row flex-wrap gap-3 rounded-xl bg-[#EAE6DA] p-3.5 border border-[#E2DED6]">
             {FEATURE_FLAGS.COSTING_ENABLED && (
               <View className="flex-1 min-w-[140px]">
                 <Text className="text-base text-[#706864]">Total Variance Cost</Text>
@@ -85,7 +85,7 @@ export const StocktakeSessionDetailModal: React.FC<StocktakeSessionDetailModalPr
               items.map((line) => (
                 <View
                   key={line.id}
-                  className="rounded-xl border border-[#E2DED6] bg-white p-3.5 gap-1"
+                  className="rounded-xl border border-[#E2DED6] bg-[#F5F3EB] p-3.5 gap-1"
                 >
                   <View className="flex-row items-center justify-between gap-2">
                     <Text className="text-base font-bold text-[#1A1617] flex-1" numberOfLines={1}>

@@ -28,7 +28,7 @@ export const ProfileManagerPinCard: React.FC<ProfileManagerPinCardProps> = ({
   onChangeOverridePin,
 }) => {
   return (
-    <View className="rounded-2xl border border-stone-200/80 bg-white p-5 sm:p-6 shadow-xs">
+    <View className="rounded-2xl border border-stone-200/80 bg-[#F5F3EB] p-5 sm:p-6 shadow-xs">
       <View className="flex-row items-center justify-between border-b border-stone-100 pb-3 mb-4">
         <View className="flex-row items-center gap-2.5">
           <View className="h-10 w-10 items-center justify-center rounded-xl bg-rose-50 border border-rose-200">

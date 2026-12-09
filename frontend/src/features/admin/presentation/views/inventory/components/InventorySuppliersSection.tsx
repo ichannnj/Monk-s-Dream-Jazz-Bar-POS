@@ -22,7 +22,7 @@ export const InventorySuppliersSection: React.FC<InventorySuppliersSectionProps>
       </Text>
 
       {suppliers.length === 0 ? (
-        <View className="rounded-2xl border border-[#E2DED6] bg-white p-12 items-center justify-center">
+        <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-12 items-center justify-center">
           <Building2 size={40} color="#78716C" />
           <Text className="mt-3 text-lg font-bold text-[#1A1617] text-center">
             No suppliers registered yet.
@@ -36,11 +36,11 @@ export const InventorySuppliersSection: React.FC<InventorySuppliersSectionProps>
           {suppliers.map((sup) => (
             <View
               key={sup.id}
-              className="rounded-2xl border border-[#E2DED6] bg-white p-5 flex-col justify-between gap-4"
+              className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-5 flex-col justify-between gap-4"
             >
               <View className="gap-2.5">
                 <View className="flex-row items-center gap-3">
-                  <View className="h-11 w-11 rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center shrink-0">
+                  <View className="h-11 w-11 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center shrink-0">
                     <Building2 size={20} color="#810021" />
                   </View>
                   <View className="flex-1 min-w-0">
@@ -96,7 +96,7 @@ export const InventorySuppliersSection: React.FC<InventorySuppliersSectionProps>
                 </View>
 
                 {sup.notes ? (
-                  <View className="rounded-xl bg-[#EFECE6] p-3 border border-[#E2DED6]">
+                  <View className="rounded-xl bg-[#EAE6DA] p-3 border border-[#E2DED6]">
                     <Text className="text-base text-[#1A1617]">{sup.notes}</Text>
                   </View>
                 ) : null}
@@ -105,7 +105,7 @@ export const InventorySuppliersSection: React.FC<InventorySuppliersSectionProps>
               <View className="flex-row items-center justify-end gap-2 pt-3 border-t border-[#E2DED6]">
                 <Pressable
                   onPress={() => onEditSupplier(sup)}
-                  className="min-h-[48px] px-4 rounded-xl bg-white border border-[#E2DED6] flex-row items-center active:opacity-80"
+                  className="min-h-[48px] px-4 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] flex-row items-center active:opacity-80"
                 >
                   <Edit size={16} color="#1A1617" />
                   <Text className="ml-1.5 text-base font-bold text-[#1A1617]">Edit</Text>
@@ -113,7 +113,7 @@ export const InventorySuppliersSection: React.FC<InventorySuppliersSectionProps>
 
                 <Pressable
                   onPress={() => onDeleteSupplier(sup)}
-                  className="min-h-[48px] px-4 rounded-xl bg-white border border-[#E2DED6] flex-row items-center active:opacity-80"
+                  className="min-h-[48px] px-4 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] flex-row items-center active:opacity-80"
                 >
                   <Trash2 size={16} color="#b32638" />
                   <Text className="ml-1.5 text-base font-bold text-[#b32638]">Delete</Text>

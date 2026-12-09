@@ -27,7 +27,7 @@ export const CashDrawerWaterfallCard: React.FC<CashDrawerWaterfallCardProps> = (
   drawerLabel = 'Main Floor Till',
 }) => {
   return (
-    <View className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-xs">
+    <View className="rounded-2xl border border-stone-200/80 bg-[#F5F3EB] p-6 shadow-xs">
       <View className="flex-row items-center justify-between mb-5 flex-wrap gap-2">
         <View className="flex-row items-center gap-3">
           <View className="w-10 h-10 rounded-xl bg-[#810021]/10 items-center justify-center">

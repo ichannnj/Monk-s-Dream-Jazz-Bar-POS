@@ -111,7 +111,7 @@ export const AdminEventsView: React.FC = () => {
       isLoading={isLoading && events.length === 0}
       bannerSlot={<TodaysEventBanner />}
       headerSlot={
-        <View className="border-b border-stone-200/80 bg-white px-4 py-2.5 sm:px-6 sm:py-3 shadow-xs">
+        <View className="border-b border-stone-200/80 bg-[#F5F3EB] px-4 py-2.5 sm:px-6 sm:py-3 shadow-xs">
           <View className="max-w-7xl mx-auto flex-row items-center justify-between gap-3">
             <View className="flex-row items-center gap-2.5 min-w-0">
               <View className="h-9 w-9 items-center justify-center rounded-xl bg-stone-100 flex-shrink-0">
@@ -131,9 +131,9 @@ export const AdminEventsView: React.FC = () => {
               accessibilityRole="button"
               accessibilityLabel="Schedule new event"
               style={Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined}
-              className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl bg-[#810021] px-3.5 text-white active:bg-[#600018] shadow-xs"
+              className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl bg-[#810021] px-3.5 text-[#F5F3EB] active:bg-[#600018] shadow-xs"
             >
-              <Plus size={16} color="#F7F5F2" aria-hidden={true} />
+              <Plus size={16} color="#F5F3EB" aria-hidden={true} />
               <Text className="text-base font-bold text-white">+ Add Event</Text>
             </Pressable>
           </View>

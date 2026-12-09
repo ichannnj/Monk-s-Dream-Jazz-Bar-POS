@@ -81,7 +81,7 @@ export const ShareCalendarModal: React.FC<ShareCalendarModalProps> = ({
         />
 
         <View
-          className="relative w-full max-w-md overflow-hidden rounded-t-3xl sm:rounded-3xl border border-stone-200 bg-white p-5 shadow-2xl space-y-4"
+          className="relative w-full max-w-md overflow-hidden rounded-t-3xl sm:rounded-3xl border border-stone-200 bg-[#F5F3EB] p-5 shadow-2xl space-y-4"
           style={Platform.OS === 'web' ? ({ overscrollBehavior: 'contain' } as any) : undefined}
         >
           {/* Header */}
@@ -121,12 +121,12 @@ export const ShareCalendarModal: React.FC<ShareCalendarModalProps> = ({
                 onPress={handleCopy}
                 accessibilityRole="button"
                 accessibilityLabel="Copy calendar link"
-                className="flex-row items-center gap-1.5 rounded-xl bg-[#810021] px-3.5 py-2 text-white active:bg-[#66001a]"
+                className="flex-row items-center gap-1.5 rounded-xl bg-[#810021] px-3.5 py-2 text-[#F5F3EB] active:bg-[#66001a]"
               >
                 {copied ? (
-                  <Check size={14} color="#F7F5F2" aria-hidden={true} />
+                  <Check size={14} color="#F5F3EB" aria-hidden={true} />
                 ) : (
-                  <Copy size={14} color="#F7F5F2" aria-hidden={true} />
+                  <Copy size={14} color="#F5F3EB" aria-hidden={true} />
                 )}
                 <Text className="text-base font-bold text-white">{copied ? 'Copied' : 'Copy'}</Text>
               </Pressable>

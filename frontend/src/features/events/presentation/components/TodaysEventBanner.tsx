@@ -31,7 +31,7 @@ export const TodaysEventBanner: React.FC<TodaysEventBannerProps> = ({
   if (!hasLoadedOnce && isLoading) {
     if (compact) {
       return (
-        <View className="min-h-[48px] flex-row items-center gap-2 rounded-xl border border-[#E2DED6] bg-[#EFECE6] px-3 py-2">
+        <View className="min-h-[48px] flex-row items-center gap-2 rounded-xl border border-[#E2DED6] bg-[#EAE6DA] px-3 py-2">
           <ActivityIndicator size="small" color="#810021" />
           <Text className="text-base font-semibold text-[#1A1617]">
             Checking tonight's performance lineup…
@@ -40,7 +40,7 @@ export const TodaysEventBanner: React.FC<TodaysEventBannerProps> = ({
       );
     }
     return (
-      <View className="rounded-2xl border border-[#E2DED6] bg-[#F7F5F2] p-4 sm:p-5 flex-row items-center gap-3">
+      <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-5 flex-row items-center gap-3">
         <ActivityIndicator size="small" color="#810021" />
         <View>
           <Text className="text-base font-bold text-[#1A1617]">
@@ -73,7 +73,7 @@ export const TodaysEventBanner: React.FC<TodaysEventBannerProps> = ({
         onPress={handlePress}
         accessibilityRole="button"
         accessibilityLabel={`Today's performance: ${firstEvent.title}`}
-        className="min-h-[48px] flex-row items-center gap-2 rounded-xl border border-[#E2DED6] bg-[#EFECE6] px-3 py-2 active:opacity-80"
+        className="min-h-[48px] flex-row items-center gap-2 rounded-xl border border-[#E2DED6] bg-[#EAE6DA] px-3 py-2 active:opacity-80"
       >
         {firstEvent.poster_url ? (
           <Image
@@ -110,7 +110,7 @@ export const TodaysEventBanner: React.FC<TodaysEventBannerProps> = ({
             } as any)
           : undefined
       }
-      className="group relative overflow-hidden rounded-2xl border border-stone-200/90 bg-white p-4 sm:p-5 shadow-xs hover:border-[#810021]/60 active:bg-stone-50 transition-colors"
+      className="group relative overflow-hidden rounded-2xl border border-stone-200/90 bg-[#F5F3EB] p-4 sm:p-5 shadow-xs hover:border-[#810021]/60 active:bg-stone-50 transition-colors"
     >
       <View className="flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <View className="flex-row items-center gap-3 sm:gap-4 w-full sm:flex-1 min-w-0">

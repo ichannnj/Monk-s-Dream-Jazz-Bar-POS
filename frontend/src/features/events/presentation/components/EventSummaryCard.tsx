@@ -35,7 +35,7 @@ export const EventSummaryCard: React.FC<EventSummaryCardProps> = ({
             } as any)
           : undefined
       }
-      className={`group w-full flex-row items-center gap-3 rounded-xl border border-stone-200/80 bg-white p-3 shadow-xs hover:border-[#810021]/60 active:bg-stone-50 transition-colors ${
+      className={`group w-full flex-row items-center gap-3 rounded-xl border border-stone-200/80 bg-[#F5F3EB] p-3 shadow-xs hover:border-[#810021]/60 active:bg-stone-50 transition-colors ${
         compact ? 'min-h-[52px]' : 'min-h-[64px]'
       }`}
     >

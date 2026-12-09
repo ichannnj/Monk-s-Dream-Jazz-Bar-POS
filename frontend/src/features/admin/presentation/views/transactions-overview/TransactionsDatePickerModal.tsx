@@ -67,7 +67,7 @@ export const TransactionsDatePickerModal: React.FC<TransactionsDatePickerModalPr
           <Pressable
             onPress={() => setDatePickerMode('day')}
             className={`flex-1 min-h-[40px] items-center justify-center rounded-lg ${
-              datePickerMode === 'day' ? 'bg-white shadow-xs' : 'active:bg-stone-200'
+              datePickerMode === 'day' ? 'bg-[#F5F3EB] shadow-xs' : 'active:bg-stone-200'
             }`}
           >
             <Text
@@ -82,7 +82,7 @@ export const TransactionsDatePickerModal: React.FC<TransactionsDatePickerModalPr
           <Pressable
             onPress={() => setDatePickerMode('week')}
             className={`flex-1 min-h-[40px] items-center justify-center rounded-lg ${
-              datePickerMode === 'week' ? 'bg-white shadow-xs' : 'active:bg-stone-200'
+              datePickerMode === 'week' ? 'bg-[#F5F3EB] shadow-xs' : 'active:bg-stone-200'
             }`}
           >
             <Text
@@ -97,7 +97,7 @@ export const TransactionsDatePickerModal: React.FC<TransactionsDatePickerModalPr
           <Pressable
             onPress={() => setDatePickerMode('month')}
             className={`flex-1 min-h-[40px] items-center justify-center rounded-lg ${
-              datePickerMode === 'month' ? 'bg-white shadow-xs' : 'active:bg-stone-200'
+              datePickerMode === 'month' ? 'bg-[#F5F3EB] shadow-xs' : 'active:bg-stone-200'
             }`}
           >
             <Text

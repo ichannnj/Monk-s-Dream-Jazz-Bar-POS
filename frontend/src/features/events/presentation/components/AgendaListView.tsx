@@ -14,7 +14,7 @@ interface AgendaListViewProps {
 export const AgendaListView: React.FC<AgendaListViewProps> = ({ events, onSelectEvent }) => {
   if (events.length === 0) {
     return (
-      <View className="rounded-2xl border border-stone-200/90 bg-white p-8 sm:p-12 items-center justify-center shadow-xs">
+      <View className="rounded-2xl border border-stone-200/90 bg-[#F5F3EB] p-8 sm:p-12 items-center justify-center shadow-xs">
         <Calendar size={36} color="#a8a29e" aria-hidden={true} style={{ marginBottom: 12 }} />
         <Text className="text-base sm:text-lg font-bold text-stone-800">No events scheduled</Text>
         <Text className="text-base sm:text-base text-stone-500 mt-1 max-w-sm text-center">
@@ -67,7 +67,7 @@ export const AgendaListView: React.FC<AgendaListViewProps> = ({ events, onSelect
                         } as any)
                       : undefined
                   }
-                  className="group overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-xs hover:border-[#810021]/60 active:bg-stone-50 transition-colors flex-col sm:flex-row"
+                  className="group overflow-hidden rounded-2xl border border-stone-200/90 bg-[#F5F3EB] shadow-xs hover:border-[#810021]/60 active:bg-stone-50 transition-colors flex-col sm:flex-row"
                 >
                   {/* Poster Thumbnail */}
                   <View className="w-full sm:w-40 sm:min-w-[160px] h-36 sm:h-auto relative overflow-hidden bg-stone-100 flex-shrink-0">

@@ -68,7 +68,7 @@ export const ModifierOptionRow: React.FC<ModifierOptionRowProps> = ({
             className={`min-h-[48px] px-3.5 items-center justify-center rounded-xl border transition-all ${
               !opt.inventory_item_id
                 ? 'bg-stone-800 border-stone-800'
-                : 'bg-white border-stone-300 active:bg-stone-100'
+                : 'bg-[#F5F3EB] border-stone-300 active:bg-stone-100'
             }`}
           >
             <Text
@@ -88,7 +88,7 @@ export const ModifierOptionRow: React.FC<ModifierOptionRowProps> = ({
                 className={`min-h-[48px] px-3.5 items-center justify-center rounded-xl border transition-all ${
                   isSel
                     ? 'bg-[#810021] border-[#810021]'
-                    : 'bg-white border-stone-300 active:bg-stone-100'
+                    : 'bg-[#F5F3EB] border-stone-300 active:bg-stone-100'
                 }`}
               >
                 <Text

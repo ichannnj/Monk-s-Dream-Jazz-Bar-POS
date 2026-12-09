@@ -68,10 +68,10 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
         </View>
         <View
           className={`h-6 w-6 rounded-md items-center justify-center border ${
-            hasVariants ? 'bg-[#810021] border-[#810021]' : 'bg-white border-stone-400'
+            hasVariants ? 'bg-[#810021] border-[#810021]' : 'bg-[#F5F3EB] border-stone-400'
           }`}
         >
-          {hasVariants && <Check size={16} color="#F7F5F2" />}
+          {hasVariants && <Check size={16} color="#F5F3EB" />}
         </View>
       </Pressable>
 
@@ -88,7 +88,7 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
                 className={`min-h-[48px] flex-1 flex-row items-center justify-center rounded-xl border px-3 py-2 ${
                   supportedTemps.includes('HOT')
                     ? 'border-orange-500 bg-orange-50'
-                    : 'border-stone-200 bg-white'
+                    : 'border-stone-200 bg-[#F5F3EB]'
                 }`}
               >
                 <Flame size={16} color={supportedTemps.includes('HOT') ? '#ea580c' : '#78716c'} />
@@ -106,7 +106,7 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
                 className={`min-h-[48px] flex-1 flex-row items-center justify-center rounded-xl border px-3 py-2 ${
                   supportedTemps.includes('COLD')
                     ? 'border-sky-500 bg-sky-50'
-                    : 'border-stone-200 bg-white'
+                    : 'border-stone-200 bg-[#F5F3EB]'
                 }`}
               >
                 <Snowflake
@@ -137,7 +137,9 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
                     key={sz}
                     onPress={() => onToggleSize(sz)}
                     className={`min-h-[48px] px-3.5 py-1.5 rounded-lg border text-base font-bold items-center justify-center ${
-                      isSelected ? 'bg-emerald-50 border-emerald-600' : 'bg-white border-stone-200'
+                      isSelected
+                        ? 'bg-emerald-50 border-emerald-600'
+                        : 'bg-[#F5F3EB] border-stone-200'
                     }`}
                   >
                     <Text
@@ -183,7 +185,7 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
               </Pressable>
             </View>
 
-            <View className="rounded-xl border border-stone-200 bg-white overflow-hidden divide-y divide-stone-100">
+            <View className="rounded-xl border border-stone-200 bg-[#F5F3EB] overflow-hidden divide-y divide-stone-100">
               {variantsMatrix.length === 0 ? (
                 <View className="p-4 items-center justify-center">
                   <Text className="text-base text-stone-400">

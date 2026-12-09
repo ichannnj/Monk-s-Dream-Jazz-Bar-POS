@@ -70,7 +70,7 @@ export const InventoryGroceryListSection: React.FC<InventoryGroceryListSectionPr
   return (
     <View className="gap-4">
       {/* Toolbar */}
-      <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 flex-col md:flex-row md:items-center justify-between gap-3">
+      <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 flex-col md:flex-row md:items-center justify-between gap-3">
         <View className="w-full md:flex-1">
           <Text className="text-lg font-bold text-[#1A1617]">
             Grocery &amp; Restock List ({filteredItems.length})
@@ -92,7 +92,7 @@ export const InventoryGroceryListSection: React.FC<InventoryGroceryListSectionPr
 
           <Pressable
             onPress={handleCopyMobileLink}
-            className="min-h-[48px] px-4 rounded-xl border border-[#E2DED6] bg-white flex-row items-center justify-center active:opacity-80"
+            className="min-h-[48px] px-4 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] flex-row items-center justify-center active:opacity-80"
           >
             <Copy size={18} color="#1A1617" />
             <Text className="ml-2 text-base font-bold text-[#1A1617]">Copy Link</Text>
@@ -102,7 +102,7 @@ export const InventoryGroceryListSection: React.FC<InventoryGroceryListSectionPr
             onPress={handleOpenMobileView}
             className="min-h-[48px] px-4 rounded-xl bg-[#810021] flex-row items-center justify-center active:opacity-85"
           >
-            <ExternalLink size={18} color="#F7F5F2" />
+            <ExternalLink size={18} color="#F5F3EB" />
             <Text className="ml-2 text-base font-bold text-white">Mobile View</Text>
           </Pressable>
         </View>
@@ -110,7 +110,7 @@ export const InventoryGroceryListSection: React.FC<InventoryGroceryListSectionPr
 
       {/* List */}
       {filteredItems.length === 0 ? (
-        <View className="rounded-2xl border border-[#E2DED6] bg-white p-12 items-center justify-center">
+        <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-12 items-center justify-center">
           <CheckCircle2 size={40} color="#10b981" />
           <Text className="mt-3 text-lg font-bold text-[#1A1617] text-center">
             All inventory items are above par.
@@ -134,7 +134,7 @@ export const InventoryGroceryListSection: React.FC<InventoryGroceryListSectionPr
             return (
               <View
                 key={item.id}
-                className="rounded-2xl border border-[#E2DED6] bg-white overflow-hidden flex-col justify-between"
+                className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] overflow-hidden flex-col justify-between"
               >
                 <View>
                   {/* Reference Photo Banner */}
@@ -148,7 +148,7 @@ export const InventoryGroceryListSection: React.FC<InventoryGroceryListSectionPr
                           note: item.grocery_note,
                         })
                       }
-                      className="h-44 w-full bg-[#EFECE6] border-b border-[#E2DED6] active:opacity-90"
+                      className="h-44 w-full bg-[#EAE6DA] border-b border-[#E2DED6] active:opacity-90"
                     >
                       <Image
                         source={{ uri: item.reference_image_url }}
@@ -160,7 +160,7 @@ export const InventoryGroceryListSection: React.FC<InventoryGroceryListSectionPr
                   ) : (
                     <Pressable
                       onPress={() => onEditItem(item)}
-                      className="h-28 w-full bg-[#EFECE6] border-b border-[#E2DED6] items-center justify-center gap-1 active:opacity-80"
+                      className="h-28 w-full bg-[#EAE6DA] border-b border-[#E2DED6] items-center justify-center gap-1 active:opacity-80"
                     >
                       <Camera size={22} color="#78716C" />
                       <Text className="text-base font-semibold text-[#78716C]">
@@ -180,7 +180,7 @@ export const InventoryGroceryListSection: React.FC<InventoryGroceryListSectionPr
                       </View>
                       <View
                         className={`rounded-lg px-2.5 py-1 border ${
-                          isOut ? 'bg-rose-50 border-rose-200' : 'bg-[#EFECE6] border-[#E2DED6]'
+                          isOut ? 'bg-rose-50 border-rose-200' : 'bg-[#EAE6DA] border-[#E2DED6]'
                         }`}
                       >
                         <Text
@@ -194,7 +194,7 @@ export const InventoryGroceryListSection: React.FC<InventoryGroceryListSectionPr
                     </View>
 
                     {/* Buy Qty Highlight */}
-                    <View className="rounded-xl bg-[#EFECE6] border border-[#E2DED6] px-3.5 py-2.5 flex-row items-center justify-between">
+                    <View className="rounded-xl bg-[#EAE6DA] border border-[#E2DED6] px-3.5 py-2.5 flex-row items-center justify-between">
                       <View className="flex-row items-center gap-2">
                         <ShoppingBag size={18} color="#810021" />
                         <Text className="text-base font-semibold text-[#1A1617]">Buy Qty</Text>
@@ -218,7 +218,7 @@ export const InventoryGroceryListSection: React.FC<InventoryGroceryListSectionPr
                             onPress={() =>
                               Linking.openURL(`tel:${sanitizePhoneForTel(supplierPhone)}`)
                             }
-                            className="min-h-[48px] px-3 rounded-xl border border-[#E2DED6] bg-white flex-row items-center active:opacity-80"
+                            className="min-h-[48px] px-3 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] flex-row items-center active:opacity-80"
                           >
                             <Phone size={16} color="#810021" />
                             <Text className="ml-1.5 text-base font-bold text-[#810021]">Call</Text>
@@ -232,7 +232,7 @@ export const InventoryGroceryListSection: React.FC<InventoryGroceryListSectionPr
                 <View className="px-4 pb-4 pt-2 border-t border-[#E2DED6] flex-row items-center gap-2">
                   <Pressable
                     onPress={() => onEditItem(item)}
-                    className="min-h-[48px] px-4 rounded-xl border border-[#E2DED6] bg-white items-center justify-center active:opacity-80"
+                    className="min-h-[48px] px-4 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] items-center justify-center active:opacity-80"
                   >
                     <Text className="text-base font-bold text-[#1A1617]">Edit</Text>
                   </Pressable>
@@ -240,7 +240,7 @@ export const InventoryGroceryListSection: React.FC<InventoryGroceryListSectionPr
                     onPress={() => onRestock(item)}
                     className="min-h-[48px] flex-1 rounded-xl bg-[#810021] flex-row items-center justify-center active:opacity-85"
                   >
-                    <Plus size={18} color="#F7F5F2" />
+                    <Plus size={18} color="#F5F3EB" />
                     <Text className="ml-1.5 text-base font-bold text-white">Restock</Text>
                   </Pressable>
                 </View>

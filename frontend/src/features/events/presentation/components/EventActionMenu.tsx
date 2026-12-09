@@ -100,7 +100,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             onPress={onPrint}
             accessibilityRole="button"
             accessibilityLabel="Print calendar"
-            className="flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 hover:bg-stone-50 active:bg-stone-100 transition-colors shadow-xs"
+            className="flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-[#F5F3EB] px-3 py-1.5 hover:bg-stone-50 active:bg-stone-100 transition-colors shadow-xs"
           >
             <Printer size={14} color="#57534e" aria-hidden={true} />
             <Text className="text-base font-semibold text-stone-700">Print</Text>
@@ -124,7 +124,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             onPress={onExportIcs}
             accessibilityRole="button"
             accessibilityLabel="Download calendar in iCal format"
-            className="flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 hover:bg-stone-50 active:bg-stone-100 transition-colors shadow-xs"
+            className="flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-[#F5F3EB] px-3 py-1.5 hover:bg-stone-50 active:bg-stone-100 transition-colors shadow-xs"
           >
             <Download size={14} color="#57534e" aria-hidden={true} />
             <Text className="text-base font-semibold text-stone-700">iCal</Text>
@@ -150,7 +150,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
           onPress={() => setIsSheetOpen(true)}
           accessibilityRole="button"
           accessibilityLabel="Open calendar actions menu"
-          className="h-9 min-w-[36px] flex-row items-center justify-center gap-1 rounded-xl border border-stone-200 bg-white px-2.5 active:bg-stone-100 shadow-xs"
+          className="h-9 min-w-[36px] flex-row items-center justify-center gap-1 rounded-xl border border-stone-200 bg-[#F5F3EB] px-2.5 active:bg-stone-100 shadow-xs"
           style={Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined}
         >
           <MoreVertical size={16} color="#44403c" aria-hidden={true} />
@@ -170,7 +170,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
               accessibilityLabel="Dismiss actions menu"
             />
             <View
-              className="w-full rounded-t-3xl border-t border-stone-200 bg-white p-5 shadow-2xl"
+              className="w-full rounded-t-3xl border-t border-stone-200 bg-[#F5F3EB] p-5 shadow-2xl"
               style={Platform.OS === 'web' ? ({ overscrollBehavior: 'contain' } as any) : undefined}
             >
               <View className="flex-row items-center justify-between pb-3 mb-2 border-b border-stone-100">

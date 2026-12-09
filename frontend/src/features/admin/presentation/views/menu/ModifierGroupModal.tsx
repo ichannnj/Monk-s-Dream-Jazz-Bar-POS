@@ -230,10 +230,10 @@ export const ModifierGroupModal: React.FC<ModifierGroupModalProps> = ({
           </View>
           <View
             className={`h-6 w-6 rounded-md items-center justify-center border ${
-              isRequired ? 'bg-[#810021] border-[#810021]' : 'bg-white border-stone-400'
+              isRequired ? 'bg-[#810021] border-[#810021]' : 'bg-[#F5F3EB] border-stone-400'
             }`}
           >
-            {isRequired && <Check size={16} color="#F7F5F2" />}
+            {isRequired && <Check size={16} color="#F5F3EB" />}
           </View>
         </Pressable>
 

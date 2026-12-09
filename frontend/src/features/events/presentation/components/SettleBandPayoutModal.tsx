@@ -109,7 +109,7 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
           disabled={isSubmitting}
         />
         <View
-          className="w-full max-w-md rounded-2xl bg-white p-5 border border-stone-200 shadow-2xl space-y-4 z-10"
+          className="w-full max-w-md rounded-2xl bg-[#F5F3EB] p-5 border border-stone-200 shadow-2xl space-y-4 z-10"
           style={Platform.OS === 'web' ? ({ overscrollBehavior: 'contain' } as any) : undefined}
         >
           <View className="flex-row items-center justify-between">
@@ -127,7 +127,7 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
             </Pressable>
           </View>
 
-          <View className="p-3.5 rounded-xl bg-[#EFECE6] border border-stone-200 space-y-1.5">
+          <View className="p-3.5 rounded-xl bg-[#EAE6DA] border border-stone-200 space-y-1.5">
             <Text className="text-base text-[#706864]">
               Band / Event:{' '}
               <Text className="font-bold text-[#1A1617]">{performerName || eventTitle}</Text>
@@ -156,7 +156,7 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
           </View>
 
           {pendingTickets > 0 && (
-            <View className="flex-row items-start gap-2 p-3 rounded-xl bg-[#F7F5F2] border border-stone-200">
+            <View className="flex-row items-start gap-2 p-3 rounded-xl bg-[#F5F3EB] border border-stone-200">
               <AlertCircle size={15} color="#810021" className="mt-0.5 shrink-0" />
               <Text className="text-base text-[#706864] flex-1">
                 Note:{' '}
@@ -182,18 +182,18 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
                     className={`min-h-[48px] flex-row items-center gap-3 p-3 rounded-xl border ${
                       selected
                         ? 'border-[#810021] bg-[#810021]/5'
-                        : 'border-stone-200 bg-white active:bg-stone-50'
+                        : 'border-stone-200 bg-[#F5F3EB] active:bg-stone-50'
                     }`}
                   >
                     <View
                       className={`h-8 w-8 rounded-lg items-center justify-center ${
-                        selected ? 'bg-[#810021]' : 'bg-[#EFECE6]'
+                        selected ? 'bg-[#810021]' : 'bg-[#EAE6DA]'
                       }`}
                     >
                       {src.isCash ? (
-                        <Banknote size={16} color={selected ? '#F7F5F2' : '#1A1617'} />
+                        <Banknote size={16} color={selected ? '#F5F3EB' : '#1A1617'} />
                       ) : (
-                        <Smartphone size={16} color={selected ? '#F7F5F2' : '#1A1617'} />
+                        <Smartphone size={16} color={selected ? '#F5F3EB' : '#1A1617'} />
                       )}
                     </View>
                     <View className="flex-1 min-w-0">
@@ -225,7 +225,7 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
               multiline
               numberOfLines={2}
               style={{ fontSize: 16 }}
-              className="w-full rounded-xl border border-stone-300 bg-white p-3 text-base text-[#1A1617] focus:border-[#810021]"
+              className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] p-3 text-base text-[#1A1617] focus:border-[#810021]"
             />
           </View>
 
@@ -235,7 +235,7 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
                 if (!isSubmitting) onClose();
               }}
               disabled={isSubmitting}
-              className={`min-h-[48px] px-4 py-2 rounded-xl border border-stone-300 bg-white items-center justify-center ${
+              className={`min-h-[48px] px-4 py-2 rounded-xl border border-stone-300 bg-[#F5F3EB] items-center justify-center ${
                 isSubmitting ? 'opacity-40' : 'active:bg-stone-100'
               }`}
             >
@@ -249,9 +249,9 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
               }`}
             >
               {isSubmitting ? (
-                <ActivityIndicator size="small" color="#F7F5F2" />
+                <ActivityIndicator size="small" color="#F5F3EB" />
               ) : (
-                <CheckCircle2 size={16} color="#F7F5F2" />
+                <CheckCircle2 size={16} color="#F5F3EB" />
               )}
               <Text className="text-base font-bold text-white">
                 {isSubmitting ? 'Recording...' : 'Confirm Paid'}

@@ -73,7 +73,7 @@ export const InventoryStockKpiAndFilters: React.FC<InventoryStockKpiAndFiltersPr
   return (
     <View className="gap-4">
       {/* Quiet Ledger Summary Strip (2x2 mobile, 4-col desktop, single 1px border) */}
-      <View className="rounded-2xl border border-[#E2DED6] bg-white overflow-hidden">
+      <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] overflow-hidden">
         <View className="flex-row flex-wrap">
           {FEATURE_FLAGS.COSTING_ENABLED && (
             <View className="w-1/2 lg:w-1/4 p-4 border-b lg:border-b-0 border-r border-[#E2DED6]">
@@ -87,7 +87,7 @@ export const InventoryStockKpiAndFilters: React.FC<InventoryStockKpiAndFiltersPr
           <Pressable
             onPress={() => setStockStatusFilter(stockStatusFilter === 'IN_PAR' ? 'ALL' : 'IN_PAR')}
             className={`${FEATURE_FLAGS.COSTING_ENABLED ? 'w-1/2 lg:w-1/4 border-b lg:border-b-0 lg:border-r' : 'w-1/3 border-r'} p-4 border-[#E2DED6] ${
-              stockStatusFilter === 'IN_PAR' ? 'bg-[#EFECE6]' : 'bg-white'
+              stockStatusFilter === 'IN_PAR' ? 'bg-[#EAE6DA]' : 'bg-[#F5F3EB]'
             }`}
           >
             <Text className="text-base font-semibold text-[#78716C]">In Par</Text>
@@ -101,7 +101,7 @@ export const InventoryStockKpiAndFilters: React.FC<InventoryStockKpiAndFiltersPr
               setStockStatusFilter(stockStatusFilter === 'BELOW_PAR' ? 'ALL' : 'BELOW_PAR')
             }
             className={`${FEATURE_FLAGS.COSTING_ENABLED ? 'w-1/2 lg:w-1/4' : 'w-1/3'} p-4 border-r border-[#E2DED6] ${
-              stockStatusFilter === 'BELOW_PAR' ? 'bg-[#EFECE6]' : 'bg-white'
+              stockStatusFilter === 'BELOW_PAR' ? 'bg-[#EAE6DA]' : 'bg-[#F5F3EB]'
             }`}
           >
             <Text className="text-base font-semibold text-[#78716C]">Below Par</Text>
@@ -115,7 +115,7 @@ export const InventoryStockKpiAndFilters: React.FC<InventoryStockKpiAndFiltersPr
               setStockStatusFilter(stockStatusFilter === 'DEPLETED' ? 'ALL' : 'DEPLETED')
             }
             className={`${FEATURE_FLAGS.COSTING_ENABLED ? 'w-1/2 lg:w-1/4' : 'w-1/3'} p-4 ${
-              stockStatusFilter === 'DEPLETED' ? 'bg-[#EFECE6]' : 'bg-white'
+              stockStatusFilter === 'DEPLETED' ? 'bg-[#EAE6DA]' : 'bg-[#F5F3EB]'
             }`}
           >
             <Text className="text-base font-semibold text-[#78716C]">Depleted</Text>
@@ -163,7 +163,7 @@ export const InventoryStockKpiAndFilters: React.FC<InventoryStockKpiAndFiltersPr
                   className={`min-h-[48px] px-3.5 rounded-xl border flex-row items-center justify-center ${
                     isActive
                       ? 'bg-[#1A1617] border-[#1A1617]'
-                      : 'bg-white border-[#E2DED6] active:bg-[#EFECE6]'
+                      : 'bg-[#F5F3EB] border-[#E2DED6] active:bg-[#EAE6DA]'
                   }`}
                 >
                   <Text
@@ -189,7 +189,7 @@ export const InventoryStockKpiAndFilters: React.FC<InventoryStockKpiAndFiltersPr
                     className={`min-h-[48px] px-4 rounded-xl border flex-row items-center justify-center ${
                       isActive
                         ? 'bg-[#810021] border-[#810021]'
-                        : 'bg-white border-[#E2DED6] active:bg-[#EFECE6]'
+                        : 'bg-[#F5F3EB] border-[#E2DED6] active:bg-[#EAE6DA]'
                     }`}
                   >
                     <Text

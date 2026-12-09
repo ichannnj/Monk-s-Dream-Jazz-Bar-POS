@@ -185,7 +185,7 @@ export const AdminQrPaymentManager: React.FC = () => {
   };
 
   return (
-    <View className="rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-6 shadow-xs space-y-4">
+    <View className="rounded-2xl border border-[#D8D2C5] bg-[#F5F3EB] p-4 sm:p-6 shadow-xs space-y-4">
       {/* Section Header */}
       <View className="flex-col sm:flex-row sm:items-center justify-between border-b border-stone-100 pb-3 gap-3">
         <View className="flex-row items-center space-x-3">
@@ -206,7 +206,7 @@ export const AdminQrPaymentManager: React.FC = () => {
           onPress={openAddModal}
           className="min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:opacity-90"
         >
-          <Plus size={18} color="#F7F5F2" />
+          <Plus size={18} color="#F5F3EB" />
           <Text className="ml-1.5 text-base font-bold text-white">Add QR Channel</Text>
         </Pressable>
       </View>
@@ -231,7 +231,7 @@ export const AdminQrPaymentManager: React.FC = () => {
             onPress={openAddModal}
             className="mt-4 min-h-[48px] flex-row items-center rounded-xl bg-[#810021] px-4 active:opacity-90"
           >
-            <Plus size={16} color="#F7F5F2" />
+            <Plus size={16} color="#F5F3EB" />
             <Text className="ml-1 text-base font-bold text-white">Add First QR Channel</Text>
           </Pressable>
         </View>
@@ -242,7 +242,7 @@ export const AdminQrPaymentManager: React.FC = () => {
               key={channel.id}
               className={`rounded-xl border p-4 transition-all ${
                 channel.is_active
-                  ? 'border-[#E2DED6] bg-white'
+                  ? 'border-[#D8D2C5] bg-[#F5F3EB]'
                   : 'border-[#E2DED6]/60 bg-stone-50/80 opacity-75'
               }`}
             >
@@ -259,7 +259,7 @@ export const AdminQrPaymentManager: React.FC = () => {
                     contentFit="contain"
                   />
                   <View className="absolute inset-0 bg-black/20 rounded-lg items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                    <Eye size={16} color="#F7F5F2" />
+                    <Eye size={16} color="#F5F3EB" />
                   </View>
                 </Pressable>
 
@@ -343,7 +343,7 @@ export const AdminQrPaymentManager: React.FC = () => {
           <View className="flex-row justify-end gap-3 w-full">
             <Pressable
               onPress={() => setIsAddModalOpen(false)}
-              className="min-h-[44px] px-5 rounded-xl border border-stone-200 bg-white items-center justify-center active:bg-stone-50"
+              className="min-h-[44px] px-5 rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] items-center justify-center active:bg-[#EAE6DA]"
             >
               <Text className="text-base font-semibold text-stone-700">Cancel</Text>
             </Pressable>
@@ -353,7 +353,7 @@ export const AdminQrPaymentManager: React.FC = () => {
               className="min-h-[44px] px-6 rounded-xl bg-[#810021] items-center justify-center active:opacity-90 shadow-sm"
             >
               {isSaving ? (
-                <ActivityIndicator size="small" color="#F7F5F2" />
+                <ActivityIndicator size="small" color="#F5F3EB" />
               ) : (
                 <Text className="text-base font-bold text-white">
                   {editingChannel ? 'Save Changes' : 'Create Channel'}
@@ -469,7 +469,7 @@ export const AdminQrPaymentManager: React.FC = () => {
             <View className="flex-row justify-end gap-3 w-full">
               <Pressable
                 onPress={() => setDeletingId(null)}
-                className="min-h-[44px] px-5 rounded-xl border border-stone-200 bg-white items-center justify-center"
+                className="min-h-[44px] px-5 rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] items-center justify-center"
               >
                 <Text className="text-base font-semibold text-stone-700">Cancel</Text>
               </Pressable>

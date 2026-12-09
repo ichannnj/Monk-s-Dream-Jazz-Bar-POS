@@ -166,7 +166,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
 
   return (
     <ScrollView
-      className="flex-1 bg-[#EFECE6] p-4 sm:p-6 lg:p-8"
+      className="flex-1 bg-[#EAE6DA] p-4 sm:p-6 lg:p-8"
       showsVerticalScrollIndicator={false}
     >
       {/* Header */}
@@ -188,7 +188,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
 
       <View className="space-y-5">
         {/* SECTION 0: GENERAL VENUE IDENTITY */}
-        <View className="rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-5 shadow-xs space-y-3">
+        <View className="rounded-2xl border border-stone-200/80 bg-[#F5F3EB] p-4 sm:p-5 shadow-xs space-y-3">
           <View className="flex-row items-center gap-2 border-b border-stone-100 pb-2.5">
             <Building size={18} color="#810021" />
             <Text className="text-base font-bold text-stone-900">
@@ -219,7 +219,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
         </View>
 
         {/* SECTION 1: SERVICE CHARGE POLICY (VAT COMMENTED OUT PRE-BIR) */}
-        <View className="rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-5 shadow-xs space-y-3">
+        <View className="rounded-2xl border border-stone-200/80 bg-[#F5F3EB] p-4 sm:p-5 shadow-xs space-y-3">
           <View className="flex-row items-center gap-2 border-b border-stone-100 pb-2.5">
             <Percent size={18} color="#810021" />
             <Text className="text-base font-bold text-stone-900">Service Charge</Text>
@@ -263,7 +263,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
                 className={`min-h-[56px] rounded-xl border p-3.5 flex-row items-center justify-between gap-3 ${
                   showVatOnReceipt
                     ? 'bg-[#F5EBEF] border-[#810021]/40'
-                    : 'bg-[#F7F5F2] border-stone-200'
+                    : 'bg-[#F5F3EB] border-stone-200'
                 }`}
               >
                 <View className="flex-1">
@@ -278,10 +278,12 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
                 </View>
                 <View
                   className={`w-6 h-6 rounded-md items-center justify-center border ${
-                    showVatOnReceipt ? 'bg-[#810021] border-[#810021]' : 'bg-white border-stone-300'
+                    showVatOnReceipt
+                      ? 'bg-[#810021] border-[#810021]'
+                      : 'bg-[#F5F3EB] border-stone-300'
                   }`}
                 >
-                  {showVatOnReceipt && <Check size={14} color="#F7F5F2" strokeWidth={3} />}
+                  {showVatOnReceipt && <Check size={14} color="#F5F3EB" strokeWidth={3} />}
                 </View>
               </Pressable>
             </View>
@@ -290,7 +292,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
 
         {/* SECTION 1B: INVENTORY COSTING BASIS */}
         {FEATURE_FLAGS.COSTING_ENABLED && (
-          <View className="rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-5 shadow-xs space-y-3">
+          <View className="rounded-2xl border border-stone-200/80 bg-[#F5F3EB] p-4 sm:p-5 shadow-xs space-y-3">
             <View className="flex-row items-center justify-between gap-2 border-b border-stone-100 pb-2.5 flex-wrap">
               <View className="flex-row items-center gap-2">
                 <Receipt size={18} color="#810021" />
@@ -336,7 +338,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
                     key={String(opt.key)}
                     onPress={() => setNonVatCostingEnabled(opt.key)}
                     className={`flex-1 min-h-[48px] items-center justify-center rounded-lg px-3 ${
-                      isSel ? 'bg-white border border-[#E2DED6]' : 'active:bg-stone-200'
+                      isSel ? 'bg-[#F5F3EB] border border-[#E2DED6]' : 'active:bg-stone-200'
                     }`}
                   >
                     <Text
@@ -354,7 +356,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
         )}
 
         {/* SECTION 2: ATTENDANCE & OVERTIME POLICY */}
-        <View className="rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-5 shadow-xs space-y-3">
+        <View className="rounded-2xl border border-stone-200/80 bg-[#F5F3EB] p-4 sm:p-5 shadow-xs space-y-3">
           <View className="flex-row items-center gap-2 border-b border-stone-100 pb-2.5">
             <Clock size={18} color="#810021" />
             <Text className="text-base font-bold text-stone-900">
@@ -389,7 +391,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
         </View>
 
         {/* SECTION 2: DISCOUNTS & OPERATIONAL COMPS */}
-        <View className="rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-5 shadow-xs space-y-3">
+        <View className="rounded-2xl border border-stone-200/80 bg-[#F5F3EB] p-4 sm:p-5 shadow-xs space-y-3">
           <View className="flex-row items-center gap-2 border-b border-stone-100 pb-2.5">
             <Receipt size={18} color="#810021" />
             <Text className="text-base font-bold text-stone-900">Discounts &amp; Comps</Text>
@@ -438,7 +440,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
         <AdminQrPaymentManager />
 
         {/* SECTION 4: PRINTER & HARDWARE ROUTING */}
-        <View className="rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-5 shadow-xs space-y-3">
+        <View className="rounded-2xl border border-stone-200/80 bg-[#F5F3EB] p-4 sm:p-5 shadow-xs space-y-3">
           <View className="flex-row items-center gap-2 border-b border-stone-100 pb-2.5">
             <Printer size={18} color="#810021" />
             <Text className="text-base font-bold text-stone-900">Printer Routing</Text>
@@ -446,7 +448,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
 
           {/* Dedicated Web Serial Station Tab Banner (Desktop Counter PC only) */}
           {!isTabletApkRuntime() ? (
-            <View className="p-3.5 rounded-xl bg-[#EFECE6] border border-stone-200 flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <View className="p-3.5 rounded-xl bg-[#EAE6DA] border border-stone-200 flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <View className="w-full sm:flex-1">
                 <Text className="text-base font-bold text-stone-900">
                   Hardware Print &amp; Cash Drawer Station (?mode=printer)
@@ -459,9 +461,9 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
                 onPress={() => window.open('?mode=printer', '_blank', 'noopener,noreferrer')}
                 className="min-h-[48px] px-4 rounded-xl bg-[#810021] active:bg-[#600018] flex-row items-center"
               >
-                <Printer size={16} color="#F7F5F2" />
+                <Printer size={16} color="#F5F3EB" />
                 <Text className="ml-2 text-base font-bold text-white">Open Station</Text>
-                <ExternalLink size={14} color="#F7F5F2" className="ml-1.5" />
+                <ExternalLink size={14} color="#F5F3EB" className="ml-1.5" />
               </Pressable>
             </View>
           ) : null}

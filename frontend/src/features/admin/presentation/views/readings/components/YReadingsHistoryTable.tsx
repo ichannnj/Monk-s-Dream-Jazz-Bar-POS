@@ -18,8 +18,8 @@ export const YReadingsHistoryTable: React.FC<YReadingsHistoryTableProps> = ({
   onViewRecord,
 }) => {
   return (
-    <View className="rounded-2xl border border-[#E2DED6] bg-white overflow-hidden">
-      <View className="px-4 sm:px-6 py-4 border-b border-[#E2DED6] flex-row flex-wrap items-center justify-between gap-2 bg-[#F7F5F2]">
+    <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] overflow-hidden">
+      <View className="px-4 sm:px-6 py-4 border-b border-[#E2DED6] flex-row flex-wrap items-center justify-between gap-2 bg-[#F5F3EB]">
         <View className="flex-1 min-w-[200px]">
           <Text className="text-lg font-extrabold text-[#1A1617]">Shift Handover Y-Reports</Text>
           <Text className="text-base text-[#706864] mt-0.5">
@@ -73,10 +73,10 @@ export const YReadingsHistoryTable: React.FC<YReadingsHistoryTableProps> = ({
                     <View
                       className={`px-3 py-1 rounded-lg border ${
                         rec.variance === 0
-                          ? 'bg-[#F7F5F2] border-[#E2DED6]'
+                          ? 'bg-[#F5F3EB] border-[#E2DED6]'
                           : rec.variance > 0
-                            ? 'bg-[#F7F5F2] border-[#B86B12]/40'
-                            : 'bg-[#F7F5F2] border-[#9F1239]/40'
+                            ? 'bg-[#F5F3EB] border-[#B86B12]/40'
+                            : 'bg-[#F5F3EB] border-[#9F1239]/40'
                       }`}
                     >
                       <Text
@@ -117,7 +117,7 @@ export const YReadingsHistoryTable: React.FC<YReadingsHistoryTableProps> = ({
 
                     <Pressable
                       onPress={() => onViewRecord(yRecordToReadingData(rec))}
-                      className="min-h-[48px] px-4 rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85 flex-row items-center gap-2"
+                      className="min-h-[48px] px-4 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85 flex-row items-center gap-2"
                     >
                       <Receipt size={18} color="#810021" />
                       <Text className="text-base font-bold text-[#1A1617]">Reprint</Text>
@@ -130,7 +130,7 @@ export const YReadingsHistoryTable: React.FC<YReadingsHistoryTableProps> = ({
 
           {/* Desktop (>= 768px): Responsive Ledger Table */}
           <View className="hidden md:block divide-y divide-[#E2DED6]">
-            <View className="flex-row items-center px-6 py-3 bg-[#F7F5F2] gap-3">
+            <View className="flex-row items-center px-6 py-3 bg-[#F5F3EB] gap-3">
               <Text className="w-24 text-base font-bold text-[#706864]">Y-Number</Text>
               <Text className="flex-1 min-w-[140px] text-base font-bold text-[#706864]">
                 Date &amp; Time
@@ -195,10 +195,10 @@ export const YReadingsHistoryTable: React.FC<YReadingsHistoryTableProps> = ({
                   <View
                     className={`px-3 py-1 rounded-lg border ${
                       rec.variance === 0
-                        ? 'bg-[#F7F5F2] border-[#E2DED6]'
+                        ? 'bg-[#F5F3EB] border-[#E2DED6]'
                         : rec.variance > 0
-                          ? 'bg-[#F7F5F2] border-[#B86B12]/40'
-                          : 'bg-[#F7F5F2] border-[#9F1239]/40'
+                          ? 'bg-[#F5F3EB] border-[#B86B12]/40'
+                          : 'bg-[#F5F3EB] border-[#9F1239]/40'
                     }`}
                   >
                     <Text
@@ -219,7 +219,7 @@ export const YReadingsHistoryTable: React.FC<YReadingsHistoryTableProps> = ({
                 <View className="w-28 items-end">
                   <Pressable
                     onPress={() => onViewRecord(yRecordToReadingData(rec))}
-                    className="flex-row items-center gap-1.5 px-3 rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85 min-h-[48px]"
+                    className="flex-row items-center gap-1.5 px-3 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85 min-h-[48px]"
                   >
                     <Receipt size={16} color="#810021" />
                     <Text className="text-base font-bold text-[#1A1617]">Reprint</Text>
