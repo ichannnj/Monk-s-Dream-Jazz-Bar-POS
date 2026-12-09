@@ -149,7 +149,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     return (
       <>
         <View
-          className="w-full bg-white border-t border-[#E2DED6] px-2 pt-1.5 flex-row items-center justify-around"
+          className="w-full bg-[#F5F3EB] border-t border-[#E2DED6] px-2 pt-1.5 flex-row items-center justify-around"
           style={{
             paddingBottom: Math.max(8, insets.bottom),
             paddingLeft: Math.max(8, insets.left),
@@ -179,13 +179,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     strokeWidth={isActive ? 2.3 : 1.9}
                   />
                   {badgeCount > 0 ? (
-                    <View className="absolute -top-2 -right-3.5 min-w-[22px] h-6 rounded-full bg-[#810021] px-1.5 items-center justify-center border border-white">
-                      <Text className="text-base font-bold text-white tabular-nums leading-none">
+                    <View className="absolute -top-2 -right-3.5 min-w-[22px] h-6 rounded-full bg-[#810021] px-1.5 items-center justify-center border border-[#F5F3EB]">
+                      <Text className="text-base font-bold text-[#F5F3EB] tabular-nums leading-none">
                         {badgeCount > 99 ? '99+' : badgeCount}
                       </Text>
                     </View>
                   ) : item.hasDot ? (
-                    <View className="absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-[#810021] border border-white" />
+                    <View className="absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-[#810021] border border-[#F5F3EB]" />
                   ) : null}
                 </View>
                 <Text
@@ -216,7 +216,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 strokeWidth={2}
               />
               {overflowHasAttention ? (
-                <View className="absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-[#810021] border border-white" />
+                <View className="absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-[#810021] border border-[#F5F3EB]" />
               ) : null}
             </View>
             <Text
@@ -245,7 +245,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               accessibilityLabel="Close menu"
             />
             <View
-              className="bg-white rounded-t-3xl border-t border-[#E2DED6] px-4 pt-4 max-h-[82%]"
+              className="bg-[#F5F3EB] rounded-t-3xl border-t border-[#E2DED6] px-4 pt-4 max-h-[82%]"
               style={{
                 paddingBottom: Math.max(24, insets.bottom + 12),
                 paddingLeft: Math.max(16, insets.left),
@@ -325,7 +325,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <View className="flex-row items-center gap-2">
                           {badgeCount > 0 ? (
                             <View className="rounded-full bg-[#810021] px-2.5 py-0.5">
-                              <Text className="text-base font-bold text-white tabular-nums">
+                              <Text className="text-base font-bold text-[#F5F3EB] tabular-nums">
                                 {badgeCount}
                               </Text>
                             </View>
@@ -351,12 +351,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           accessibilityLabel="Back to Admin Dashboard"
                         >
                           <View className="flex-row items-center gap-3">
-                            <LayoutDashboard size={20} color="#F7F5F2" strokeWidth={2} />
-                            <Text className="text-base font-bold text-white">
+                            <LayoutDashboard size={20} color="#F5F3EB" strokeWidth={2} />
+                            <Text className="text-base font-bold text-[#F5F3EB]">
                               Admin Back-Office
                             </Text>
                           </View>
-                          <ChevronRight size={18} color="#F7F5F2" />
+                          <ChevronRight size={18} color="#F5F3EB" />
                         </Pressable>
                       ) : null}
 
@@ -366,7 +366,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                             setMoreSheetOpen(false);
                             onLogout();
                           }}
-                          className="min-h-[52px] rounded-xl px-4 py-3 flex-row items-center justify-between bg-white border border-[#E2DED6] active:bg-[#EFECE6]"
+                          className="min-h-[52px] rounded-xl px-4 py-3 flex-row items-center justify-between bg-[#EAE6DA] border border-[#E2DED6] active:opacity-85"
                           accessibilityRole="button"
                           accessibilityLabel="Switch Staff or Lock Terminal"
                         >
@@ -390,15 +390,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
     );
   }
 
-  // Tablet & Desktop (>= 768px): Quiet Velvet Ledger Alabaster Rail (92px, 1px border, scrollable)
+  // Tablet & Desktop (>= 768px): Deep Espresso-Burgundy Navigation Rail (80px, scrollable)
   return (
-    <View className="w-[92px] bg-[#F7F5F2] border border-[#E2DED6] rounded-2xl py-3 px-1.5 items-center justify-between h-full">
+    <View className="w-[80px] bg-[#431721] border border-[#331018] rounded-2xl py-3 px-1.5 items-center justify-between h-full">
       {/* Top: Brand Emblem */}
       <View className="items-center mb-2 flex-shrink-0">
         <Animated.View style={{ transform: [{ scale: logoScaleAnim }] }}>
           <Pressable
             onPress={handleBrandLogoPress}
-            className="w-12 h-12 rounded-xl bg-white border border-[#E2DED6] items-center justify-center p-1 active:scale-[0.98] active:opacity-85"
+            className="w-12 h-12 rounded-xl bg-[#F5F3EB]/10 border border-[#F5F3EB]/15 items-center justify-center p-1 active:scale-[0.98] active:opacity-85"
             accessibilityRole="button"
             accessibilityLabel={
               isAdminOrManager ? 'Back to Admin Dashboard' : 'Reset to default workspace'
@@ -431,8 +431,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onPress={() => onTabChange(item.id)}
               className={`w-full min-h-[54px] py-2 px-1 rounded-xl border items-center justify-center active:scale-[0.98] active:opacity-85 ${
                 isActive
-                  ? 'bg-[#810021]/10 border-[#810021]/20'
-                  : 'bg-transparent border-transparent hover:bg-[#EFECE6]'
+                  ? 'bg-[#F5F3EB]/15 border-[#F5F3EB]/15'
+                  : 'bg-transparent border-transparent hover:bg-[#F5F3EB]/10'
               }`}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
@@ -441,22 +441,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <View className="relative items-center justify-center">
                 <Icon
                   size={22}
-                  color={isActive ? '#810021' : '#706864'}
+                  color={isActive ? '#F5F3EB' : '#D4C8C6'}
                   strokeWidth={isActive ? 2.3 : 1.9}
                 />
                 {badgeCount > 0 ? (
-                  <View className="absolute -top-2 -right-3.5 min-w-[22px] h-6 rounded-full bg-[#810021] px-1.5 items-center justify-center border border-[#F7F5F2]">
-                    <Text className="text-base font-bold text-white tabular-nums leading-none">
+                  <View className="absolute -top-2 -right-3.5 min-w-[22px] h-6 rounded-full bg-[#810021] px-1.5 items-center justify-center border border-[#431721]">
+                    <Text className="text-base font-bold text-[#F5F3EB] tabular-nums leading-none">
                       {badgeCount > 99 ? '99+' : badgeCount}
                     </Text>
                   </View>
                 ) : item.hasDot ? (
-                  <View className="absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-[#810021] border border-[#F7F5F2]" />
+                  <View className="absolute -top-0.5 -right-1 w-2.5 h-2.5 rounded-full bg-[#810021] border border-[#431721]" />
                 ) : null}
               </View>
               <Text
                 className={`text-base mt-1 text-center ${
-                  isActive ? 'font-bold text-[#810021]' : 'font-medium text-[#1A1617]'
+                  isActive ? 'font-bold text-[#F5F3EB]' : 'font-medium text-[#D4C8C6]'
                 }`}
                 numberOfLines={1}
               >
@@ -468,7 +468,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </ScrollView>
 
       {/* Bottom: Admin Switch, Settings & Lock/Logout */}
-      <View className="items-center gap-2 mt-2 pt-2 border-t border-[#E2DED6] w-full flex-shrink-0">
+      <View className="items-center gap-2 mt-2 pt-2 border-t border-[#F5F3EB]/15 w-full flex-shrink-0">
         {onSwitchToAdmin ? (
           <Pressable
             onPress={onSwitchToAdmin}
@@ -476,7 +476,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Back to Admin Dashboard"
           >
-            <LayoutDashboard size={20} color="#F7F5F2" />
+            <LayoutDashboard size={20} color="#F5F3EB" />
           </Pressable>
         ) : null}
 
@@ -484,23 +484,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onPress={() => onTabChange('settings')}
           className={`min-h-[48px] min-w-[48px] w-12 h-12 rounded-xl items-center justify-center border active:scale-[0.98] active:opacity-85 ${
             activeTab === 'settings'
-              ? 'bg-[#810021]/10 border-[#810021]/25'
-              : 'bg-white border-[#E2DED6]'
+              ? 'bg-[#F5F3EB]/20 border-[#F5F3EB]/25'
+              : 'bg-[#F5F3EB]/10 border-[#F5F3EB]/15'
           }`}
           accessibilityRole="button"
           accessibilityLabel="Station Settings"
         >
-          <Settings size={20} color={activeTab === 'settings' ? '#810021' : '#706864'} />
+          <Settings size={20} color={activeTab === 'settings' ? '#F5F3EB' : '#D4C8C6'} />
         </Pressable>
 
         {onLogout ? (
           <Pressable
             onPress={onLogout}
-            className="min-h-[48px] min-w-[48px] w-12 h-12 rounded-xl bg-white border border-[#E2DED6] items-center justify-center active:scale-[0.98] active:opacity-85"
+            className="min-h-[48px] min-w-[48px] w-12 h-12 rounded-xl bg-transparent border border-transparent hover:bg-[#F5F3EB]/10 items-center justify-center active:scale-[0.98] active:opacity-85"
             accessibilityRole="button"
             accessibilityLabel="Switch Staff User"
           >
-            <LogOut size={20} color="#810021" />
+            <LogOut size={20} color="#D4C8C6" />
           </Pressable>
         ) : null}
       </View>

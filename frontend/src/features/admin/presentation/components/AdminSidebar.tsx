@@ -105,7 +105,9 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
   const renderNavGroup = (title: string, items: NavItem[]) => (
     <View className="mb-4">
-      <Text className="mb-1.5 px-3 text-base font-bold tracking-wide text-[#706864]">{title}</Text>
+      <Text className="mb-1.5 px-3 text-base font-bold tracking-wide text-[#F5F3EB]/60">
+        {title}
+      </Text>
       <View className="gap-1">
         {items.map((item) => {
           const isActive = currentRoute === item.id;
@@ -116,16 +118,16 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               onPress={() => onRouteChange(item.id)}
               className={`min-h-[48px] flex-row items-center justify-between rounded-xl px-3 py-2.5 border active:scale-[0.98] active:opacity-85 ${
                 isActive
-                  ? 'bg-[#810021]/10 border-[#810021]/20'
-                  : 'bg-transparent border-transparent hover:bg-[#EFECE6]'
+                  ? 'bg-[#F5F3EB]/15 border-[#F5F3EB]/15'
+                  : 'bg-transparent border-transparent hover:bg-[#F5F3EB]/10'
               }`}
             >
               <View className="flex-row items-center flex-1 min-w-0">
-                <IconComponent size={20} color={isActive ? '#810021' : '#706864'} />
+                <IconComponent size={20} color={isActive ? '#F5F3EB' : '#D4C8C6'} />
                 <Text
                   numberOfLines={1}
                   className={`ml-3 text-base ${
-                    isActive ? 'font-bold text-[#810021]' : 'font-medium text-[#1A1617]'
+                    isActive ? 'font-bold text-[#F5F3EB]' : 'font-medium text-[#D4C8C6]'
                   }`}
                 >
                   {item.label}
@@ -134,7 +136,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
               {item.badgeCount && item.badgeCount > 0 ? (
                 <View className="rounded-full bg-[#810021] px-2.5 py-0.5 ml-2">
-                  <Text className="text-base font-bold text-white tabular-nums">
+                  <Text className="text-base font-bold text-[#F5F3EB] tabular-nums">
                     {item.badgeCount}
                   </Text>
                 </View>
@@ -147,7 +149,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   );
 
   return (
-    <View className="hidden lg:flex w-72 flex-col justify-between bg-[#F7F5F2] border-r border-[#E2DED6] p-4 h-full">
+    <View className="hidden lg:flex w-60 flex-col justify-between bg-[#431721] border-r border-[#331018] p-4 h-full">
       {/* Brand Header */}
       <Animated.View style={{ transform: [{ scale: logoScaleAnim }] }}>
         <Pressable
@@ -156,17 +158,17 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           accessibilityRole="button"
           accessibilityLabel={onSwitchToFloor ? 'Switch to Floor POS View' : 'Back to Dashboard'}
         >
-          <View className="h-11 w-11 items-center justify-center rounded-xl bg-white p-2 border border-[#E2DED6]">
-            <Music size={22} color="#810021" />
+          <View className="h-11 w-11 items-center justify-center rounded-xl bg-[#F5F3EB]/10 p-2 border border-[#F5F3EB]/15">
+            <Music size={22} color="#F5F3EB" />
           </View>
           <View className="ml-3 flex-1 min-w-0">
             <Text
-              className="font-serif text-lg font-bold tracking-tight text-[#1A1617]"
+              className="font-serif text-lg font-bold tracking-tight text-[#F5F3EB]"
               numberOfLines={1}
             >
               Monk's Dream
             </Text>
-            <Text className="text-base font-medium text-[#706864]" numberOfLines={1}>
+            <Text className="text-base font-medium text-[#D4C8C6]" numberOfLines={1}>
               Admin Console
             </Text>
           </View>
@@ -188,7 +190,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       <Pressable
         onPress={isAccountant ? undefined : () => onRouteChange('profile')}
         disabled={isAccountant}
-        className={`border-t border-[#E2DED6] pt-3 pb-1 mt-2 flex-shrink-0 ${
+        className={`border-t border-[#F5F3EB]/15 pt-3 pb-1 mt-2 flex-shrink-0 ${
           isAccountant ? '' : 'active:opacity-85'
         }`}
         accessibilityLabel={
@@ -197,13 +199,13 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       >
         <View className="flex-row items-center px-1 py-1 min-h-[48px]">
           <View className="h-10 w-10 items-center justify-center rounded-full bg-[#810021] flex-shrink-0">
-            <Text className="text-base font-bold text-white">{staffInitials}</Text>
+            <Text className="text-base font-bold text-[#F5F3EB]">{staffInitials}</Text>
           </View>
           <View className="ml-3 flex-1 min-w-0">
-            <Text numberOfLines={1} className="text-base font-bold text-[#1A1617]">
+            <Text numberOfLines={1} className="text-base font-bold text-[#F5F3EB]">
               {staffName}
             </Text>
-            <Text numberOfLines={1} className="text-base font-medium text-[#706864]">
+            <Text numberOfLines={1} className="text-base font-medium text-[#D4C8C6]">
               {staffRole}
             </Text>
           </View>
