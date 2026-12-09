@@ -2,6 +2,8 @@ import { useState, useCallback, useMemo, useEffect } from 'react';
 import { toast } from '@/features/shared/toast/useToastStore';
 import {
   readingsApi,
+  zRecordToReadingData,
+  yRecordToReadingData,
   type ReadingData,
   type ZReadingRecord,
   type YReadingRecord,
@@ -88,85 +90,13 @@ export const useAdminReadingsController = () => {
 
   const handleZSuccess = (zRecord: ZReadingRecord) => {
     loadData();
-    const readingData: ReadingData = {
-      reading_type: 'Z_READING',
-      z_number: zRecord.z_number,
-      drawer_target: zRecord.drawer_target,
-      opened_at: zRecord.opened_at,
-      closed_at: zRecord.closed_at,
-      performed_by_name: zRecord.performed_by_name,
-      gross_sales: zRecord.gross_sales,
-      discount_total: zRecord.discount_total,
-      net_sales: zRecord.net_sales,
-      cafe_sales: zRecord.cafe_net_sales ?? 0,
-      event_sales: zRecord.event_net_sales ?? 0,
-      cafe_tx_count: zRecord.cafe_tx_count ?? 0,
-      event_tx_count: zRecord.event_tx_count ?? 0,
-      vatable_sales: zRecord.vatable_sales,
-      vat_amount: zRecord.vat_amount,
-      vat_exempt_sales: zRecord.vat_exempt_sales,
-      service_charge: zRecord.service_charge,
-      tender_cash: zRecord.tender_cash,
-      tender_card: zRecord.tender_card,
-      tender_digital: zRecord.tender_digital,
-      tender_delivery: zRecord.tender_delivery,
-      total_tender: zRecord.total_tender,
-      opening_float: zRecord.opening_float,
-      cash_in: zRecord.cash_in,
-      cash_out: zRecord.cash_out,
-      safe_drops: zRecord.safe_drops,
-      expected_cash: zRecord.expected_cash,
-      counted_cash: zRecord.counted_cash,
-      variance: zRecord.variance,
-      transaction_count: zRecord.transaction_count,
-      first_receipt_no: zRecord.first_receipt_no || 'N/A',
-      last_receipt_no: zRecord.last_receipt_no || 'N/A',
-      notes: zRecord.notes || undefined,
-    };
-    setSelectedReport(readingData);
+    setSelectedReport(zRecordToReadingData(zRecord));
     setReportModalVisible(true);
   };
 
   const handleYSuccess = (yRecord: YReadingRecord) => {
     loadData();
-    const readingData: ReadingData = {
-      reading_type: 'Y_READING',
-      y_number: yRecord.y_number,
-      drawer_target: yRecord.drawer_target,
-      opened_at: yRecord.opened_at,
-      closed_at: yRecord.closed_at,
-      outgoing_staff_name: yRecord.outgoing_staff_name,
-      incoming_staff_name: yRecord.incoming_staff_name,
-      performed_by_name: yRecord.outgoing_staff_name,
-      gross_sales: yRecord.gross_sales,
-      discount_total: yRecord.discount_total,
-      net_sales: yRecord.net_sales,
-      cafe_sales: yRecord.cafe_net_sales ?? 0,
-      event_sales: yRecord.event_net_sales ?? 0,
-      cafe_tx_count: yRecord.cafe_tx_count ?? 0,
-      event_tx_count: yRecord.event_tx_count ?? 0,
-      vatable_sales: yRecord.vatable_sales,
-      vat_amount: yRecord.vat_amount,
-      vat_exempt_sales: yRecord.vat_exempt_sales || 0,
-      service_charge: yRecord.service_charge,
-      tender_cash: yRecord.tender_cash,
-      tender_card: yRecord.tender_card,
-      tender_digital: yRecord.tender_digital,
-      tender_delivery: yRecord.tender_delivery,
-      total_tender: yRecord.total_tender,
-      opening_float: yRecord.opening_float,
-      cash_in: yRecord.cash_in,
-      cash_out: yRecord.cash_out,
-      safe_drops: yRecord.safe_drops,
-      expected_cash: yRecord.expected_cash,
-      counted_cash: yRecord.counted_cash,
-      variance: yRecord.variance,
-      transaction_count: yRecord.transaction_count,
-      first_receipt_no: yRecord.first_receipt_no || 'N/A',
-      last_receipt_no: yRecord.last_receipt_no || 'N/A',
-      notes: yRecord.notes || undefined,
-    };
-    setSelectedReport(readingData);
+    setSelectedReport(yRecordToReadingData(yRecord));
     setReportModalVisible(true);
   };
 

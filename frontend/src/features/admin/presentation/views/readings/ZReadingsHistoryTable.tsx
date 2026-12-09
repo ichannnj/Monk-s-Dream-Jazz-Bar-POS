@@ -2,7 +2,11 @@ import React from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { Receipt, Eye, Printer, Calendar, User, ArrowRight } from 'lucide-react-native';
 import { ACCOUNTING_LABELS, formatCurrency } from '@monks/shared';
-import type { ZReadingRecord, ReadingData } from '../../../data/readings.api';
+import {
+  zRecordToReadingData,
+  type ZReadingRecord,
+  type ReadingData,
+} from '../../../data/readings.api';
 
 interface ZReadingsHistoryTableProps {
   history: ZReadingRecord[];
@@ -27,42 +31,7 @@ export const ZReadingsHistoryTable: React.FC<ZReadingsHistoryTableProps> = ({
   }
 
   const handleSelectRecord = (rec: ZReadingRecord) => {
-    const readingData: ReadingData = {
-      reading_type: 'Z_READING',
-      z_number: rec.z_number,
-      drawer_target: rec.drawer_target,
-      opened_at: rec.opened_at,
-      closed_at: rec.closed_at,
-      performed_by_name: rec.performed_by_name,
-      gross_sales: rec.gross_sales,
-      discount_total: rec.discount_total,
-      net_sales: rec.net_sales,
-      cafe_sales: rec.cafe_net_sales ?? 0,
-      event_sales: rec.event_net_sales ?? 0,
-      cafe_tx_count: rec.cafe_tx_count ?? 0,
-      event_tx_count: rec.event_tx_count ?? 0,
-      vatable_sales: rec.vatable_sales,
-      vat_amount: rec.vat_amount,
-      vat_exempt_sales: rec.vat_exempt_sales,
-      service_charge: rec.service_charge,
-      tender_cash: rec.tender_cash,
-      tender_card: rec.tender_card,
-      tender_digital: rec.tender_digital,
-      tender_delivery: rec.tender_delivery,
-      total_tender: rec.total_tender,
-      opening_float: rec.opening_float,
-      cash_in: rec.cash_in,
-      cash_out: rec.cash_out,
-      safe_drops: rec.safe_drops,
-      expected_cash: rec.expected_cash,
-      counted_cash: rec.counted_cash,
-      variance: rec.variance,
-      transaction_count: rec.transaction_count,
-      first_receipt_no: rec.first_receipt_no || 'N/A',
-      last_receipt_no: rec.last_receipt_no || 'N/A',
-      notes: rec.notes || undefined,
-    };
-    onViewRecord(readingData);
+    onViewRecord(zRecordToReadingData(rec));
   };
 
   return (

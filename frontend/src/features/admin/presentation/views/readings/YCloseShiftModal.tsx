@@ -4,7 +4,12 @@ import { ArrowRightLeft, UserCheck, Calculator } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { useAuthStore } from '@/features/auth/application/useAuthStore';
-import { readingsApi, type ReadingData, type YReadingRecord } from '../../../data/readings.api';
+import {
+  readingsApi,
+  yRecordToReadingData,
+  type ReadingData,
+  type YReadingRecord,
+} from '../../../data/readings.api';
 import { exportSingleReadingToExcel } from '../../../utils/readingExcelExport';
 import { CashDenominationCounter } from './CashDenominationCounter';
 import { AdminModal, AdminInput, AdminNumberInput } from '../../components';
@@ -105,43 +110,10 @@ export const YCloseShiftModal: React.FC<YCloseShiftModalProps> = ({
         outgoingStaffId: currentUser?.id || null,
         incomingStaffName: incomingStaff.trim() || undefined,
         notes: notes.trim() || undefined,
+        enqueueThermal: autoPrintThermal,
       });
 
-      const readingData: ReadingData = {
-        reading_type: 'Y_READING',
-        y_number: yRecord.y_number,
-        drawer_target: yRecord.drawer_target,
-        opened_at: yRecord.opened_at,
-        closed_at: yRecord.closed_at,
-        performed_by_name: yRecord.outgoing_staff_name,
-        gross_sales: yRecord.gross_sales,
-        discount_total: yRecord.discount_total,
-        net_sales: yRecord.net_sales,
-        cafe_sales: yRecord.cafe_net_sales ?? 0,
-        event_sales: yRecord.event_net_sales ?? 0,
-        cafe_tx_count: yRecord.cafe_tx_count ?? 0,
-        event_tx_count: yRecord.event_tx_count ?? 0,
-        vatable_sales: yRecord.vatable_sales,
-        vat_amount: yRecord.vat_amount,
-        vat_exempt_sales: yRecord.vat_exempt_sales || 0,
-        service_charge: yRecord.service_charge,
-        tender_cash: yRecord.tender_cash,
-        tender_card: yRecord.tender_card,
-        tender_digital: yRecord.tender_digital,
-        tender_delivery: yRecord.tender_delivery,
-        total_tender: yRecord.total_tender,
-        opening_float: yRecord.opening_float,
-        cash_in: yRecord.cash_in,
-        cash_out: yRecord.cash_out,
-        safe_drops: yRecord.safe_drops,
-        expected_cash: yRecord.expected_cash,
-        counted_cash: yRecord.counted_cash,
-        variance: yRecord.variance,
-        transaction_count: yRecord.transaction_count,
-        first_receipt_no: yRecord.first_receipt_no || 'N/A',
-        last_receipt_no: yRecord.last_receipt_no || 'N/A',
-        notes: yRecord.notes || undefined,
-      };
+      const readingData = yRecordToReadingData(yRecord);
 
       if (autoPrintThermal) {
         toast.info('80mm thermal handover slip enqueued to print station.', {
@@ -255,6 +227,7 @@ export const YCloseShiftModal: React.FC<YCloseShiftModalProps> = ({
           hasEnteredCash={hasEnteredCash}
           autoPrintThermal={autoPrintThermal}
           autoDownloadExcel={autoDownloadExcel}
+          thermalLabel="Auto-print 80mm Handover Y-Slip"
           onTogglePrintThermal={() => setAutoPrintThermal(!autoPrintThermal)}
           onToggleDownloadExcel={() => setAutoDownloadExcel(!autoDownloadExcel)}
         />
