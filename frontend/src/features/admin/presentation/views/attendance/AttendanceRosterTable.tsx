@@ -357,7 +357,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                     <View className="h-11 w-11 items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6]">
                       <Text className="text-base font-bold text-[#1A1617]">{initials}</Text>
                     </View>
-                    <View className="flex-1 min-w-0">
+                    <View className="w-full md:flex-1 min-w-0">
                       <Text className="text-base font-bold text-[#1A1617]">
                         {item.staff.display_name}
                       </Text>

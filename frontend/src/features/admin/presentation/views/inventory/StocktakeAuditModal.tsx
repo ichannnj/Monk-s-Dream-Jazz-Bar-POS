@@ -217,7 +217,7 @@ export const StocktakeAuditModal: React.FC<StocktakeAuditModalProps> = ({
         />
 
         <View className="flex-col md:flex-row gap-2.5">
-          <View className="flex-1">
+          <View className="w-full md:flex-1">
             <AdminInput
               value={searchQuery}
               onChangeText={setSearchQuery}

@@ -32,7 +32,7 @@ export const ModifierOptionRow: React.FC<ModifierOptionRowProps> = ({
   return (
     <View className="rounded-xl border border-stone-200 bg-stone-50/70 p-4 space-y-3">
       <View className="flex-col sm:flex-row items-start sm:items-center gap-3">
-        <View className="flex-1 w-full">
+        <View className="sm:flex-1 w-full">
           <AdminInput
             label="Option Label"
             value={opt.name}

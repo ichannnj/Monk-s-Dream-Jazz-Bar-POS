@@ -129,7 +129,7 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
           {/* Modal Header */}
           <View className="flex-col lg:flex-row lg:items-center justify-between px-4 sm:px-5 py-3.5 border-b border-[#E2DED6] bg-[#F7F5F2] gap-3">
             <View className="flex-row items-center justify-between gap-3">
-              <View className="flex-row items-center gap-3 flex-1 min-w-0">
+              <View className="flex-row items-center gap-3 w-full lg:flex-1 min-w-0">
                 <View className="w-11 h-11 rounded-xl bg-white border border-[#E2DED6] items-center justify-center">
                   <Printer size={20} color="#810021" />
                 </View>

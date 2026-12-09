@@ -192,7 +192,7 @@ export const ModifierGroupModal: React.FC<ModifierGroupModalProps> = ({
         />
 
         <View className="flex-col sm:flex-row gap-4">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminNumberInput
               label="Min Choices"
               mode="integer"
@@ -202,7 +202,7 @@ export const ModifierGroupModal: React.FC<ModifierGroupModalProps> = ({
               helperText="0 allows skipping"
             />
           </View>
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminNumberInput
               label="Max Choices"
               mode="integer"

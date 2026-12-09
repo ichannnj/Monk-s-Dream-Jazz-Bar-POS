@@ -189,7 +189,7 @@ export const CreateNonWorkflowStaffModal: React.FC<CreateNonWorkflowStaffModalPr
         />
 
         <View className="flex-col sm:flex-row gap-4">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Contact Phone (Optional)"
               placeholder="+63 917 000 0000"
@@ -199,7 +199,7 @@ export const CreateNonWorkflowStaffModal: React.FC<CreateNonWorkflowStaffModalPr
               leftElement={<Phone size={16} color="#78716c" />}
             />
           </View>
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Email Address (Optional)"
               placeholder="name@monksdream.com"
@@ -213,7 +213,7 @@ export const CreateNonWorkflowStaffModal: React.FC<CreateNonWorkflowStaffModalPr
         </View>
 
         <View className="flex-col sm:flex-row gap-4">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Staff Reference ID (Optional)"
               autoCapitalize="none"
@@ -224,7 +224,7 @@ export const CreateNonWorkflowStaffModal: React.FC<CreateNonWorkflowStaffModalPr
               helperText="Roster login code — auto-generated if left empty"
             />
           </View>
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Timeclock 4-Digit PIN"
               required

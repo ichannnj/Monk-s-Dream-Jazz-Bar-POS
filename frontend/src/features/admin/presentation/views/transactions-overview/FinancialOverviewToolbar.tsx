@@ -45,7 +45,7 @@ export const FinancialOverviewToolbar: React.FC<FinancialOverviewToolbarProps> =
     <View className="rounded-2xl border border-[#E2DED6] bg-white p-3.5 sm:p-4 mb-5 print-hidden">
       <View className="flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Left: Filter Selectors */}
-        <View className="flex-row items-stretch sm:items-center gap-2 flex-wrap flex-1">
+        <View className="flex-row items-stretch sm:items-center gap-2 flex-wrap w-full md:flex-1">
           {/* Period Dropdown Button */}
           <Pressable
             onPress={() => setIsTimeframeModalOpen(true)}

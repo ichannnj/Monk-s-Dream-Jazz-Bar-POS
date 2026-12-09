@@ -357,7 +357,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
       <View className="gap-5">
         {/* Identity */}
         <View className="flex-col sm:flex-row gap-3">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Item Name"
               required
@@ -388,7 +388,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
         </View>
 
         <View className="flex-col sm:flex-row gap-3">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Brand"
               value={brand}
@@ -397,7 +397,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
               clearable
             />
           </View>
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Description / Variant"
               value={description}
@@ -410,7 +410,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
 
         {/* Category & Supplier */}
         <View className="flex-col sm:flex-row gap-3">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <Text className="text-base font-semibold text-[#1A1617] mb-1.5">Category</Text>
             <PosDropdown
               mode="select"
@@ -419,7 +419,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
               onChange={setCategory}
             />
           </View>
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <Text className="text-base font-semibold text-[#1A1617] mb-1.5">Primary Supplier</Text>
             <PosDropdown
               mode="select"
@@ -432,7 +432,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
 
         {/* Unit Selector & Purchase Unit */}
         <View className="flex-col sm:flex-row gap-3">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <Text className="text-base font-semibold text-[#1A1617] mb-2">
               Base Measurement Unit
             </Text>
@@ -473,7 +473,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
 
         {/* Stock, Par & Target */}
         <View className="flex-col sm:flex-row gap-3">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminNumberInput
               label={`Min Par Alert (${unit})`}
               mode="decimal"
@@ -483,7 +483,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
               suffix={unit}
             />
           </View>
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminNumberInput
               label={`Target Reorder Level (${unit})`}
               mode="decimal"
@@ -497,7 +497,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
 
         <View className="flex-col sm:flex-row gap-3">
           {FEATURE_FLAGS.COSTING_ENABLED && (
-            <View className="flex-1">
+            <View className="w-full sm:flex-1">
               <AdminNumberInput
                 label={`Unit Cost (₱ / ${unit})`}
                 mode="currency"
@@ -507,7 +507,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
               />
             </View>
           )}
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminNumberInput
               label={`On-Hand Stock (${unit})`}
               mode="decimal"
@@ -523,7 +523,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
 
         {FEATURE_FLAGS.COSTING_ENABLED && (
           <View className="flex-col sm:flex-row gap-3">
-            <View className="flex-1">
+            <View className="w-full sm:flex-1">
               <AdminNumberInput
                 label="Purchase Price (Gross ₱)"
                 mode="currency"
@@ -535,7 +535,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                 placeholder="0.00"
               />
             </View>
-            <View className="flex-1">
+            <View className="w-full sm:flex-1">
               <AdminNumberInput
                 label="Non-VAT Price (₱)"
                 mode="currency"
@@ -548,7 +548,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
         )}
 
         <View className="flex-col sm:flex-row gap-3">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminNumberInput
               label={`Pack Size / Weight (${unit})`}
               mode="decimal"
@@ -562,7 +562,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
             />
           </View>
           {FEATURE_FLAGS.COSTING_ENABLED && (
-            <View className="flex-1">
+            <View className="w-full sm:flex-1">
               <AdminNumberInput
                 label="Yield Factor (0.01 - 1.00)"
                 mode="decimal"

@@ -411,7 +411,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
 
                 {/* Date & Showtime Row */}
                 <View className="flex-col sm:flex-row gap-3">
-                  <View className="flex-1">
+                  <View className="w-full sm:flex-1">
                     <Text className="text-base font-bold text-stone-700 mb-1">
                       Event date <Text className="text-rose-600">*</Text>
                     </Text>
@@ -428,7 +428,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     ) : null}
                   </View>
 
-                  <View className="flex-1">
+                  <View className="w-full sm:flex-1">
                     <Text className="text-base font-bold text-stone-700 mb-1">
                       Start time <Text className="text-rose-600">*</Text>
                     </Text>
@@ -445,7 +445,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     ) : null}
                   </View>
 
-                  <View className="flex-1">
+                  <View className="w-full sm:flex-1">
                     <Text className="text-base font-bold text-stone-700 mb-1">End time</Text>
                     <TextInput
                       value={endTime}

@@ -71,7 +71,7 @@ export const InventoryGroceryListSection: React.FC<InventoryGroceryListSectionPr
     <View className="gap-4">
       {/* Toolbar */}
       <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 flex-col md:flex-row md:items-center justify-between gap-3">
-        <View className="flex-1">
+        <View className="w-full md:flex-1">
           <Text className="text-lg font-bold text-[#1A1617]">
             Grocery &amp; Restock List ({filteredItems.length})
           </Text>

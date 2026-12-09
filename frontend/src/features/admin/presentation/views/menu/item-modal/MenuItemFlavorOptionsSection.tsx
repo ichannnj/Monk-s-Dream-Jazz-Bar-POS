@@ -103,7 +103,7 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
         <View className="space-y-4 border-t border-amber-200/60 pt-3">
           {/* Group Config: Title & Required Switch */}
           <View className="flex-col sm:flex-row gap-3">
-            <View className="flex-1">
+            <View className="w-full sm:flex-1">
               <Text className="text-base font-bold uppercase tracking-wider text-amber-900 mb-1">
                 Group Display Title
               </Text>

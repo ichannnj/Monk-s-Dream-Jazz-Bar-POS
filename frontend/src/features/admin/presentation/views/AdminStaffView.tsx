@@ -229,7 +229,7 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
             className="w-full sm:w-64"
           />
 
-          <View className="flex-1 min-w-0">
+          <View className="w-full sm:flex-1 min-w-0">
             <AdminInput
               placeholder="Search by name, role, @username..."
               value={searchQuery}

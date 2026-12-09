@@ -60,7 +60,7 @@ export const ReadingsArchiveFilterToolbar: React.FC<ReadingsArchiveFilterToolbar
 
   return (
     <View className="flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 mb-4 bg-white p-4 rounded-2xl border border-[#E2DED6]">
-      <View className="flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+      <View className="flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:flex-1">
         <PosDropdown
           options={historyTabOptions}
           value={historyTab}
@@ -79,7 +79,7 @@ export const ReadingsArchiveFilterToolbar: React.FC<ReadingsArchiveFilterToolbar
           className="w-full sm:w-48"
         />
 
-        <View className="flex-row items-center bg-[#F7F5F2] border border-[#E2DED6] rounded-xl px-3.5 flex-1 min-h-[48px]">
+        <View className="flex-row items-center bg-[#F7F5F2] border border-[#E2DED6] rounded-xl px-3.5 w-full sm:flex-1 min-h-[48px]">
           <Search size={18} color="#706864" />
           <TextInput
             className="flex-1 ml-2.5 text-base text-[#1A1617]"
