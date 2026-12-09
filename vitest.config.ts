@@ -24,6 +24,7 @@ export default defineConfig({
       'frontend/src/**/__tests__/**/*.test.{ts,tsx}',
       'packages/*/src/**/__tests__/**/*.test.{ts,tsx}',
       'packages/*/**/*.test.ts',
+      'supabase/functions/**/__tests__/**/*.test.ts',
     ],
     exclude: ['**/node_modules/**', '**/dist/**'],
   },
