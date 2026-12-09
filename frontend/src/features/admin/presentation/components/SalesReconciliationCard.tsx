@@ -114,7 +114,7 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
       {/* Two-Column Flat Hairline Ledger */}
       <View className="flex-col lg:flex-row gap-6 pt-5">
         {/* Left Column: Receipt-Mirrored Sales & Tax Waterfall */}
-        <View className="flex-1 min-w-0">
+        <View className="lg:flex-1 min-w-0">
           <Text className="text-base font-bold uppercase tracking-wide text-[#810021] mb-2">
             Receipt-Mirrored Sales Summary
           </Text>
@@ -341,7 +341,7 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
         </View>
 
         {/* Right Column: Service Charge Pool + Door Charge + Canonical COGS/Margin */}
-        <View className="flex-1 min-w-0 lg:border-l lg:border-[#E2DED6] lg:pl-6 space-y-5">
+        <View className="lg:flex-1 min-w-0 lg:border-l lg:border-[#E2DED6] lg:pl-6 space-y-5">
           {/* Service Charge (RA 11360) */}
           <View className="space-y-2">
             <View className="flex-row items-center justify-between flex-wrap gap-2">
