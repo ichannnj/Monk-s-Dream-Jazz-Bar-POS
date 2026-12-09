@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { Coins, ArrowDownCircle, ArrowUpCircle, Vault, Calculator, Zap } from 'lucide-react-native';
+import { ArrowDownCircle, ArrowUpCircle, Vault, Calculator, Zap } from 'lucide-react-native';
 import { printerApi } from '@/features/printer';
 import { useOrderStore } from '../../orders/application/useOrderStore';
 import { useAuthStore } from '../../auth/application/useAuthStore';
+import { venueSettingsApi } from '../../admin/data/api/venueSettings.api';
 import { formatCurrency } from '@monks/shared';
 import { toast } from '../../shared/toast/useToastStore';
 import { PosDropdown, PosDropdownOption } from '../../shared/ui/PosDropdown';
@@ -17,13 +18,27 @@ export interface CashDrawerModalViewProps {
   initialDrawer?: 'main' | 'bar';
 }
 
-export const CashDrawerModalView: React.FC<CashDrawerModalViewProps> = ({
-  initialDrawer = 'main',
-}) => {
+export const CashDrawerModalView: React.FC<CashDrawerModalViewProps> = () => {
   const { drawerEntries, addDrawerEntry } = useOrderStore();
   const { currentUser } = useAuthStore();
 
-  const [activeDrawer, setActiveDrawer] = useState<'main' | 'bar'>(initialDrawer);
+  const activeDrawer = 'main' as const;
+  const [defaultOpeningFloat, setDefaultOpeningFloat] = useState<number>(200.0);
+
+  useEffect(() => {
+    let mounted = true;
+    venueSettingsApi
+      .getVenueSettings()
+      .then((settings) => {
+        if (mounted && typeof settings.opening_cash_float === 'number') {
+          setDefaultOpeningFloat(settings.opening_cash_float);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   // Dialog State
   const [activeModal, setActiveModal] = useState<
@@ -33,21 +48,14 @@ export const CashDrawerModalView: React.FC<CashDrawerModalViewProps> = ({
   const [modalReason, setModalReason] = useState('');
   const [countedCash, setCountedCash] = useState('');
 
-  const staffDisplayName =
-    currentUser?.displayName ||
-    (activeDrawer === 'bar' ? 'Thelonious (Bartender)' : 'Coltrane (Cashier)');
+  const staffDisplayName = currentUser?.displayName || 'Store Cashier';
 
-  // Filter ledger entries by selected drawer till
-  const activeEntries = useMemo(() => {
-    return drawerEntries.filter((entry) => {
-      const target = entry.drawerTarget || 'main';
-      return target === activeDrawer;
-    });
-  }, [drawerEntries, activeDrawer]);
+  // Unified Store Till: fold all historical ('main', 'bar', 'consolidated') entries
+  const activeEntries = useMemo(() => drawerEntries, [drawerEntries]);
 
-  // Compute live drawer balance for the active drawer
+  // Compute live drawer balance for the unified Store Till
   const metrics = useMemo(() => {
-    let startingFloat = activeDrawer === 'bar' ? 150.0 : 200.0;
+    let startingFloat = defaultOpeningFloat;
     let cashSales = 0;
     let cashIn = 0;
     let cashOut = 0;
@@ -71,9 +79,9 @@ export const CashDrawerModalView: React.FC<CashDrawerModalViewProps> = ({
       cashDrops,
       expectedBalance,
     };
-  }, [activeEntries, activeDrawer]);
+  }, [activeEntries, defaultOpeningFloat]);
 
-  const drawerLabel = activeDrawer === 'bar' ? 'Bar Station Till' : 'Main Floor Till';
+  const drawerLabel = 'Store Till';
 
   const handleConfirmAction = async () => {
     const amt = parseFloat(modalAmount) || 0;
@@ -127,19 +135,6 @@ export const CashDrawerModalView: React.FC<CashDrawerModalViewProps> = ({
     setActiveModal('none');
   };
 
-  const drawerOptions: PosDropdownOption<'main' | 'bar'>[] = [
-    {
-      value: 'main',
-      label: 'Main Floor Till',
-      icon: Vault,
-    },
-    {
-      value: 'bar',
-      label: 'Bar Station Till',
-      icon: Coins,
-    },
-  ];
-
   const drawerActions: PosDropdownOption<'cash_in' | 'cash_out' | 'drop' | 'audit' | 'kick'>[] = [
     {
       value: 'kick',
@@ -171,18 +166,9 @@ export const CashDrawerModalView: React.FC<CashDrawerModalViewProps> = ({
   return (
     <View className="flex-1 bg-[#EAE6DA]">
       <FloorSectionHeader
-        title="Cash Drawer & Till"
+        title="Store Till & Cash Drawer"
         rightSlot={
           <>
-            <PosDropdown
-              options={drawerOptions}
-              value={activeDrawer}
-              onChange={setActiveDrawer}
-              prefixLabel="Till:"
-              sheetTitle="Select Cash Drawer Till"
-              className="flex-1 sm:flex-initial min-w-[170px]"
-            />
-
             <PosDropdown
               mode="action"
               options={drawerActions}

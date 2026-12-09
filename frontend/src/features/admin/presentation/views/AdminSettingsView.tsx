@@ -33,6 +33,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
   // Form State
   const [venueName, setVenueName] = useState("Monk's Dream Jazz Bar");
   const [dailyOverhead, setDailyOverhead] = useState('150.00');
+  const [openingCashFloat, setOpeningCashFloat] = useState('200.00');
   const [vatRate, setVatRate] = useState('12.00');
   const [vatInclusive, setVatInclusive] = useState(true);
   const [serviceChargeRate, setServiceChargeRate] = useState('10.00');
@@ -69,6 +70,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
       setSettings(s);
       setVenueName(s.venue_name || "Monk's Dream Jazz Bar");
       setDailyOverhead((s.daily_overhead_cost || 150).toString());
+      setOpeningCashFloat((s.opening_cash_float ?? 200).toString());
       setVatRate((s.vat_rate ?? 12).toString());
       setVatInclusive(s.vat_inclusive ?? true);
       setServiceChargeRate((s.service_charge_rate ?? 10).toString());
@@ -128,6 +130,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
       await adminApi.updateVenueSettings({
         venue_name: venueName.trim(),
         daily_overhead_cost: parseFloat(dailyOverhead) || 150,
+        opening_cash_float: Math.max(0, parseFloat(openingCashFloat) || 200),
         vat_rate: parseFloat(vatRate) || 12,
         vat_inclusive: vatInclusive,
         service_charge_rate: rate,
@@ -213,6 +216,16 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
                 onChangeText={setDailyOverhead}
                 placeholder="150.00"
                 helperText="Fixed venue utilities per day"
+              />
+            </View>
+            <View className="w-full md:w-64">
+              <AdminNumberInput
+                label="Opening Cash Float"
+                mode="currency"
+                value={openingCashFloat}
+                onChangeText={setOpeningCashFloat}
+                placeholder="200.00"
+                helperText="Default Store Till starting float"
               />
             </View>
           </View>

@@ -351,14 +351,16 @@ export const createHydrationSlice = (set: OrderStoreSet, get: OrderStoreGet) => 
         let drawerQuerySucceeded = false;
         try {
           const businessCutoffIso = getLatest6AmCutoff().toISOString();
-          const { data: latestZ } = await supabase
-            .from('pos_z_readings')
-            .select('closed_at')
-            .eq('drawer_target', 'consolidated')
-            .order('closed_at', { ascending: false })
-            .limit(1);
+          let zClosedAt: string | null = null;
+          try {
+            const { data: zCutoff } = await (supabase.rpc as any)('get_latest_z_reading_cutoff');
+            if (typeof zCutoff === 'string' && zCutoff.length > 0) {
+              zClosedAt = zCutoff;
+            }
+          } catch {
+            // Fallback to 6:00 AM business cutoff if RPC unavailable
+          }
 
-          const zClosedAt = latestZ?.[0]?.closed_at;
           const useStrictAfter = Boolean(zClosedAt);
           const sinceIso = zClosedAt || businessCutoffIso;
 
