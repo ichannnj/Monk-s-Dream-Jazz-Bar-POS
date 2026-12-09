@@ -57,6 +57,49 @@ export function computeShiftOvertime(params: {
 }
 
 /**
+ * Computes tardiness in minutes past `shiftStartTime` (HH:mm Manila) + `lateGraceMinutes`.
+ * Returns 0 if `trackTardiness` is false or `clockInIso` is missing.
+ */
+export function computeShiftTardinessMinutes(params: {
+  clockInIso?: string | null;
+  shiftStartTime?: string;
+  lateGraceMinutes?: number;
+  trackTardiness?: boolean;
+}): number {
+  if (params.trackTardiness === false || !params.clockInIso) return 0;
+  const clockInMs = new Date(params.clockInIso).getTime();
+  if (Number.isNaN(clockInMs)) return 0;
+
+  const [hhStr, mmStr] = (params.shiftStartTime || '16:00').split(':');
+  const shiftH = Number(hhStr) || 16;
+  const shiftM = Number(mmStr) || 0;
+  const grace = Math.max(0, Number(params.lateGraceMinutes ?? 15));
+
+  // Convert clockInMs to Manila (UTC+8)
+  const manilaDate = new Date(clockInMs + 8 * 3600000);
+  const clockInMins = manilaDate.getUTCHours() * 60 + manilaDate.getUTCMinutes();
+  const shiftStartMins = shiftH * 60 + shiftM;
+
+  const diff = clockInMins - shiftStartMins;
+  return diff > grace ? diff - grace : 0;
+}
+
+/**
+ * Computes undertime in minutes below `standardShiftHours`.
+ * Returns 0 if `trackTardiness` is false or `hoursWorked <= 0`.
+ */
+export function computeShiftUndertimeMinutes(params: {
+  hoursWorked: number;
+  standardShiftHours?: number;
+  trackTardiness?: boolean;
+}): number {
+  if (params.trackTardiness === false || !params.hoursWorked || params.hoursWorked <= 0) return 0;
+  const stdMins = Math.max(1, Number(params.standardShiftHours ?? 9)) * 60;
+  const workedMins = Math.round(params.hoursWorked * 60);
+  return workedMins < stdMins ? stdMins - workedMins : 0;
+}
+
+/**
  * Formats an ISO timestamp into `YYYY-MM-DDTHH:mm` in Asia/Manila (UTC+8)
  * for datetime-local inputs.
  */
