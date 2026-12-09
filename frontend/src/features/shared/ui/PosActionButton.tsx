@@ -26,53 +26,53 @@ const BUTTON_VARIANTS: Record<
   { container: string; pressed: string; text: string; spinnerColor: string; iconColor: string }
 > = {
   primary: {
-    container: 'bg-[#810021] border border-[#630019]',
-    pressed: 'active:bg-[#630019]',
-    text: 'text-[#F7F5F2] font-bold',
+    container: 'bg-velvet border border-velvet-strong',
+    pressed: 'active:bg-velvet-strong',
+    text: 'text-ledger-surface font-bold',
     spinnerColor: '#F7F5F2',
     iconColor: '#F7F5F2',
   },
   secondary: {
-    container: 'bg-[#F7F5F2] border border-[#E2DED6] shadow-xs',
-    pressed: 'active:bg-[#EFECE6]',
-    text: 'text-[#1A1617] font-bold',
+    container: 'bg-ledger-surface border border-ledger-border',
+    pressed: 'active:bg-ledger-canvas',
+    text: 'text-ledger-ink font-bold',
     spinnerColor: '#1A1617',
     iconColor: '#1A1617',
   },
   outline: {
-    container: 'bg-transparent border border-[#E2DED6]',
-    pressed: 'active:bg-stone-100',
-    text: 'text-[#1A1617] font-semibold',
+    container: 'bg-transparent border border-ledger-border',
+    pressed: 'active:bg-ledger-canvas',
+    text: 'text-ledger-ink font-semibold',
     spinnerColor: '#1A1617',
     iconColor: '#706864',
   },
   destructive: {
-    container: 'bg-rose-50 border border-rose-200',
-    pressed: 'active:bg-rose-100',
-    text: 'text-rose-700 font-bold',
-    spinnerColor: '#b32638',
-    iconColor: '#b32638',
+    container: 'bg-status-error-subtle border border-status-error/30',
+    pressed: 'active:opacity-85',
+    text: 'text-status-error font-bold',
+    spinnerColor: '#9F1239',
+    iconColor: '#9F1239',
   },
   brass: {
-    container: 'bg-amber-600 border border-amber-700',
-    pressed: 'active:bg-amber-700',
-    text: 'text-[#F7F5F2] font-bold',
+    container: 'bg-status-prep border border-status-prep',
+    pressed: 'active:opacity-90',
+    text: 'text-ledger-surface font-bold',
     spinnerColor: '#F7F5F2',
     iconColor: '#F7F5F2',
   },
   ghost: {
     container: 'bg-transparent border border-transparent',
-    pressed: 'active:bg-stone-200/60',
-    text: 'text-stone-700 font-semibold',
-    spinnerColor: '#57534e',
-    iconColor: '#57534e',
+    pressed: 'active:bg-ledger-canvas',
+    text: 'text-ledger-muted font-semibold',
+    spinnerColor: '#706864',
+    iconColor: '#706864',
   },
   success: {
-    container: 'bg-emerald-50 border border-emerald-300',
-    pressed: 'active:bg-emerald-100',
-    text: 'text-emerald-900 font-bold',
-    spinnerColor: '#065F46',
-    iconColor: '#065F46',
+    container: 'bg-status-ready-subtle border border-status-ready/30',
+    pressed: 'active:opacity-85',
+    text: 'text-status-ready font-bold',
+    spinnerColor: '#1F7A4C',
+    iconColor: '#1F7A4C',
   },
 };
 
@@ -116,14 +116,14 @@ export const PosActionButton: React.FC<PosActionButtonProps> = ({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || currentLabel}
       accessibilityState={{ disabled: isDisabled, busy: effectiveLoading }}
-      className={`min-h-[48px] px-4 py-2.5 rounded-xl flex-row items-center justify-center transition-all ${
+      className={`min-h-[48px] min-w-[48px] px-4 py-2.5 rounded-xl flex-row items-center justify-center ${
         fullWidth ? 'w-full' : ''
       } ${v.container} ${!isDisabled ? `${v.pressed} active:scale-[0.985]` : 'opacity-60'} ${className}`}
     >
       {effectiveLoading ? (
         <View className="flex-row items-center justify-center gap-2">
           <ActivityIndicator size="small" color={v.spinnerColor} />
-          <Text className={`text-base tracking-tight ${v.text}`}>{currentLabel}</Text>
+          <Text className={`text-base tracking-tight tabular-nums ${v.text}`}>{currentLabel}</Text>
         </View>
       ) : (
         <>
@@ -132,7 +132,7 @@ export const PosActionButton: React.FC<PosActionButtonProps> = ({
               <Icon size={18} color={v.iconColor} />
             </View>
           )}
-          <Text className={`text-base tracking-tight ${v.text}`}>{currentLabel}</Text>
+          <Text className={`text-base tracking-tight tabular-nums ${v.text}`}>{currentLabel}</Text>
           {Icon && iconPosition === 'right' && (
             <View className="ml-2">
               <Icon size={18} color={v.iconColor} />

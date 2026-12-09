@@ -1,23 +1,24 @@
 ---
 name: Monk's Dream Jazz Bar POS
-description: Warm minimalist hospitality POS pairing Velvet Wine authority, Warm Sand surfaces, and tablet-first 48px/16px ergonomics.
+description: Flat "Velvet Ledger" hospitality POS pairing Velvet Wine authority, Cashmere Stone/Warm Alabaster surfaces, and multi-resolution 48px/16px ergonomics (ADR-0005, ADR-0006).
 colors:
   velvet-wine: '#810021'
-  wine-action: '#630019'
-  admin-primary: '#810021'
-  warm-sand: '#efece6'
-  admin-canvas: '#efece6'
-  pure-surface: '#f7f5f2'
-  stone-border: '#e2ded6'
-  admin-border: '#e2ded6'
-  deep-charcoal: '#1a1617'
-  muted-stone: '#706864'
-  admin-muted: '#706864'
-  brass-accent: '#b88a44'
-  ready-emerald: '#1f7a4c'
-  prep-amber: '#b86b12'
-  danger-rose: '#9f1239'
-  jazz-obsidian: '#0d1117'
+  velvet-wine-strong: '#630019'
+  velvet-wine-subtle: '#F5EBEF'
+  canvas: '#EFECE6'
+  surface: '#F7F5F2'
+  card: '#FFFFFF'
+  border: '#E2DED6'
+  border-strong: '#D4CEC4'
+  ink: '#1A1617'
+  muted: '#706864'
+  subtle: '#8C857E'
+  ready: '#1F7A4C'
+  ready-subtle: '#EBF5F0'
+  prep: '#B86B12'
+  prep-subtle: '#FAF3E8'
+  error: '#9F1239'
+  error-subtle: '#FBEBED'
 typography:
   display:
     fontFamily: '"Raconteur NF", Fraunces, "Playfair Display", Georgia, serif'
@@ -62,34 +63,34 @@ spacing:
 components:
   button-primary:
     backgroundColor: '{colors.velvet-wine}'
-    textColor: '{colors.pure-surface}'
+    textColor: '{colors.surface}'
     typography: '{typography.label}'
     rounded: '{rounded.md}'
     padding: '12px 16px'
     height: '48px'
   button-secondary:
-    backgroundColor: '{colors.pure-surface}'
-    textColor: '{colors.deep-charcoal}'
+    backgroundColor: '{colors.surface}'
+    textColor: '{colors.ink}'
     typography: '{typography.label}'
     rounded: '{rounded.lg}'
     padding: '10px 14px'
     height: '48px'
   input-touch:
-    backgroundColor: '{colors.pure-surface}'
-    textColor: '{colors.deep-charcoal}'
+    backgroundColor: '{colors.surface}'
+    textColor: '{colors.ink}'
     typography: '{typography.body}'
     rounded: '{rounded.md}'
     padding: '10px 14px'
     height: '48px'
   card-table:
-    backgroundColor: '{colors.pure-surface}'
-    textColor: '{colors.deep-charcoal}'
+    backgroundColor: '{colors.surface}'
+    textColor: '{colors.ink}'
     rounded: '{rounded.xl}'
-    padding: '15px'
-    height: '196px'
+    padding: '16px'
+    border: '1px solid {colors.border}'
   chip-status:
-    backgroundColor: '{colors.warm-sand}'
-    textColor: '{colors.muted-stone}'
+    backgroundColor: '{colors.canvas}'
+    textColor: '{colors.muted}'
     rounded: '{rounded.md}'
     padding: '9px 12px'
     height: '48px'
@@ -100,26 +101,28 @@ components:
 <!-- impeccable:design-map -->
 
 Name: Monk's Dream Jazz Bar POS
-Colors: primary: velvet-wine #810021; secondary: brass-accent #b48a3c; tertiary: ready-emerald #10b981; neutral: warm-sand #faf8f5; primary: wine-action #641b2a; primary: admin-primary #6e1d2c (+10 more in the sidecar)
+Colors: canvas #EFECE6; surface #F7F5F2; card #FFFFFF; border #E2DED6; ink #1A1617; muted #706864; velvet-wine #810021; ready #1F7A4C; prep #B86B12; error #9F1239
 Fonts: Raconteur NF (display); Plus Jakarta Sans (headline, title, body, label)
 Spacing: sm 8px, md 12px, lg 16px, xl 24px
 Radius: md 12px, lg 14px, xl 20px, full 9999px
+Breakpoints: xs 320px+, sm 640px+, md 768px+, lg 1024px+, xl 1280px+, 2xl 1536px+ (plus compact-height landscape < 520px)
 North Star: "The Velvet Ledger"
 Rules:
 
-- The Three-Color Floor Rule. Floor and modal surfaces rely solely on Cashmere Stone/Warm Alabaster surfaces (#efece6/#f7f5f2), Deep Espresso typography (#1a1617), and Velvet Wine emphasis (#810021); semantic Forest Jade/Warm Amber/Velvet Crimson appear strictly for live prep status, errors, or offline warnings.
-- The 16px Anti-Zoom Floor Rule. Every text element and form input in new or modified views must be at least `16px` (`text-base` / `text-pos-base`).
+- The Three-Color Velvet Ledger Rule (ADR-0005). All active surfaces rely solely on Cashmere Stone/Warm Alabaster/White (#EFECE6/#F7F5F2/#FFFFFF), Deep Espresso typography (#1A1617), and Velvet Wine emphasis (#810021); semantic Ready (#1F7A4C), Prep (#B86B12), and Error (#9F1239) appear strictly for live prep status, errors, or offline warnings.
+- Flat 1px Elevation Rule. Declare elevation once via 1px borders (#E2DED6) — zero drop shadows or heavy elevation.
+- The 16px Anti-Zoom Floor Rule. Every on-screen text element and form input must be at least `16px` (`text-base` / `text-pos-base`); sub-16px text is exempted solely inside A4/thermal print templates.
 - The Tabular Numerals Rule. All timers, currency amounts (`₱`), table counts, and receipt lines inherit `font-variant-numeric: tabular-nums` so numbers never jitter during live updates.
 - The Tactile Press Rule. Interactive cards and buttons confirm touch through subtle scale (`scale(0.98–0.985)`) and opacity (`0.85–0.92`) rather than heavy hover elevation.
   Don't:
-- Don't rewrite or convert legacy `StyleSheet.create` files to NativeWind, or create new `*.styles.ts` files for new views.
+- Don't use `StyleSheet.create`, `*.styles.ts` files, `vh` units, or drop shadows in active UI components (ADR-0005, ADR-0006).
 - Don't use web DOM tags (`<div>`, `<span>`, `<button>`, `<input>`) in `frontend` TSX files.
-- Don't use `text-xs`, `text-sm`, `text-pos-xs`, or `text-pos-sm` in new or modified views.
+- Don't use `text-xs`, `text-sm`, `text-pos-xs`, or `text-pos-sm` in on-screen views.
 - Don't introduce purple/cyan gradients, glowing neon dark-mode clutter, nested card stacks, or public customer-facing KDS screens.
   Do:
 - Do enforce `min-h-[48px] min-w-[48px]` on every interactive `Pressable`, button, chip, tab, and input.
-- Do keep every new or modified text element and all form inputs at `≥ 16px` (`text-base` / `text-pos-base`).
-- Do use React Native primitives (`View`, `Text`, `Pressable`, `TextInput`, `ScrollView`) with NativeWind v4 `className` utilities for all new components and new elements inside existing files.
-- Do keep floor and modal UI strictly within Velvet Wine (`#810021`), Cashmere Stone/Warm Alabaster (`#efece6`/`#f7f5f2`), and Deep Espresso (`#1a1617`), reserving Jade/Amber/Crimson strictly for live status or alerts.
+- Do keep every on-screen text element and all form inputs at `≥ 16px` (`text-base` / `text-pos-base`).
+- Do use React Native primitives (`View`, `Text`, `Pressable`, `TextInput`, `ScrollView`) with pure NativeWind v4 `className` utilities and CSS Grid (`grid-cols-*`) / responsive breakpoints (`320px`–`4K`) per ADR-0006.
+- Do keep floor and modal UI strictly within Velvet Wine (`#810021`), Cashmere Stone/Warm Alabaster (`#EFECE6`/`#F7F5F2`), and Deep Espresso (`#1A1617`), reserving Ready/Prep/Error strictly for live status or alerts.
 - (+1 more)
   Full: .impeccable/design-full.md (read a section when you need its detail)

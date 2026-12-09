@@ -1,25 +1,28 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import { View, StyleSheet, Platform } from 'react-native';
+import { View, Platform } from 'react-native';
 import { useToastStore } from './useToastStore';
 import { ToastCard } from './ToastCard';
 import { useDeviceSafeArea } from '../hooks/useDeviceSafeArea';
+import { useResponsive } from '../hooks/useResponsive';
 
 export const ToastContainer: React.FC = () => {
   const toasts = useToastStore((state) => state.toasts);
   const insets = useDeviceSafeArea();
+  const { isPhone } = useResponsive();
 
   if (toasts.length === 0) return null;
 
   const content = (
     <View
       pointerEvents="box-none"
-      style={[
-        styles.container,
-        Platform.OS === 'web'
-          ? [styles.webContainer, { top: 20 + insets.top, right: 20 + insets.right }]
-          : [styles.nativeContainer, { top: 20 + insets.top }],
-      ]}
+      className={`z-[999999] max-w-[420px] ${isPhone ? 'items-center' : 'items-end'}`}
+      style={{
+        position: Platform.OS === 'web' ? ('fixed' as any) : 'absolute',
+        top: 20 + insets.top,
+        right: (isPhone ? 16 : 20) + insets.right,
+        left: isPhone ? 16 + insets.left : undefined,
+      }}
     >
       {toasts.map((toast) => (
         <ToastCard key={toast.id} toast={toast} />
@@ -34,28 +37,3 @@ export const ToastContainer: React.FC = () => {
 
   return content;
 };
-
-const styles = StyleSheet.create({
-  container: {
-    position: 'absolute',
-    top: 20,
-    right: 20,
-    zIndex: 999999,
-    alignItems: 'flex-end',
-    maxWidth: 420,
-  },
-  webContainer: {
-    position: 'fixed' as any,
-    top: 20,
-    right: 20,
-    zIndex: 999999,
-  },
-  nativeContainer: {
-    position: 'absolute',
-    top: 40,
-    right: 16,
-    left: 16,
-    alignItems: 'center',
-    zIndex: 999999,
-  },
-});

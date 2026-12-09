@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { useBackOverlay } from '../navigation/useBackOverlay';
-import { View, Text, Pressable, Modal, ScrollView } from 'react-native';
-import { ChevronDown, Check, X, ShieldAlert, Leaf } from 'lucide-react-native';
+import { View, Text, Pressable } from 'react-native';
+import { ChevronDown, Check, X } from 'lucide-react-native';
+import { ResponsiveModal } from './ResponsiveModal';
 
 export interface MultiSelectTagOption {
   value: string;
@@ -31,7 +31,6 @@ export const PosMultiSelectDropdown: React.FC<PosMultiSelectDropdownProps> = ({
   icon: IconComponent,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  useBackOverlay(isOpen, () => setIsOpen(false), { label: 'PosMultiSelectDropdown' });
 
   const toggleOption = (val: string) => {
     if (selectedValues.includes(val)) {
@@ -45,24 +44,27 @@ export const PosMultiSelectDropdown: React.FC<PosMultiSelectDropdownProps> = ({
     switch (variant) {
       case 'danger':
         return {
-          tagBg: 'bg-rose-50 border-rose-300',
-          tagText: 'text-rose-800',
-          accent: '#e11d48',
-          iconColor: '#b45309',
+          tagBg: 'bg-status-error-subtle border-status-error/30',
+          tagText: 'text-status-error',
+          accent: '#9F1239',
+          iconColor: '#9F1239',
+          checkBg: 'bg-status-error border-status-error',
         };
       case 'success':
         return {
-          tagBg: 'bg-emerald-50 border-emerald-300',
-          tagText: 'text-emerald-800',
-          accent: '#059669',
-          iconColor: '#059669',
+          tagBg: 'bg-status-ready-subtle border-status-ready/30',
+          tagText: 'text-status-ready',
+          accent: '#1F7A4C',
+          iconColor: '#1F7A4C',
+          checkBg: 'bg-status-ready border-status-ready',
         };
       default:
         return {
-          tagBg: 'bg-stone-100 border-stone-300',
-          tagText: 'text-stone-800',
+          tagBg: 'bg-velvet-subtle border-velvet/30',
+          tagText: 'text-velvet',
           accent: '#810021',
-          iconColor: '#78716c',
+          iconColor: '#706864',
+          checkBg: 'bg-velvet border-velvet',
         };
     }
   };
@@ -70,15 +72,17 @@ export const PosMultiSelectDropdown: React.FC<PosMultiSelectDropdownProps> = ({
   const currentStyles = getVariantStyles();
 
   return (
-    <View className="space-y-2">
-      <View className="flex-row items-center justify-between">
-        <Text className="text-base font-semibold text-stone-800">{label}</Text>
+    <View className="gap-2">
+      <View className="flex-row items-center justify-between gap-2">
+        <Text className="text-base font-semibold text-ledger-ink flex-1">{label}</Text>
         {selectedValues.length > 0 && (
           <Pressable
             onPress={() => onChange([])}
-            className="px-2 py-0.5 rounded active:bg-stone-100"
+            className="min-h-[48px] px-3 items-center justify-center rounded-xl active:bg-ledger-canvas"
+            accessibilityRole="button"
+            accessibilityLabel="Clear all selected options"
           >
-            <Text className="text-xs font-semibold text-stone-500">Clear all</Text>
+            <Text className="text-base font-semibold text-ledger-muted">Clear all</Text>
           </Pressable>
         )}
       </View>
@@ -86,7 +90,9 @@ export const PosMultiSelectDropdown: React.FC<PosMultiSelectDropdownProps> = ({
       {/* Trigger Button */}
       <Pressable
         onPress={() => setIsOpen(true)}
-        className="min-h-[48px] flex-row items-center justify-between rounded-xl border border-stone-300 bg-white px-3.5 py-2 shadow-xs active:bg-stone-50"
+        className="min-h-[48px] flex-row items-center justify-between rounded-xl border border-ledger-border bg-ledger-card px-3.5 py-2 active:bg-ledger-canvas"
+        accessibilityRole="button"
+        accessibilityLabel={label}
       >
         <View className="flex-1 flex-row items-center flex-wrap gap-1.5 mr-2">
           {IconComponent && (
@@ -96,7 +102,7 @@ export const PosMultiSelectDropdown: React.FC<PosMultiSelectDropdownProps> = ({
           )}
 
           {selectedValues.length === 0 ? (
-            <Text className="text-base text-stone-400 font-medium">{placeholder}</Text>
+            <Text className="text-base text-ledger-subtle font-medium">{placeholder}</Text>
           ) : (
             selectedValues.map((val) => {
               const opt = options.find((o) => o.value === val);
@@ -104,9 +110,9 @@ export const PosMultiSelectDropdown: React.FC<PosMultiSelectDropdownProps> = ({
               return (
                 <View
                   key={val}
-                  className={`flex-row items-center rounded-lg border px-2 py-0.5 ${currentStyles.tagBg}`}
+                  className={`flex-row items-center rounded-lg border px-2.5 py-1 ${currentStyles.tagBg}`}
                 >
-                  <Text className={`text-xs font-bold mr-1 ${currentStyles.tagText}`}>
+                  <Text className={`text-base font-bold mr-1.5 ${currentStyles.tagText}`}>
                     {displayLabel}
                   </Text>
                   <Pressable
@@ -114,9 +120,11 @@ export const PosMultiSelectDropdown: React.FC<PosMultiSelectDropdownProps> = ({
                       e.stopPropagation?.();
                       toggleOption(val);
                     }}
-                    hitSlop={8}
+                    hitSlop={10}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove ${displayLabel}`}
                   >
-                    <X size={12} color={currentStyles.accent} />
+                    <X size={16} color={currentStyles.accent} />
                   </Pressable>
                 </View>
               );
@@ -124,96 +132,81 @@ export const PosMultiSelectDropdown: React.FC<PosMultiSelectDropdownProps> = ({
           )}
         </View>
 
-        <View className="flex-row items-center space-x-2">
+        <View className="flex-row items-center gap-2">
           {selectedValues.length > 0 && (
-            <View className="rounded-full bg-stone-100 border border-stone-200 px-2 py-0.5">
-              <Text className="text-xs font-black text-stone-700">{selectedValues.length}</Text>
+            <View className="rounded-full bg-ledger-canvas border border-ledger-border px-2.5 py-0.5">
+              <Text className="text-base font-extrabold text-ledger-ink tabular-nums">
+                {selectedValues.length}
+              </Text>
             </View>
           )}
-          <ChevronDown size={18} color="#78716c" />
+          <ChevronDown size={18} color="#706864" />
         </View>
       </Pressable>
 
       {/* Multi-Select Modal Sheet */}
-      <Modal
+      <ResponsiveModal
         visible={isOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setIsOpen(false)}
-      >
-        <View className="flex-1 bg-black/60 items-center justify-center p-4">
-          <Pressable className="absolute inset-0" onPress={() => setIsOpen(false)} />
-
-          <View className="w-full max-w-md rounded-2xl bg-white shadow-2xl overflow-hidden border border-stone-200">
-            {/* Header */}
-            <View className="flex-row items-center justify-between border-b border-stone-200 px-5 py-4 bg-stone-50">
-              <View className="flex-row items-center space-x-2">
-                {IconComponent && <IconComponent size={20} color={currentStyles.accent} />}
-                <Text className="text-lg font-bold text-stone-900 ml-2">{sheetTitle || label}</Text>
-              </View>
-              <Pressable
-                onPress={() => setIsOpen(false)}
-                className="h-8 w-8 items-center justify-center rounded-full bg-stone-200/70 active:bg-stone-300"
-              >
-                <X size={16} color="#57534e" />
-              </Pressable>
-            </View>
-
-            {/* Options List */}
-            <ScrollView className="max-h-80 p-3 space-y-1" showsVerticalScrollIndicator={false}>
-              {options.map((option) => {
-                const isSelected = selectedValues.includes(option.value);
-                return (
-                  <Pressable
-                    key={option.value}
-                    onPress={() => toggleOption(option.value)}
-                    className={`min-h-[48px] flex-row items-center justify-between rounded-xl px-4 py-2.5 transition-all ${
-                      isSelected ? `${currentStyles.tagBg} border` : 'bg-white active:bg-stone-100'
-                    }`}
-                  >
-                    <View className="flex-row items-center space-x-2">
-                      <Text
-                        className={`text-base font-semibold ${
-                          isSelected ? currentStyles.tagText : 'text-stone-800'
-                        }`}
-                      >
-                        {option.label}
-                      </Text>
-                    </View>
-
-                    <View
-                      className={`h-6 w-6 rounded-md items-center justify-center border ${
-                        isSelected
-                          ? `bg-[${currentStyles.accent}] border-[${currentStyles.accent}]`
-                          : 'bg-white border-stone-300'
-                      }`}
-                      style={{
-                        backgroundColor: isSelected ? currentStyles.accent : '#F7F5F2',
-                        borderColor: isSelected ? currentStyles.accent : '#d6d3d1',
-                      }}
-                    >
-                      {isSelected && <Check size={14} color="#F7F5F2" strokeWidth={3} />}
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-
-            {/* Footer */}
-            <View className="border-t border-stone-200 p-4 bg-stone-50 flex-row items-center justify-between">
-              <Text className="text-xs text-stone-500 font-medium">
-                {selectedValues.length} of {options.length} selected
-              </Text>
-              <Pressable
-                onPress={() => setIsOpen(false)}
-                className="min-h-[42px] px-6 items-center justify-center rounded-xl bg-[#810021] active:opacity-90"
-              >
-                <Text className="text-sm font-bold text-white">Done</Text>
-              </Pressable>
-            </View>
+        onClose={() => setIsOpen(false)}
+        title={sheetTitle || label}
+        headerIcon={
+          IconComponent ? <IconComponent size={20} color={currentStyles.accent} /> : undefined
+        }
+        size="sm"
+        phonePresentation="sheet"
+        footer={
+          <View className="flex-row items-center justify-between gap-3">
+            <Text className="text-base text-ledger-muted font-medium tabular-nums">
+              {selectedValues.length} of {options.length} selected
+            </Text>
+            <Pressable
+              onPress={() => setIsOpen(false)}
+              className="min-h-[48px] min-w-[48px] px-6 items-center justify-center rounded-xl bg-velvet active:bg-velvet-strong"
+              accessibilityRole="button"
+              accessibilityLabel="Done"
+            >
+              <Text className="text-base font-bold text-ledger-surface">Done</Text>
+            </Pressable>
           </View>
+        }
+      >
+        <View className="gap-1.5">
+          {options.map((option) => {
+            const isSelected = selectedValues.includes(option.value);
+            return (
+              <Pressable
+                key={option.value}
+                onPress={() => toggleOption(option.value)}
+                className={`min-h-[48px] flex-row items-center justify-between rounded-xl px-4 py-3 border ${
+                  isSelected
+                    ? currentStyles.tagBg
+                    : 'bg-ledger-card border-ledger-border active:bg-ledger-canvas'
+                }`}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: isSelected }}
+              >
+                <Text
+                  className={`text-base font-semibold flex-1 mr-3 ${
+                    isSelected ? currentStyles.tagText : 'text-ledger-ink'
+                  }`}
+                >
+                  {option.label}
+                </Text>
+
+                <View
+                  className={`h-6 w-6 rounded-md items-center justify-center border ${
+                    isSelected
+                      ? currentStyles.checkBg
+                      : 'bg-ledger-card border-ledger-border-strong'
+                  }`}
+                >
+                  {isSelected && <Check size={14} color="#F7F5F2" strokeWidth={3} />}
+                </View>
+              </Pressable>
+            );
+          })}
         </View>
-      </Modal>
+      </ResponsiveModal>
     </View>
   );
 };
