@@ -1,6 +1,13 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { LayoutGrid, Activity, MessageSquare, Menu, Receipt, Clock } from 'lucide-react-native';
+import {
+  LayoutGrid,
+  Activity,
+  MessageSquare,
+  MoreHorizontal,
+  Receipt,
+  Clock,
+} from 'lucide-react-native';
 import { useAuthStore } from '@/features/auth';
 import { useDeviceSafeArea } from '@/features/shared';
 import type { AdminRoute } from '../../domain/admin.types';
@@ -72,8 +79,8 @@ export const AdminBottomNav: React.FC<AdminBottomNavProps> = ({
         },
         {
           id: 'more' as const,
-          label: 'Menu',
-          icon: Menu,
+          label: 'More',
+          icon: MoreHorizontal,
           isActive: isMoreActive,
           onPress: onOpenDrawer,
         },
@@ -81,7 +88,7 @@ export const AdminBottomNav: React.FC<AdminBottomNavProps> = ({
 
   return (
     <View
-      className="flex-row items-center justify-around border-t border-[#E2DED6] bg-white px-2 pt-1.5"
+      className="flex-row items-center justify-around border-t border-[#D8D2C5] bg-[#F5F3EB] px-2 pt-1.5"
       style={{
         paddingBottom: Math.max(8, insets.bottom),
         paddingLeft: Math.max(8, insets.left),
@@ -106,8 +113,8 @@ export const AdminBottomNav: React.FC<AdminBottomNavProps> = ({
             <View className="relative items-center justify-center">
               <IconComp size={22} color={active ? '#810021' : '#706864'} />
               {tab.badgeCount && tab.badgeCount > 0 ? (
-                <View className="absolute -top-2 -right-3.5 h-6 min-w-[22px] items-center justify-center rounded-full bg-[#810021] px-1.5 border border-white">
-                  <Text className="text-base font-bold text-white tabular-nums leading-none">
+                <View className="absolute -top-2 -right-3.5 h-6 min-w-[22px] items-center justify-center rounded-full bg-[#810021] px-1.5 border border-[#F5F3EB]">
+                  <Text className="text-base font-bold text-[#F5F3EB] tabular-nums leading-none">
                     {tab.badgeCount > 99 ? '99+' : tab.badgeCount}
                   </Text>
                 </View>
