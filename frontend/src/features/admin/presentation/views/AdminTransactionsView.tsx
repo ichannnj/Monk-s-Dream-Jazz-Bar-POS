@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
-import { BarChart3, Receipt, TrendingUp, Coffee, Sparkles } from 'lucide-react-native';
+import { BarChart3, Receipt, TrendingUp, Coffee, Sparkles, FileText } from 'lucide-react-native';
 import { ChecksHistoryView } from '@/features/check-history/presentation/ChecksHistoryView';
 import { AdminTrendsReportView } from './trends/AdminTrendsReportView';
+import { AdminReadingsView } from './readings/AdminReadingsView';
 import { type PosDropdownOption } from '@/features/shared';
 import {
   type AdminTransactionsViewProps,
@@ -71,7 +72,7 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
     fetchAnalyticsData,
   } = useTransactionsOverviewController(initialAnalytics, onRefresh);
 
-  const subTabOptions: PosDropdownOption<'analytics' | 'trends' | 'checks'>[] = [
+  const subTabOptions: PosDropdownOption<'analytics' | 'trends' | 'checks' | 'readings'>[] = [
     {
       value: 'analytics',
       label: 'Financial Overview',
@@ -86,6 +87,11 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
       value: 'checks',
       label: 'Checks & Reprints',
       icon: Receipt,
+    },
+    {
+      value: 'readings',
+      label: 'X, Y & Z Readings',
+      icon: FileText,
     },
   ];
 
@@ -134,7 +140,9 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
         </View>
       </View>
 
-      {subTab === 'checks' ? (
+      {subTab === 'readings' ? (
+        <AdminReadingsView isReadOnly={isReadOnly} />
+      ) : subTab === 'checks' ? (
         <View className="flex-1 w-full max-w-[1440px] mx-auto">
           <ChecksHistoryView showInternalAuditBreakdown />
         </View>

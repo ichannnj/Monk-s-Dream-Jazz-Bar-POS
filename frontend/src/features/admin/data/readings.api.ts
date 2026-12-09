@@ -103,6 +103,7 @@ export const readingsApi = {
     performedBy?: string | null;
     notes?: string;
     enqueueThermal?: boolean;
+    overrideToken?: string | null;
   }): Promise<ZReadingRecord> {
     const { data, error } = await (supabase.rpc as any)('close_shift_and_generate_z_reading', {
       p_drawer: params.drawer,
@@ -110,6 +111,7 @@ export const readingsApi = {
       p_performed_by: params.performedBy || null,
       p_notes: params.notes || null,
       p_enqueue_thermal: params.enqueueThermal ?? true,
+      p_override_token: params.overrideToken ?? null,
     });
 
     if (error) {
@@ -130,6 +132,7 @@ export const readingsApi = {
     incomingStaffName?: string;
     notes?: string;
     enqueueThermal?: boolean;
+    overrideToken?: string | null;
   }): Promise<YReadingRecord> {
     const { data, error } = await (supabase.rpc as any)('close_shift_and_generate_y_reading', {
       p_drawer: params.drawer,
@@ -138,6 +141,7 @@ export const readingsApi = {
       p_incoming_staff_name: params.incomingStaffName || 'Incoming Staff',
       p_notes: params.notes || null,
       p_enqueue_thermal: params.enqueueThermal ?? true,
+      p_override_token: params.overrideToken ?? null,
     });
 
     if (error) {

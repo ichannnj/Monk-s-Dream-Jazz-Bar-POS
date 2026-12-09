@@ -43,16 +43,6 @@ export const ShiftExpectedCashHero: React.FC<ShiftExpectedCashHeroProps> = ({
         <Text className="text-base text-stone-500 mt-1">
           Outgoing Cashier: <Text className="font-bold text-stone-800">{outgoingStaffName}</Text>
         </Text>
-
-        <Pressable
-          onPress={onQuickMatch}
-          className="mt-3 flex-row items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 active:bg-emerald-700 shadow-xs min-h-[48px]"
-        >
-          <Zap size={18} color="#F5F3EB" />
-          <Text className="text-base font-extrabold text-white">
-            1-Click Match Expected (₱0.00 Variance)
-          </Text>
-        </Pressable>
       </View>
     </>
   );
