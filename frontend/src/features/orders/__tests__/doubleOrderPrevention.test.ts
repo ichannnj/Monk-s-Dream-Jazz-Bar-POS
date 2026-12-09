@@ -12,6 +12,7 @@ import {
 } from '../data/durableQueue';
 import { safeStorage } from '../../shared/infrastructure/storage/safeStorage';
 import { createTableTabSlice } from '../../table-service/application/tableTab.slice';
+import { supabase } from '../../shared/infrastructure/supabase';
 import { createHydrationSlice } from '../application/hydration.slice';
 import { ordersApi } from '../data/orders.api';
 import type { MenuItem, OrderLineItem } from '@/types/floor';
@@ -208,9 +209,15 @@ describe('Double-Order Prevention', () => {
       ...createHydrationSlice(set, get),
     }));
 
+    vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({
+      data: { session: { access_token: 'test-token' } as any },
+      error: null,
+    });
+
     const p1 = store.getState().drainOfflineQueue();
     const p2 = store.getState().drainOfflineQueue();
 
+    await Promise.resolve();
     await Promise.resolve();
     expect(createOrderSpy).toHaveBeenCalledTimes(1);
 

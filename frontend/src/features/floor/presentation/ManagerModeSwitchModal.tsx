@@ -167,7 +167,7 @@ export const ManagerModeSwitchModal: React.FC<ManagerModeSwitchModalProps> = ({
                   setManagerPin(val);
                   setPinError('');
                 }}
-                placeholder="4-digit PIN (9999)"
+                placeholder="4-digit Manager PIN"
                 placeholderTextColor="#a8a29e"
                 secureTextEntry
                 keyboardType="numeric"

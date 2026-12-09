@@ -88,7 +88,7 @@ export const ProfileManagerPinCard: React.FC<ProfileManagerPinCardProps> = ({
               <TextInput
                 value={newOverridePin}
                 onChangeText={(v) => setNewOverridePin(v.replace(/\D/g, '').slice(0, 4))}
-                placeholder="4 digits (e.g. 9999)"
+                placeholder="4 digits"
                 placeholderTextColor="#a8a29e"
                 keyboardType="number-pad"
                 maxLength={4}

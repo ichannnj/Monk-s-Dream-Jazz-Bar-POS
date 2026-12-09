@@ -1,5 +1,6 @@
 import type { TableItem, DrawerEntry } from '../../../types/floor';
 import { supabase } from '../../shared/infrastructure/supabase';
+import { useAuthStore } from '../../auth/application/useAuthStore';
 import { ordersApi } from '../data/orders.api';
 import { tablesApi } from '../../table-service/data/tables.api';
 import type { OrderStoreSet, OrderStoreGet, QueuedMutation } from '../domain/order.types';
@@ -455,6 +456,14 @@ export const createHydrationSlice = (set: OrderStoreSet, get: OrderStoreGet) => 
             set({ offlineQueue: [] });
           }
           return;
+        }
+
+        if (typeof supabase?.auth?.getSession === 'function') {
+          const { data: sessionData } = await supabase.auth.getSession();
+          if (!sessionData?.session) {
+            useAuthStore.getState().setSessionExpired(true);
+            return;
+          }
         }
 
         const now = Date.now();

@@ -17,6 +17,8 @@ export interface AuthStaffUser {
   lastLoginAt?: string;
   passwordUpdatedAt?: string;
   pinUpdatedAt?: string;
+  mustRotateCredentials?: boolean;
+  must_rotate_credentials?: boolean;
 }
 
 export interface AuthResponse {
@@ -42,21 +44,31 @@ export class AuthApi {
     }
 
     try {
-      const { data, error } = await supabase.rpc('authenticate_staff_credentials', {
-        p_username: cleanUsername,
-        p_pin: cleanPin,
+      const { data, error } = await supabase.functions.invoke('auth-gateway', {
+        body: {
+          action: 'staff-login',
+          username: cleanUsername,
+          pin: cleanPin,
+        },
       });
-
-      if (!error && data && (data as any).success) {
-        return { success: true, user: (data as any).user };
-      }
-
-      if (data && !(data as any).success) {
-        throw new Error((data as any).error || 'Invalid Staff ID or PIN. Access denied.');
-      }
 
       if (error) {
         throw new Error(error.message || 'Invalid Staff ID or PIN. Access denied.');
+      }
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
+      if (data?.session?.access_token && data?.session?.refresh_token) {
+        await supabase.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        });
+      }
+
+      if (data?.user) {
+        return { success: true, user: data.user };
       }
     } catch (err: any) {
       if (
@@ -64,11 +76,13 @@ export class AuthApi {
         (err.message.includes('Invalid') ||
           err.message.includes('required') ||
           err.message.includes('denied') ||
-          err.message.includes('inactive'))
+          err.message.includes('inactive') ||
+          err.message.includes('locked') ||
+          err.message.includes('Too many'))
       ) {
         throw err;
       }
-      console.warn('Supabase offline or unreachable, checking local fallback:', err);
+      console.warn('Supabase offline or unreachable during staff login:', err);
     }
 
     throw new Error('Authentication failed. Please check network connection and credentials.');
@@ -97,21 +111,31 @@ export class AuthApi {
     }
 
     try {
-      const { data, error } = await (supabase.rpc as any)('authenticate_admin_credentials', {
-        p_identifier: cleanIdent,
-        p_password: cleanPass,
+      const { data, error } = await supabase.functions.invoke('auth-gateway', {
+        body: {
+          action: 'admin-login',
+          identifier: cleanIdent,
+          password: cleanPass,
+        },
       });
-
-      if (!error && data && (data as any).success) {
-        return { success: true, user: (data as any).user };
-      }
-
-      if (data && !(data as any).success) {
-        throw new Error((data as any).error || 'Invalid Admin credentials. Access denied.');
-      }
 
       if (error) {
         throw new Error(error.message || 'Invalid Admin credentials. Access denied.');
+      }
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
+      if (data?.session?.access_token && data?.session?.refresh_token) {
+        await supabase.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        });
+      }
+
+      if (data?.user) {
+        return { success: true, user: data.user };
       }
     } catch (err: any) {
       if (
@@ -120,7 +144,9 @@ export class AuthApi {
           err.message.includes('required') ||
           err.message.includes('denied') ||
           err.message.includes('inactive') ||
-          err.message.includes('configured'))
+          err.message.includes('configured') ||
+          err.message.includes('locked') ||
+          err.message.includes('Too many'))
       ) {
         throw err;
       }
@@ -145,32 +171,52 @@ export class AuthApi {
     }
 
     try {
-      const { data, error } = await (supabase.rpc as any)('verify_manager_override_pin', {
-        p_pin: cleanPin,
+      const { data, error } = await supabase.functions.invoke('auth-gateway', {
+        body: {
+          action: 'override-verify',
+          pin: cleanPin,
+        },
       });
 
       if (!error && data && (data as any).success) {
         return { success: true, managerName: (data as any).managerName };
       }
 
-      if (data && !(data as any).success) {
+      if (data && ((data as any).error || !(data as any).success)) {
         return { success: false, error: (data as any).error || 'Invalid Manager PIN.' };
       }
 
       if (error) {
-        // Fallback for offline/unmigrated local dev
-        if (cleanPin === '9999') {
-          return { success: true, managerName: 'Miles Davis (Manager)' };
-        }
         return { success: false, error: error.message || 'Invalid Manager PIN.' };
       }
-    } catch {
-      if (cleanPin === '9999') {
-        return { success: true, managerName: 'Miles Davis (Manager)' };
-      }
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Unable to verify Manager PIN.' };
     }
 
     return { success: false, error: 'Invalid Manager PIN. Authorization denied.' };
+  }
+
+  /**
+   * Unlock a throttled or locked staff/admin account via auth-gateway.
+   */
+  async unlockAccount(userId: string): Promise<{ success: boolean; error?: string }> {
+    try {
+      const { data, error } = await supabase.functions.invoke('auth-gateway', {
+        body: {
+          action: 'unlock-account',
+          userId,
+        },
+      });
+      if (error) {
+        return { success: false, error: error.message || 'Failed to unlock account.' };
+      }
+      if (data?.error) {
+        return { success: false, error: data.error };
+      }
+      return { success: true };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Failed to unlock account.' };
+    }
   }
 
   /**

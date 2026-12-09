@@ -41,7 +41,7 @@ export const ResetStationBaselineModal: React.FC<ResetStationBaselineModalProps>
 
   const handleConfirmReset = async () => {
     if (pin.length !== 4) {
-      setError('Please enter the 4-digit Manager PIN (e.g. 9999).');
+      setError('Please enter the 4-digit Manager PIN.');
       return;
     }
 
@@ -121,7 +121,7 @@ export const ResetStationBaselineModal: React.FC<ResetStationBaselineModalProps>
           {/* PIN Display */}
           <View className="my-5 items-center">
             <Text className="mb-2 text-xs font-medium text-stone-400">
-              Enter 4-Digit Manager PIN (Default: 9999)
+              Enter 4-Digit Manager PIN
             </Text>
             <View className="flex-row items-center space-x-3">
               {[0, 1, 2, 3].map((idx) => {

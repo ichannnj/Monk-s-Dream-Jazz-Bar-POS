@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
+import { authApi } from '../../../../auth/data/auth.api';
 import {
   Edit3,
   Shield,
@@ -348,6 +349,30 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
             className={`rounded-xl px-4 py-2.5 ${isActive ? 'bg-emerald-600' : 'bg-stone-300'}`}
           >
             <Text className="text-sm font-bold text-white">{isActive ? 'Active' : 'Inactive'}</Text>
+          </Pressable>
+        </View>
+
+        <View className="flex-row items-center justify-between pt-3 border-t border-black/10">
+          <View className="flex-1 pr-3">
+            <Text className="text-sm font-semibold text-[#1A1617]">Login Lockout</Text>
+            <Text className="text-xs text-[#706864]">
+              Clear failed-attempt throttling for this account.
+            </Text>
+          </View>
+          <Pressable
+            onPress={async () => {
+              const res = await authApi.unlockAccount(staff.id);
+              if (res.success) {
+                toast.success(`Account unlocked for ${staff.display_name}.`, {
+                  title: 'Account Unlocked',
+                });
+              } else {
+                toast.error(res.error || 'Failed to unlock account.');
+              }
+            }}
+            className="px-4 py-2.5 rounded-xl bg-[#810021] active:opacity-80"
+          >
+            <Text className="text-sm font-bold text-white">Unlock Account</Text>
           </Pressable>
         </View>
       </View>
