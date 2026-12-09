@@ -54,19 +54,19 @@ export const CashDrawerWaterfallCard: React.FC<CashDrawerWaterfallCardProps> = (
       <View className="grid grid-cols-2 md:grid-cols-6 gap-3 mb-5">
         {/* Step 1: Starting Float */}
         <View className="p-3.5 rounded-xl bg-stone-50 border border-stone-200">
-          <Text className="text-xs font-bold text-stone-500 uppercase tracking-wider">
+          <Text className="text-base font-bold text-stone-500 uppercase tracking-wider">
             Starting Float
           </Text>
           <Text className="text-lg font-black text-stone-900 mt-1">
             {formatCurrency(openingFloat)}
           </Text>
-          <Text className="text-xs text-stone-400 mt-0.5">Shift Baseline</Text>
+          <Text className="text-base text-stone-500 mt-0.5">Shift Baseline</Text>
         </View>
 
         {/* Step 2: Cash Sales (+) */}
         <View className="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200">
           <View className="flex-row items-center justify-between">
-            <Text className="text-xs font-bold text-emerald-800 uppercase tracking-wider">
+            <Text className="text-base font-bold text-emerald-800 uppercase tracking-wider">
               Cash Sales
             </Text>
             <Plus size={14} color="#059669" />
@@ -74,13 +74,13 @@ export const CashDrawerWaterfallCard: React.FC<CashDrawerWaterfallCardProps> = (
           <Text className="text-lg font-black text-emerald-700 mt-1">
             +{formatCurrency(cashSales)}
           </Text>
-          <Text className="text-xs text-emerald-600/80 mt-0.5">Customer tender</Text>
+          <Text className="text-base text-emerald-700 mt-0.5">Customer tender</Text>
         </View>
 
         {/* Step 3: Cash In (+) */}
         <View className="p-3.5 rounded-xl bg-emerald-50/40 border border-emerald-100">
           <View className="flex-row items-center justify-between">
-            <Text className="text-xs font-bold text-emerald-800 uppercase tracking-wider">
+            <Text className="text-base font-bold text-emerald-800 uppercase tracking-wider">
               Cash In
             </Text>
             <Plus size={14} color="#059669" />
@@ -88,25 +88,25 @@ export const CashDrawerWaterfallCard: React.FC<CashDrawerWaterfallCardProps> = (
           <Text className="text-lg font-black text-emerald-700 mt-1">
             +{formatCurrency(cashIn)}
           </Text>
-          <Text className="text-xs text-stone-400 mt-0.5">Change added</Text>
+          <Text className="text-base text-stone-500 mt-0.5">Change added</Text>
         </View>
 
         {/* Step 4: Petty Cash Out (-) */}
         <View className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200">
           <View className="flex-row items-center justify-between">
-            <Text className="text-xs font-bold text-amber-800 uppercase tracking-wider">
+            <Text className="text-base font-bold text-amber-800 uppercase tracking-wider">
               Paid Outs
             </Text>
             <Minus size={14} color="#d97706" />
           </View>
           <Text className="text-lg font-black text-amber-700 mt-1">-{formatCurrency(cashOut)}</Text>
-          <Text className="text-xs text-amber-600/80 mt-0.5">Petty expenses</Text>
+          <Text className="text-base text-amber-700 mt-0.5">Petty expenses</Text>
         </View>
 
         {/* Step 5: Safe Drops (-) */}
         <View className="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200">
           <View className="flex-row items-center justify-between">
-            <Text className="text-xs font-bold text-rose-800 uppercase tracking-wider">
+            <Text className="text-base font-bold text-rose-800 uppercase tracking-wider">
               Safe Drops
             </Text>
             <Minus size={14} color="#e11d48" />
@@ -114,16 +114,16 @@ export const CashDrawerWaterfallCard: React.FC<CashDrawerWaterfallCardProps> = (
           <Text className="text-lg font-black text-rose-700 mt-1">
             -{formatCurrency(safeDrops)}
           </Text>
-          <Text className="text-xs text-rose-600/80 mt-0.5">Safe transfers</Text>
+          <Text className="text-base text-rose-700 mt-0.5">Safe transfers</Text>
         </View>
 
         {/* Step 6: Expected In Till */}
         <View className="p-3.5 rounded-xl bg-stone-900 border border-stone-800">
-          <Text className="text-xs font-bold text-stone-300 uppercase tracking-wider">
+          <Text className="text-base font-bold text-stone-300 uppercase tracking-wider">
             Expected Cash
           </Text>
           <Text className="text-lg font-black text-white mt-1">{formatCurrency(expectedCash)}</Text>
-          <Text className="text-xs text-stone-400 mt-0.5">Calculated total</Text>
+          <Text className="text-base text-stone-400 mt-0.5">Calculated total</Text>
         </View>
       </View>
 
@@ -160,7 +160,7 @@ export const CashDrawerWaterfallCard: React.FC<CashDrawerWaterfallCardProps> = (
                     ? 'Cash Drawer Surplus (Overage)'
                     : 'Cash Drawer Discrepancy (Shortage)'}
               </Text>
-              <Text className="text-sm text-stone-600">
+              <Text className="text-base text-stone-600">
                 Counted: {formatCurrency(countedCash)} vs Expected: {formatCurrency(expectedCash)}
               </Text>
             </View>

@@ -121,7 +121,7 @@ export const BillConfirmSettlementDialog: React.FC<BillConfirmSettlementDialogPr
           onPress={handleOpenConfirm}
           disabled={!isPaymentValid && isServiceChargeChosen}
           className={`flex-1 min-w-[200px] min-h-touch px-4 py-3 rounded-xl flex-row items-center justify-center gap-2 active:scale-[0.985] active:opacity-90 ${
-            !isPaymentValid || !isServiceChargeChosen ? 'bg-ledger-subtle opacity-60' : 'bg-velvet'
+            !isPaymentValid || !isServiceChargeChosen ? 'bg-ledger-muted opacity-70' : 'bg-velvet'
           }`}
           accessibilityRole="button"
           accessibilityLabel={`Confirm payment of ${formatCurrency(grandTotal)}`}

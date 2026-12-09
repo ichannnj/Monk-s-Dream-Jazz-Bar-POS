@@ -221,7 +221,7 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
               value={payoutNotes}
               onChangeText={setPayoutNotes}
               placeholder="e.g. Paid backstage after Set 2, GCash ref #..."
-              placeholderTextColor="#a8a29e"
+              placeholderTextColor="#706864"
               multiline
               numberOfLines={2}
               style={{ fontSize: 16 }}

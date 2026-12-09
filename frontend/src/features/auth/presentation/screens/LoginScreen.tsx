@@ -274,10 +274,7 @@ export const LoginScreen: React.FC = () => {
 
               {/* Error Banner */}
               {errorMessage ? (
-                <View
-                  className="flex-row items-center bg-[#FDF2F4] border border-[#9F1239]/30 rounded-[12px] px-3.5 py-2.5 mb-4"
-                  accessibilityLiveRegion="polite"
-                >
+                <View className="flex-row items-center py-2 mb-3" accessibilityLiveRegion="polite">
                   <AlertCircle size={18} color="#9F1239" />
                   <Text className="text-base font-medium text-[#9F1239] ml-2 flex-1">
                     {errorMessage}

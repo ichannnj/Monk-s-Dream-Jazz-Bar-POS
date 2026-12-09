@@ -83,7 +83,7 @@ export const AccountingTerminologyModal: React.FC<AccountingTerminologyModalProp
                 >
                   Accounting Terms &amp; Formulas
                 </Text>
-                <Text className="text-xs text-[#706864]" numberOfLines={1}>
+                <Text className="text-base text-[#706864]" numberOfLines={1}>
                   PH Hospitality · VAT-Inclusive Menu Pricing
                 </Text>
               </View>
@@ -102,13 +102,13 @@ export const AccountingTerminologyModal: React.FC<AccountingTerminologyModalProp
           <ScrollView className="flex-1 p-4 sm:p-6" showsVerticalScrollIndicator={false}>
             {/* Master Equation Banner */}
             <View className="rounded-2xl bg-[#810021] p-4 mb-4">
-              <Text className="text-[11px] font-bold uppercase tracking-wider text-white/80">
+              <Text className="text-base font-bold uppercase tracking-wider text-white/80">
                 Master Reconciliation Equation
               </Text>
-              <Text className="mt-1 text-sm sm:text-base font-black text-white leading-snug">
+              <Text className="mt-1 text-base font-black text-white leading-snug">
                 Total Amount Due = Net Sales (Net of VAT) + VAT (12%) + Service Charge (+ Corkage)
               </Text>
-              <Text className="mt-1.5 text-xs text-white/85">
+              <Text className="mt-1.5 text-base text-white/85">
                 Simple Example (₱1,120.00 menu item + 10% SC): ₱1,000.00 Net of VAT + ₱120.00 VAT +
                 ₱100.00 SC (10% of Net of VAT) = ₱1,220.00 Total Amount Due.
               </Text>
@@ -122,14 +122,14 @@ export const AccountingTerminologyModal: React.FC<AccountingTerminologyModalProp
                 >
                   <View className="flex-row items-center gap-2">
                     <CheckCircle2 size={15} color="#810021" />
-                    <Text className="text-sm font-bold text-[#1A1617] flex-1">{item.term}</Text>
+                    <Text className="text-base font-bold text-[#1A1617] flex-1">{item.term}</Text>
                   </View>
                   {item.formula && (
                     <View className="mt-1.5 px-2.5 py-1 rounded-lg bg-[#EFECE6] self-start">
-                      <Text className="text-[11px] font-bold text-[#810021]">{item.formula}</Text>
+                      <Text className="text-base font-bold text-[#810021]">{item.formula}</Text>
                     </View>
                   )}
-                  <Text className="mt-2 text-xs sm:text-sm text-[#706864] leading-relaxed">
+                  <Text className="mt-2 text-base text-[#706864] leading-relaxed">
                     {item.description}
                   </Text>
                 </View>

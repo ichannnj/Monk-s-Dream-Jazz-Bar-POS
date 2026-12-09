@@ -88,7 +88,7 @@ export const AdminInput: React.FC<AdminInputProps> = ({
           ref={inputRef}
           value={value}
           onChangeText={onChangeText}
-          placeholderTextColor="#a8a29e"
+          placeholderTextColor="#706864"
           onFocus={handleFocus}
           onBlur={handleBlur}
           style={[
@@ -118,9 +118,9 @@ export const AdminInput: React.FC<AdminInputProps> = ({
       </View>
 
       {error ? (
-        <Text className="mt-1 text-sm font-semibold text-rose-600">{error}</Text>
+        <Text className="mt-1 text-base font-semibold text-rose-600">{error}</Text>
       ) : helperText ? (
-        <Text className="mt-1 text-sm text-stone-500">{helperText}</Text>
+        <Text className="mt-1 text-base text-stone-500">{helperText}</Text>
       ) : null}
     </View>
   );

@@ -63,7 +63,7 @@ export const ProfileIdentityCard: React.FC<ProfileIdentityCardProps> = ({
               value={displayName}
               onChangeText={setDisplayName}
               placeholder="Enter full name"
-              placeholderTextColor="#a8a29e"
+              placeholderTextColor="#706864"
               style={{ fontSize: 16, flex: 1, color: '#1A1617' }}
             />
           </View>
@@ -81,13 +81,13 @@ export const ProfileIdentityCard: React.FC<ProfileIdentityCardProps> = ({
                 setUsername(val.toLowerCase().replace(/^@+/, '').replace(/\s+/g, '_'))
               }
               placeholder="username"
-              placeholderTextColor="#a8a29e"
+              placeholderTextColor="#706864"
               autoCapitalize="none"
               autoCorrect={false}
               style={{ fontSize: 16, flex: 1, color: '#1A1617' }}
             />
           </View>
-          <Text className="mt-1 text-xs text-stone-500">
+          <Text className="mt-1 text-base text-stone-500">
             Lowercase letters, numbers, and underscores (e.g. miles_manager)
           </Text>
         </View>
@@ -100,7 +100,7 @@ export const ProfileIdentityCard: React.FC<ProfileIdentityCardProps> = ({
               value={jobTitle}
               onChangeText={setJobTitle}
               placeholder="General Manager, Owner, etc."
-              placeholderTextColor="#a8a29e"
+              placeholderTextColor="#706864"
               style={{ fontSize: 16, flex: 1, color: '#1A1617' }}
             />
           </View>
@@ -115,7 +115,7 @@ export const ProfileIdentityCard: React.FC<ProfileIdentityCardProps> = ({
                 value={email}
                 onChangeText={setEmail}
                 placeholder="admin@monksdream.com"
-                placeholderTextColor="#a8a29e"
+                placeholderTextColor="#706864"
                 autoCapitalize="none"
                 keyboardType="email-address"
                 style={{ fontSize: 16, flex: 1, color: '#1A1617' }}
@@ -131,7 +131,7 @@ export const ProfileIdentityCard: React.FC<ProfileIdentityCardProps> = ({
                 value={phone}
                 onChangeText={setPhone}
                 placeholder="+63 917 123 4567"
-                placeholderTextColor="#a8a29e"
+                placeholderTextColor="#706864"
                 keyboardType="phone-pad"
                 style={{ fontSize: 16, flex: 1, color: '#1A1617' }}
               />

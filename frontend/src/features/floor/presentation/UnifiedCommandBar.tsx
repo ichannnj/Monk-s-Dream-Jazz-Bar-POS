@@ -119,7 +119,7 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
                 value={searchQuery}
                 onChangeText={onSearchChange}
                 placeholder="Search table or guest..."
-                placeholderTextColor="#A8A29E"
+                placeholderTextColor="#706864"
                 className="flex-1 ml-2 text-base text-[#1A1617] font-medium min-h-[44px]"
                 accessibilityLabel="Search tables or guest names"
               />
@@ -249,7 +249,7 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
               value={searchQuery}
               onChangeText={onSearchChange}
               placeholder="Table or guest..."
-              placeholderTextColor="#A8A29E"
+              placeholderTextColor="#706864"
               className="flex-1 ml-2 text-base text-[#1A1617] font-medium min-h-[44px]"
               accessibilityLabel="Search tables or guest names"
             />

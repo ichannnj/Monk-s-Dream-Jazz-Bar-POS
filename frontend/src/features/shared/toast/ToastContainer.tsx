@@ -19,9 +19,17 @@ export const ToastContainer: React.FC = () => {
       className={`z-[999999] max-w-[420px] ${isPhone ? 'items-center' : 'items-end'}`}
       style={{
         position: Platform.OS === 'web' ? ('fixed' as any) : 'absolute',
-        top: 20 + insets.top,
-        right: (isPhone ? 16 : 20) + insets.right,
-        left: isPhone ? 16 + insets.left : undefined,
+        zIndex: 999999,
+        ...(isPhone
+          ? {
+              bottom: 20 + insets.bottom,
+              right: 16 + insets.right,
+              left: 16 + insets.left,
+            }
+          : {
+              top: 20 + insets.top,
+              right: 20 + insets.right,
+            }),
       }}
     >
       {toasts.map((toast) => (

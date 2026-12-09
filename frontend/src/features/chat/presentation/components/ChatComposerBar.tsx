@@ -53,7 +53,7 @@ export const ChatComposerBar: React.FC<ChatComposerBarProps> = ({
             blurOnSubmit={false}
             className="text-base text-stone-900 w-full"
             placeholder={`Message ${conversationTitle}…`}
-            placeholderTextColor="#a8a29e"
+            placeholderTextColor="#706864"
             value={inputText}
             onChangeText={onChangeText}
             onSubmitEditing={() => onSend()}
