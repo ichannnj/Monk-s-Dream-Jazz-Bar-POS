@@ -1,13 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { Sun, Flame, Layers, LogOut, Clock } from 'lucide-react-native';
+import { Sun, Flame, Layers, LogOut, Clock, Menu, WifiOff } from 'lucide-react-native';
 import { useAuthStore } from '@/features/auth';
-import {
-  getStaffFirstName,
-  getStaffInitials,
-  getStaffRoleLabel,
-} from '@/features/shared/utils/staffHelpers';
+import { getStaffFirstName, getStaffInitials } from '@/features/shared/utils/staffHelpers';
 import { useNetworkLatency } from '@/features/shared/hooks/useNetworkLatency';
+import { getAdminNavConfig } from './adminNavigation.config';
 import type { AdminRoute } from '../../domain/admin.types';
 
 interface AdminHeaderProps {
@@ -21,6 +18,7 @@ interface AdminHeaderProps {
 }
 
 export const AdminHeader: React.FC<AdminHeaderProps> = ({
+  currentRoute,
   operatingMode,
   onToggleOperatingMode,
   onSwitchToFloor,
@@ -55,20 +53,42 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   const staffFullName = currentUser?.displayName || 'Dana Cruz';
   const staffFirstName = useMemo(() => getStaffFirstName(staffFullName), [staffFullName]);
   const staffInitials = useMemo(() => getStaffInitials(staffFullName), [staffFullName]);
-  const staffRole = useMemo(
-    () => getStaffRoleLabel(currentUser?.role || 'admin'),
-    [currentUser?.role]
+  const pageTitle = useMemo(
+    () => getAdminNavConfig(currentRoute)?.label ?? 'Dashboard',
+    [currentRoute]
   );
 
   return (
-    <View className="w-full relative flex-row items-center justify-center border-b border-stone-200/80 bg-white px-3 sm:px-6 py-2.5 sm:py-3 shadow-xs min-h-[64px]">
-      {/* Centered Controls Cluster */}
-      <View className="flex-row items-center justify-center gap-2 sm:gap-3 flex-wrap">
+    <View className="w-full flex-row items-center justify-between border-b border-[#E2DED6] bg-white px-3 sm:px-6 py-2.5 min-h-[68px] gap-3">
+      {/* Left: Mobile/Tablet Drawer Trigger (< 1024px) + Left-Aligned Page Context */}
+      <View className="flex-row items-center gap-3 flex-1 min-w-0">
+        {onOpenDrawer && (
+          <Pressable
+            onPress={onOpenDrawer}
+            className="lg:hidden min-h-[48px] min-w-[48px] h-12 w-12 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F7F5F2] active:bg-[#EFECE6] active:scale-[0.98] flex-shrink-0"
+            accessibilityRole="button"
+            accessibilityLabel="Open navigation menu"
+          >
+            <Menu size={22} color="#1A1617" />
+          </Pressable>
+        )}
+        <View className="flex-1 min-w-0">
+          <Text
+            className="text-lg sm:text-xl font-bold text-[#1A1617] tracking-tight"
+            numberOfLines={1}
+          >
+            {pageTitle}
+          </Text>
+        </View>
+      </View>
+
+      {/* Right: Operational Controls Cluster */}
+      <View className="flex-row items-center gap-2 sm:gap-2.5 flex-shrink-0">
         {/* Non-blocking Slow Connection / Offline Indicator */}
         {isSlow && (
-          <View className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 border border-stone-300">
-            <View className="h-2 w-2 rounded-full bg-[#810021] animate-pulse" />
-            <Text className="text-xs font-semibold text-stone-700">
+          <View className="min-h-[48px] flex-row items-center gap-2 px-3 rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/25">
+            <WifiOff size={18} color="#9F1239" />
+            <Text className="text-base font-semibold text-[#9F1239]">
               {isOffline ? 'Offline' : 'Slow connection'}
             </Text>
           </View>
@@ -76,9 +96,11 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
 
         {/* Date Time Indicator */}
         {currentTimeStr ? (
-          <View className="hidden xl:flex flex-row items-center gap-2 rounded-xl bg-stone-50 border border-stone-200 px-3.5 py-2 h-11">
-            <Clock size={15} color="#78716c" />
-            <Text className="text-xs font-semibold text-stone-700">{currentTimeStr}</Text>
+          <View className="hidden xl:flex flex-row items-center gap-2 rounded-xl bg-[#F7F5F2] border border-[#E2DED6] px-3.5 min-h-[48px]">
+            <Clock size={18} color="#706864" />
+            <Text className="text-base font-medium text-[#1A1617] tabular-nums">
+              {currentTimeStr}
+            </Text>
           </View>
         ) : null}
 
@@ -86,21 +108,21 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         {onToggleOperatingMode && (
           <Pressable
             onPress={onToggleOperatingMode}
-            className={`h-11 px-3.5 flex-row items-center justify-center rounded-xl border transition-all active:scale-[0.98] ${
+            className={`min-h-[48px] px-3.5 flex-row items-center justify-center rounded-xl border active:scale-[0.98] ${
               operatingMode === 'EVENT'
                 ? 'bg-[#810021] border-[#810021]'
-                : 'bg-stone-50 border-stone-200'
+                : 'bg-[#F7F5F2] border-[#E2DED6]'
             }`}
             accessibilityLabel={`Switch operating mode. Current: ${operatingMode}`}
           >
             {operatingMode === 'EVENT' ? (
-              <Flame size={17} color="#F7F5F2" />
+              <Flame size={18} color="#F7F5F2" />
             ) : (
-              <Sun size={17} color="#1A1617" />
+              <Sun size={18} color="#1A1617" />
             )}
             <Text
-              className={`ml-2 text-sm font-bold whitespace-nowrap ${
-                operatingMode === 'EVENT' ? 'text-white' : 'text-stone-900'
+              className={`ml-2 text-base font-bold whitespace-nowrap ${
+                operatingMode === 'EVENT' ? 'text-white' : 'text-[#1A1617]'
               }`}
             >
               {operatingMode === 'EVENT' ? 'Event' : 'Cafe'}
@@ -112,11 +134,11 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         {onSwitchToFloor && (
           <Pressable
             onPress={onSwitchToFloor}
-            className="h-11 px-3.5 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50 transition-all active:scale-[0.98]"
+            className="min-h-[48px] min-w-[48px] px-3.5 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:bg-[#EFECE6] active:scale-[0.98]"
             accessibilityLabel="Switch to Floor POS"
           >
-            <Layers size={17} color="#1A1617" />
-            <Text className="hidden sm:inline ml-2 text-sm font-bold text-stone-900 whitespace-nowrap">
+            <Layers size={18} color="#1A1617" />
+            <Text className="hidden sm:inline ml-2 text-base font-bold text-[#1A1617] whitespace-nowrap">
               Floor POS
             </Text>
           </Pressable>
@@ -126,34 +148,30 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         <Pressable
           onPress={onNavigateProfile}
           disabled={!onNavigateProfile}
-          className={`h-11 flex-row items-center rounded-xl border border-stone-200 bg-stone-50 px-2.5 ${
-            onNavigateProfile
-              ? 'hover:bg-stone-100 active:bg-stone-100 transition-all active:scale-[0.98]'
-              : ''
+          className={`min-h-[48px] min-w-[48px] flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F7F5F2] px-2.5 ${
+            onNavigateProfile ? 'hover:bg-[#EFECE6] active:bg-[#EFECE6] active:scale-[0.98]' : ''
           }`}
           accessibilityLabel={onNavigateProfile ? 'Open Admin Profile' : 'Current User'}
         >
-          <View className="h-7 w-7 items-center justify-center rounded-full bg-[#810021] flex-shrink-0">
-            <Text className="text-[11px] font-bold text-white tracking-wider">{staffInitials}</Text>
+          <View className="h-8 w-8 items-center justify-center rounded-full bg-[#810021] flex-shrink-0">
+            <Text className="text-base font-bold text-white leading-none">{staffInitials}</Text>
           </View>
-          <View className="hidden md:flex ml-2 justify-center max-w-[120px]">
-            <Text className="text-xs font-bold text-stone-900 leading-tight" numberOfLines={1}>
-              {staffFirstName}
-            </Text>
-            <Text className="text-[10px] font-semibold text-[#810021] uppercase" numberOfLines={1}>
-              {staffRole}
-            </Text>
-          </View>
+          <Text
+            className="hidden md:flex ml-2 text-base font-bold text-[#1A1617] max-w-[120px]"
+            numberOfLines={1}
+          >
+            {staffFirstName}
+          </Text>
         </Pressable>
 
         {/* Logout Button */}
         <Pressable
           onPress={logout}
-          className="h-11 w-11 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 active:bg-rose-50 transition-all active:scale-[0.98]"
+          className="min-h-[48px] min-w-[48px] h-12 w-12 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F7F5F2] active:bg-[#EFECE6] active:scale-[0.98]"
           accessibilityRole="button"
           accessibilityLabel="Log out of admin console"
         >
-          <LogOut size={17} color="#810021" />
+          <LogOut size={20} color="#810021" />
         </Pressable>
       </View>
     </View>

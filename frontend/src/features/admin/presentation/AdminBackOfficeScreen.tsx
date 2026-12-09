@@ -23,7 +23,6 @@ import {
 import { adminTelemetryService } from '../data/adminTelemetry';
 import { AdminSidebar } from './components/AdminSidebar';
 import { AdminHeader } from './components/AdminHeader';
-import { AdminFloatingChat } from './components/AdminFloatingChat';
 import { AdminBottomNav } from './components/AdminBottomNav';
 import { AdminMobileDrawer } from './components/AdminMobileDrawer';
 import { AdminDashboardView } from './views/AdminDashboardView';
@@ -42,7 +41,7 @@ import { ManagerModeSwitchModal } from '@/features/floor/presentation/ManagerMod
 export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> = ({
   onSwitchToFloor,
 }) => {
-  const { isMobile, isTablet } = useResponsive();
+  const { isMobile } = useResponsive();
   const currentUser = useAuthStore((s) => s.currentUser);
   const isAccountant = (currentUser?.role || '').toLowerCase() === 'accountant';
   const currentRoute = useNavigationHistoryStore((s) => s.adminRoute);
@@ -318,11 +317,8 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
   };
 
   return (
-    <View
-      className="flex-1 flex-row w-full overflow-hidden"
-      style={{ backgroundColor: '#4A1020E0' }}
-    >
-      {/* Pinned Wine Burgundy Sidebar (Visible on Desktop >= 1024px) */}
+    <View className="flex-1 flex-row w-full overflow-hidden bg-[#EFECE6]">
+      {/* Pinned Quiet Alabaster Sidebar (Visible on Desktop >= 1024px) */}
       <AdminSidebar
         currentRoute={currentRoute}
         onRouteChange={handleRouteChange}
@@ -349,8 +345,8 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
           </AnimatedFadeTransition>
         </View>
 
-        {/* Mobile / Tablet Bottom Navigation Bar (< 1024px) */}
-        {(isMobile || isTablet) && (
+        {/* Mobile Bottom Navigation Bar (< 768px) */}
+        {isMobile && (
           <AdminBottomNav
             currentRoute={currentRoute}
             onRouteChange={handleRouteChange}
@@ -371,11 +367,6 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
         onToggleOperatingMode={isAccountant ? undefined : handleToggleMode}
         onSwitchToFloor={isAccountant ? undefined : onSwitchToFloor}
       />
-
-      {/* Slide-over Team Chat Trigger Button (Desktop only; hidden for Accountant) */}
-      {!isAccountant && !isMobile && !isTablet && currentRoute !== 'chats' && (
-        <AdminFloatingChat unreadCount={unreadChatCount} />
-      )}
 
       {/* Operating Mode Switch Confirmation Modal */}
       <ManagerModeSwitchModal
