@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, ScrollView, Text, StyleSheet } from 'react-native';
+import { View, ScrollView, Text } from 'react-native';
 import { BellRing, Layers, Utensils, ShoppingBag } from 'lucide-react-native';
 import { supabase } from '../../../../shared/infrastructure/supabase';
 import { useAuthStore } from '../../../../auth/application/useAuthStore';
@@ -101,7 +101,7 @@ export const FohRunnerScreen: React.FC = () => {
   ];
 
   return (
-    <View style={[styles.screenContainer, isMobile && styles.screenContainerMobile]}>
+    <View className={`flex-1 bg-[#EFECE6] ${isMobile ? 'flex-col' : 'flex-row'}`}>
       <Sidebar
         mode="kds"
         activeTab={activeTab}
@@ -112,7 +112,7 @@ export const FohRunnerScreen: React.FC = () => {
         hiddenTabs={['tables', 'drawer']}
       />
 
-      <View style={[styles.mainContent, isMobile && styles.mainContentMobile]}>
+      <View className={`flex-1 ${isMobile ? 'p-2.5' : 'p-4'}`}>
         {activeTab === 'chat' ? (
           <SharedChatView
             senderRole="FOH Runner"
@@ -144,18 +144,18 @@ export const FohRunnerScreen: React.FC = () => {
 
             <ScrollView
               showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.scrollContent}
+              contentContainerStyle={{ paddingBottom: 32 }}
             >
               {filteredRunnerTickets.length === 0 ? (
-                <View style={styles.emptyContainer}>
-                  <Text style={styles.emptyTitle}>Pass Staging Clear</Text>
-                  <Text style={styles.emptySubtitle}>
+                <View className="py-16 items-center justify-center">
+                  <Text className="text-xl font-extrabold text-[#1A1617]">Pass Staging Clear</Text>
+                  <Text className="text-base font-medium text-[#706864] text-center mt-1 max-w-[420px]">
                     Orders with prepared bar drinks or kitchen mains will trigger runner alerts
                     here.
                   </Text>
                 </View>
               ) : (
-                <View style={styles.grid}>
+                <View className="flex-row flex-wrap gap-3.5">
                   {filteredRunnerTickets.map((ticket) => (
                     <View key={ticket.id} className="w-full md:w-[48%] xl:w-[32%]">
                       <RunnerTicketCard
@@ -204,54 +204,3 @@ export const FohRunnerScreen: React.FC = () => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  screenContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    backgroundColor: '#f8fafc',
-  },
-  screenContainerMobile: {
-    flexDirection: 'column',
-    paddingHorizontal: 10,
-    paddingTop: 8,
-  },
-  mainContent: {
-    flex: 1,
-    paddingHorizontal: 20,
-    paddingTop: 14,
-    paddingBottom: 20,
-  },
-  mainContentMobile: {
-    paddingHorizontal: 0,
-    paddingTop: 4,
-    paddingBottom: 12,
-  },
-  scrollContent: {
-    paddingTop: 16,
-    paddingBottom: 40,
-  },
-  emptyContainer: {
-    padding: 60,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  emptyTitle: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#374151',
-  },
-  emptySubtitle: {
-    fontSize: 16,
-    color: '#9ca3af',
-    textAlign: 'center',
-    maxWidth: 400,
-  },
-  grid: {
-    display: 'flex',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 16,
-  },
-});

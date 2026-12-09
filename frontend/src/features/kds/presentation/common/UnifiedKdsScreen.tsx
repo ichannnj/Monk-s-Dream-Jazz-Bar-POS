@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import { toast } from '../../../shared/toast/useToastStore';
 import { Sidebar } from '../../../shared/navigation/Sidebar';
 import { AnimatedFadeTransition } from '../../../shared/components/AnimatedFadeTransition';
@@ -224,8 +224,12 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
 
   return (
     <View
-      style={
-        embedded ? { flex: 1 } : [styles.screenContainer, isMobile && styles.screenContainerMobile]
+      className={
+        embedded
+          ? 'flex-1'
+          : isMobile
+            ? 'flex-1 flex-col bg-[#EFECE6] py-2 px-2.5'
+            : 'flex-1 flex-row bg-[#EFECE6] py-3.5 pl-3.5 pr-[18px]'
       }
     >
       {/* 1. App-Wide Navigation Sidebar (mode="kds") */}
@@ -246,11 +250,13 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
 
       {/* 2. Main Content Container */}
       <View
-        style={[
-          styles.mainContent,
-          !embedded && isMobile && styles.mainContentMobile,
-          activeSidebarTab === 'chat' && styles.mainContentFlush,
-        ]}
+        className={`flex-1 ${
+          activeSidebarTab === 'chat'
+            ? 'p-0'
+            : !embedded && isMobile
+              ? 'px-0 pt-0 pb-2'
+              : 'px-3 pt-2 pb-3'
+        }`}
       >
         {!embedded && <AttendanceClockInReminderBanner />}
         <AnimatedFadeTransition transitionKey={activeSidebarTab}>
@@ -297,7 +303,7 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
               {dualStationMode ? (
                 <DualStationBoard barQueue={barDualQueue} kitchenQueue={kitchenDualQueue} />
               ) : (
-                <View style={styles.kanbanBoard}>
+                <View className="flex-1 flex-row gap-5">
                   {(!isMobile || mobileStage === 'new') && (
                     <BaristaKanbanColumn
                       stage="new"
@@ -429,41 +435,3 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  screenContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    backgroundColor: '#f6f0ed',
-    paddingVertical: 14,
-    paddingLeft: 14,
-    paddingRight: 18,
-  },
-  screenContainerMobile: {
-    flexDirection: 'column',
-    paddingVertical: 8,
-    paddingLeft: 10,
-    paddingRight: 10,
-  },
-  mainContent: {
-    flex: 1,
-    paddingHorizontal: 12,
-    paddingTop: 8,
-    paddingBottom: 12,
-  },
-  mainContentMobile: {
-    paddingHorizontal: 0,
-    paddingTop: 0,
-    paddingBottom: 8,
-  },
-  mainContentFlush: {
-    paddingHorizontal: 0,
-    paddingTop: 0,
-    paddingBottom: 0,
-  },
-  kanbanBoard: {
-    flex: 1,
-    flexDirection: 'row',
-    gap: 20,
-  },
-});

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useBackOverlay } from '@/features/shared';
-import { View, Text, Pressable, TextInput, ScrollView, StyleSheet, Modal } from 'react-native';
+import { View, Text, Pressable, TextInput, ScrollView, Modal } from 'react-native';
 import { X, Search, AlertTriangle, Check } from 'lucide-react-native';
 
 export interface BarProductStock {
@@ -68,99 +68,118 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <View className="flex-1 bg-black/45 justify-center items-center p-4">
         <Pressable
-          style={StyleSheet.absoluteFill}
+          className="absolute inset-0"
           onPress={onClose}
           accessibilityLabel="Close availability modal"
         />
-        <View style={styles.modalCard}>
+        <View className="w-full max-w-[560px] max-h-[90%] bg-[#F7F5F2] rounded-[20px] p-5 border border-[#E2DED6]">
           {/* Modal Header */}
-          <View style={styles.headerRow}>
-            <View>
-              <Text style={styles.modalTitle}>Item Availability</Text>
-              <Text style={styles.modalSubtitle}>
+          <View className="flex-row items-center justify-between mb-3.5">
+            <View className="flex-1 pr-2">
+              <Text className="text-xl font-extrabold text-[#1A1617]">Item Availability</Text>
+              <Text className="text-base font-medium text-[#706864]">
                 Declare items out of stock across all floor tablets & stations
               </Text>
             </View>
-            <Pressable onPress={onClose} style={styles.closeButton}>
-              <X size={20} color="#6b7280" />
+            <Pressable
+              onPress={onClose}
+              className="min-h-[48px] min-w-[48px] rounded-full bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-80"
+            >
+              <X size={20} color="#706864" />
             </Pressable>
           </View>
 
           {/* Search Box */}
-          <View style={styles.searchContainer}>
-            <Search size={18} color="#9ca3af" />
+          <View className="min-h-[48px] flex-row items-center gap-2.5 bg-[#FFFFFF] border border-[#E2DED6] rounded-xl px-3.5 mb-3">
+            <Search size={18} color="#706864" />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
               placeholder={searchPlaceholder}
-              placeholderTextColor="#9ca3af"
-              style={styles.searchInput}
+              placeholderTextColor="#706864"
+              className="flex-1 text-base font-medium text-[#1A1617] py-2"
             />
           </View>
 
           {/* Station Filter Chips (when both Bar & Kitchen items are loaded) */}
           {showStationTabs ? (
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+            <View className="flex-row gap-2 mb-2.5">
               {(
                 [
                   { key: 'all', label: 'All Stations' },
                   { key: 'bar', label: 'Cafe & Bar' },
                   { key: 'kitchen', label: 'Kitchen' },
                 ] as const
-              ).map((tab) => (
-                <Pressable
-                  key={tab.key}
-                  onPress={() => setStationFilter(tab.key)}
-                  style={[styles.reasonPill, stationFilter === tab.key && styles.reasonPillActive]}
-                >
-                  <Text
-                    style={[
-                      styles.reasonText,
-                      stationFilter === tab.key && styles.reasonTextActive,
-                    ]}
+              ).map((tab) => {
+                const isSelected = stationFilter === tab.key;
+                return (
+                  <Pressable
+                    key={tab.key}
+                    onPress={() => setStationFilter(tab.key)}
+                    className={`min-h-[48px] px-3.5 py-2 rounded-xl border justify-center active:opacity-85 ${
+                      isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-[#FFFFFF] border-[#E2DED6]'
+                    }`}
                   >
-                    {tab.label}
-                  </Text>
-                </Pressable>
-              ))}
+                    <Text
+                      className={`text-base font-bold ${
+                        isSelected ? 'text-[#F7F5F2]' : 'text-[#1A1617]'
+                      }`}
+                    >
+                      {tab.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
           ) : null}
 
           {/* Reason Pills */}
-          <View style={styles.reasonSection}>
-            <Text style={styles.reasonLabel}>REASON FOR UNAVAILABILITY</Text>
+          <View className="mb-3">
+            <Text className="text-base font-extrabold text-[#706864] mb-1.5">
+              REASON FOR UNAVAILABILITY
+            </Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              style={styles.reasonScroll}
+              contentContainerStyle={{ gap: 8 }}
             >
-              {reasons.map((r) => (
-                <Pressable
-                  key={r}
-                  onPress={() => setSelectedReason(r)}
-                  style={[styles.reasonPill, selectedReason === r && styles.reasonPillActive]}
-                >
-                  <Text
-                    style={[styles.reasonText, selectedReason === r && styles.reasonTextActive]}
+              {reasons.map((r) => {
+                const isSelected = selectedReason === r;
+                return (
+                  <Pressable
+                    key={r}
+                    onPress={() => setSelectedReason(r)}
+                    className={`min-h-[48px] px-3.5 py-2 rounded-xl border justify-center active:opacity-85 ${
+                      isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-[#FFFFFF] border-[#E2DED6]'
+                    }`}
                   >
-                    {r}
-                  </Text>
-                </Pressable>
-              ))}
+                    <Text
+                      className={`text-base font-bold ${
+                        isSelected ? 'text-[#F7F5F2]' : 'text-[#1A1617]'
+                      }`}
+                    >
+                      {r}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </ScrollView>
           </View>
 
           {/* Product List */}
-          <ScrollView style={styles.productList} showsVerticalScrollIndicator={false}>
+          <ScrollView className="max-h-[340px]" showsVerticalScrollIndicator={false}>
             {filtered.map((item) => (
-              <View key={item.id} style={styles.productRow}>
-                <View style={styles.productInfo}>
-                  <Text style={styles.productName}>{item.name}</Text>
-                  <Text style={styles.productMeta}>
+              <View
+                key={item.id}
+                className="flex-row items-center justify-between gap-2.5 bg-[#FFFFFF] border border-[#E2DED6] rounded-xl p-3 mb-2"
+              >
+                <View className="flex-1">
+                  <Text className="text-base font-bold text-[#1A1617]">{item.name}</Text>
+                  <Text className="text-base font-medium text-[#706864]">
                     {showStationTabs
-                      ? `${item.stationTarget === 'kitchen' ? '🍳 KITCHEN' : '☕ BAR'} · `
+                      ? `${item.stationTarget === 'kitchen' ? 'KITCHEN' : 'BAR'} · `
                       : ''}
                     {item.category.toUpperCase()} · In Stock: {item.stockCount ?? 12}
                   </Text>
@@ -169,18 +188,20 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
                 {item.is86 ? (
                   <Pressable
                     onPress={() => onToggleAvailability(item.id, false)}
-                    style={({ pressed }) => [styles.restockButton, pressed && styles.buttonPressed]}
+                    className="min-h-[48px] flex-row items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 active:opacity-85 active:scale-[0.98]"
                   >
-                    <Check size={14} color="#15803d" />
-                    <Text style={styles.restockText}>Mark In Stock</Text>
+                    <Check size={16} color="#1F7A4C" />
+                    <Text className="text-base font-extrabold text-[#1F7A4C]">Mark In Stock</Text>
                   </Pressable>
                 ) : (
                   <Pressable
                     onPress={() => onToggleAvailability(item.id, true, selectedReason)}
-                    style={({ pressed }) => [styles.outOfStockBtn, pressed && styles.buttonPressed]}
+                    className="min-h-[48px] flex-row items-center gap-1.5 bg-rose-50 border border-rose-200 rounded-xl px-3.5 active:opacity-85 active:scale-[0.98]"
                   >
-                    <AlertTriangle size={14} color="#991b1b" />
-                    <Text style={styles.outOfStockBtnText}>Mark Out of Stock</Text>
+                    <AlertTriangle size={16} color="#9F1239" />
+                    <Text className="text-base font-extrabold text-[#9F1239]">
+                      Mark Out of Stock
+                    </Text>
                   </Pressable>
                 )}
               </View>
@@ -194,158 +215,3 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
 
 // Backward-compatible alias
 export const EightySixModal = OutOfStockModal;
-
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  modalCard: {
-    width: '100%',
-    maxWidth: 580,
-    maxHeight: '85%',
-    backgroundColor: '#F7F5F2',
-    borderRadius: 24,
-    padding: 24,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.2,
-    shadowRadius: 20,
-    elevation: 8,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 16,
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#111827',
-  },
-  modalSubtitle: {
-    fontSize: 13,
-    color: '#6b7280',
-    marginTop: 2,
-  },
-  closeButton: {
-    padding: 6,
-    borderRadius: 8,
-    backgroundColor: '#f3f4f6',
-  },
-  searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#f9fafb',
-    borderWidth: 1,
-    borderColor: '#e5e7eb',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    height: 44,
-    marginBottom: 16,
-    gap: 8,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 14,
-    color: '#111827',
-  },
-  reasonSection: {
-    marginBottom: 16,
-  },
-  reasonLabel: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#6b7280',
-    letterSpacing: 0.5,
-    marginBottom: 8,
-  },
-  reasonScroll: {
-    flexDirection: 'row',
-  },
-  reasonPill: {
-    backgroundColor: '#f3f4f6',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 16,
-    marginRight: 8,
-  },
-  reasonPillActive: {
-    backgroundColor: '#fee2e2',
-    borderWidth: 1,
-    borderColor: '#fca5a5',
-  },
-  reasonText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#4b5563',
-  },
-  reasonTextActive: {
-    color: '#991b1b',
-    fontWeight: '800',
-  },
-  productList: {
-    maxHeight: 320,
-  },
-  productRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f3f4f6',
-  },
-  productInfo: {
-    flex: 1,
-    marginRight: 12,
-  },
-  productName: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#111827',
-  },
-  productMeta: {
-    fontSize: 12,
-    color: '#6b7280',
-    marginTop: 2,
-  },
-  outOfStockBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fee2e2',
-    borderWidth: 1,
-    borderColor: '#fca5a5',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 10,
-    gap: 6,
-  },
-  outOfStockBtnText: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#991b1b',
-  },
-  restockButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#dcfce7',
-    borderWidth: 1,
-    borderColor: '#86efac',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 10,
-    gap: 6,
-  },
-  restockText: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#15803d',
-  },
-  buttonPressed: {
-    opacity: 0.85,
-  },
-});

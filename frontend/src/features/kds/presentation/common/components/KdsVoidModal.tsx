@@ -1,14 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useBackOverlay } from '@/features/shared';
-import {
-  View,
-  Text,
-  Modal,
-  Pressable,
-  TextInput,
-  StyleSheet,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, Modal, Pressable, TextInput, ActivityIndicator } from 'react-native';
 import { X, AlertTriangle, Check, ShieldAlert } from 'lucide-react-native';
 import { BarTicket, BarItemLine } from '../../barista/types';
 import { toast } from '@/features/shared/toast/useToastStore';
@@ -116,31 +108,34 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={styles.card}>
+      <View className="flex-1 bg-black/65 justify-center items-center p-4">
+        <Pressable className="absolute inset-0" onPress={onClose} />
+        <View className="w-full max-w-[480px] bg-[#F7F5F2] rounded-[20px] p-5 border border-[#E2DED6]">
           {/* Header */}
-          <View style={styles.header}>
-            <View style={styles.headerTitleGroup}>
-              <View style={styles.iconBadge}>
-                <AlertTriangle size={18} color="#dc2626" />
+          <View className="flex-row items-center justify-between mb-3.5">
+            <View className="flex-row items-center gap-2.5 flex-1">
+              <View className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 justify-center items-center">
+                <AlertTriangle size={18} color="#9F1239" />
               </View>
-              <View>
-                <Text style={styles.titleText}>{targetTitle}</Text>
-                <Text style={styles.subtitleText}>
+              <View className="flex-1">
+                <Text className="text-base font-extrabold text-[#1A1617]">{targetTitle}</Text>
+                <Text className="text-base font-semibold text-[#706864] mt-0.5">
                   {ticket?.tableOrSource} · Round {ticket?.roundNumber || 1}
                 </Text>
               </View>
             </View>
-            <Pressable onPress={onClose} style={styles.closeBtn}>
-              <X size={16} color="#78716c" />
+            <Pressable
+              onPress={onClose}
+              className="min-h-[48px] min-w-[48px] rounded-full bg-[#EFECE6] border border-[#E2DED6] justify-center items-center active:opacity-80"
+            >
+              <X size={18} color="#706864" />
             </Pressable>
           </View>
 
           {/* Warning Banner */}
-          <View style={styles.warningBanner}>
-            <ShieldAlert size={16} color="#b91c1c" />
-            <Text style={styles.warningBannerText}>
+          <View className="flex-row items-center gap-2 bg-rose-50 border border-rose-200 rounded-xl p-3 mb-3.5">
+            <ShieldAlert size={18} color="#9F1239" />
+            <Text className="flex-1 text-base font-semibold text-[#9F1239]">
               {isPostPrep
                 ? 'Item was in preparation/ready. Ingredients will be auto-logged as waste spoilage.'
                 : 'Item is pending. Stock will be restored to inventory.'}
@@ -148,37 +143,45 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
           </View>
 
           {/* Reason Presets */}
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>Select Preset Reason</Text>
-            <View style={styles.presetsGrid}>
-              {PRESET_REASONS.map((reason) => (
-                <Pressable
-                  key={reason}
-                  onPress={() => setSelectedReason(reason)}
-                  style={[styles.presetChip, selectedReason === reason && styles.presetChipActive]}
-                >
-                  <Text
-                    style={[
-                      styles.presetChipText,
-                      selectedReason === reason && styles.presetChipTextActive,
-                    ]}
+          <View className="mb-3.5">
+            <Text className="text-base font-extrabold text-[#1A1617] mb-2">
+              Select Preset Reason
+            </Text>
+            <View className="flex-row flex-wrap gap-2">
+              {PRESET_REASONS.map((reason) => {
+                const isSelected = selectedReason === reason;
+                return (
+                  <Pressable
+                    key={reason}
+                    onPress={() => setSelectedReason(reason)}
+                    className={`min-h-[48px] px-3.5 py-2 rounded-xl border justify-center active:opacity-85 ${
+                      isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-[#FFFFFF] border-[#E2DED6]'
+                    }`}
                   >
-                    {reason}
-                  </Text>
-                </Pressable>
-              ))}
+                    <Text
+                      className={`text-base font-bold ${
+                        isSelected ? 'text-[#F7F5F2]' : 'text-[#1A1617]'
+                      }`}
+                    >
+                      {reason}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
           </View>
 
           {/* Custom Reason Notes */}
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>Additional Notes / Reason</Text>
+          <View className="mb-3.5">
+            <Text className="text-base font-extrabold text-[#1A1617] mb-2">
+              Additional Notes / Reason
+            </Text>
             <TextInput
               value={customReason}
               onChangeText={setCustomReason}
               placeholder="e.g. Glass cracked, dropped drink, customer left counter..."
-              placeholderTextColor="#a8a29e"
-              style={styles.textInput}
+              placeholderTextColor="#706864"
+              className="min-h-[48px] bg-[#FFFFFF] border border-[#E2DED6] rounded-xl px-3.5 py-2.5 text-base font-medium text-[#1A1617]"
             />
           </View>
 
@@ -196,21 +199,27 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
           ) : null}
 
           {/* Footer Action Buttons */}
-          <View style={styles.footer}>
-            <Pressable onPress={onClose} disabled={isSubmitting} style={styles.cancelBtn}>
-              <Text style={styles.cancelBtnText}>Back</Text>
+          <View className="flex-row gap-2.5 mt-2">
+            <Pressable
+              onPress={onClose}
+              disabled={isSubmitting}
+              className="min-h-[48px] px-5 rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-85"
+            >
+              <Text className="text-base font-extrabold text-[#1A1617]">Back</Text>
             </Pressable>
             <Pressable
               onPress={handleConfirm}
               disabled={isSubmitting}
-              style={[styles.confirmBtn, isSubmitting && { opacity: 0.7 }]}
+              className={`flex-1 min-h-[48px] px-5 rounded-xl bg-[#9F1239] flex-row items-center justify-center gap-2 active:opacity-85 ${
+                isSubmitting ? 'opacity-70' : ''
+              }`}
             >
               {isSubmitting ? (
                 <ActivityIndicator size="small" color="#F7F5F2" />
               ) : (
                 <Check size={16} color="#F7F5F2" />
               )}
-              <Text style={styles.confirmBtnText}>
+              <Text className="text-base font-extrabold text-[#F7F5F2]">
                 {isSubmitting ? 'Cancelling...' : 'Confirm Void'}
               </Text>
             </Pressable>
@@ -220,167 +229,3 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
     </Modal>
   );
 };
-
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 16,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 480,
-    backgroundColor: '#F7F5F2',
-    borderRadius: 20,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: '#E2DED6',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.18,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 14,
-  },
-  headerTitleGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    flex: 1,
-  },
-  iconBadge: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: '#fee2e2',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  titleText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#1A1617',
-  },
-  subtitleText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#78716c',
-    marginTop: 1,
-  },
-  closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#f5f5f4',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  warningBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#fef2f2',
-    borderWidth: 1,
-    borderColor: '#fecaca',
-    padding: 10,
-    borderRadius: 12,
-    marginBottom: 14,
-  },
-  warningBannerText: {
-    fontSize: 11,
-    color: '#991b1b',
-    fontWeight: '600',
-    flex: 1,
-    lineHeight: 15,
-  },
-  section: {
-    marginBottom: 14,
-  },
-  sectionLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#44403c',
-    marginBottom: 6,
-    textTransform: 'uppercase',
-    letterSpacing: 0.3,
-  },
-  presetsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  presetChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#E2DED6',
-    backgroundColor: '#fafaf9',
-  },
-  presetChipActive: {
-    borderColor: '#dc2626',
-    backgroundColor: '#fee2e2',
-  },
-  presetChipText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#57534e',
-  },
-  presetChipTextActive: {
-    color: '#991b1b',
-    fontWeight: '800',
-  },
-  textInput: {
-    borderWidth: 1,
-    borderColor: '#d6d3d1',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 16,
-    color: '#1A1617',
-    backgroundColor: '#F7F5F2',
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: 10,
-    marginTop: 6,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#f5f5f4',
-  },
-  cancelBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#d6d3d1',
-    backgroundColor: '#F7F5F2',
-  },
-  cancelBtnText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#57534e',
-  },
-  confirmBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: '#dc2626',
-  },
-  confirmBtnText: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#F7F5F2',
-  },
-});

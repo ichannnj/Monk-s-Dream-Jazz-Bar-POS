@@ -1,6 +1,6 @@
 import React from 'react';
 import { useBackOverlay } from '@/features/shared';
-import { View, Text, Pressable, ScrollView, StyleSheet, Modal } from 'react-native';
+import { View, Text, Pressable, ScrollView, Modal } from 'react-native';
 import { X, Plus, Minus, AlertCircle } from 'lucide-react-native';
 import { StockInventoryItem } from '../types';
 
@@ -30,31 +30,34 @@ export const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <View className="flex-1 bg-black/45 justify-center items-center p-5">
         <Pressable
-          style={StyleSheet.absoluteFill}
+          className="absolute inset-0"
           onPress={onClose}
           accessibilityLabel="Close adjust stock modal"
         />
-        <View style={styles.modalCard}>
+        <View className="w-full max-w-[540px] max-h-[85%] bg-[#F7F5F2] rounded-[20px] p-5 border border-[#E2DED6]">
           {/* Header */}
-          <View style={styles.headerRow}>
-            <View>
-              <Text style={styles.modalTitle}>
+          <View className="flex-row items-center justify-between mb-3.5">
+            <View className="flex-1 pr-2">
+              <Text className="text-xl font-extrabold text-[#1A1617]">
                 {showStationTabs ? 'Adjust Station Stock' : 'Adjust Bar Stock'}
               </Text>
-              <Text style={styles.modalSubtitle}>
+              <Text className="text-base font-medium text-[#706864]">
                 Live inventory on-hand & automatic depletion threshold safeguards
               </Text>
             </View>
-            <Pressable onPress={onClose} style={styles.closeButton}>
-              <X size={20} color="#6b7280" />
+            <Pressable
+              onPress={onClose}
+              className="min-h-[48px] min-w-[48px] rounded-full bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-80"
+            >
+              <X size={20} color="#706864" />
             </Pressable>
           </View>
 
           {/* Station Filter Chips */}
           {showStationTabs ? (
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+            <View className="flex-row gap-2 mb-3">
               {(
                 [
                   { key: 'all', label: 'All Stations' },
@@ -67,21 +70,14 @@ export const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
                   <Pressable
                     key={tab.key}
                     onPress={() => setStationFilter(tab.key)}
-                    style={{
-                      paddingHorizontal: 12,
-                      paddingVertical: 6,
-                      borderRadius: 10,
-                      backgroundColor: active ? '#810021' : '#EFECE6',
-                      borderWidth: 1,
-                      borderColor: active ? '#810021' : '#E2DED6',
-                    }}
+                    className={`min-h-[48px] px-3.5 py-2 rounded-xl border justify-center active:opacity-85 ${
+                      active ? 'bg-[#810021] border-[#810021]' : 'bg-[#EFECE6] border-[#E2DED6]'
+                    }`}
                   >
                     <Text
-                      style={{
-                        fontSize: 12,
-                        fontWeight: '800',
-                        color: active ? '#F7F5F2' : '#1A1617',
-                      }}
+                      className={`text-base font-extrabold ${
+                        active ? 'text-[#F7F5F2]' : 'text-[#1A1617]'
+                      }`}
                     >
                       {tab.label}
                     </Text>
@@ -92,45 +88,52 @@ export const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
           ) : null}
 
           {/* Items */}
-          <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
+          <ScrollView className="max-h-[340px]" showsVerticalScrollIndicator={false}>
             {filteredInventory.map((item) => {
               const isLow = item.inStockCount <= item.lowStockThreshold;
               const isZero = item.inStockCount <= 0;
 
               return (
-                <View key={item.id} style={styles.itemRow}>
-                  <View style={styles.infoCol}>
-                    <Text style={styles.itemName}>{item.name}</Text>
-                    <View style={styles.metaRow}>
-                      <Text style={styles.unitText}>{item.unit}</Text>
+                <View
+                  key={item.id}
+                  className="flex-row items-center justify-between gap-2.5 bg-[#FFFFFF] border border-[#E2DED6] rounded-xl p-3 mb-2"
+                >
+                  <View className="flex-1">
+                    <Text className="text-base font-bold text-[#1A1617]">{item.name}</Text>
+                    <View className="flex-row items-center flex-wrap gap-2 mt-1">
+                      <Text className="text-base font-medium text-[#706864]">{item.unit}</Text>
                       {isZero ? (
-                        <View style={styles.depletedBadge}>
-                          <Text style={styles.depletedBadgeText}>DEPLETED (OUT OF STOCK)</Text>
+                        <View className="bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
+                          <Text className="text-base font-extrabold text-[#9F1239]">
+                            DEPLETED (OUT OF STOCK)
+                          </Text>
                         </View>
                       ) : isLow ? (
-                        <View style={styles.lowBadge}>
-                          <Text style={styles.lowBadgeText}>LOW STOCK</Text>
+                        <View className="bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
+                          <Text className="text-base font-extrabold text-[#B86B12]">LOW STOCK</Text>
                         </View>
                       ) : null}
                     </View>
                   </View>
 
                   {/* Stepper */}
-                  <View style={styles.stepperContainer}>
+                  <View className="flex-row items-center gap-2">
                     <Pressable
                       onPress={() => onUpdateCount(item.id, -1)}
-                      style={({ pressed }) => [styles.stepBtn, pressed && styles.stepBtnPressed]}
+                      className="min-h-[48px] min-w-[48px] rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-80 active:scale-[0.98]"
                     >
-                      <Minus size={16} color="#374151" />
+                      <Minus size={18} color="#1A1617" />
                     </Pressable>
 
-                    <Text style={styles.countText}>{item.inStockCount}</Text>
+                    <Text className="min-w-[36px] text-center text-lg font-black text-[#1A1617] tabular-nums">
+                      {item.inStockCount}
+                    </Text>
 
                     <Pressable
                       onPress={() => onUpdateCount(item.id, 1)}
-                      style={({ pressed }) => [styles.stepBtn, pressed && styles.stepBtnPressed]}
+                      className="min-h-[48px] min-w-[48px] rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-80 active:scale-[0.98]"
                     >
-                      <Plus size={16} color="#374151" />
+                      <Plus size={18} color="#1A1617" />
                     </Pressable>
                   </View>
                 </View>
@@ -139,15 +142,18 @@ export const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
           </ScrollView>
 
           {/* Footer */}
-          <View style={styles.footerRow}>
-            <View style={styles.tipBox}>
-              <AlertCircle size={14} color="#6b7280" />
-              <Text style={styles.tipText}>
+          <View className="mt-3 pt-3 border-t border-[#E2DED6] gap-3">
+            <View className="flex-row items-center gap-2 bg-[#EFECE6] rounded-xl px-3 py-2">
+              <AlertCircle size={16} color="#706864" />
+              <Text className="flex-1 text-base font-medium text-[#706864]">
                 When stock reaches 0, the POS automatically marks the product as Out of Stock.
               </Text>
             </View>
-            <Pressable onPress={onClose} style={styles.doneBtn}>
-              <Text style={styles.doneBtnText}>Save & Done</Text>
+            <Pressable
+              onPress={onClose}
+              className="min-h-[48px] bg-[#810021] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98]"
+            >
+              <Text className="text-base font-extrabold text-[#F7F5F2]">Save & Done</Text>
             </Pressable>
           </View>
         </View>
@@ -155,159 +161,3 @@ export const AdjustStockModal: React.FC<AdjustStockModalProps> = ({
     </Modal>
   );
 };
-
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  modalCard: {
-    width: '100%',
-    maxWidth: 560,
-    backgroundColor: '#F7F5F2',
-    borderRadius: 24,
-    padding: 24,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.2,
-    shadowRadius: 20,
-    elevation: 8,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 16,
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#111827',
-  },
-  modalSubtitle: {
-    fontSize: 13,
-    color: '#6b7280',
-    marginTop: 2,
-  },
-  closeButton: {
-    padding: 6,
-    borderRadius: 8,
-    backgroundColor: '#f3f4f6',
-  },
-  list: {
-    maxHeight: 340,
-  },
-  itemRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f3f4f6',
-  },
-  infoCol: {
-    flex: 1,
-    marginRight: 16,
-  },
-  itemName: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#111827',
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 3,
-  },
-  unitText: {
-    fontSize: 12,
-    color: '#6b7280',
-    fontWeight: '500',
-  },
-  depletedBadge: {
-    backgroundColor: '#fee2e2',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  depletedBadgeText: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#991b1b',
-  },
-  lowBadge: {
-    backgroundColor: '#fef3c7',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  lowBadgeText: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#b45309',
-  },
-  stepperContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#f9fafb',
-    borderWidth: 1,
-    borderColor: '#e5e7eb',
-    borderRadius: 10,
-    padding: 4,
-  },
-  stepBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 6,
-    backgroundColor: '#F7F5F2',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#e5e7eb',
-  },
-  stepBtnPressed: {
-    backgroundColor: '#f3f4f6',
-  },
-  countText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#111827',
-    minWidth: 40,
-    textAlign: 'center',
-  },
-  footerRow: {
-    marginTop: 18,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#f3f4f6',
-    gap: 12,
-  },
-  tipBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#f9fafb',
-    padding: 8,
-    borderRadius: 8,
-  },
-  tipText: {
-    fontSize: 12,
-    color: '#6b7280',
-    flex: 1,
-  },
-  doneBtn: {
-    backgroundColor: '#111827',
-    paddingVertical: 12,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  doneBtnText: {
-    color: '#F7F5F2',
-    fontSize: 14,
-    fontWeight: '800',
-  },
-});

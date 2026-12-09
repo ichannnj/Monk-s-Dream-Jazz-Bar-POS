@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text } from 'react-native';
+import { AlertTriangle } from 'lucide-react-native';
 import { BarTicket } from '../types';
 import { useLiveElapsedTimer } from '@/features/shared/utils/elapsedTime';
-import { styles } from './BaristaTicketCard.styles';
 import { BaristaTicketHeader } from './BaristaTicketHeader';
 import { BaristaTicketItemRow } from './BaristaTicketItemRow';
 import { BaristaTicketActions } from './BaristaTicketActions';
@@ -61,19 +61,22 @@ export const BaristaTicketCard: React.FC<BaristaTicketCardProps> = ({
 
   return (
     <View
-      style={[
-        styles.cardContainer,
-        Boolean(ticket.transferredFrom) && styles.cardContainerRelocated,
-        stage === 'cancelled' && styles.cardContainerCancelled,
-      ]}
+      className={`rounded-2xl border p-3.5 mb-3 ${
+        stage === 'cancelled'
+          ? 'bg-rose-50 border-[#9F1239]'
+          : ticket.transferredFrom
+            ? 'bg-[#FFFFFF] border-[#B86B12]'
+            : 'bg-[#FFFFFF] border-[#E2DED6]'
+      }`}
     >
       {/* High-visibility Cancellation Banner */}
       {stage === 'cancelled' ? (
-        <View style={styles.cancelledAlertBanner}>
-          <View style={styles.cancelledAlertHeader}>
-            <Text style={styles.cancelledAlertTitle}>🚨 ORDER CANCELLED / VOID</Text>
+        <View className="bg-[#9F1239] rounded-xl p-2.5 mb-2.5">
+          <View className="flex-row items-center gap-1.5 mb-0.5">
+            <AlertTriangle size={16} color="#F7F5F2" strokeWidth={2.5} />
+            <Text className="text-base font-extrabold text-[#F7F5F2]">ORDER CANCELLED / VOID</Text>
           </View>
-          <Text style={styles.cancelledAlertSubtitle}>
+          <Text className="text-base font-medium text-[#F7F5F2]/90">
             Order was voided. Do not prepare or serve.
           </Text>
         </View>
@@ -86,7 +89,7 @@ export const BaristaTicketCard: React.FC<BaristaTicketCardProps> = ({
       />
 
       {/* Item Lines */}
-      <View style={styles.itemsContainer}>
+      <View className="my-2">
         {items.map((item) => (
           <BaristaTicketItemRow
             key={item.id}
@@ -100,17 +103,21 @@ export const BaristaTicketCard: React.FC<BaristaTicketCardProps> = ({
 
       {/* Special Request Note Box */}
       {specialNote ? (
-        <View style={styles.specialNoteBox}>
-          <Text style={styles.noteExclamation}>!</Text>
-          <Text style={styles.specialNoteText}>{specialNote.replace(/^!\s*/, '')}</Text>
+        <View className="flex-row items-start gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-2.5">
+          <Text className="text-base font-black text-[#B86B12]">!</Text>
+          <Text className="flex-1 text-base font-semibold text-[#1A1617]">
+            {specialNote.replace(/^!\s*/, '')}
+          </Text>
         </View>
       ) : null}
 
       {/* Voided Notice Box */}
       {voidNote ? (
-        <View style={styles.voidNoteBox}>
-          <Text style={styles.voidExclamation}>!</Text>
-          <Text style={styles.voidNoteText}>{voidNote.replace(/^!\s*/, '')}</Text>
+        <View className="flex-row items-start gap-2 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mb-2.5">
+          <Text className="text-base font-black text-[#9F1239]">!</Text>
+          <Text className="flex-1 text-base font-semibold text-[#9F1239]">
+            {voidNote.replace(/^!\s*/, '')}
+          </Text>
         </View>
       ) : null}
 

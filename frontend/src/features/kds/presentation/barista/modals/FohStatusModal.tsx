@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { useBackOverlay } from '@/features/shared';
-import { View, Text, Pressable, TextInput, ScrollView, StyleSheet, Modal } from 'react-native';
+import { View, Text, Pressable, TextInput, ScrollView, Modal } from 'react-native';
 import { X, AlertTriangle, Send, CheckCircle2, User } from 'lucide-react-native';
 import { BarTicket } from '../types';
-import { styles } from './FohStatusModal.styles';
 
 interface FohStatusModalProps {
   visible: boolean;
@@ -57,74 +56,83 @@ export const FohStatusModal: React.FC<FohStatusModalProps> = ({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <View className="flex-1 bg-black/50 justify-center items-center p-4">
         <Pressable
-          style={StyleSheet.absoluteFill}
+          className="absolute inset-0"
           onPress={onClose}
           accessibilityLabel="Close FOH status modal"
         />
-        <View style={styles.modalCard}>
+        <View className="w-full max-w-[520px] bg-[#F7F5F2] rounded-[20px] p-5 border border-[#E2DED6]">
           {/* Header */}
-          <View style={styles.headerRow}>
-            <View>
-              <Text style={styles.modalTitle}>
+          <View className="flex-row items-center justify-between mb-3.5">
+            <View className="flex-1">
+              <Text className="text-xl font-extrabold text-[#1A1617]">
                 {isKitchen ? 'Chef FOH Coordination' : 'FOH Coordination Status'}
               </Text>
-              <Text style={styles.modalSubtitle}>
+              <Text className="text-base font-semibold text-[#706864]">
                 {ticket.orderNumber} · {ticket.tableOrSource}
               </Text>
             </View>
-            <Pressable onPress={onClose} style={styles.closeButton}>
-              <X size={20} color="#6b7280" />
+            <Pressable
+              onPress={onClose}
+              className="min-h-[48px] min-w-[48px] rounded-full bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-80"
+            >
+              <X size={20} color="#706864" />
             </Pressable>
           </View>
 
           {/* Issue Summary Card */}
-          <View style={styles.issueBanner}>
-            <AlertTriangle size={20} color="#991b1b" />
-            <View style={styles.issueTextCol}>
-              <Text style={styles.issueTitle}>
+          <View className="flex-row items-start gap-2.5 bg-rose-50 border border-rose-200 rounded-xl p-3 mb-3">
+            <AlertTriangle size={20} color="#9F1239" />
+            <View className="flex-1">
+              <Text className="text-base font-extrabold text-[#9F1239]">
                 Action Required: 86'd {isKitchen ? 'Dish' : 'Item'} Ordered
               </Text>
-              <Text style={styles.issueDescription}>
+              <Text className="text-base font-medium text-[#1A1617] mt-0.5">
                 {ticket.fohStatusMessage || defaultStatusMessage}
               </Text>
             </View>
           </View>
 
           {/* Waiter Info Card */}
-          <View style={styles.waiterCard}>
-            <View style={styles.waiterAvatar}>
-              <User size={18} color="#701a31" />
+          <View className="flex-row items-center gap-3 bg-[#FFFFFF] border border-[#E2DED6] rounded-xl p-3 mb-3">
+            <View className="w-10 h-10 rounded-full bg-[#810021]/10 items-center justify-center">
+              <User size={18} color="#810021" />
             </View>
-            <View style={styles.waiterCol}>
-              <Text style={styles.waiterName}>
+            <View className="flex-1">
+              <Text className="text-base font-bold text-[#1A1617]">
                 Assigned Floor Server: {ticket.serverName || 'Floor Waiter'}
               </Text>
-              <Text style={styles.waiterStatus}>
+              <Text className="text-base font-medium text-[#706864]">
                 Status: Tablet notified · Awaiting guest preference
               </Text>
             </View>
           </View>
 
           {/* Ticket Items Overview */}
-          <View style={styles.itemsOverview}>
-            <Text style={styles.itemsSectionLabel}>ORDER ITEMS</Text>
+          <View className="bg-[#FFFFFF] border border-[#E2DED6] rounded-xl p-3 mb-3">
+            <Text className="text-base font-extrabold text-[#706864] mb-1.5">ORDER ITEMS</Text>
             {ticket.items.map((item) => (
-              <View key={item.id} style={styles.itemRow}>
-                <Text style={styles.itemQty}>{item.quantity}×</Text>
-                <Text style={styles.itemName}>
+              <View key={item.id} className="flex-row items-center gap-2 py-0.5">
+                <Text className="text-base font-black text-[#1A1617] tabular-nums">
+                  {item.quantity}×
+                </Text>
+                <Text className="text-base font-semibold text-[#1A1617] flex-1">
                   {item.productName}
-                  {item.is86 ? <Text style={styles.outOfStockText}> · Out of Stock</Text> : null}
-                  {item.isVoided ? <Text style={styles.voidText}> (Voided)</Text> : null}
+                  {item.is86 ? (
+                    <Text className="text-base font-bold text-[#9F1239]"> · Out of Stock</Text>
+                  ) : null}
+                  {item.isVoided ? (
+                    <Text className="text-base font-bold text-[#9F1239]"> (Voided)</Text>
+                  ) : null}
                 </Text>
               </View>
             ))}
           </View>
 
           {/* Chef / Bartender Suggestion Section */}
-          <View style={styles.suggestionSection}>
-            <Text style={styles.suggestionLabel}>
+          <View className="mb-3.5">
+            <Text className="text-base font-extrabold text-[#706864] mb-1.5">
               {isKitchen ? "CHEF'S SUGGESTED SWAP" : 'STATION SUGGESTED ALTERNATIVE'}
             </Text>
             <TextInput
@@ -133,43 +141,49 @@ export const FohStatusModal: React.FC<FohStatusModalProps> = ({
               placeholder={
                 isKitchen ? 'Type custom dish substitution...' : 'Type custom drink swap...'
               }
-              placeholderTextColor="#9ca3af"
-              style={styles.suggestionInput}
+              placeholderTextColor="#706864"
+              className="min-h-[48px] bg-[#FFFFFF] border border-[#E2DED6] rounded-xl px-3.5 py-2.5 text-base font-medium text-[#1A1617] mb-2"
             />
 
             {/* Quick Preset Pills */}
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.presetsRow}
+              contentContainerStyle={{ gap: 8 }}
             >
-              {presets.map((preset) => (
-                <Pressable
-                  key={preset}
-                  onPress={() => setSuggestion(preset)}
-                  style={[styles.presetPill, suggestion === preset && styles.presetPillActive]}
-                >
-                  <Text
-                    style={[
-                      styles.presetPillText,
-                      suggestion === preset && styles.presetPillTextActive,
-                    ]}
+              {presets.map((preset) => {
+                const isSelected = suggestion === preset;
+                return (
+                  <Pressable
+                    key={preset}
+                    onPress={() => setSuggestion(preset)}
+                    className={`min-h-[48px] px-3.5 py-2 rounded-xl border justify-center active:opacity-85 ${
+                      isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-[#FFFFFF] border-[#E2DED6]'
+                    }`}
                   >
-                    {preset}
-                  </Text>
-                </Pressable>
-              ))}
+                    <Text
+                      className={`text-base font-bold ${
+                        isSelected ? 'text-[#F7F5F2]' : 'text-[#1A1617]'
+                      }`}
+                    >
+                      {preset}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </ScrollView>
           </View>
 
           {/* Action Buttons */}
-          <View style={styles.actionCol}>
+          <View className="gap-2.5">
             <Pressable
               onPress={handleSendPrompt}
-              style={({ pressed }) => [styles.primaryWineBtn, pressed && styles.btnPressed]}
+              className="min-h-[48px] bg-[#810021] rounded-xl flex-row items-center justify-center gap-2 px-4 active:opacity-85 active:scale-[0.98]"
             >
               <Send size={18} color="#F7F5F2" />
-              <Text style={styles.primaryWineBtnText}>Prompt Floor Waiter with Suggestion</Text>
+              <Text className="text-base font-extrabold text-[#F7F5F2]">
+                Prompt Floor Waiter with Suggestion
+              </Text>
             </Pressable>
 
             {onForceUnblock ? (
@@ -178,10 +192,10 @@ export const FohStatusModal: React.FC<FohStatusModalProps> = ({
                   onForceUnblock(ticket.id);
                   onClose();
                 }}
-                style={({ pressed }) => [styles.unblockBtn, pressed && styles.btnPressed]}
+                className="min-h-[48px] bg-emerald-50 border border-emerald-200 rounded-xl flex-row items-center justify-center gap-2 px-4 active:opacity-85 active:scale-[0.98]"
               >
-                <CheckCircle2 size={18} color="#15803d" />
-                <Text style={styles.unblockBtnText}>
+                <CheckCircle2 size={18} color="#1F7A4C" />
+                <Text className="text-base font-extrabold text-[#1F7A4C]">
                   Guest Accepted Alternative · Unblock Order
                 </Text>
               </Pressable>

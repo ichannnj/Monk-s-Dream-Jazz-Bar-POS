@@ -1,8 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { Check, X } from 'lucide-react-native';
+import { Check, X, Flame, Snowflake } from 'lucide-react-native';
 import { BarItemLine } from '../types';
-import { styles } from './BaristaTicketCard.styles';
 import { useLiveNow, getItemElapsedMetrics } from '@/features/shared/utils/elapsedTime';
 import { useKeyedCooldown } from '@/features/shared/hooks/useAsyncAction';
 
@@ -55,11 +54,9 @@ export const BaristaTicketItemRow: React.FC<BaristaTicketItemRowProps> = ({
 
   return (
     <View
-      style={[
-        { marginBottom: 4, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4 },
-        isReady && { backgroundColor: '#f0fdf4' },
-        isServed && { opacity: 0.65 },
-      ]}
+      className={`mb-1.5 rounded-xl px-2 py-1.5 ${
+        isReady ? 'bg-emerald-50/80' : ''
+      } ${isServed ? 'opacity-65' : ''}`}
     >
       <Pressable
         onPress={() => {
@@ -67,67 +64,53 @@ export const BaristaTicketItemRow: React.FC<BaristaTicketItemRowProps> = ({
           if (!lock(`kds:item:${item.id}`)) return;
           onToggleItem?.(ticketId, item.id);
         }}
-        style={[styles.itemRow, { minHeight: 40 }]}
+        className="min-h-[48px] flex-row items-center gap-2"
       >
-        <Text style={[styles.itemQty, isVoid ? styles.itemVoidText : null]}>{item.quantity}×</Text>
         <Text
-          style={[
-            styles.itemName,
-            isVoid ? styles.itemVoidText : null,
-            isVoid ? styles.itemStrikethrough : null,
-            isReady ? { color: '#15803d' } : null,
-          ]}
+          className={`text-base font-black tabular-nums ${
+            isVoid ? 'text-[#9F1239] line-through' : 'text-[#1A1617]'
+          }`}
+        >
+          {item.quantity}×
+        </Text>
+        <Text
+          className={`flex-1 text-base font-bold ${
+            isVoid ? 'text-[#9F1239] line-through' : isReady ? 'text-[#1F7A4C]' : 'text-[#1A1617]'
+          }`}
         >
           {item.productName}
-          {is86 ? <Text style={styles.outOfStockSuffix}> · Out of Stock</Text> : null}
+          {is86 ? (
+            <Text className="text-base font-bold text-[#9F1239]"> · Out of Stock</Text>
+          ) : null}
         </Text>
         {isHot ? (
-          <View style={styles.itemVariantBadgeHot}>
-            <Text style={styles.itemVariantTextHot}>🔥 HOT</Text>
+          <View className="flex-row items-center gap-1 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-lg">
+            <Flame size={14} color="#9F1239" strokeWidth={2.5} />
+            <Text className="text-base font-extrabold text-[#9F1239]">HOT</Text>
           </View>
         ) : isCold ? (
-          <View style={styles.itemVariantBadgeCold}>
-            <Text style={styles.itemVariantTextCold}>❄️ ICED</Text>
+          <View className="flex-row items-center gap-1 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-lg">
+            <Snowflake size={14} color="#0369a1" strokeWidth={2.5} />
+            <Text className="text-base font-extrabold text-sky-700">ICED</Text>
           </View>
         ) : null}
 
         {!isVoid ? (
-          <View
-            style={{
-              backgroundColor: timerColors.bg,
-              paddingHorizontal: 6,
-              paddingVertical: 2,
-              borderRadius: 6,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 11,
-                fontWeight: '700',
-                color: timerColors.text,
-                fontVariant: ['tabular-nums'],
-              }}
-            >
+          <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: timerColors.bg }}>
+            <Text className="text-base font-bold tabular-nums" style={{ color: timerColors.text }}>
               {metrics.displayTimer}
             </Text>
           </View>
         ) : null}
 
         <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 3,
-            backgroundColor: statusPillColors.bg,
-            paddingHorizontal: 6,
-            paddingVertical: 2,
-            borderRadius: 6,
-          }}
+          className="flex-row items-center gap-1 px-2 py-0.5 rounded-md"
+          style={{ backgroundColor: statusPillColors.bg }}
         >
           {isReady || isServed ? (
-            <Check size={11} color={statusPillColors.text} strokeWidth={3} />
+            <Check size={14} color={statusPillColors.text} strokeWidth={3} />
           ) : null}
-          <Text style={{ fontSize: 10, fontWeight: '800', color: statusPillColors.text }}>
+          <Text className="text-base font-extrabold" style={{ color: statusPillColors.text }}>
             {metrics.stageLabel}
           </Text>
         </View>
@@ -139,24 +122,26 @@ export const BaristaTicketItemRow: React.FC<BaristaTicketItemRowProps> = ({
               onVoidItem(item);
             }}
             accessibilityLabel={`Void ${item.productName}`}
-            style={styles.itemVoidActionBtn}
+            className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-rose-50 border border-rose-200 active:opacity-80"
           >
-            <X size={13} color="#dc2626" strokeWidth={2.5} />
+            <X size={16} color="#9F1239" strokeWidth={2.5} />
           </Pressable>
         ) : null}
       </Pressable>
 
       {/* Modifiers List */}
       {item.modifiers && item.modifiers.length > 0 ? (
-        <View style={styles.itemModRow}>
-          <Text style={styles.itemModText}>+ {item.modifiers.join(', ')}</Text>
+        <View className="pl-7 mt-0.5">
+          <Text className="text-base font-medium text-[#706864]">
+            + {item.modifiers.join(', ')}
+          </Text>
         </View>
       ) : null}
 
       {/* Specific Item Prep Notes */}
       {item.notes ? (
-        <View style={styles.itemModRow}>
-          <Text style={styles.itemNoteSubText}>"{item.notes}"</Text>
+        <View className="pl-7 mt-0.5">
+          <Text className="text-base font-semibold italic text-[#B86B12]">"{item.notes}"</Text>
         </View>
       ) : null}
     </View>
