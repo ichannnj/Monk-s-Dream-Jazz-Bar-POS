@@ -3,43 +3,45 @@ import { View } from 'react-native';
 
 export const DashboardSkeleton: React.FC = () => {
   return (
-    <View className="w-full min-w-0 max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
-      {/* Top Header Placeholder */}
-      <View className="flex-row items-center justify-between pb-1">
-        <View className="h-8 w-44 rounded-xl bg-stone-200/80 animate-pulse" />
-        <View className="h-11 w-36 rounded-xl bg-stone-200/80 animate-pulse" />
+    <View className="w-full min-w-0 max-w-[1440px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 space-y-6">
+      {/* Tier 1: Header & 4 KPI Placeholders */}
+      <View className="flex-row items-center justify-between flex-wrap gap-3">
+        <View className="h-9 w-40 rounded-xl bg-[#E2DED6]" />
+        <View className="h-12 w-44 rounded-xl bg-[#E2DED6]" />
       </View>
 
-      {/* KPI Cards Placeholder (4 cards) */}
-      <View className="flex-col sm:flex-row sm:flex-wrap gap-4 sm:gap-5">
+      <View className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {[1, 2, 3, 4].map((i) => (
           <View
             key={i}
-            className="w-full sm:w-[48%] xl:flex-1 min-w-0 rounded-2xl border border-stone-200/70 bg-white p-5 sm:p-6 min-h-[170px] justify-between shadow-xs"
+            className="min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-5 min-h-[156px] justify-between"
           >
             <View className="space-y-3">
-              <View className="h-4 w-28 rounded-md bg-stone-200/80 animate-pulse" />
-              <View className="h-8 w-36 rounded-lg bg-stone-200/80 animate-pulse" />
+              <View className="h-5 w-28 rounded-md bg-[#EFECE6]" />
+              <View className="h-8 w-36 rounded-lg bg-[#E2DED6]" />
             </View>
-            <View className="h-4 w-full rounded-md bg-stone-100 animate-pulse" />
+            <View className="h-5 w-full rounded-md bg-[#F7F5F2]" />
           </View>
         ))}
       </View>
 
-      {/* Revenue Split Placeholder */}
-      <View className="w-full min-w-0 rounded-2xl border border-stone-200/70 bg-white p-6 shadow-xs space-y-4">
-        <View className="h-6 w-36 rounded-md bg-stone-200/80 animate-pulse" />
-        <View className="h-3 w-full rounded-full bg-stone-100 animate-pulse" />
-        <View className="flex-col sm:flex-row gap-4 pt-2">
-          <View className="flex-1 h-24 rounded-xl bg-stone-100/70 animate-pulse" />
-          <View className="flex-1 h-24 rounded-xl bg-stone-100/70 animate-pulse" />
-        </View>
+      {/* Tier 2: Ledger & Mix Placeholders */}
+      <View className="w-full min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-5 sm:p-6 space-y-4">
+        <View className="h-7 w-56 rounded-md bg-[#E2DED6]" />
+        <View className="h-52 w-full rounded-xl bg-[#F7F5F2]" />
       </View>
 
-      {/* Section Placeholder */}
-      <View className="w-full min-w-0 rounded-2xl border border-stone-200/70 bg-white p-6 shadow-xs space-y-4">
-        <View className="h-6 w-48 rounded-md bg-stone-200/80 animate-pulse" />
-        <View className="h-40 w-full rounded-xl bg-stone-100/70 animate-pulse" />
+      {/* Tier 3: Operations Snapshot Row */}
+      <View className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {[1, 2, 3].map((i) => (
+          <View
+            key={i}
+            className="min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-5 min-h-[180px] space-y-3"
+          >
+            <View className="h-6 w-36 rounded-md bg-[#E2DED6]" />
+            <View className="h-24 w-full rounded-xl bg-[#F7F5F2]" />
+          </View>
+        ))}
       </View>
     </View>
   );

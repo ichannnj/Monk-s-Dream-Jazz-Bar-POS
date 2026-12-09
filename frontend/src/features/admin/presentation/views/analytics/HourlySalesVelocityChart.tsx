@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { Clock, TrendingUp, Sparkles } from 'lucide-react-native';
+import { Clock } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import { AnimatedNumber, AnimatedProgressBar, AnimatedFadeTransition } from '@/features/shared';
 
 export interface HourlyPoint {
-  hour: string; // e.g. "08:00", "09:00", ...
+  hour: string;
   sales: number;
   orderCount?: number;
 }
@@ -19,7 +19,6 @@ interface HourlySalesVelocityChartProps {
 export const HourlySalesVelocityChart: React.FC<HourlySalesVelocityChartProps> = ({ data }) => {
   const [selectedHour, setSelectedHour] = useState<HourlyPoint | null>(null);
 
-  // Fallback default operational hours (08:00 to 23:00) if data is empty
   const hoursList =
     data && data.length > 0
       ? data
@@ -35,18 +34,13 @@ export const HourlySalesVelocityChart: React.FC<HourlySalesVelocityChartProps> =
   );
 
   return (
-    <View className="w-full min-w-0 rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-6 shadow-xs overflow-hidden">
-      {/* Header (Minimal, No Subtitle) */}
+    <View className="w-full min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-6 overflow-hidden">
+      {/* Header */}
       <View className="flex-row items-center justify-between mb-4 flex-wrap gap-3">
-        <View className="flex-row items-center gap-2.5">
-          <View className="w-8 h-8 rounded-lg bg-[#EFECE6] border border-stone-200 items-center justify-center">
-            <TrendingUp size={16} color="#810021" />
-          </View>
-          <Text className="text-lg font-bold text-stone-900">Hourly Sales Velocity</Text>
-        </View>
+        <Text className="text-pos-lg font-bold text-[#1A1617]">Hourly Sales Velocity</Text>
 
-        {/* Reserved Fixed-Height Peak / Selected Hour Pill (Zero Layout Shift on Click) */}
-        <View className="min-h-[32px] justify-center shrink-0">
+        {/* Fixed-Height Peak / Selected Hour Pill */}
+        <View className="min-h-[48px] justify-center shrink-0">
           <AnimatedFadeTransition
             transitionKey={selectedHour ? selectedHour.hour : 'peak'}
             duration={180}
@@ -54,28 +48,29 @@ export const HourlySalesVelocityChart: React.FC<HourlySalesVelocityChartProps> =
             {selectedHour ? (
               <Pressable
                 onPress={() => setSelectedHour(null)}
-                className="flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-[#810021] shrink-0 active:opacity-90"
+                accessibilityRole="button"
+                accessibilityLabel="Clear selected hour"
+                className="min-h-[48px] flex-row items-center gap-2 px-4 py-2 rounded-full bg-[#810021] shrink-0 active:opacity-85"
               >
-                <Clock size={12} color="#F7F5F2" />
-                <Text className="text-xs font-bold text-white">
+                <Clock size={16} color="#F7F5F2" />
+                <Text className="text-base font-bold text-white tabular-nums">
                   {selectedHour.hour}:{' '}
                   <AnimatedNumber
                     value={selectedHour.sales}
                     prefix="₱"
                     decimals={2}
                     durationMs={250}
-                    className="text-xs font-black text-white"
+                    className="text-base font-bold text-white tabular-nums"
                   />
                   {selectedHour.orderCount !== undefined
-                    ? ` · ${selectedHour.orderCount} orders`
+                    ? ` · ${selectedHour.orderCount} checks`
                     : ''}
                 </Text>
               </Pressable>
             ) : peakPoint.sales > 0 ? (
-              <View className="flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFECE6] border border-stone-200 shrink-0">
-                <Sparkles size={13} color="#810021" />
-                <Text className="text-xs font-bold text-stone-800">
-                  Peak: {peakPoint.hour} ({formatCurrency(peakPoint.sales)})
+              <View className="min-h-[48px] flex-row items-center px-4 py-2 rounded-full bg-[#F7F5F2] border border-[#E2DED6] shrink-0">
+                <Text className="text-base font-bold text-[#1A1617] tabular-nums">
+                  Peak {peakPoint.hour} · {formatCurrency(peakPoint.sales)}
                 </Text>
               </View>
             ) : null}
@@ -84,7 +79,7 @@ export const HourlySalesVelocityChart: React.FC<HourlySalesVelocityChartProps> =
       </View>
 
       {/* Chart Bars */}
-      <View className="h-40 w-full min-w-0 flex-row items-end justify-between pt-4 pb-2 border-b border-stone-100 gap-1 sm:gap-1.5">
+      <View className="h-44 w-full min-w-0 flex-row items-end justify-between pt-4 pb-2 border-b border-[#E2DED6] gap-1 sm:gap-1.5">
         {hoursList.map((pt) => {
           const heightPercent = Math.max((pt.sales / maxSales) * 100, 4);
           const isPeak = pt.hour === peakPoint.hour && pt.sales > 0;
@@ -94,19 +89,21 @@ export const HourlySalesVelocityChart: React.FC<HourlySalesVelocityChartProps> =
             <Pressable
               key={pt.hour}
               onPress={() => setSelectedHour(isSelected ? null : pt)}
-              className="flex-1 min-w-0 items-center h-full justify-end active:opacity-85"
+              accessibilityRole="button"
+              accessibilityLabel={`${pt.hour} sales ${formatCurrency(pt.sales)}`}
+              className="flex-1 min-w-0 min-h-[48px] items-center h-full justify-end active:opacity-85"
             >
               <AnimatedProgressBar
                 axis="height"
                 percent={heightPercent}
                 className={`w-full rounded-t-sm ${
                   isSelected
-                    ? 'bg-stone-900'
+                    ? 'bg-[#1A1617]'
                     : isPeak
                       ? 'bg-[#810021]'
                       : pt.sales > 0
                         ? 'bg-[#810021]/70'
-                        : 'bg-stone-100'
+                        : 'bg-[#EFECE6]'
                 }`}
               />
             </Pressable>
@@ -114,12 +111,12 @@ export const HourlySalesVelocityChart: React.FC<HourlySalesVelocityChartProps> =
         })}
       </View>
 
-      {/* X-Axis Hour Labels */}
-      <View className="w-full min-w-0 flex-row justify-between pt-2">
+      {/* X-Axis Hour Labels (>= 16px, tabular-nums) */}
+      <View className="w-full min-w-0 flex-row justify-between pt-2.5">
         {hoursList.map((pt, index) => {
           const shouldShowLabel = index % 3 === 0 || index === hoursList.length - 1;
           return shouldShowLabel ? (
-            <Text key={pt.hour} className="text-xs font-medium text-stone-500">
+            <Text key={pt.hour} className="text-base font-medium text-[#706864] tabular-nums">
               {pt.hour.slice(0, 2)}h
             </Text>
           ) : null;
