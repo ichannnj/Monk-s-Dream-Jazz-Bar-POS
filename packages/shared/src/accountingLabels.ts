@@ -1,4 +1,14 @@
 /**
+ * Canonical venue brand constants.
+ * Single source of truth consumed by `frontend` UI, Excel exports, and `@monks/printing`.
+ */
+export const VENUE_BRAND = {
+  venueName: "Monk's Dream Jazz Bar & Cafe",
+  venueNameUpper: "MONK'S DREAM JAZZ BAR & CAFE",
+  thermalHeaderLines: ["MONK'S DREAM", 'JAZZ BAR & CAFE'] as const,
+} as const;
+
+/**
  * Centralized Philippine BIR-aligned accounting & financial breakdown labels.
  * Single source of truth consumed by `frontend` UI, Excel exports, and `@monks/printing`.
  */

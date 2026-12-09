@@ -45,3 +45,13 @@ _Avoid_: Login state, Client session, Local auth
 **Local Print Bridge**:
 The counter-PC service that relays formatted receipts and cash-drawer kick pulses from the POS interface to locally attached thermal printer hardware.
 _Avoid_: Print daemon, Local server, USB bridge
+
+### Reporting & Attendance
+
+**Daily Time Record (DTR)**:
+A chronological log of staff clock-in and clock-out punches, total worked hours, and shift status per business day, used strictly for timekeeping without wage or payroll calculations.
+_Avoid_: Payroll, Wage ledger, Attendance payroll
+
+**Fiscal Reading**:
+A structured point-of-sale revenue, tax, and cash-drawer accountability report—classified as an **X-Reading** (interim non-destructive snapshot), **Y-Reading** (cashier shift handover closeout), or **Z-Reading** (end-of-day fiscal closeout that resets daily accumulators).
+_Avoid_: Sales dump, Shift report, Register summary
