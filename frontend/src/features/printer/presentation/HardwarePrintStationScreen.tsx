@@ -149,7 +149,7 @@ const HardwarePrintStationContent: React.FC = () => {
               <Text className="text-lg font-black tracking-wide text-white">
                 MONK'S DREAM <Text className="text-amber-500">HARDWARE STATION</Text>
               </Text>
-              <Text className="text-xs font-semibold text-stone-400">
+              <Text className="text-base font-semibold text-stone-400">
                 Dedicated WebUSB Thermal Printer &amp; Cash Drawer Listener
               </Text>
             </View>
@@ -159,12 +159,14 @@ const HardwarePrintStationContent: React.FC = () => {
             {isLeader ? (
               <View className="flex-row items-center rounded-full bg-emerald-950 border border-emerald-600/50 px-3 py-1">
                 <ShieldCheck size={14} color="#10b981" />
-                <Text className="ml-1.5 text-xs font-bold text-emerald-400">ACTIVE LEADER TAB</Text>
+                <Text className="ml-1.5 text-base font-bold text-emerald-400">
+                  ACTIVE LEADER TAB
+                </Text>
               </View>
             ) : (
               <View className="flex-row items-center rounded-full bg-amber-950 border border-amber-600/50 px-3 py-1">
                 <Clock size={14} color="#f59e0b" />
-                <Text className="ml-1.5 text-xs font-bold text-amber-400">STANDBY TAB</Text>
+                <Text className="ml-1.5 text-base font-bold text-amber-400">STANDBY TAB</Text>
               </View>
             )}
 
@@ -173,7 +175,7 @@ const HardwarePrintStationContent: React.FC = () => {
               className="hidden sm:flex flex-row items-center rounded-xl bg-stone-800 px-3 py-1.5 active:bg-stone-700"
             >
               <ExternalLink size={14} color="#d6d3d1" />
-              <Text className="ml-1.5 text-xs font-semibold text-stone-300">Open Floor POS</Text>
+              <Text className="ml-1.5 text-base font-semibold text-stone-300">Open Floor POS</Text>
             </Pressable>
           </View>
         </View>
@@ -227,7 +229,7 @@ const HardwarePrintStationContent: React.FC = () => {
           >
             <FileText size={16} color={activeTab === 'jobs' ? '#0c0a09' : '#a8a29e'} />
             <Text
-              className={`ml-2 text-sm font-bold ${
+              className={`ml-2 text-base font-bold ${
                 activeTab === 'jobs' ? 'text-stone-950' : 'text-stone-300'
               }`}
             >
@@ -245,7 +247,7 @@ const HardwarePrintStationContent: React.FC = () => {
           >
             <Terminal size={16} color={activeTab === 'logs' ? '#0c0a09' : '#a8a29e'} />
             <Text
-              className={`ml-2 text-sm font-bold ${
+              className={`ml-2 text-base font-bold ${
                 activeTab === 'logs' ? 'text-stone-950' : 'text-stone-300'
               }`}
             >
@@ -271,10 +273,10 @@ const HardwarePrintStationContent: React.FC = () => {
       <View className="flex-1 p-4 sm:p-6">
         {activeTab === 'jobs' ? (
           filteredJobs.length === 0 ? (
-            <View className="flex-1 items-center justify-center rounded-2xl border border-dashed border-stone-800 bg-stone-950/40 p-8">
+            <View className="flex-1 items-center justify-center rounded-[14px] border border-dashed border-[#E2DED6] bg-[#F7F5F2] p-8">
               <Printer size={48} color="#57534e" />
               <Text className="mt-4 text-lg font-bold text-stone-400">No print jobs in queue</Text>
-              <Text className="mt-1 text-center text-sm text-stone-500">
+              <Text className="mt-1 text-center text-base text-stone-500">
                 Dispatched orders from floor tablets and settled cash receipts will appear here in
                 real-time.
               </Text>
@@ -294,26 +296,26 @@ const HardwarePrintStationContent: React.FC = () => {
             />
           )
         ) : (
-          <View className="flex-1 rounded-2xl border border-stone-800 bg-stone-950 p-4 font-mono">
+          <View className="flex-1 rounded-[14px] border border-[#E2DED6] bg-white p-4 font-mono">
             <View className="flex-row items-center justify-between pb-3 border-b border-stone-800">
               <View className="flex-row items-center space-x-2">
                 <Terminal size={16} color="#10b981" />
-                <Text className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                <Text className="text-base font-bold uppercase tracking-wider text-emerald-400">
                   Live Hardware Execution Stream
                 </Text>
               </View>
-              <Text className="text-xs text-stone-500">Auto-scrolling</Text>
+              <Text className="text-base text-stone-500">Auto-scrolling</Text>
             </View>
 
             <ScrollView className="flex-1 mt-3">
               {stationLogs.length === 0 ? (
-                <Text className="text-xs text-stone-600 italic">No logs recorded yet...</Text>
+                <Text className="text-base text-stone-600 italic">No logs recorded yet...</Text>
               ) : (
                 stationLogs.map((log) => (
                   <View key={log.id} className="py-1 flex-row items-start space-x-2">
-                    <Text className="text-xs text-stone-500">[{log.timestamp}]</Text>
+                    <Text className="text-base text-stone-500">[{log.timestamp}]</Text>
                     <Text
-                      className={`text-xs font-mono flex-1 ${
+                      className={`text-base font-mono flex-1 ${
                         log.level === 'error'
                           ? 'text-rose-400 font-bold'
                           : log.level === 'warn'

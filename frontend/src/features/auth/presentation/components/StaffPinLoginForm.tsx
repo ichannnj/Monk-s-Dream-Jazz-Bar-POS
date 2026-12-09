@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { PinCodeInput } from './PinCodeInput';
-import { styles } from '../screens/LoginScreen.styles';
 
 interface StaffPinLoginFormProps {
   pin: string;
@@ -21,10 +20,8 @@ export const StaffPinLoginForm: React.FC<StaffPinLoginFormProps> = ({
   isTablet = true,
 }) => {
   return (
-    <View style={[styles.inputGroup, !isTablet && styles.inputGroupMobile]}>
-      <Text style={[styles.inputLabel, !isTablet && styles.inputLabelMobile]}>
-        4-Digit Staff PIN
-      </Text>
+    <View className="gap-1.5">
+      <Text className="text-base font-semibold text-[#1A1617]">4-Digit Staff PIN</Text>
       <PinCodeInput
         value={pin}
         length={4}

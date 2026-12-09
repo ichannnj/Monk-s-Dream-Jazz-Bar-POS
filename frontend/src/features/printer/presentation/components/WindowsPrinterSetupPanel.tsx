@@ -61,7 +61,7 @@ export const WindowsPrinterSetupPanel: React.FC<WindowsPrinterSetupPanelProps> =
       >
         <View className="flex-row items-center justify-between">
           <Text
-            className={`text-xs font-extrabold ${isDark ? 'text-amber-300' : 'text-amber-950'}`}
+            className={`text-base font-extrabold ${isDark ? 'text-amber-300' : 'text-amber-950'}`}
           >
             1-Time Windows Printer Setup
           </Text>
@@ -92,7 +92,9 @@ export const WindowsPrinterSetupPanel: React.FC<WindowsPrinterSetupPanelProps> =
             }`}
           >
             <Download size={14} color={isDark ? '#0c0a09' : '#F7F5F2'} />
-            <Text className={`text-xs font-extrabold ${isDark ? 'text-stone-950' : 'text-white'}`}>
+            <Text
+              className={`text-base font-extrabold ${isDark ? 'text-stone-950' : 'text-white'}`}
+            >
               Download Windows Print Service
             </Text>
           </Pressable>
@@ -126,7 +128,7 @@ export const WindowsPrinterSetupPanel: React.FC<WindowsPrinterSetupPanelProps> =
           >
             <View className="flex-1">
               <Text
-                className={`text-xs font-extrabold ${isDark ? 'text-amber-300' : 'text-amber-950'}`}
+                className={`text-base font-extrabold ${isDark ? 'text-amber-300' : 'text-amber-950'}`}
               >
                 Windows Print Service Update Available (v2.1.0)
               </Text>
@@ -155,7 +157,7 @@ export const WindowsPrinterSetupPanel: React.FC<WindowsPrinterSetupPanelProps> =
           }`}
         >
           <View className="flex-1 pr-2">
-            <Text className={`text-xs font-bold ${isDark ? 'text-sky-300' : 'text-sky-900'}`}>
+            <Text className={`text-base font-bold ${isDark ? 'text-sky-300' : 'text-sky-900'}`}>
               Windows Print Service is Active
             </Text>
             <Text className={`text-[11px] mt-0.5 ${isDark ? 'text-sky-200/80' : 'text-sky-800'}`}>
@@ -181,7 +183,7 @@ export const WindowsPrinterSetupPanel: React.FC<WindowsPrinterSetupPanelProps> =
           >
             <View className="flex-1">
               <Text
-                className={`text-xs font-extrabold ${isDark ? 'text-amber-300' : 'text-amber-950'}`}
+                className={`text-base font-extrabold ${isDark ? 'text-amber-300' : 'text-amber-950'}`}
               >
                 Windows Print Service Update Available (v2.1.0)
               </Text>
@@ -244,7 +246,7 @@ export const WindowsPrinterSetupPanel: React.FC<WindowsPrinterSetupPanelProps> =
               >
                 <View className="flex-1 min-w-0 pr-2">
                   <Text
-                    className={`text-xs font-bold ${
+                    className={`text-base font-bold ${
                       isSelected
                         ? isDark
                           ? 'text-emerald-300'

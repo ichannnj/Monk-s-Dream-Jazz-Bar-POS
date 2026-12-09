@@ -120,24 +120,24 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
           <View className="flex-row items-center justify-between pb-3 border-b border-stone-800/80">
             <View className="flex-row items-center space-x-2">
               <Printer size={18} color="#94a3b8" />
-              <Text className="text-sm font-bold text-stone-300 uppercase tracking-wider">
+              <Text className="text-base font-bold text-stone-300 uppercase tracking-wider">
                 {paperWidth} Thermal Printer
               </Text>
             </View>
             {connectionStatus === 'CONNECTED' ? (
               <View className="flex-row items-center rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5">
-                <View className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                <Text className="ml-1.5 text-xs font-bold text-emerald-400">ONLINE</Text>
+                <View className="h-2 w-2 rounded-full bg-emerald-500" />
+                <Text className="ml-1.5 text-base font-bold text-emerald-400">ONLINE</Text>
               </View>
             ) : connectionStatus === 'CONNECTING' ? (
               <View className="flex-row items-center rounded-full bg-sky-500/10 border border-sky-500/30 px-2.5 py-0.5">
                 <ActivityIndicator size="small" color="#38bdf8" />
-                <Text className="ml-1.5 text-xs font-bold text-sky-400">CONNECTING</Text>
+                <Text className="ml-1.5 text-base font-bold text-sky-400">CONNECTING</Text>
               </View>
             ) : (
               <View className="flex-row items-center rounded-full bg-rose-500/10 border border-rose-500/30 px-2.5 py-0.5">
                 <View className="h-2 w-2 rounded-full bg-rose-500" />
-                <Text className="ml-1.5 text-xs font-bold text-rose-400">
+                <Text className="ml-1.5 text-base font-bold text-rose-400">
                   {connectionStatus === 'ERROR' ? 'DRIVER BLOCKED' : 'OFFLINE'}
                 </Text>
               </View>
@@ -146,7 +146,7 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
 
           <View className="mt-3">
             <View className="space-y-1">
-              <Text className="text-xs text-stone-300 font-semibold" numberOfLines={1}>
+              <Text className="text-base text-stone-300 font-semibold" numberOfLines={1}>
                 {connectionStatus === 'CONNECTED'
                   ? portInfo?.deviceName || 'USB Thermal Printer'
                   : 'No Thermal Printer Connected'}
@@ -203,13 +203,13 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
                     className="flex-1 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 items-center justify-center active:bg-amber-500/25 flex-row space-x-1"
                   >
                     <RefreshCw size={12} color="#f59e0b" />
-                    <Text className="text-xs font-bold text-amber-400 ml-1">Change Device</Text>
+                    <Text className="text-base font-bold text-amber-400 ml-1">Change Device</Text>
                   </Pressable>
                   <Pressable
                     onPress={onDisconnect}
                     className="flex-1 py-2 rounded-xl bg-stone-800 items-center justify-center active:bg-stone-700"
                   >
-                    <Text className="text-xs font-bold text-stone-300">Disconnect</Text>
+                    <Text className="text-base font-bold text-stone-300">Disconnect</Text>
                   </Pressable>
                   {onForgetDevice && (
                     <Pressable
@@ -227,7 +227,7 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
                   disabled={!isSupported || connectionStatus === 'CONNECTING'}
                   className="flex-1 py-2.5 rounded-xl bg-amber-500 items-center justify-center active:bg-amber-600 disabled:opacity-50"
                 >
-                  <Text className="text-xs font-extrabold text-stone-950">
+                  <Text className="text-base font-extrabold text-stone-950">
                     Pair Thermal Printer
                   </Text>
                 </Pressable>
@@ -275,25 +275,25 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
           <View className="flex-row items-center justify-between pb-3 border-b border-stone-800/80">
             <View className="flex-row items-center space-x-2">
               <Coins size={18} color="#f59e0b" />
-              <Text className="text-sm font-bold text-stone-300 uppercase tracking-wider">
+              <Text className="text-base font-bold text-stone-300 uppercase tracking-wider">
                 Cash Drawer (RJ11/12)
               </Text>
             </View>
             {drawerStatus === 'KICKING' ? (
-              <View className="flex-row items-center rounded-full bg-amber-500/20 border border-amber-500 px-2.5 py-0.5 animate-pulse">
+              <View className="flex-row items-center rounded-full bg-amber-500/20 border border-amber-500 px-2.5 py-0.5">
                 <Zap size={12} color="#f59e0b" />
-                <Text className="ml-1 text-xs font-bold text-amber-400">PULSING</Text>
+                <Text className="ml-1 text-base font-bold text-amber-400">PULSING</Text>
               </View>
             ) : (
               <View className="flex-row items-center rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5">
                 <CheckCircle2 size={12} color="#10b981" />
-                <Text className="ml-1 text-xs font-bold text-emerald-400">READY</Text>
+                <Text className="ml-1 text-base font-bold text-emerald-400">READY</Text>
               </View>
             )}
           </View>
 
           <View className="mt-3">
-            <Text className="text-xs text-stone-400">
+            <Text className="text-base text-stone-400">
               Connected to Printer DK Port (ESC p 0 25 250). Auto-kicks on Cash settlement &amp;
               manual till operations.
             </Text>
@@ -304,8 +304,8 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
                 disabled={isTestingDrawer || connectionStatus !== 'CONNECTED'}
                 className="py-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 items-center justify-center active:bg-amber-500/20 disabled:opacity-40"
               >
-                <Text className="text-xs font-bold text-amber-400">
-                  {isTestingDrawer ? 'Firing Solenoid...' : '⚡ Test Kick Cash Drawer'}
+                <Text className="text-base font-bold text-amber-400">
+                  {isTestingDrawer ? 'Firing Solenoid...' : 'Test Kick Cash Drawer'}
                 </Text>
               </Pressable>
             </View>
@@ -317,13 +317,13 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
           <View className="flex-row items-center justify-between pb-3 border-b border-stone-800/80">
             <View className="flex-row items-center space-x-2">
               <Radio size={18} color="#38bdf8" />
-              <Text className="text-sm font-bold text-stone-300 uppercase tracking-wider">
+              <Text className="text-base font-bold text-stone-300 uppercase tracking-wider">
                 Automation &amp; Sound
               </Text>
             </View>
             <View className="flex-row items-center rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5">
               <View className="h-2 w-2 rounded-full bg-emerald-500" />
-              <Text className="ml-1.5 text-xs font-bold text-emerald-400">CDC SYNCED</Text>
+              <Text className="ml-1.5 text-base font-bold text-emerald-400">CDC SYNCED</Text>
             </View>
           </View>
 
@@ -342,7 +342,7 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
                 <Clock size={14} color="#78716c" />
               )}
               <Text
-                className={`ml-1.5 text-xs font-bold ${
+                className={`ml-1.5 text-base font-bold ${
                   autoPrintEnabled ? 'text-emerald-400' : 'text-stone-400'
                 }`}
               >
@@ -364,7 +364,7 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
                 <VolumeX size={14} color="#78716c" />
               )}
               <Text
-                className={`ml-1.5 text-xs font-bold ${
+                className={`ml-1.5 text-base font-bold ${
                   chimeEnabled ? 'text-amber-400' : 'text-stone-400'
                 }`}
               >
@@ -379,7 +379,7 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
               disabled={isTestingChit || connectionStatus !== 'CONNECTED'}
               className="flex-1 py-2 rounded-xl bg-stone-800 items-center justify-center active:bg-stone-700 disabled:opacity-40"
             >
-              <Text className="text-xs font-bold text-stone-300">
+              <Text className="text-base font-bold text-stone-300">
                 {isTestingChit ? 'Printing Chit...' : 'Test Chit'}
               </Text>
             </Pressable>
@@ -389,7 +389,7 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
               disabled={isTestingReceipt || connectionStatus !== 'CONNECTED'}
               className="flex-1 py-2 rounded-xl bg-stone-800 items-center justify-center active:bg-stone-700 disabled:opacity-40"
             >
-              <Text className="text-xs font-bold text-stone-300">
+              <Text className="text-base font-bold text-stone-300">
                 {isTestingReceipt ? 'Printing...' : 'Test Receipt'}
               </Text>
             </Pressable>

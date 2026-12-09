@@ -71,10 +71,10 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
                 <Printer size={20} color="#d97706" />
               </View>
               <View>
-                <Text className="text-base font-extrabold text-jazz-text">
+                <Text className="text-base font-extrabold text-[#1A1617]">
                   Hardware Station Settings
                 </Text>
-                <Text className="text-xs text-stone-500">
+                <Text className="text-base text-stone-500">
                   Bind physical printer &amp; cash drawer to this device
                 </Text>
               </View>
@@ -90,10 +90,10 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
           {/* Toggle Card */}
           <View className="my-4 p-4 rounded-2xl bg-stone-50 border border-stone-200 flex-row items-center justify-between">
             <View className="flex-1 pr-3">
-              <Text className="text-sm font-bold text-stone-900">
+              <Text className="text-base font-bold text-stone-900">
                 Set as Venue Hardware Station
               </Text>
-              <Text className="text-xs text-stone-500 mt-0.5">
+              <Text className="text-base text-stone-500 mt-0.5">
                 Enables this PC to listen to all venue orders and pop the cash drawer on cash sales,
                 even while locked.
               </Text>
@@ -118,7 +118,7 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
                 <View className="flex-row items-center justify-between">
                   <View className="flex-row items-center space-x-2">
                     <Printer size={16} color="#78716c" />
-                    <Text className="text-xs font-semibold text-stone-700">
+                    <Text className="text-base font-semibold text-stone-700">
                       {paperWidth} Thermal Printer:
                     </Text>
                   </View>
@@ -129,7 +129,7 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
                       }`}
                     />
                     <Text
-                      className={`text-xs font-bold ${
+                      className={`text-base font-bold ${
                         connectionStatus === 'CONNECTED' ? 'text-emerald-700' : 'text-rose-700'
                       }`}
                     >
@@ -294,13 +294,13 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
                       className="flex-1 py-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 items-center justify-center active:bg-amber-500/20 flex-row space-x-1"
                     >
                       <RefreshCw size={12} color="#d97706" />
-                      <Text className="text-xs font-bold text-amber-700 ml-1">Change Device</Text>
+                      <Text className="text-base font-bold text-amber-700 ml-1">Change Device</Text>
                     </Pressable>
                     <Pressable
                       onPress={disconnectDevice}
                       className="flex-1 py-2.5 rounded-xl bg-stone-100 items-center justify-center active:bg-stone-200"
                     >
-                      <Text className="text-xs font-bold text-stone-700">Disconnect</Text>
+                      <Text className="text-base font-bold text-stone-700">Disconnect</Text>
                     </Pressable>
                   </>
                 ) : (
@@ -309,7 +309,7 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
                     disabled={!isSupported}
                     className="flex-1 py-2.5 rounded-xl bg-amber-500 items-center justify-center active:bg-amber-600 disabled:opacity-50"
                   >
-                    <Text className="text-xs font-bold text-stone-950">Pair Thermal Printer</Text>
+                    <Text className="text-base font-bold text-stone-950">Pair Thermal Printer</Text>
                   </Pressable>
                 )}
 
@@ -318,7 +318,7 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
                   disabled={connectionStatus !== 'CONNECTED'}
                   className="flex-1 py-2.5 rounded-xl border border-amber-500/40 bg-amber-50 items-center justify-center active:bg-amber-100 disabled:opacity-40"
                 >
-                  <Text className="text-xs font-bold text-amber-800">⚡ Test Drawer</Text>
+                  <Text className="text-base font-bold text-amber-800">Test Drawer</Text>
                 </Pressable>
               </View>
             </View>
@@ -329,7 +329,7 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
             onPress={onClose}
             className="w-full py-3 rounded-xl bg-stone-900 items-center justify-center active:bg-stone-800 mt-2"
           >
-            <Text className="text-sm font-bold text-white">Done</Text>
+            <Text className="text-base font-bold text-white">Done</Text>
           </Pressable>
         </View>
       </View>

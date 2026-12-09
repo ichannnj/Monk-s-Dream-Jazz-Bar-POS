@@ -49,7 +49,7 @@ export const PrintJobRowCard: React.FC<PrintJobRowCardProps> = ({
           </View>
           <View>
             <Text className="text-base font-bold text-white">{title}</Text>
-            <Text className="text-xs text-stone-400">
+            <Text className="text-base text-stone-400">
               {new Date(item.created_at).toLocaleTimeString()} • Type:{' '}
               <Text className="font-semibold text-stone-300">{item.job_type}</Text>
             </Text>
@@ -60,28 +60,28 @@ export const PrintJobRowCard: React.FC<PrintJobRowCardProps> = ({
           {item.status === 'COMPLETED' ? (
             <View className="flex-row items-center rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1">
               <CheckCircle2 size={14} color="#10b981" />
-              <Text className="ml-1 text-xs font-bold text-emerald-400">PRINTED</Text>
+              <Text className="ml-1 text-base font-bold text-emerald-400">PRINTED</Text>
             </View>
           ) : item.status === 'PRINTING' ? (
             <View className="flex-row items-center rounded-full bg-sky-500/10 border border-sky-500/30 px-2.5 py-1">
               <ActivityIndicator size="small" color="#38bdf8" />
-              <Text className="ml-1 text-xs font-bold text-sky-400">PRINTING</Text>
+              <Text className="ml-1 text-base font-bold text-sky-400">PRINTING</Text>
             </View>
           ) : item.status === 'FAILED' ? (
             <View className="flex-row items-center rounded-full bg-rose-500/10 border border-rose-500/30 px-2.5 py-1">
               <AlertCircle size={14} color="#f43f5e" />
-              <Text className="ml-1 text-xs font-bold text-rose-400">FAILED</Text>
+              <Text className="ml-1 text-base font-bold text-rose-400">FAILED</Text>
             </View>
           ) : (
             <View className="flex-row items-center rounded-full bg-amber-500/10 border border-amber-500/30 px-2.5 py-1">
               <Clock size={14} color="#f59e0b" />
-              <Text className="ml-1 text-xs font-bold text-amber-400">QUEUED</Text>
+              <Text className="ml-1 text-base font-bold text-amber-400">QUEUED</Text>
             </View>
           )}
         </View>
       </View>
 
-      <View className="mt-3 flex-row flex-wrap items-center gap-3 border-t border-stone-800/80 pt-3 text-xs text-stone-400">
+      <View className="mt-3 flex-row flex-wrap items-center gap-3 border-t border-stone-800/80 pt-3 text-base text-stone-400">
         {isReceipt && (
           <View className="flex-row items-center">
             <Text className="text-stone-500 mr-1.5">Payment:</Text>
@@ -92,7 +92,9 @@ export const PrintJobRowCard: React.FC<PrintJobRowCardProps> = ({
                   : 'bg-stone-800 border-stone-700 text-stone-300'
               }`}
             >
-              <Text className={`text-xs font-bold ${isCash ? 'text-amber-400' : 'text-stone-300'}`}>
+              <Text
+                className={`text-base font-bold ${isCash ? 'text-amber-400' : 'text-stone-300'}`}
+              >
                 {data.paymentChannel ? `${data.paymentChannel} QR` : data.paymentMethod || 'CASH'}
                 {isCash ? ' (DRAWER KICK)' : ''}
               </Text>
@@ -101,7 +103,7 @@ export const PrintJobRowCard: React.FC<PrintJobRowCardProps> = ({
         )}
 
         {data.total != null && (
-          <Text className="text-xs text-stone-300">
+          <Text className="text-base text-stone-300">
             Total:{' '}
             <Text className="font-bold text-white">
               ₱
@@ -114,7 +116,7 @@ export const PrintJobRowCard: React.FC<PrintJobRowCardProps> = ({
         )}
 
         {data.items && data.items.length > 0 && (
-          <Text className="text-xs text-stone-400">
+          <Text className="text-base text-stone-400">
             {data.items.length} items (
             {data.items
               .slice(0, 2)
@@ -131,7 +133,7 @@ export const PrintJobRowCard: React.FC<PrintJobRowCardProps> = ({
             className="flex-row items-center rounded-xl bg-stone-800 px-3 py-1.5 active:bg-stone-700"
           >
             <RotateCw size={13} color="#d6d3d1" />
-            <Text className="ml-1.5 text-xs font-semibold text-stone-300">
+            <Text className="ml-1.5 text-base font-semibold text-stone-300">
               {isReprinting ? 'Queuing...' : 'Reprint'}
             </Text>
           </Pressable>
