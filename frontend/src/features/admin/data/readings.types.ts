@@ -1,4 +1,38 @@
-export interface ReadingData {
+export interface DepartmentBreakdownItem {
+  category: string;
+  station: string;
+  item_count: number;
+  gross_sales: number;
+}
+
+export interface CashMovementItem {
+  id: string;
+  action_type: string;
+  amount: number;
+  reason: string;
+  drawer_target: string;
+  performed_by_name: string;
+  created_at: string;
+}
+
+export interface EnrichedReadingTelemetry {
+  discount_senior_pwd?: number;
+  discount_promo_custom?: number;
+  discount_comp?: number;
+  discount_other?: number;
+  corkage_total?: number;
+  tip_total?: number;
+  void_count?: number;
+  void_amount?: number;
+  department_breakdown?: DepartmentBreakdownItem[];
+  cash_movements?: CashMovementItem[];
+  door_charge_gross?: number;
+  door_charge_band_share?: number;
+  door_charge_venue_share?: number;
+  door_charge_tickets?: number;
+}
+
+export interface ReadingData extends EnrichedReadingTelemetry {
   reading_type: 'X_READING' | 'Y_READING' | 'Z_READING';
   z_number?: number;
   y_number?: number;
@@ -38,13 +72,9 @@ export interface ReadingData {
   first_receipt_no: string;
   last_receipt_no: string;
   notes?: string;
-  door_charge_gross?: number;
-  door_charge_band_share?: number;
-  door_charge_venue_share?: number;
-  door_charge_tickets?: number;
 }
 
-export interface ZReadingRecord {
+export interface ZReadingRecord extends EnrichedReadingTelemetry {
   id: string;
   z_number: number;
   drawer_target: 'consolidated' | 'main' | 'bar';
@@ -79,10 +109,11 @@ export interface ZReadingRecord {
   first_receipt_no: string | null;
   last_receipt_no: string | null;
   notes: string | null;
+  metadata?: Record<string, any> | null;
   created_at: string;
 }
 
-export interface YReadingRecord {
+export interface YReadingRecord extends EnrichedReadingTelemetry {
   id: string;
   y_number: number;
   drawer_target: 'consolidated' | 'main' | 'bar';
@@ -118,6 +149,7 @@ export interface YReadingRecord {
   first_receipt_no: string | null;
   last_receipt_no: string | null;
   notes: string | null;
+  metadata?: Record<string, any> | null;
   created_at: string;
 }
 

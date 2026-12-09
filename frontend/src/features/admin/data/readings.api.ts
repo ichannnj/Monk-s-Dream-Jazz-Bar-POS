@@ -5,9 +5,16 @@ import type {
   YReadingRecord,
   ShiftVariancePoint,
 } from './readings.types';
-import { mapReadingData, mapZReadingRecord, mapYReadingRecord } from './readingMappers';
+import {
+  mapReadingData,
+  mapZReadingRecord,
+  mapYReadingRecord,
+  zRecordToReadingData,
+  yRecordToReadingData,
+} from './readingMappers';
 
 export * from './readings.types';
+export { zRecordToReadingData, yRecordToReadingData };
 
 export const readingsApi = {
   /**
@@ -95,12 +102,14 @@ export const readingsApi = {
     countedCash: number;
     performedBy?: string | null;
     notes?: string;
+    enqueueThermal?: boolean;
   }): Promise<ZReadingRecord> {
     const { data, error } = await (supabase.rpc as any)('close_shift_and_generate_z_reading', {
       p_drawer: params.drawer,
       p_counted_cash: params.countedCash,
       p_performed_by: params.performedBy || null,
       p_notes: params.notes || null,
+      p_enqueue_thermal: params.enqueueThermal ?? true,
     });
 
     if (error) {
@@ -120,6 +129,7 @@ export const readingsApi = {
     outgoingStaffId?: string | null;
     incomingStaffName?: string;
     notes?: string;
+    enqueueThermal?: boolean;
   }): Promise<YReadingRecord> {
     const { data, error } = await (supabase.rpc as any)('close_shift_and_generate_y_reading', {
       p_drawer: params.drawer,
@@ -127,6 +137,7 @@ export const readingsApi = {
       p_outgoing_staff_id: params.outgoingStaffId || null,
       p_incoming_staff_name: params.incomingStaffName || 'Incoming Staff',
       p_notes: params.notes || null,
+      p_enqueue_thermal: params.enqueueThermal ?? true,
     });
 
     if (error) {

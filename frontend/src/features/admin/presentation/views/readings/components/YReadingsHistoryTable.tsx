@@ -2,7 +2,11 @@ import React from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { ArrowRightLeft, Receipt } from 'lucide-react-native';
 import { ACCOUNTING_LABELS, formatCurrency } from '@monks/shared';
-import type { YReadingRecord, ReadingData } from '../../../../data/readings.api';
+import {
+  yRecordToReadingData,
+  type YReadingRecord,
+  type ReadingData,
+} from '../../../../data/readings.api';
 
 interface YReadingsHistoryTableProps {
   history: YReadingRecord[];
@@ -62,6 +66,7 @@ export const YReadingsHistoryTable: React.FC<YReadingsHistoryTableProps> = ({
                     {new Date(rec.closed_at).toLocaleDateString([], {
                       month: 'short',
                       day: 'numeric',
+                      year: 'numeric',
                     })}
                   </Text>
                   <Text className="text-xs text-stone-500">
@@ -122,46 +127,7 @@ export const YReadingsHistoryTable: React.FC<YReadingsHistoryTableProps> = ({
                 </View>
                 <View className="w-28 items-end">
                   <Pressable
-                    onPress={() => {
-                      const readingData: ReadingData = {
-                        reading_type: 'Y_READING',
-                        y_number: rec.y_number,
-                        drawer_target: rec.drawer_target,
-                        opened_at: rec.opened_at,
-                        closed_at: rec.closed_at,
-                        outgoing_staff_name: rec.outgoing_staff_name,
-                        incoming_staff_name: rec.incoming_staff_name,
-                        performed_by_name: rec.outgoing_staff_name,
-                        gross_sales: rec.gross_sales,
-                        discount_total: rec.discount_total,
-                        net_sales: rec.net_sales,
-                        cafe_sales: rec.cafe_net_sales ?? 0,
-                        event_sales: rec.event_net_sales ?? 0,
-                        cafe_tx_count: rec.cafe_tx_count ?? 0,
-                        event_tx_count: rec.event_tx_count ?? 0,
-                        vatable_sales: rec.vatable_sales,
-                        vat_amount: rec.vat_amount,
-                        vat_exempt_sales: rec.vat_exempt_sales || 0,
-                        service_charge: rec.service_charge,
-                        tender_cash: rec.tender_cash,
-                        tender_card: rec.tender_card,
-                        tender_digital: rec.tender_digital,
-                        tender_delivery: rec.tender_delivery,
-                        total_tender: rec.total_tender,
-                        opening_float: rec.opening_float,
-                        cash_in: rec.cash_in,
-                        cash_out: rec.cash_out,
-                        safe_drops: rec.safe_drops,
-                        expected_cash: rec.expected_cash,
-                        counted_cash: rec.counted_cash,
-                        variance: rec.variance,
-                        transaction_count: rec.transaction_count,
-                        first_receipt_no: rec.first_receipt_no || 'N/A',
-                        last_receipt_no: rec.last_receipt_no || 'N/A',
-                        notes: rec.notes || undefined,
-                      };
-                      onViewRecord(readingData);
-                    }}
+                    onPress={() => onViewRecord(yRecordToReadingData(rec))}
                     className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 active:bg-stone-300 min-h-[40px]"
                   >
                     <Receipt size={16} color="#44403c" />

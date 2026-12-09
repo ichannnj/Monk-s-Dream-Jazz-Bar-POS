@@ -8,6 +8,7 @@ interface ShiftReconciliationControlsProps {
   hasEnteredCash: boolean;
   autoPrintThermal: boolean;
   autoDownloadExcel: boolean;
+  thermalLabel?: string;
   onTogglePrintThermal: () => void;
   onToggleDownloadExcel: () => void;
 }
@@ -17,6 +18,7 @@ export const ShiftReconciliationControls: React.FC<ShiftReconciliationControlsPr
   hasEnteredCash,
   autoPrintThermal,
   autoDownloadExcel,
+  thermalLabel = 'Auto-print 80mm Thermal Slip',
   onTogglePrintThermal,
   onToggleDownloadExcel,
 }) => {
@@ -73,9 +75,7 @@ export const ShiftReconciliationControls: React.FC<ShiftReconciliationControlsPr
         <View className="flex-row items-center justify-between py-2 border-b border-stone-200/60 min-h-[48px]">
           <View className="flex-row items-center gap-2.5">
             <Printer size={18} color="#44403c" />
-            <Text className="text-base font-bold text-stone-800">
-              Auto-print 80mm Handover Y-Slip
-            </Text>
+            <Text className="text-base font-bold text-stone-800">{thermalLabel}</Text>
           </View>
           <Pressable
             onPress={onTogglePrintThermal}

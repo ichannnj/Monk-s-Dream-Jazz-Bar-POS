@@ -4,7 +4,12 @@ import { Lock, Calculator } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { useAuthStore } from '@/features/auth/application/useAuthStore';
-import { readingsApi, type ReadingData, type ZReadingRecord } from '../../../data/readings.api';
+import {
+  readingsApi,
+  zRecordToReadingData,
+  type ReadingData,
+  type ZReadingRecord,
+} from '../../../data/readings.api';
 import { exportSingleReadingToExcel } from '../../../utils/readingExcelExport';
 import { CashDenominationCounter } from './CashDenominationCounter';
 import { AdminModal, AdminInput, AdminNumberInput } from '../../components';
@@ -99,43 +104,10 @@ export const ZCloseShiftModal: React.FC<ZCloseShiftModalProps> = ({
         countedCash,
         performedBy: currentUser?.id || null,
         notes: notes.trim() || undefined,
+        enqueueThermal: autoPrintThermal,
       });
 
-      const readingData: ReadingData = {
-        reading_type: 'Z_READING',
-        z_number: zRecord.z_number,
-        drawer_target: zRecord.drawer_target,
-        opened_at: zRecord.opened_at,
-        closed_at: zRecord.closed_at,
-        performed_by_name: zRecord.performed_by_name,
-        gross_sales: zRecord.gross_sales,
-        discount_total: zRecord.discount_total,
-        net_sales: zRecord.net_sales,
-        cafe_sales: zRecord.cafe_net_sales ?? 0,
-        event_sales: zRecord.event_net_sales ?? 0,
-        cafe_tx_count: zRecord.cafe_tx_count ?? 0,
-        event_tx_count: zRecord.event_tx_count ?? 0,
-        vatable_sales: zRecord.vatable_sales,
-        vat_amount: zRecord.vat_amount,
-        vat_exempt_sales: zRecord.vat_exempt_sales,
-        service_charge: zRecord.service_charge,
-        tender_cash: zRecord.tender_cash,
-        tender_card: zRecord.tender_card,
-        tender_digital: zRecord.tender_digital,
-        tender_delivery: zRecord.tender_delivery,
-        total_tender: zRecord.total_tender,
-        opening_float: zRecord.opening_float,
-        cash_in: zRecord.cash_in,
-        cash_out: zRecord.cash_out,
-        safe_drops: zRecord.safe_drops,
-        expected_cash: zRecord.expected_cash,
-        counted_cash: zRecord.counted_cash,
-        variance: zRecord.variance,
-        transaction_count: zRecord.transaction_count,
-        first_receipt_no: zRecord.first_receipt_no || 'N/A',
-        last_receipt_no: zRecord.last_receipt_no || 'N/A',
-        notes: zRecord.notes || undefined,
-      };
+      const readingData = zRecordToReadingData(zRecord);
 
       if (autoDownloadExcel) {
         try {
@@ -241,6 +213,7 @@ export const ZCloseShiftModal: React.FC<ZCloseShiftModalProps> = ({
           hasEnteredCash={hasEnteredCash}
           autoPrintThermal={autoPrintThermal}
           autoDownloadExcel={autoDownloadExcel}
+          thermalLabel="Auto-print 80mm Z-Reading Slip"
           onTogglePrintThermal={() => setAutoPrintThermal(!autoPrintThermal)}
           onToggleDownloadExcel={() => setAutoDownloadExcel(!autoDownloadExcel)}
         />
