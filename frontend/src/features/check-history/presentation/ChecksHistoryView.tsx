@@ -147,7 +147,7 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
         const label = timeframeLabel ? `${timeframeLabel} · ${station}` : station;
         await lazyExportChecksRegister(checks, label);
       });
-      toast.success(`Exported ${checks.length} checks to Excel (.xls)`, {
+      toast.success(`Exported ${checks.length} checks to Excel (.xlsx)`, {
         title: 'Export Ready',
       });
     } catch (err: any) {

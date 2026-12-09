@@ -100,11 +100,11 @@ export const useAdminReadingsController = () => {
     setReportModalVisible(true);
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     if (!activeReading) return;
     try {
-      exportSingleReadingToExcel(activeReading);
-      toast.success('Reading exported to Excel (.xls)', { title: 'Export Ready' });
+      await exportSingleReadingToExcel(activeReading);
+      toast.success('Reading exported to Excel (.xlsx)', { title: 'Export Ready' });
     } catch (err: any) {
       console.error('[AdminReadingsView] Excel export error:', err);
       toast.error('Failed to export reading to Excel', { title: 'Export Error' });
@@ -144,16 +144,16 @@ export const useAdminReadingsController = () => {
     });
   }, [yHistory, archiveDrawer, archiveSearch]);
 
-  const handleExportArchive = () => {
+  const handleExportArchive = async () => {
     try {
       if (historyTab === 'z_readings') {
-        exportReadingsArchiveToExcel('Z_READING', filteredZHistory);
-        toast.success(`Exported ${filteredZHistory.length} Z-Readings to Excel`, {
+        await exportReadingsArchiveToExcel('Z_READING', filteredZHistory);
+        toast.success(`Exported ${filteredZHistory.length} Z-Readings to Excel (.xlsx)`, {
           title: 'Archive Exported',
         });
       } else {
-        exportReadingsArchiveToExcel('Y_READING', filteredYHistory);
-        toast.success(`Exported ${filteredYHistory.length} Y-Handovers to Excel`, {
+        await exportReadingsArchiveToExcel('Y_READING', filteredYHistory);
+        toast.success(`Exported ${filteredYHistory.length} Y-Handovers to Excel (.xlsx)`, {
           title: 'Archive Exported',
         });
       }

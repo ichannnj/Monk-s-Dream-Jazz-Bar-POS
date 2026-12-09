@@ -71,7 +71,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
       ? [
           {
             id: 'excel',
-            label: 'Export to Excel (.xls)',
+            label: 'Export to Excel (.xlsx)',
             icon: FileSpreadsheet,
             onPress: onExportExcel,
             color: '#047857',

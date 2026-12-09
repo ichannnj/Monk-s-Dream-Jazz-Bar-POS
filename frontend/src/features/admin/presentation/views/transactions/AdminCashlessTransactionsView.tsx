@@ -134,7 +134,7 @@ export const AdminCashlessTransactionsView: React.FC<AdminCashlessTransactionsVi
         </Text>
 
         <Pressable
-          onPress={() => exportCashlessRegisterToExcel(filteredTransactions, timeframeLabel)}
+          onPress={() => void exportCashlessRegisterToExcel(filteredTransactions, timeframeLabel)}
           className="h-10 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50 shadow-xs"
         >
           <FileSpreadsheet size={15} color="#810021" />

@@ -39,13 +39,13 @@ export const InventoryHeaderAndTabs: React.FC<InventoryHeaderAndTabsProps> = ({
     { id: 'activity', label: 'Activity & Audits' },
   ];
 
-  const handleExport = () => {
+  const handleExport = async () => {
     try {
-      exportInventoryValuationToExcel(inventory, categoryFilter);
+      await exportInventoryValuationToExcel(inventory, categoryFilter);
       toast.success(
         FEATURE_FLAGS.COSTING_ENABLED
-          ? 'Inventory valuation exported to Excel (.xls)'
-          : 'Inventory stock exported to Excel (.xls)',
+          ? 'Inventory valuation exported to Excel (.xlsx)'
+          : 'Inventory stock exported to Excel (.xlsx)',
         {
           title: 'Excel Export Ready',
         }

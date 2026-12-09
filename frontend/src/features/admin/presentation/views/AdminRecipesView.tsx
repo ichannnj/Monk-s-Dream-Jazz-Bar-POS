@@ -127,10 +127,10 @@ export const AdminRecipesView: React.FC<AdminRecipesViewProps> = ({ products, on
           />
 
           <Pressable
-            onPress={() => {
+            onPress={async () => {
               try {
-                exportMenuCatalogToExcel(displayProducts);
-                toast.success('Recipe BOM & costing exported to Excel (.xls)', {
+                await exportMenuCatalogToExcel(displayProducts);
+                toast.success('Recipe BOM & costing exported to Excel (.xlsx)', {
                   title: 'Excel Export Ready',
                 });
               } catch (err) {

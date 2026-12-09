@@ -111,14 +111,14 @@ export const ZCloseShiftModal: React.FC<ZCloseShiftModalProps> = ({
 
       if (autoDownloadExcel) {
         try {
-          exportSingleReadingToExcel(readingData);
+          await exportSingleReadingToExcel(readingData);
         } catch (exportErr) {
           console.error('[ZCloseShiftModal] Auto-export Excel failed:', exportErr);
         }
       }
 
       toast.success(
-        `Business day closed! Z-Reading #${zRecord.z_number} locked (${formatCurrency(variance)} variance).${autoDownloadExcel ? ' Excel report downloaded.' : ''}`,
+        `Business day closed! Z-Reading #${zRecord.z_number} locked (${formatCurrency(variance)} variance).${autoDownloadExcel ? ' Excel (.xlsx) report downloaded.' : ''}`,
         { title: 'Z-Close Completed' }
       );
 

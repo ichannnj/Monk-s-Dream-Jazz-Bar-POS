@@ -1,129 +1,159 @@
-import type { ReadingData, ZReadingRecord, YReadingRecord } from '../../data/readings.api';
-import type {
-  SalesAnalyticsOverview,
-  InventoryItemAdmin,
-  ProductAdmin,
-} from '../../data/admin.api';
-import type { SettledCheckItem } from '@/features/check-history/domain/check.types';
-import type { VenueEvent } from '@/features/events/domain/event.types';
-import type { SalesTrendsReport } from '../../domain/trends.types';
-import { ACCOUNTING_LABELS } from '@monks/shared';
-import { formatMoney, escapeXml, triggerDownload, EXCEL_STYLES } from './excelXmlCore';
+import type { ZReadingRecord, YReadingRecord } from '../../data/readings.api';
+import { ACCOUNTING_LABELS, VENUE_BRAND } from '@monks/shared';
+import {
+  EXCEL_NUM_FORMATS,
+  addBrandBanner,
+  addBrandedSheet,
+  createBrandedWorkbook,
+  downloadWorkbookAsXlsx,
+  sanitizeExcelText,
+  setColumnWidths,
+  setFormulaCell,
+  styleDataRow,
+  styleStatusCell,
+  styleTableHeaderRow,
+  styleTotalRow,
+} from './excelWorkbookCore';
 
-export function exportReadingsArchiveToExcel(
+const HEADERS = [
+  'Reading #',
+  'Date',
+  'Time',
+  'Drawer',
+  'Performed By',
+  ACCOUNTING_LABELS.grossSalesVatInc,
+  'Discounts',
+  ACCOUNTING_LABELS.totalSalesVatIncShort,
+  'Cafe Sales',
+  'Event Sales',
+  'VATable Sales',
+  '12% VAT',
+  ACCOUNTING_LABELS.serviceCharge10,
+  'Cash',
+  'Card',
+  'Digital',
+  'Expected',
+  'Counted',
+  'Variance',
+  'Tabs',
+  'Notes',
+];
+
+const COL_WIDTHS = [
+  12, 14, 11, 14, 18, 16, 14, 16, 15, 15, 16, 14, 15, 14, 14, 14, 15, 15, 14, 10, 26,
+];
+
+export async function exportReadingsArchiveToExcel(
   type: 'Z_READING' | 'Y_READING',
   records: Array<ZReadingRecord | YReadingRecord>
-): void {
+): Promise<Uint8Array> {
   const isZ = type === 'Z_READING';
   const title = isZ
     ? 'HISTORICAL DAILY Z-READINGS ARCHIVE'
     : 'HISTORICAL SHIFT HANDOVER (Y-REPORTS) ARCHIVE';
 
-  const rows = records
-    .map(
-      (r: any) => `
-    <Row>
-      <Cell ss:StyleID="DataLabel"><Data ss:Type="String">#${isZ ? r.z_number : r.y_number}</Data></Cell>
-      <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(new Date(r.closed_at).toLocaleDateString())}</Data></Cell>
-      <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(new Date(r.closed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</Data></Cell>
-      <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(r.drawer_target)}</Data></Cell>
-      <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(r.performed_by_name || r.outgoing_staff_name || 'Staff')}</Data></Cell>
-      <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.gross_sales}</Data></Cell>
-      <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.discount_total}</Data></Cell>
-      <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.net_sales}</Data></Cell>
-      <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.cafe_sales ?? r.cafe_net_sales ?? 0}</Data></Cell>
-      <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.event_sales ?? r.event_net_sales ?? 0}</Data></Cell>
-      <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.vatable_sales}</Data></Cell>
-      <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.vat_amount}</Data></Cell>
-      <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.service_charge}</Data></Cell>
-      <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.tender_cash}</Data></Cell>
-      <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.tender_card}</Data></Cell>
-      <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.tender_digital}</Data></Cell>
-      <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.expected_cash}</Data></Cell>
-      <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${r.counted_cash}</Data></Cell>
-      <Cell ss:StyleID="${r.variance === 0 ? 'VarianceBalanced' : 'VarianceDiscrepancy'}"><Data ss:Type="Number">${r.variance}</Data></Cell>
-      <Cell ss:StyleID="DataLabel"><Data ss:Type="Number">${r.transaction_count}</Data></Cell>
-      <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(r.notes || '')}</Data></Cell>
-    </Row>
-  `
-    )
-    .join('');
+  const colCount = HEADERS.length; // 21
+  const wb = createBrandedWorkbook();
+  const sheet = addBrandedSheet(wb, 'Readings Archive', {
+    freezeRow: 4,
+    autoFilter: { from: { row: 4, column: 1 }, to: { row: 4, column: colCount } },
+  });
+  setColumnWidths(sheet, COL_WIDTHS);
 
-  const xml = `<?xml version="1.0"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:o="urn:schemas-microsoft-com:office:office"
- xmlns:x="urn:schemas-microsoft-com:office:excel"
- xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  ${EXCEL_STYLES}
-  <Worksheet ss:Name="Readings Archive">
-    <Table ss:DefaultColumnWidth="80" ss:DefaultRowHeight="20">
-      <Column ss:Width="60"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="70"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="130"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="60"/>
-      <Column ss:Width="160"/>
+  addBrandBanner(
+    sheet,
+    `${VENUE_BRAND.venueNameUpper} — ${title}`,
+    `Exported on ${new Date().toLocaleString()} • Official POS Fiscal Audit Trail`,
+    colCount
+  );
 
-      <Row ss:Height="30">
-        <Cell ss:MergeAcross="18" ss:StyleID="TitleBanner">
-          <Data ss:Type="String">MONK'S DREAM JAZZ BAR &amp; BISTRO — ${title}</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:MergeAcross="18" ss:StyleID="SubtitleBanner">
-          <Data ss:Type="String">Exported on ${new Date().toLocaleString()} • Official POS Fiscal Audit Trail</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="10"/>
+  const headerRow = sheet.getRow(4);
+  headerRow.values = HEADERS;
+  styleTableHeaderRow(headerRow, colCount);
 
-      <Row ss:Height="24">
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Reading #</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Date</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Time</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Drawer</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Performed By</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.grossSalesVatInc)}</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Discounts</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.totalSalesVatIncShort)}</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Cafe Sales</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Event Sales</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">VATable Sales</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">12% VAT</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.serviceCharge10)}</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Cash</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Card</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Digital</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Expected</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Counted</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Variance</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Tabs</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Notes</Data></Cell>
-      </Row>
-      ${rows}
-    </Table>
-  </Worksheet>
-</Workbook>`;
+  const dataStartRow = 5;
+  let rowIdx = dataStartRow;
 
-  const filename = `${type}_ARCHIVE_${new Date().toISOString().slice(0, 10)}.xls`;
-  triggerDownload(xml, filename);
+  const colSums = new Array<number>(colCount + 1).fill(0);
+
+  records.forEach((r: any, idx: number) => {
+    const row = sheet.getRow(rowIdx++);
+    const cafeSales = Number(r.cafe_sales ?? r.cafe_net_sales ?? 0);
+    const eventSales = Number(r.event_sales ?? r.event_net_sales ?? 0);
+    const variance = Number(r.variance ?? 0);
+
+    const numericVals: Record<number, number> = {
+      6: Number(r.gross_sales || 0),
+      7: Number(r.discount_total || 0),
+      8: Number(r.net_sales || 0),
+      9: cafeSales,
+      10: eventSales,
+      11: Number(r.vatable_sales || 0),
+      12: Number(r.vat_amount || 0),
+      13: Number(r.service_charge || 0),
+      14: Number(r.tender_cash || 0),
+      15: Number(r.tender_card || 0),
+      16: Number(r.tender_digital || 0),
+      17: Number(r.expected_cash || 0),
+      18: Number(r.counted_cash || 0),
+      19: variance,
+      20: Number(r.transaction_count || 0),
+    };
+
+    row.values = [
+      `#${isZ ? r.z_number : r.y_number}`,
+      sanitizeExcelText(new Date(r.closed_at).toLocaleDateString()),
+      sanitizeExcelText(
+        new Date(r.closed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      ),
+      sanitizeExcelText(r.drawer_target),
+      sanitizeExcelText(r.performed_by_name || r.outgoing_staff_name || 'Staff'),
+      numericVals[6],
+      numericVals[7],
+      numericVals[8],
+      numericVals[9],
+      numericVals[10],
+      numericVals[11],
+      numericVals[12],
+      numericVals[13],
+      numericVals[14],
+      numericVals[15],
+      numericVals[16],
+      numericVals[17],
+      numericVals[18],
+      numericVals[19],
+      numericVals[20],
+      sanitizeExcelText(r.notes || ''),
+    ];
+
+    styleDataRow(row, colCount, idx % 2 === 1);
+    for (let c = 6; c <= 19; c++) {
+      row.getCell(c).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+      colSums[c] += numericVals[c];
+    }
+    row.getCell(20).numFmt = EXCEL_NUM_FORMATS.INTEGER;
+    colSums[20] += numericVals[20];
+    styleStatusCell(row.getCell(19), variance !== 0);
+  });
+
+  if (records.length > 0) {
+    const dataEndRow = rowIdx - 1;
+    const totalRow = sheet.getRow(rowIdx);
+    totalRow.getCell(1).value = `TOTALS (${records.length} Readings)`;
+    styleTotalRow(totalRow, colCount);
+
+    for (let c = 6; c <= 20; c++) {
+      const colLetter = sheet.getColumn(c).letter;
+      const numFmt = c === 20 ? EXCEL_NUM_FORMATS.INTEGER : EXCEL_NUM_FORMATS.CURRENCY;
+      setFormulaCell(
+        totalRow.getCell(c),
+        `SUM(${colLetter}${dataStartRow}:${colLetter}${dataEndRow})`,
+        colSums[c],
+        numFmt
+      );
+    }
+  }
+
+  const filename = `${type}_ARCHIVE_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  return downloadWorkbookAsXlsx(wb, filename);
 }
-
-/**
- * Generates an executive Excel workbook for the Financial Overview.
- */

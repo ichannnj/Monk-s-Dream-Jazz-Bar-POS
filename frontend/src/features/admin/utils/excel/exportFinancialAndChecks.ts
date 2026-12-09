@@ -1,20 +1,26 @@
-import type { ReadingData, ZReadingRecord, YReadingRecord } from '../../data/readings.api';
-import type {
-  SalesAnalyticsOverview,
-  InventoryItemAdmin,
-  ProductAdmin,
-} from '../../data/admin.api';
+import type { SalesAnalyticsOverview } from '../../data/admin.api';
 import type { SettledCheckItem } from '@/features/check-history/domain/check.types';
-import type { VenueEvent } from '@/features/events/domain/event.types';
-import type { SalesTrendsReport } from '../../domain/trends.types';
-import { ACCOUNTING_LABELS } from '@monks/shared';
+import { ACCOUNTING_LABELS, VENUE_BRAND } from '@monks/shared';
 import { FEATURE_FLAGS } from '@/features/shared/config/featureFlags';
-import { formatMoney, escapeXml, triggerDownload, EXCEL_STYLES } from './excelXmlCore';
+import {
+  EXCEL_NUM_FORMATS,
+  addBrandBanner,
+  addBrandedSheet,
+  createBrandedWorkbook,
+  downloadWorkbookAsXlsx,
+  sanitizeExcelText,
+  setColumnWidths,
+  setFormulaCell,
+  styleDataRow,
+  styleSectionHeaderRow,
+  styleTableHeaderRow,
+  styleTotalRow,
+} from './excelWorkbookCore';
 
-export function exportFinancialOverviewToExcel(
+export async function exportFinancialOverviewToExcel(
   analytics: SalesAnalyticsOverview,
   filterLabel: string = 'Current Filter'
-): void {
+): Promise<Uint8Array> {
   const channelEntries = Object.entries(analytics.channelBreakdown || {});
   const b = analytics.financialBreakdown;
   const gross = Number(b?.grossSales ?? analytics.grossSales ?? 0);
@@ -23,7 +29,6 @@ export function exportFinancialOverviewToExcel(
   const vatableSales = Number(b?.vatableSales ?? 0);
   const vatAmount = Number(b?.vatAmount ?? 0);
   const vatExemptSales = Number(b?.vatExemptSales ?? 0);
-  const discountTotal = Number(b?.discountTotal ?? 0);
   const discountSeniorPwd = Number(b?.discountSeniorPwd ?? 0);
   const discountPromoCustom = Number(b?.discountPromoCustom ?? 0);
   const discountComp = Number(b?.discountComp ?? 0);
@@ -37,296 +42,402 @@ export function exportFinancialOverviewToExcel(
   const cogs = Number(analytics.totalCogs || 0);
   const net = Number(analytics.estimatedNetProfit || 0);
 
-  const channelRows = channelEntries
-    .map(
-      ([channel, data]) => `
-      <Row ss:Height="20">
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(channel.replace(/_/g, ' '))}</Data></Cell>
-        <Cell ss:StyleID="DataNumber"><Data ss:Type="Number">${data.count}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${data.sales}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${gross > 0 ? Math.round((data.sales / gross) * 100) : 0}%</Data></Cell>
-      </Row>`
-    )
-    .join('');
+  const wb = createBrandedWorkbook();
+  const subtitle = `Filter Scope: ${filterLabel} • Generated on ${new Date().toLocaleString()}`;
 
-  const xml = `<?xml version="1.0"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:o="urn:schemas-microsoft-com:office:office"
- xmlns:x="urn:schemas-microsoft-com:office:excel"
- xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  ${EXCEL_STYLES}
-  <Worksheet ss:Name="Financial Overview">
-    <Table ss:DefaultColumnWidth="120" ss:DefaultRowHeight="20">
-      <Column ss:Width="200"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="130"/>
-      <Column ss:Width="100"/>
+  // =========================================================================
+  // SHEET 1: Financial Waterfall
+  // =========================================================================
+  const wfSheet = addBrandedSheet(wb, 'Financial Waterfall', { landscape: false });
+  setColumnWidths(wfSheet, [46, 22, 24]);
+  let rowIdx = addBrandBanner(
+    wfSheet,
+    `${VENUE_BRAND.venueNameUpper} — EXECUTIVE SALES REPORT`,
+    subtitle,
+    3
+  );
+  rowIdx += 1;
 
-      <Row ss:Height="30">
-        <Cell ss:MergeAcross="3" ss:StyleID="TitleBanner">
-          <Data ss:Type="String">MONK'S DREAM JAZZ BAR &amp; BISTRO — EXECUTIVE SALES REPORT</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:MergeAcross="3" ss:StyleID="SubtitleBanner">
-          <Data ss:Type="String">Filter Scope: ${escapeXml(filterLabel)} • Generated on ${new Date().toLocaleString()}</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="10"/>
+  styleSectionHeaderRow(
+    wfSheet,
+    rowIdx++,
+    '1. SALES, VAT & SERVICE CHARGE WATERFALL (VAT-INCLUSIVE MENU)',
+    3
+  );
 
-      <Row ss:Height="22">
-        <Cell ss:MergeAcross="3" ss:StyleID="SectionHeader"><Data ss:Type="String">1. SALES, VAT &amp; SERVICE CHARGE WATERFALL (VAT-INCLUSIVE MENU)</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.grossSalesVatInc)}</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${gross}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.lessDiscounts)}</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${-(discountSeniorPwd + discountPromoCustom)}</Data></Cell>
-      </Row>
-      ${
-        discountSeniorPwd > 0
-          ? `<Row ss:Height="20">
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • ${escapeXml(ACCOUNTING_LABELS.lessSeniorPwdDiscount)}</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${-discountSeniorPwd}</Data></Cell>
-      </Row>`
-          : ''
-      }
-      ${
-        discountPromoCustom > 0
-          ? `<Row ss:Height="20">
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • ${escapeXml(ACCOUNTING_LABELS.lessPromoCustomDiscount)}</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${-discountPromoCustom}</Data></Cell>
-      </Row>`
-          : ''
-      }
-      <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.lessHouseComps)}</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${-discountComp}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.totalSalesVatInc)}</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${netVatInc}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.lessVat)}</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${-vatAmount}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.netSalesVatableNetOfVat)}</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${netExVat}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • ${escapeXml(ACCOUNTING_LABELS.birVatableSales)}</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${vatableSales}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">  • ${escapeXml(ACCOUNTING_LABELS.birVatExemptSales)}</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${vatExemptSales}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.addVat12)}</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${vatAmount}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.addCorkage)}</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${corkageTotal}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">${escapeXml(`${ACCOUNTING_LABELS.addServiceCharge10} — ${ACCOUNTING_LABELS.serviceChargeSubtitle}`)}</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${serviceCharge}</Data></Cell>
-      </Row>
-      <Row ss:Height="24">
-        <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">${escapeXml(ACCOUNTING_LABELS.totalAmountDue)}</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="TotalCurrency"><Data ss:Type="Number">${totalCollected}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Settled Customer Tabs</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataNumber"><Data ss:Type="Number">${count}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Average Ticket Size (VAT-Inc)</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${avg}</Data></Cell>
-      </Row>
-      ${
-        FEATURE_FLAGS.COSTING_ENABLED
-          ? `<Row ss:Height="20">
-        <Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Cost of Goods Sold (COGS)</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="DataCurrency"><Data ss:Type="Number">${cogs}</Data></Cell>
-      </Row>
-      <Row ss:Height="24">
-        <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">Estimated Net Profit</Data></Cell>
-        <Cell ss:MergeAcross="2" ss:StyleID="TotalCurrency"><Data ss:Type="Number">${net}</Data></Cell>
-      </Row>`
-          : ''
-      }
-      <Row ss:Height="12"/>
+  const grossRowIdx = rowIdx;
+  const grossRow = wfSheet.getRow(rowIdx++);
+  grossRow.values = [ACCOUNTING_LABELS.grossSalesVatInc, gross, 'Menu Gross'];
+  grossRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+  styleDataRow(grossRow, 3);
 
-      <!-- Section 2: Operating Mode Split -->
-      <Row ss:Height="22">
-        <Cell ss:MergeAcross="3" ss:StyleID="SectionHeader"><Data ss:Type="String">2. OPERATING MODE REVENUE SPLIT</Data></Cell>
-      </Row>
-      <Row ss:Height="24">
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Operating Mode</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Settled Tabs</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Net Revenue</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Revenue Share</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">☀️ Cafe Mode</Data></Cell>
-        <Cell ss:StyleID="DataNumber"><Data ss:Type="Number">${analytics.modeBreakdown?.cafeOrderCount || 0}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${analytics.modeBreakdown?.cafeSales || 0}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${analytics.modeBreakdown?.cafePercent || 0}%</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">Event Mode</Data></Cell>
-        <Cell ss:StyleID="DataNumber"><Data ss:Type="Number">${analytics.modeBreakdown?.eventOrderCount || 0}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${analytics.modeBreakdown?.eventSales || 0}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${analytics.modeBreakdown?.eventPercent || 0}%</Data></Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">Consolidated Total</Data></Cell>
-        <Cell ss:StyleID="DataNumber"><Data ss:Type="Number">${count}</Data></Cell>
-        <Cell ss:StyleID="TotalCurrency"><Data ss:Type="Number">${analytics.modeBreakdown?.totalSales || gross}</Data></Cell>
-        <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">100%</Data></Cell>
-      </Row>
-      <Row ss:Height="12"/>
+  const discRowIdx = rowIdx;
+  const discRow = wfSheet.getRow(rowIdx++);
+  discRow.values = [ACCOUNTING_LABELS.lessDiscounts, -(discountSeniorPwd + discountPromoCustom)];
+  discRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+  styleDataRow(discRow, 3, true);
 
-      <Row ss:Height="22">
-        <Cell ss:MergeAcross="3" ss:StyleID="SectionHeader"><Data ss:Type="String">3. CHANNEL &amp; FULFILLMENT BREAKDOWN</Data></Cell>
-      </Row>
-      <Row ss:Height="24">
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Operational Channel</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Order Count</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Gross Revenue</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Yield Share</Data></Cell>
-      </Row>
-      ${channelRows}
-    </Table>
-  </Worksheet>
-</Workbook>`;
+  if (discountSeniorPwd > 0) {
+    const r = wfSheet.getRow(rowIdx++);
+    r.values = [`  • ${ACCOUNTING_LABELS.lessSeniorPwdDiscount}`, -discountSeniorPwd];
+    r.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    styleDataRow(r, 3);
+  }
+  if (discountPromoCustom > 0) {
+    const r = wfSheet.getRow(rowIdx++);
+    r.values = [`  • ${ACCOUNTING_LABELS.lessPromoCustomDiscount}`, -discountPromoCustom];
+    r.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    styleDataRow(r, 3);
+  }
 
-  const filename = `FINANCIAL_OVERVIEW_${new Date().toISOString().slice(0, 10)}.xls`;
-  triggerDownload(xml, filename);
+  const compRowIdx = rowIdx;
+  const compRow = wfSheet.getRow(rowIdx++);
+  compRow.values = [ACCOUNTING_LABELS.lessHouseComps, -discountComp];
+  compRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+  styleDataRow(compRow, 3, true);
+
+  const netVatIncRowIdx = rowIdx;
+  const netVatIncRow = wfSheet.getRow(rowIdx++);
+  netVatIncRow.getCell(1).value = ACCOUNTING_LABELS.totalSalesVatInc;
+  setFormulaCell(
+    netVatIncRow.getCell(2),
+    `B${grossRowIdx}+B${discRowIdx}+B${compRowIdx}`,
+    netVatInc,
+    EXCEL_NUM_FORMATS.CURRENCY
+  );
+  styleTotalRow(netVatIncRow, 3);
+
+  const lessVatRowIdx = rowIdx;
+  const lessVatRow = wfSheet.getRow(rowIdx++);
+  lessVatRow.values = [ACCOUNTING_LABELS.lessVat, -vatAmount];
+  lessVatRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+  styleDataRow(lessVatRow, 3);
+
+  const netExVatRow = wfSheet.getRow(rowIdx++);
+  netExVatRow.getCell(1).value = ACCOUNTING_LABELS.netSalesVatableNetOfVat;
+  setFormulaCell(
+    netExVatRow.getCell(2),
+    `B${netVatIncRowIdx}+B${lessVatRowIdx}`,
+    netExVat,
+    EXCEL_NUM_FORMATS.CURRENCY
+  );
+  styleDataRow(netExVatRow, 3, true);
+
+  const vatableRow = wfSheet.getRow(rowIdx++);
+  vatableRow.values = [`  • ${ACCOUNTING_LABELS.birVatableSales}`, vatableSales];
+  vatableRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+  styleDataRow(vatableRow, 3);
+
+  const exemptRow = wfSheet.getRow(rowIdx++);
+  exemptRow.values = [`  • ${ACCOUNTING_LABELS.birVatExemptSales}`, vatExemptSales];
+  exemptRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+  styleDataRow(exemptRow, 3, true);
+
+  const addVatRow = wfSheet.getRow(rowIdx++);
+  addVatRow.values = [ACCOUNTING_LABELS.addVat12, vatAmount];
+  addVatRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+  styleDataRow(addVatRow, 3);
+
+  const corkageRowIdx = rowIdx;
+  const corkageRow = wfSheet.getRow(rowIdx++);
+  corkageRow.values = [ACCOUNTING_LABELS.addCorkage, corkageTotal];
+  corkageRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+  styleDataRow(corkageRow, 3, true);
+
+  const scRowIdx = rowIdx;
+  const scRow = wfSheet.getRow(rowIdx++);
+  scRow.values = [
+    `${ACCOUNTING_LABELS.addServiceCharge10} — ${ACCOUNTING_LABELS.serviceChargeSubtitle}`,
+    serviceCharge,
+  ];
+  scRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+  styleDataRow(scRow, 3);
+
+  const totalDueRow = wfSheet.getRow(rowIdx++);
+  totalDueRow.getCell(1).value = ACCOUNTING_LABELS.totalAmountDue;
+  setFormulaCell(
+    totalDueRow.getCell(2),
+    `B${netVatIncRowIdx}+B${corkageRowIdx}+B${scRowIdx}`,
+    totalCollected,
+    EXCEL_NUM_FORMATS.CURRENCY
+  );
+  styleTotalRow(totalDueRow, 3);
+
+  rowIdx += 1;
+  styleSectionHeaderRow(wfSheet, rowIdx++, '2. VOLUME & UNIT ECONOMICS', 3);
+  const tabsRow = wfSheet.getRow(rowIdx++);
+  tabsRow.values = ['Settled Customer Tabs', count];
+  tabsRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.INTEGER;
+  styleDataRow(tabsRow, 3);
+
+  const avgRow = wfSheet.getRow(rowIdx++);
+  avgRow.values = ['Average Ticket Size (VAT-Inc)', avg];
+  avgRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+  styleDataRow(avgRow, 3, true);
+
+  if (FEATURE_FLAGS.COSTING_ENABLED) {
+    const cogsRow = wfSheet.getRow(rowIdx++);
+    cogsRow.values = ['Cost of Goods Sold (COGS)', cogs];
+    cogsRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    styleDataRow(cogsRow, 3);
+
+    const netProfitRow = wfSheet.getRow(rowIdx);
+    netProfitRow.values = ['Estimated Net Profit', net];
+    netProfitRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    styleTotalRow(netProfitRow, 3);
+  }
+
+  // =========================================================================
+  // SHEET 2: Mode & Channel Mix
+  // =========================================================================
+  const mixSheet = addBrandedSheet(wb, 'Mode & Channel Mix');
+  setColumnWidths(mixSheet, [28, 16, 20, 16]);
+  let mRow = addBrandBanner(
+    mixSheet,
+    `${VENUE_BRAND.venueNameUpper} — OPERATING MODE & CHANNEL MIX`,
+    subtitle,
+    4
+  );
+  mRow += 1;
+
+  styleSectionHeaderRow(mixSheet, mRow++, '1. OPERATING MODE REVENUE SPLIT', 4);
+  const modeHeader = mixSheet.getRow(mRow++);
+  modeHeader.values = ['Operating Mode', 'Settled Tabs', 'Net Revenue', 'Revenue Share'];
+  styleTableHeaderRow(modeHeader, 4);
+
+  const modeStart = mRow;
+  const cafeRow = mixSheet.getRow(mRow++);
+  cafeRow.values = [
+    'Cafe Mode',
+    Number(analytics.modeBreakdown?.cafeOrderCount || 0),
+    Number(analytics.modeBreakdown?.cafeSales || 0),
+    Number(analytics.modeBreakdown?.cafePercent || 0) / 100,
+  ];
+  cafeRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.INTEGER;
+  cafeRow.getCell(3).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+  cafeRow.getCell(4).numFmt = EXCEL_NUM_FORMATS.PERCENT;
+  styleDataRow(cafeRow, 4);
+
+  const eventRow = mixSheet.getRow(mRow++);
+  eventRow.values = [
+    'Event Mode',
+    Number(analytics.modeBreakdown?.eventOrderCount || 0),
+    Number(analytics.modeBreakdown?.eventSales || 0),
+    Number(analytics.modeBreakdown?.eventPercent || 0) / 100,
+  ];
+  eventRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.INTEGER;
+  eventRow.getCell(3).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+  eventRow.getCell(4).numFmt = EXCEL_NUM_FORMATS.PERCENT;
+  styleDataRow(eventRow, 4, true);
+
+  const modeEnd = mRow - 1;
+  const modeTotalRow = mixSheet.getRow(mRow++);
+  modeTotalRow.getCell(1).value = 'Consolidated Total';
+  setFormulaCell(
+    modeTotalRow.getCell(2),
+    `SUM(B${modeStart}:B${modeEnd})`,
+    count,
+    EXCEL_NUM_FORMATS.INTEGER
+  );
+  setFormulaCell(
+    modeTotalRow.getCell(3),
+    `SUM(C${modeStart}:C${modeEnd})`,
+    Number(analytics.modeBreakdown?.totalSales || gross),
+    EXCEL_NUM_FORMATS.CURRENCY
+  );
+  modeTotalRow.getCell(4).value = 1;
+  modeTotalRow.getCell(4).numFmt = EXCEL_NUM_FORMATS.PERCENT;
+  styleTotalRow(modeTotalRow, 4);
+  mRow += 1;
+
+  styleSectionHeaderRow(mixSheet, mRow++, '2. CHANNEL & FULFILLMENT BREAKDOWN', 4);
+  const chanHeader = mixSheet.getRow(mRow++);
+  chanHeader.values = ['Operational Channel', 'Order Count', 'Gross Revenue', 'Yield Share'];
+  styleTableHeaderRow(chanHeader, 4);
+
+  const chanStart = mRow;
+  let chanCountSum = 0;
+  let chanSalesSum = 0;
+  channelEntries.forEach(([channel, data], idx) => {
+    const r = mixSheet.getRow(mRow++);
+    chanCountSum += Number(data.count || 0);
+    chanSalesSum += Number(data.sales || 0);
+    r.values = [
+      sanitizeExcelText(channel.replace(/_/g, ' ')),
+      Number(data.count || 0),
+      Number(data.sales || 0),
+      gross > 0 ? Number(data.sales || 0) / gross : 0,
+    ];
+    r.getCell(2).numFmt = EXCEL_NUM_FORMATS.INTEGER;
+    r.getCell(3).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    r.getCell(4).numFmt = EXCEL_NUM_FORMATS.PERCENT;
+    styleDataRow(r, 4, idx % 2 === 1);
+  });
+
+  if (channelEntries.length > 0) {
+    const chanEnd = mRow - 1;
+    const chanTotalRow = mixSheet.getRow(mRow);
+    chanTotalRow.getCell(1).value = 'TOTAL CHANNELS';
+    setFormulaCell(
+      chanTotalRow.getCell(2),
+      `SUM(B${chanStart}:B${chanEnd})`,
+      chanCountSum,
+      EXCEL_NUM_FORMATS.INTEGER
+    );
+    setFormulaCell(
+      chanTotalRow.getCell(3),
+      `SUM(C${chanStart}:C${chanEnd})`,
+      chanSalesSum,
+      EXCEL_NUM_FORMATS.CURRENCY
+    );
+    chanTotalRow.getCell(4).value = 1;
+    chanTotalRow.getCell(4).numFmt = EXCEL_NUM_FORMATS.PERCENT;
+    styleTotalRow(chanTotalRow, 4);
+  }
+
+  const filename = `FINANCIAL_OVERVIEW_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  return downloadWorkbookAsXlsx(wb, filename);
 }
 
-/**
- * Generates an executive Excel workbook for the Settled Checks Register.
- */
-export function exportChecksRegisterToExcel(
+const CHECKS_HEADERS = [
+  'Receipt #',
+  'Bill #',
+  'Mode',
+  'Date',
+  'Time',
+  'Channel',
+  'Table / Ref',
+  'Guest',
+  'Cashier',
+  'Tender',
+  'Subtotal',
+  'Discount',
+  'Corkage',
+  'VATable Sales',
+  '12% VAT',
+  'Service Charge',
+  'Grand Total',
+  'Items',
+];
+
+const CHECKS_WIDTHS = [14, 14, 10, 13, 10, 14, 16, 20, 16, 14, 14, 13, 12, 14, 13, 14, 15, 10];
+
+export async function exportChecksRegisterToExcel(
   checks: SettledCheckItem[],
   filterLabel: string = 'All Checks'
-): void {
+): Promise<Uint8Array> {
   const sortedChecks = [...checks].sort(
     (a, b) =>
       new Date(a.settledAt).getTime() - new Date(b.settledAt).getTime() ||
       a.checkNumber.localeCompare(b.checkNumber)
   );
 
-  const rows = sortedChecks
-    .map(
-      (chk) => `
-      <Row ss:Height="20">
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(chk.checkNumber)}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(chk.billNumber || '-')}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(chk.operatingMode || 'CAFE')}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${new Date(chk.settledAt).toLocaleDateString()}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${chk.timestamp}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(chk.orderType.toUpperCase())}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(chk.tableOrRef)}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(chk.guestName)}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(chk.cashierName)}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(chk.paymentMethod)}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.subtotal}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.discountAmount}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.corkageFee || 0}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.vatableSales}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.vatAmount}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.serviceCharge}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${chk.total}</Data></Cell>
-        <Cell ss:StyleID="DataNumber"><Data ss:Type="Number">${chk.itemsCount}</Data></Cell>
-      </Row>`
-    )
-    .join('');
+  const colCount = CHECKS_HEADERS.length; // 18
+  const wb = createBrandedWorkbook();
+  const sheet = addBrandedSheet(wb, 'Checks Register', {
+    freezeRow: 4,
+    autoFilter: { from: { row: 4, column: 1 }, to: { row: 4, column: colCount } },
+  });
+  setColumnWidths(sheet, CHECKS_WIDTHS);
 
-  const xml = `<?xml version="1.0"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:o="urn:schemas-microsoft-com:office:office"
- xmlns:x="urn:schemas-microsoft-com:office:excel"
- xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  ${EXCEL_STYLES}
-  <Worksheet ss:Name="Checks Register">
-    <Table ss:DefaultColumnWidth="90" ss:DefaultRowHeight="20">
-      <Column ss:Width="95"/>
-      <Column ss:Width="85"/>
-      <Column ss:Width="70"/>
-      <Column ss:Width="85"/>
-      <Column ss:Width="70"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="110"/>
-      <Column ss:Width="130"/>
-      <Column ss:Width="110"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="95"/>
-      <Column ss:Width="85"/>
-      <Column ss:Width="75"/>
-      <Column ss:Width="95"/>
-      <Column ss:Width="85"/>
-      <Column ss:Width="85"/>
-      <Column ss:Width="105"/>
-      <Column ss:Width="65"/>
+  addBrandBanner(
+    sheet,
+    `${VENUE_BRAND.venueNameUpper} — SETTLED CHECKS REGISTER`,
+    `Scope: ${filterLabel} • Exported on ${new Date().toLocaleString()} • ${sortedChecks.length} Records`,
+    colCount
+  );
 
-      <Row ss:Height="30">
-        <Cell ss:MergeAcross="15" ss:StyleID="TitleBanner">
-          <Data ss:Type="String">MONK'S DREAM JAZZ BAR &amp; BISTRO — SETTLED CHECKS REGISTER</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:MergeAcross="15" ss:StyleID="SubtitleBanner">
-          <Data ss:Type="String">Scope: ${escapeXml(filterLabel)} • Exported on ${new Date().toLocaleString()} • ${sortedChecks.length} Records</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="10"/>
+  const headerRow = sheet.getRow(4);
+  headerRow.values = CHECKS_HEADERS;
+  styleTableHeaderRow(headerRow, colCount);
 
-      <Row ss:Height="24">
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Receipt #</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Bill #</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Mode</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Date</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Time</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Channel</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Table / Ref</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Guest</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Cashier</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Tender</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Subtotal</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Discount</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Corkage</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">VATable Sales</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">12% VAT</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Service Charge</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Grand Total</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Items</Data></Cell>
-      </Row>
-      ${rows}
-    </Table>
-  </Worksheet>
-</Workbook>`;
+  const startRow = 5;
+  let rowIdx = startRow;
+  const colSums = new Array<number>(colCount + 1).fill(0);
 
-  const filename = `CHECKS_REGISTER_${new Date().toISOString().slice(0, 10)}.xls`;
-  triggerDownload(xml, filename);
+  sortedChecks.forEach((chk, idx) => {
+    const r = sheet.getRow(rowIdx++);
+    const nums: Record<number, number> = {
+      11: Number(chk.subtotal || 0),
+      12: Number(chk.discountAmount || 0),
+      13: Number(chk.corkageFee || 0),
+      14: Number(chk.vatableSales || 0),
+      15: Number(chk.vatAmount || 0),
+      16: Number(chk.serviceCharge || 0),
+      17: Number(chk.total || 0),
+      18: Number(chk.itemsCount || 0),
+    };
+
+    r.values = [
+      sanitizeExcelText(chk.checkNumber),
+      sanitizeExcelText(chk.billNumber || '-'),
+      sanitizeExcelText(chk.operatingMode || 'CAFE'),
+      sanitizeExcelText(new Date(chk.settledAt).toLocaleDateString()),
+      sanitizeExcelText(chk.timestamp),
+      sanitizeExcelText(chk.orderType.toUpperCase()),
+      sanitizeExcelText(chk.tableOrRef),
+      sanitizeExcelText(chk.guestName),
+      sanitizeExcelText(chk.cashierName),
+      sanitizeExcelText(chk.paymentMethod),
+      nums[11],
+      nums[12],
+      nums[13],
+      nums[14],
+      nums[15],
+      nums[16],
+      nums[17],
+      nums[18],
+    ];
+    styleDataRow(r, colCount, idx % 2 === 1);
+    for (let c = 11; c <= 17; c++) {
+      r.getCell(c).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+      colSums[c] += nums[c];
+    }
+    r.getCell(18).numFmt = EXCEL_NUM_FORMATS.INTEGER;
+    colSums[18] += nums[18];
+  });
+
+  if (sortedChecks.length > 0) {
+    const endRow = rowIdx - 1;
+    const totalRow = sheet.getRow(rowIdx);
+    totalRow.getCell(1).value = `TOTALS (${sortedChecks.length} Checks)`;
+    styleTotalRow(totalRow, colCount);
+    for (let c = 11; c <= 18; c++) {
+      const colLetter = sheet.getColumn(c).letter;
+      const numFmt = c === 18 ? EXCEL_NUM_FORMATS.INTEGER : EXCEL_NUM_FORMATS.CURRENCY;
+      setFormulaCell(
+        totalRow.getCell(c),
+        `SUM(${colLetter}${startRow}:${colLetter}${endRow})`,
+        colSums[c],
+        numFmt
+      );
+    }
+  }
+
+  const filename = `CHECKS_REGISTER_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  return downloadWorkbookAsXlsx(wb, filename);
 }
 
-/**
- * Generates an executive Excel workbook for Online & Cashless Payment Transactions (GCash, Maya, QRPH, Card).
- */
-export function exportCashlessRegisterToExcel(
+const CASHLESS_HEADERS = [
+  'Reference #',
+  'Channel / Method',
+  'Amount (PHP)',
+  'Receipt #',
+  'Mode',
+  'Date',
+  'Time',
+  'Customer / Tab',
+  'Table / Location',
+  'Cashier / Server',
+  'Payment Notes',
+];
+
+const CASHLESS_WIDTHS = [16, 16, 16, 14, 10, 13, 10, 20, 16, 16, 24];
+
+export async function exportCashlessRegisterToExcel(
   transactions: SettledCheckItem[],
   filterLabel: string = 'All Cashless Transactions'
-): void {
+): Promise<Uint8Array> {
   const sortedTransactions = [...transactions].sort(
     (a, b) =>
       new Date(a.settledAt).getTime() - new Date(b.settledAt).getTime() ||
@@ -334,86 +445,61 @@ export function exportCashlessRegisterToExcel(
   );
   const totalAmount = sortedTransactions.reduce((acc, t) => acc + (t.total || 0), 0);
 
-  const rows = sortedTransactions
-    .map(
-      (tx) => `
-      <Row ss:Height="20">
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(tx.referenceNumber ? `#${tx.referenceNumber}` : 'N/A')}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(tx.paymentChannel || tx.paymentMethod)}</Data></Cell>
-        <Cell ss:StyleID="DataCurrency"><Data ss:Type="Number">${tx.total}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(tx.checkNumber)}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(tx.operatingMode || 'CAFE')}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${new Date(tx.settledAt).toLocaleDateString()}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${tx.timestamp}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(tx.guestName)}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(tx.tableOrRef)}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(tx.cashierName)}</Data></Cell>
-        <Cell ss:StyleID="DataLabel"><Data ss:Type="String">${escapeXml(tx.notes || '-')}</Data></Cell>
-      </Row>`
-    )
-    .join('');
+  const colCount = CASHLESS_HEADERS.length; // 11
+  const wb = createBrandedWorkbook();
+  const sheet = addBrandedSheet(wb, 'Cashless Payments', {
+    freezeRow: 4,
+    autoFilter: { from: { row: 4, column: 1 }, to: { row: 4, column: colCount } },
+  });
+  setColumnWidths(sheet, CASHLESS_WIDTHS);
 
-  const xml = `<?xml version="1.0"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:o="urn:schemas-microsoft-com:office:office"
- xmlns:x="urn:schemas-microsoft-com:office:excel"
- xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  ${EXCEL_STYLES}
-  <Worksheet ss:Name="Cashless Payments">
-    <Table ss:DefaultColumnWidth="90" ss:DefaultRowHeight="20">
-      <Column ss:Width="110"/>
-      <Column ss:Width="100"/>
-      <Column ss:Width="110"/>
-      <Column ss:Width="90"/>
-      <Column ss:Width="70"/>
-      <Column ss:Width="85"/>
-      <Column ss:Width="70"/>
-      <Column ss:Width="130"/>
-      <Column ss:Width="110"/>
-      <Column ss:Width="110"/>
-      <Column ss:Width="150"/>
+  addBrandBanner(
+    sheet,
+    `${VENUE_BRAND.venueNameUpper} — ONLINE & CASHLESS RECONCILIATION LEDGER`,
+    `Scope: ${filterLabel} • Exported: ${new Date().toLocaleString()} • ${transactions.length} Transactions`,
+    colCount
+  );
 
-      <Row ss:Height="30">
-        <Cell ss:MergeAcross="10" ss:StyleID="TitleBanner">
-          <Data ss:Type="String">MONK'S DREAM JAZZ BAR — ONLINE &amp; CASHLESS RECONCILIATION LEDGER</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="22">
-        <Cell ss:MergeAcross="10" ss:StyleID="SubtitleBanner">
-          <Data ss:Type="String">Scope: ${escapeXml(filterLabel)} • Exported: ${new Date().toLocaleString()} • ${transactions.length} Transactions • Total: PHP ${formatMoney(totalAmount)}</Data>
-        </Cell>
-      </Row>
-      <Row ss:Height="10"/>
+  const headerRow = sheet.getRow(4);
+  headerRow.values = CASHLESS_HEADERS;
+  styleTableHeaderRow(headerRow, colCount);
 
-      <Row ss:Height="24">
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Reference #</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Channel / Method</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Amount (PHP)</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Receipt #</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Mode</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Date</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Time</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Customer / Tab</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Table / Location</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Cashier / Server</Data></Cell>
-        <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Payment Notes</Data></Cell>
-      </Row>
-      ${rows}
-      <Row ss:Height="24">
-        <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">TOTAL CASHLESS</Data></Cell>
-        <Cell ss:StyleID="TotalLabel"><Data ss:Type="String">${transactions.length} Transactions</Data></Cell>
-        <Cell ss:StyleID="TotalCurrency"><Data ss:Type="Number">${totalAmount}</Data></Cell>
-        <Cell ss:MergeAcross="7" ss:StyleID="TotalLabel"><Data ss:Type="String"></Data></Cell>
-      </Row>
-    </Table>
-  </Worksheet>
-</Workbook>`;
+  const startRow = 5;
+  let rowIdx = startRow;
 
-  const filename = `CASHLESS_PAYMENTS_${new Date().toISOString().slice(0, 10)}.xls`;
-  triggerDownload(xml, filename);
+  sortedTransactions.forEach((tx, idx) => {
+    const r = sheet.getRow(rowIdx++);
+    r.values = [
+      sanitizeExcelText(tx.referenceNumber ? `#${tx.referenceNumber}` : 'N/A'),
+      sanitizeExcelText(tx.paymentChannel || tx.paymentMethod),
+      Number(tx.total || 0),
+      sanitizeExcelText(tx.checkNumber),
+      sanitizeExcelText(tx.operatingMode || 'CAFE'),
+      sanitizeExcelText(new Date(tx.settledAt).toLocaleDateString()),
+      sanitizeExcelText(tx.timestamp),
+      sanitizeExcelText(tx.guestName),
+      sanitizeExcelText(tx.tableOrRef),
+      sanitizeExcelText(tx.cashierName),
+      sanitizeExcelText(tx.notes || '-'),
+    ];
+    styleDataRow(r, colCount, idx % 2 === 1);
+    r.getCell(3).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+  });
+
+  if (sortedTransactions.length > 0) {
+    const endRow = rowIdx - 1;
+    const totalRow = sheet.getRow(rowIdx);
+    totalRow.getCell(1).value = 'TOTAL CASHLESS';
+    totalRow.getCell(2).value = `${sortedTransactions.length} Transactions`;
+    styleTotalRow(totalRow, colCount);
+    setFormulaCell(
+      totalRow.getCell(3),
+      `SUM(C${startRow}:C${endRow})`,
+      totalAmount,
+      EXCEL_NUM_FORMATS.CURRENCY
+    );
+  }
+
+  const filename = `CASHLESS_PAYMENTS_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  return downloadWorkbookAsXlsx(wb, filename);
 }
-
-/**
- * Attendance & Payroll Ledger Excel Export
- */

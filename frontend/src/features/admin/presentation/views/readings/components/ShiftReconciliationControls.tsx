@@ -91,7 +91,7 @@ export const ShiftReconciliationControls: React.FC<ShiftReconciliationControlsPr
           <View className="flex-row items-center gap-2.5">
             <FileSpreadsheet size={18} color="#059669" />
             <Text className="text-base font-bold text-stone-800">
-              Auto-download Styled Excel Report (.xls)
+              Auto-download Styled Excel Report (.xlsx)
             </Text>
           </View>
           <Pressable

@@ -188,6 +188,85 @@ export function setFormulaCell(
   }
 }
 
+export function setColumnWidths(sheet: ExcelJS.Worksheet, widths: number[]): void {
+  widths.forEach((width, idx) => {
+    sheet.getColumn(idx + 1).width = width;
+  });
+}
+
+export function styleDataRow(row: ExcelJS.Row, colCount: number, isZebra = false): void {
+  row.height = 20;
+  for (let c = 1; c <= colCount; c++) {
+    const cell = row.getCell(c);
+    cell.font = {
+      name: 'Calibri',
+      size: 10,
+      color: { argb: EXCEL_BRAND_COLORS.stoneText },
+    };
+    if (isZebra) {
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: EXCEL_BRAND_COLORS.zebraBg },
+      };
+    }
+    cell.alignment = { vertical: 'middle' };
+    cell.border = {
+      bottom: { style: 'thin', color: { argb: EXCEL_BRAND_COLORS.borderLight } },
+      left: { style: 'thin', color: { argb: EXCEL_BRAND_COLORS.borderLight } },
+      right: { style: 'thin', color: { argb: EXCEL_BRAND_COLORS.borderLight } },
+    };
+  }
+}
+
+export function styleTotalRow(row: ExcelJS.Row, colCount: number): void {
+  row.height = 23;
+  for (let c = 1; c <= colCount; c++) {
+    const cell = row.getCell(c);
+    cell.font = {
+      name: 'Calibri',
+      size: 11,
+      bold: true,
+      color: { argb: EXCEL_BRAND_COLORS.velvetWine },
+    };
+    cell.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: EXCEL_BRAND_COLORS.softCream },
+    };
+    cell.alignment = { vertical: 'middle' };
+    cell.border = {
+      top: { style: 'thin', color: { argb: EXCEL_BRAND_COLORS.velvetWine } },
+      bottom: { style: 'double', color: { argb: EXCEL_BRAND_COLORS.velvetWine } },
+    };
+  }
+}
+
+export function styleMetaLabelCell(cell: ExcelJS.Cell): void {
+  cell.font = {
+    name: 'Calibri',
+    size: 10,
+    bold: true,
+    color: { argb: EXCEL_BRAND_COLORS.mutedText },
+  };
+  cell.alignment = { vertical: 'middle' };
+}
+
+export function styleStatusCell(cell: ExcelJS.Cell, isAlert: boolean): void {
+  cell.font = {
+    name: 'Calibri',
+    size: 10,
+    bold: true,
+    color: { argb: isAlert ? 'FF991B1B' : 'FF166534' },
+  };
+  cell.fill = {
+    type: 'pattern',
+    pattern: 'solid',
+    fgColor: { argb: isAlert ? 'FFFEE2E2' : 'FFDCFCE7' },
+  };
+  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+}
+
 export async function downloadWorkbookAsXlsx(
   workbook: ExcelJS.Workbook,
   filename: string
