@@ -3,7 +3,6 @@ import { View, Text, Pressable, TextInput, ScrollView } from 'react-native';
 import { ShieldCheck, CheckCircle2, X } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import { DiscountType } from '../../../utils/taxAndDiscountCalculator';
-import { styles } from '../BillSettlementModal.styles';
 
 interface BillSeniorPwdDiscountSectionProps {
   discountType: DiscountType;
@@ -43,12 +42,14 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
   rawItems,
 }) => {
   return (
-    <View style={styles.discountContainer}>
-      <View style={styles.discountTitleRow}>
-        <Text style={styles.discountTitle}>Discounts & Privileges</Text>
+    <View className="bg-ledger-surface rounded-2xl p-3.5 border border-ledger-border mb-3.5">
+      <View className="flex-row flex-wrap items-center justify-between gap-2 mb-2.5">
+        <Text className="text-pos-base font-extrabold text-ledger-ink">
+          Discounts &amp; Privileges
+        </Text>
         {totalDiscountAmount > 0 ? (
-          <View className="bg-[#810021] px-2.5 py-0.5 rounded-full">
-            <Text className="text-xs font-black text-white">
+          <View className="bg-velvet px-3 py-1 rounded-full">
+            <Text className="text-pos-base font-black text-ledger-surface tabular-nums">
               -{formatCurrency(totalDiscountAmount)} OFF
             </Text>
           </View>
@@ -56,16 +57,19 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
       </View>
 
       {/* Discount Type Pills */}
-      <View style={styles.discountPillRow}>
+      <View className="flex-row flex-wrap gap-2 mb-2.5">
         <Pressable
           onPress={() => setDiscountType('NONE')}
-          style={[styles.discountPill, discountType === 'NONE' && styles.discountPillActive]}
+          className={`min-h-touch px-3.5 py-2.5 rounded-xl border justify-center items-center active:scale-[0.985] active:opacity-90 ${
+            discountType === 'NONE'
+              ? 'bg-velvet border-velvet'
+              : 'bg-ledger-card border-ledger-border-strong'
+          }`}
         >
           <Text
-            style={[
-              styles.discountPillText,
-              discountType === 'NONE' && styles.discountPillTextActive,
-            ]}
+            className={`text-pos-base font-extrabold ${
+              discountType === 'NONE' ? 'text-ledger-surface' : 'text-ledger-ink'
+            }`}
           >
             No Discount
           </Text>
@@ -73,16 +77,16 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
 
         <Pressable
           onPress={() => setDiscountType('SENIOR_CITIZEN')}
-          style={[
-            styles.discountPill,
-            discountType === 'SENIOR_CITIZEN' && styles.discountPillActive,
-          ]}
+          className={`min-h-touch px-3.5 py-2.5 rounded-xl border justify-center items-center active:scale-[0.985] active:opacity-90 ${
+            discountType === 'SENIOR_CITIZEN'
+              ? 'bg-velvet border-velvet'
+              : 'bg-ledger-card border-ledger-border-strong'
+          }`}
         >
           <Text
-            style={[
-              styles.discountPillText,
-              discountType === 'SENIOR_CITIZEN' && styles.discountPillTextActive,
-            ]}
+            className={`text-pos-base font-extrabold ${
+              discountType === 'SENIOR_CITIZEN' ? 'text-ledger-surface' : 'text-ledger-ink'
+            }`}
           >
             Senior Citizen (20%)
           </Text>
@@ -90,13 +94,16 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
 
         <Pressable
           onPress={() => setDiscountType('PWD')}
-          style={[styles.discountPill, discountType === 'PWD' && styles.discountPillActive]}
+          className={`min-h-touch px-3.5 py-2.5 rounded-xl border justify-center items-center active:scale-[0.985] active:opacity-90 ${
+            discountType === 'PWD'
+              ? 'bg-velvet border-velvet'
+              : 'bg-ledger-card border-ledger-border-strong'
+          }`}
         >
           <Text
-            style={[
-              styles.discountPillText,
-              discountType === 'PWD' && styles.discountPillTextActive,
-            ]}
+            className={`text-pos-base font-extrabold ${
+              discountType === 'PWD' ? 'text-ledger-surface' : 'text-ledger-ink'
+            }`}
           >
             PWD (20%)
           </Text>
@@ -104,13 +111,16 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
 
         <Pressable
           onPress={() => setDiscountType('PROMO')}
-          style={[styles.discountPill, discountType === 'PROMO' && styles.discountPillActive]}
+          className={`min-h-touch px-3.5 py-2.5 rounded-xl border justify-center items-center active:scale-[0.985] active:opacity-90 ${
+            discountType === 'PROMO'
+              ? 'bg-velvet border-velvet'
+              : 'bg-ledger-card border-ledger-border-strong'
+          }`}
         >
           <Text
-            style={[
-              styles.discountPillText,
-              discountType === 'PROMO' && styles.discountPillTextActive,
-            ]}
+            className={`text-pos-base font-extrabold ${
+              discountType === 'PROMO' ? 'text-ledger-surface' : 'text-ledger-ink'
+            }`}
           >
             Custom / Promo
           </Text>
@@ -119,10 +129,10 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
 
       {/* Senior Citizen / PWD Statutory Fields (BIR RR 7-2010) */}
       {(discountType === 'SENIOR_CITIZEN' || discountType === 'PWD') && (
-        <View style={styles.seniorFieldsBox}>
-          <View className="flex-row items-center gap-1.5 mb-1">
-            <ShieldCheck size={16} color="#810021" />
-            <Text style={styles.seniorInputLabel}>
+        <View className="bg-ledger-card rounded-xl p-3 border border-ledger-border gap-2.5">
+          <View className="flex-row items-center gap-2">
+            <ShieldCheck size={18} color="#810021" />
+            <Text className="text-pos-base font-extrabold text-ledger-ink flex-1">
               {discountType === 'SENIOR_CITIZEN'
                 ? 'Senior Citizen OSCA Details'
                 : 'PWD Beneficiary Details'}{' '}
@@ -130,9 +140,9 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
             </Text>
           </View>
 
-          <View className="flex-col sm:flex-row gap-2">
+          <View className="flex-col sm:flex-row gap-2.5">
             <View className="flex-1">
-              <Text className="text-[11px] font-bold text-gray-600 mb-1">
+              <Text className="text-pos-base font-bold text-ledger-muted mb-1">
                 {discountType === 'SENIOR_CITIZEN' ? 'OSCA ID Number *' : 'PWD ID Number *'}
               </Text>
               <View className="relative justify-center">
@@ -140,25 +150,27 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
                   value={seniorPwdId}
                   onChangeText={setSeniorPwdId}
                   placeholder="e.g. 12-3456-7890"
-                  placeholderTextColor="#9ca3af"
-                  style={[styles.seniorInput, seniorPwdId.length > 0 && { paddingRight: 36 }]}
+                  placeholderTextColor="#8C857E"
+                  className={`min-h-touch bg-ledger-surface border border-ledger-border-strong rounded-xl px-3 py-2 text-pos-base font-bold text-ledger-ink ${
+                    seniorPwdId.length > 0 ? 'pr-12' : ''
+                  }`}
                 />
                 {seniorPwdId.length > 0 && (
                   <Pressable
                     onPress={() => setSeniorPwdId('')}
                     hitSlop={8}
-                    className="absolute right-2.5 h-7 w-7 items-center justify-center rounded-full active:bg-stone-200"
+                    className="absolute right-0 min-w-touch min-h-touch items-center justify-center rounded-xl active:opacity-80"
                     accessibilityRole="button"
                     accessibilityLabel="Clear ID"
                   >
-                    <X size={14} color="#1A1617" />
+                    <X size={16} color="#1A1617" />
                   </Pressable>
                 )}
               </View>
             </View>
 
             <View className="flex-1">
-              <Text className="text-[11px] font-bold text-gray-600 mb-1">
+              <Text className="text-pos-base font-bold text-ledger-muted mb-1">
                 Cardholder Full Name *
               </Text>
               <View className="relative justify-center">
@@ -166,18 +178,20 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
                   value={seniorPwdName}
                   onChangeText={setSeniorPwdName}
                   placeholder="e.g. Maria Santos"
-                  placeholderTextColor="#9ca3af"
-                  style={[styles.seniorInput, seniorPwdName.length > 0 && { paddingRight: 36 }]}
+                  placeholderTextColor="#8C857E"
+                  className={`min-h-touch bg-ledger-surface border border-ledger-border-strong rounded-xl px-3 py-2 text-pos-base font-bold text-ledger-ink ${
+                    seniorPwdName.length > 0 ? 'pr-12' : ''
+                  }`}
                 />
                 {seniorPwdName.length > 0 && (
                   <Pressable
                     onPress={() => setSeniorPwdName('')}
                     hitSlop={8}
-                    className="absolute right-2.5 h-7 w-7 items-center justify-center rounded-full active:bg-stone-200"
+                    className="absolute right-0 min-w-touch min-h-touch items-center justify-center rounded-xl active:opacity-80"
                     accessibilityRole="button"
                     accessibilityLabel="Clear Cardholder Name"
                   >
-                    <X size={14} color="#1A1617" />
+                    <X size={16} color="#1A1617" />
                   </Pressable>
                 )}
               </View>
@@ -186,22 +200,22 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
 
           {/* Scope Selector: All Items on this Tab vs Select Senior Items */}
           {rawItems.length >= 1 && (
-            <View className="mt-2 pt-2 border-t border-stone-200">
-              <Text className="text-[11px] font-extrabold text-gray-700 uppercase mb-1.5">
+            <View className="mt-1 pt-2.5 border-t border-ledger-border">
+              <Text className="text-pos-base font-extrabold text-ledger-ink mb-2">
                 Items Entitled to 20% Discount &amp; VAT Exemption:
               </Text>
-              <View className="flex-row gap-2 mb-2">
+              <View className="flex-col sm:flex-row gap-2 mb-2.5">
                 <Pressable
                   onPress={() => setSeniorItemSelectionMode('all')}
-                  className={`flex-1 py-1.5 px-2.5 rounded-lg border items-center ${
+                  className={`flex-1 min-h-touch px-3 py-2 rounded-xl border items-center justify-center active:scale-[0.985] active:opacity-90 ${
                     seniorItemSelectionMode === 'all'
-                      ? 'bg-[#810021] border-[#810021]'
-                      : 'bg-white border-stone-200'
+                      ? 'bg-velvet border-velvet'
+                      : 'bg-ledger-surface border-ledger-border-strong'
                   }`}
                 >
                   <Text
-                    className={`text-xs font-bold ${
-                      seniorItemSelectionMode === 'all' ? 'text-white' : 'text-gray-700'
+                    className={`text-pos-base font-bold ${
+                      seniorItemSelectionMode === 'all' ? 'text-ledger-surface' : 'text-ledger-ink'
                     }`}
                   >
                     All Items on Tab
@@ -210,15 +224,17 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
 
                 <Pressable
                   onPress={() => setSeniorItemSelectionMode('select')}
-                  className={`flex-1 py-1.5 px-2.5 rounded-lg border items-center ${
+                  className={`flex-1 min-h-touch px-3 py-2 rounded-xl border items-center justify-center active:scale-[0.985] active:opacity-90 ${
                     seniorItemSelectionMode === 'select'
-                      ? 'bg-[#810021] border-[#810021]'
-                      : 'bg-white border-stone-200'
+                      ? 'bg-velvet border-velvet'
+                      : 'bg-ledger-surface border-ledger-border-strong'
                   }`}
                 >
                   <Text
-                    className={`text-xs font-bold ${
-                      seniorItemSelectionMode === 'select' ? 'text-white' : 'text-gray-700'
+                    className={`text-pos-base font-bold ${
+                      seniorItemSelectionMode === 'select'
+                        ? 'text-ledger-surface'
+                        : 'text-ledger-ink'
                     }`}
                   >
                     Select Specific Items ({selectedSeniorItemIds.size})
@@ -229,10 +245,10 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
               {/* Interactive Checklist if 'select' mode */}
               {seniorItemSelectionMode === 'select' && (
                 <ScrollView
-                  style={{ maxHeight: 168 }}
+                  className="max-h-[180px]"
                   nestedScrollEnabled
                   showsVerticalScrollIndicator={true}
-                  contentContainerStyle={{ gap: 6 }}
+                  contentContainerClassName="gap-2"
                 >
                   {rawItems.map((item) => {
                     const isDoorCharge =
@@ -255,35 +271,38 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
                           else next.add(item.id);
                           setSelectedSeniorItemIds(next);
                         }}
-                        style={[
-                          styles.seniorItemRow,
-                          isSelected && styles.seniorItemRowActive,
-                          isExcluded && { opacity: 0.55 },
-                        ]}
+                        className={`min-h-touch flex-row items-center justify-between px-3 py-2 rounded-xl border active:scale-[0.99] ${
+                          isSelected
+                            ? 'bg-velvet-subtle border-velvet'
+                            : 'bg-ledger-surface border-ledger-border'
+                        } ${isExcluded ? 'opacity-55' : ''}`}
                       >
-                        <View className="flex-row items-center gap-2 flex-1 mr-2">
+                        <View className="flex-row items-center gap-2.5 flex-1 min-w-0 mr-2">
                           <View
-                            className={`w-4 h-4 rounded border items-center justify-center ${
+                            className={`w-5 h-5 rounded border items-center justify-center shrink-0 ${
                               isSelected
-                                ? 'bg-[#810021] border-[#810021]'
-                                : 'border-stone-400 bg-white'
+                                ? 'bg-velvet border-velvet'
+                                : 'border-ledger-border-strong bg-ledger-card'
                             }`}
                           >
-                            {isSelected && <CheckCircle2 size={12} color="#F7F5F2" />}
+                            {isSelected && <CheckCircle2 size={14} color="#F7F5F2" />}
                           </View>
-                          <View style={{ flex: 1 }}>
-                            <Text className="text-xs font-bold text-gray-800" numberOfLines={1}>
+                          <View className="flex-1 min-w-0">
+                            <Text
+                              className="text-pos-base font-bold text-ledger-ink"
+                              numberOfLines={1}
+                            >
                               {item.quantity}x {item.productName}
                               {isDoorCharge ? ' (No SC Discount)' : ''}
                             </Text>
                             {item.modifiers && item.modifiers.length > 0 ? (
-                              <Text className="text-[10px] text-[#810021] font-semibold mt-0.5">
+                              <Text className="text-pos-base text-velvet font-semibold mt-0.5">
                                 + {item.modifiers.join(', ')}
                               </Text>
                             ) : null}
                           </View>
                         </View>
-                        <Text className="text-xs font-black text-gray-700">
+                        <Text className="text-pos-base font-black text-ledger-ink tabular-nums shrink-0">
                           {formatCurrency(item.unitPrice * item.quantity)}
                         </Text>
                       </Pressable>
@@ -298,22 +317,22 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
 
       {/* Custom Promo Discount Input */}
       {discountType === 'PROMO' && (
-        <View className="bg-white rounded-xl p-3 border border-stone-200 gap-2.5">
-          <Text className="text-xs font-bold text-gray-700 uppercase tracking-wider">
+        <View className="bg-ledger-card rounded-xl p-3 border border-ledger-border gap-2.5">
+          <Text className="text-pos-base font-bold text-ledger-ink">
             Custom / Promo Discount Value
           </Text>
 
           {/* Segmented Mode Selector */}
-          <View className="flex-row rounded-lg bg-gray-100 p-1 gap-1">
+          <View className="flex-row rounded-xl bg-ledger-canvas p-1 gap-1 border border-ledger-border">
             <Pressable
               onPress={() => setCustomDiscountMode('percent')}
-              className={`flex-1 py-2 rounded-md items-center justify-center ${
-                customDiscountMode === 'percent' ? 'bg-[#810021] shadow-sm' : 'bg-transparent'
+              className={`flex-1 min-h-touch rounded-lg items-center justify-center active:scale-[0.985] active:opacity-90 ${
+                customDiscountMode === 'percent' ? 'bg-velvet' : 'bg-transparent'
               }`}
             >
               <Text
-                className={`text-xs font-bold ${
-                  customDiscountMode === 'percent' ? 'text-white' : 'text-gray-600'
+                className={`text-pos-base font-bold ${
+                  customDiscountMode === 'percent' ? 'text-ledger-surface' : 'text-ledger-muted'
                 }`}
               >
                 Percentage (%)
@@ -322,13 +341,13 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
 
             <Pressable
               onPress={() => setCustomDiscountMode('fixed')}
-              className={`flex-1 py-2 rounded-md items-center justify-center ${
-                customDiscountMode === 'fixed' ? 'bg-[#810021] shadow-sm' : 'bg-transparent'
+              className={`flex-1 min-h-touch rounded-lg items-center justify-center active:scale-[0.985] active:opacity-90 ${
+                customDiscountMode === 'fixed' ? 'bg-velvet' : 'bg-transparent'
               }`}
             >
               <Text
-                className={`text-xs font-bold ${
-                  customDiscountMode === 'fixed' ? 'text-white' : 'text-gray-600'
+                className={`text-pos-base font-bold ${
+                  customDiscountMode === 'fixed' ? 'text-ledger-surface' : 'text-ledger-muted'
                 }`}
               >
                 Fixed Amount (₱)
@@ -337,8 +356,8 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
           </View>
 
           {/* Full-width Numeric Input */}
-          <View className="flex-row items-center bg-gray-50 border border-gray-300 rounded-xl px-3 py-1">
-            <Text className="text-base font-extrabold text-gray-500 mr-2">
+          <View className="flex-row items-center bg-ledger-surface border border-ledger-border-strong rounded-xl px-3 min-h-touch">
+            <Text className="text-pos-base font-extrabold text-ledger-muted mr-2">
               {customDiscountMode === 'percent' ? '%' : '₱'}
             </Text>
             <TextInput
@@ -349,9 +368,9 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
                   ? 'Enter discount % (e.g. 10)'
                   : 'Enter peso discount (e.g. 100)'
               }
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor="#8C857E"
               keyboardType="numeric"
-              className="flex-1 text-base font-bold text-gray-900 py-1.5"
+              className="flex-1 text-pos-base font-bold text-ledger-ink py-2"
             />
           </View>
           {rawItems.some(
@@ -362,7 +381,7 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
               (it.productName || '').toLowerCase().includes('door charge') ||
               (it.productName || '').toLowerCase().includes('corkage')
           ) && (
-            <Text className="text-[11px] font-medium text-stone-500">
+            <Text className="text-pos-base font-medium text-ledger-muted">
               Applies to Food &amp; Beverage items only (Door Charge &amp; Corkage are excluded).
             </Text>
           )}

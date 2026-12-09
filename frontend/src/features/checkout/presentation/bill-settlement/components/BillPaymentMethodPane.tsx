@@ -7,6 +7,7 @@ import {
   Gift,
   Maximize2,
   AlertCircle,
+  AlertTriangle,
   ShieldCheck,
   Printer,
   CheckCircle2,
@@ -14,7 +15,6 @@ import {
 import { formatCurrency } from '@monks/shared';
 import { PosDropdown, PosDropdownOption } from '@/features/shared';
 import { QrPaymentChannel } from '../../../data/qrPaymentChannels.api';
-import { styles } from '../BillSettlementModal.styles';
 import { SplitTenderBuilder } from './SplitTenderBuilder';
 import type {
   PaymentTender,
@@ -111,34 +111,17 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
   return (
     <>
       {/* Tender Mode Segmented Switch: Single Tender vs Split-Tender */}
-      <View
-        style={{
-          flexDirection: 'row',
-          backgroundColor: '#EFECE6',
-          borderRadius: 12,
-          padding: 4,
-          marginBottom: 12,
-          borderWidth: 1.5,
-          borderColor: '#E2DED6',
-        }}
-      >
+      <View className="flex-row bg-ledger-canvas rounded-xl p-1 mb-3 border border-ledger-border gap-1">
         <Pressable
           onPress={() => setTenderTabMode('single')}
-          style={{
-            flex: 1,
-            minHeight: 48,
-            justifyContent: 'center',
-            alignItems: 'center',
-            borderRadius: 8,
-            backgroundColor: tenderTabMode === 'single' ? '#810021' : 'transparent',
-          }}
+          className={`flex-1 min-h-touch justify-center items-center rounded-lg px-2 active:scale-[0.985] active:opacity-90 ${
+            tenderTabMode === 'single' ? 'bg-velvet' : 'bg-transparent'
+          }`}
         >
           <Text
-            style={{
-              fontSize: 13,
-              fontWeight: '800',
-              color: tenderTabMode === 'single' ? '#F7F5F2' : '#57534e',
-            }}
+            className={`text-pos-base font-extrabold text-center ${
+              tenderTabMode === 'single' ? 'text-ledger-surface' : 'text-ledger-muted'
+            }`}
           >
             Single Payment
           </Text>
@@ -181,24 +164,16 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
               }
             }
           }}
-          style={{
-            flex: 1,
-            paddingVertical: 8,
-            minHeight: 48,
-            justifyContent: 'center',
-            alignItems: 'center',
-            borderRadius: 8,
-            backgroundColor: tenderTabMode === 'split' ? '#810021' : 'transparent',
-          }}
+          className={`flex-1 min-h-touch justify-center items-center rounded-lg px-2 active:scale-[0.985] active:opacity-90 ${
+            tenderTabMode === 'split' ? 'bg-velvet' : 'bg-transparent'
+          }`}
         >
           <Text
-            style={{
-              fontSize: 13,
-              fontWeight: '800',
-              color: tenderTabMode === 'split' ? '#F7F5F2' : '#57534e',
-            }}
+            className={`text-pos-base font-extrabold text-center ${
+              tenderTabMode === 'split' ? 'text-ledger-surface' : 'text-ledger-muted'
+            }`}
           >
-            Split Payment (Multi-Tender)
+            Split Payment
           </Text>
         </Pressable>
       </View>
@@ -233,37 +208,42 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
 
           {/* Cash Denominations Pad if Cash Selected */}
           {selectedMethod === 'cash' ? (
-            <View style={styles.cashSection}>
-              <Text style={styles.sectionLabel}>Quick Cash Denominations:</Text>
-              <View style={styles.quickCashRow}>
-                {quickCashOptions.map((opt, i) => (
-                  <Pressable
-                    key={i}
-                    onPress={() => setTenderedCash(opt.toString())}
-                    style={[
-                      styles.quickCashChip,
-                      numericTendered === opt && styles.quickCashChipActive,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.quickCashText,
-                        numericTendered === opt && styles.quickCashTextActive,
-                      ]}
+            <View className="bg-ledger-surface rounded-2xl p-3.5 border border-ledger-border mb-3.5">
+              <Text className="text-pos-base font-bold text-ledger-ink mb-2">
+                Quick Cash Denominations:
+              </Text>
+              <View className="flex-row flex-wrap gap-2 mb-3">
+                {quickCashOptions.map((opt, i) => {
+                  const isActive = numericTendered === opt;
+                  return (
+                    <Pressable
+                      key={i}
+                      onPress={() => setTenderedCash(opt.toString())}
+                      className={`min-h-touch min-w-touch px-3.5 py-2.5 rounded-xl border justify-center items-center active:scale-[0.985] active:opacity-90 ${
+                        isActive
+                          ? 'bg-velvet border-velvet'
+                          : 'bg-ledger-card border-ledger-border-strong'
+                      }`}
                     >
-                      {formatCurrency(opt)}
-                    </Text>
-                  </Pressable>
-                ))}
+                      <Text
+                        className={`text-pos-base font-extrabold tabular-nums ${
+                          isActive ? 'text-ledger-surface' : 'text-ledger-ink'
+                        }`}
+                      >
+                        {formatCurrency(opt)}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
               </View>
 
-              <View style={styles.tenderedInputRow}>
-                <Text style={styles.inputPrefix}>Tendered: ₱</Text>
+              <View className="flex-row items-center bg-ledger-card border border-ledger-border-strong rounded-xl px-3.5 min-h-touch mb-2.5">
+                <Text className="text-pos-base font-bold text-ledger-muted mr-2">Tendered: ₱</Text>
                 <TextInput
-                  style={styles.tenderedInput}
+                  className="flex-1 text-pos-lg font-extrabold text-ledger-ink py-2 tabular-nums"
                   keyboardType="numeric"
                   placeholder={grandTotal.toFixed(2)}
-                  placeholderTextColor="#9ca3af"
+                  placeholderTextColor="#8C857E"
                   value={tenderedCash}
                   onChangeText={setTenderedCash}
                 />
@@ -271,44 +251,41 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
 
               {/* Cash Validation Warning */}
               {!isPaymentValid ? (
-                <View
-                  style={{
-                    backgroundColor: '#fef2f2',
-                    borderWidth: 1,
-                    borderColor: '#fecdd3',
-                    borderRadius: 10,
-                    paddingVertical: 8,
-                    paddingHorizontal: 12,
-                    marginBottom: 10,
-                  }}
-                >
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: '#dc2626' }}>
+                <View className="flex-row items-center gap-2 bg-status-error-subtle border border-status-error rounded-xl py-2.5 px-3 mb-2.5">
+                  <AlertTriangle size={18} color="#9F1239" />
+                  <Text className="text-pos-base font-bold text-status-error flex-1 tabular-nums">
                     {numericTendered === 0
-                      ? `⚠️ Cash tendered required (min. ${formatCurrency(grandTotal)})`
-                      : `⚠️ Tendered amount is less than total due (${formatCurrency(grandTotal)})`}
+                      ? `Cash tendered required (min. ${formatCurrency(grandTotal)})`
+                      : `Tendered amount is less than total due (${formatCurrency(grandTotal)})`}
                   </Text>
                 </View>
               ) : null}
 
               {/* Change Due Banner */}
-              <View style={styles.changeDueBanner}>
-                <Text style={styles.changeDueLabel}>Change Due to Guest:</Text>
-                <Text style={styles.changeDueAmount}>{formatCurrency(changeDue)}</Text>
+              <View className="flex-row items-center justify-between bg-ledger-canvas border border-ledger-border rounded-xl px-3.5 py-3">
+                <Text className="text-pos-base font-bold text-ledger-ink">
+                  Change Due to Guest:
+                </Text>
+                <Text className="text-pos-xl font-black text-velvet tabular-nums">
+                  {formatCurrency(changeDue)}
+                </Text>
               </View>
             </View>
           ) : null}
 
           {/* Digital Wallet (QR) Section */}
           {selectedMethod === 'digital_wallet' ? (
-            <View style={styles.qrSection}>
+            <View className="bg-ledger-surface rounded-2xl p-3.5 border border-ledger-border mb-3.5 gap-3">
               {isLoadingQrChannels ? (
-                <View style={{ paddingVertical: 12, alignItems: 'center' }}>
+                <View className="py-3 items-center">
                   <ActivityIndicator size="small" color="#810021" />
                 </View>
               ) : qrChannels.length > 0 ? (
                 <>
-                  <Text style={styles.refLabel}>Select Digital Wallet / Bank:</Text>
-                  <View style={styles.channelPillsRow}>
+                  <Text className="text-pos-base font-bold text-ledger-ink">
+                    Select Digital Wallet / Bank:
+                  </Text>
+                  <View className="flex-row flex-wrap gap-2">
                     {qrChannels.map((ch) => {
                       const isSelected =
                         selectedQrChannel?.id === ch.id ||
@@ -317,13 +294,16 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
                         <Pressable
                           key={ch.id}
                           onPress={() => setSelectedQrChannel(ch)}
-                          style={[styles.channelPill, isSelected && styles.channelPillActive]}
+                          className={`min-h-touch min-w-touch px-3.5 py-2.5 rounded-xl border justify-center items-center active:scale-[0.985] active:opacity-90 ${
+                            isSelected
+                              ? 'bg-velvet border-velvet'
+                              : 'bg-ledger-card border-ledger-border-strong'
+                          }`}
                         >
                           <Text
-                            style={[
-                              styles.channelPillText,
-                              isSelected && styles.channelPillTextActive,
-                            ]}
+                            className={`text-pos-base font-extrabold ${
+                              isSelected ? 'text-ledger-surface' : 'text-ledger-ink'
+                            }`}
                           >
                             {ch.name}
                           </Text>
@@ -333,46 +313,45 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
                   </View>
 
                   {selectedQrChannel ? (
-                    <View style={styles.qrDisplayCard}>
-                      <View style={styles.qrThumbContainer}>
+                    <View className="flex-row items-center gap-3 bg-ledger-card border border-ledger-border rounded-xl p-3">
+                      <View className="w-20 h-20 rounded-xl bg-ledger-surface border border-ledger-border p-1 items-center justify-center shrink-0">
                         <Image
                           source={{ uri: selectedQrChannel.qr_image_url }}
-                          style={styles.qrThumbImage}
+                          className="w-full h-full"
                           resizeMode="contain"
                         />
                       </View>
-                      <View style={styles.qrDetailsCol}>
-                        <Text style={styles.qrChannelName}>{selectedQrChannel.name}</Text>
-                        <Text style={styles.qrAccountName} numberOfLines={1}>
+                      <View className="flex-1 min-w-0 gap-1">
+                        <Text className="text-pos-base font-extrabold text-ledger-ink">
+                          {selectedQrChannel.name}
+                        </Text>
+                        <Text
+                          className="text-pos-base font-semibold text-ledger-muted"
+                          numberOfLines={1}
+                        >
                           {selectedQrChannel.account_name}
                         </Text>
-                        <Text style={styles.qrAccountNumber}>
+                        <Text className="text-pos-base font-bold text-velvet tabular-nums">
                           {selectedQrChannel.account_number}
                         </Text>
                         <Pressable
                           onPress={() => setIsFullscreenQrOpen(true)}
-                          style={styles.expandQrBtn}
+                          className="min-h-touch mt-1 px-3 py-2 rounded-xl bg-ledger-canvas border border-velvet flex-row items-center justify-center gap-2 self-start active:scale-[0.985] active:opacity-90"
                           accessibilityRole="button"
                           accessibilityLabel="Show QR full screen for customer to scan"
                         >
-                          <Maximize2 size={12} color="#810021" />
-                          <Text style={styles.expandQrBtnText}>Show QR (Full Screen)</Text>
+                          <Maximize2 size={16} color="#810021" />
+                          <Text className="text-pos-base font-extrabold text-velvet">
+                            Show QR (Full Screen)
+                          </Text>
                         </Pressable>
                       </View>
                     </View>
                   ) : null}
                 </>
               ) : (
-                <View
-                  style={{
-                    padding: 12,
-                    backgroundColor: '#fef2f2',
-                    borderRadius: 10,
-                    borderWidth: 1,
-                    borderColor: '#fecdd3',
-                  }}
-                >
-                  <Text style={{ fontSize: 13, color: '#991b1b', fontWeight: '600' }}>
+                <View className="p-3 bg-status-error-subtle rounded-xl border border-status-error">
+                  <Text className="text-pos-base text-status-error font-semibold">
                     No active QR payment methods configured in Admin Settings. Please ask Admin to
                     upload a QR code.
                   </Text>
@@ -380,20 +359,26 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
               )}
 
               {/* 4-Digit Reference Number Input */}
-              <View style={styles.refInputCard}>
-                <View style={styles.refLabelRow}>
-                  <Text style={styles.refLabel}>Reference Number (Last 4 Digits)</Text>
-                  <Text style={styles.refRequiredBadge}>REQUIRED</Text>
+              <View className="bg-ledger-card rounded-xl p-3 border border-ledger-border gap-2">
+                <View className="flex-row flex-wrap items-center justify-between gap-2">
+                  <Text className="text-pos-base font-bold text-ledger-ink">
+                    Reference Number (Last 4 Digits)
+                  </Text>
+                  <View className="bg-velvet px-2.5 py-0.5 rounded-full">
+                    <Text className="text-pos-base font-extrabold text-ledger-surface">
+                      REQUIRED
+                    </Text>
+                  </View>
                 </View>
 
-                <View style={styles.refInputRow}>
-                  <Text style={styles.refPrefix}>REF #</Text>
+                <View className="flex-row items-center bg-ledger-surface border border-ledger-border-strong rounded-xl px-3.5 min-h-touch">
+                  <Text className="text-pos-base font-extrabold text-velvet mr-2">REF #</Text>
                   <TextInput
-                    style={styles.refInput}
+                    className="flex-1 text-pos-lg font-extrabold text-ledger-ink py-2 tabular-nums"
                     keyboardType="numeric"
                     maxLength={4}
                     placeholder="8921"
-                    placeholderTextColor="#94a3b8"
+                    placeholderTextColor="#8C857E"
                     value={referenceNumber}
                     onChangeText={(val) =>
                       setReferenceNumber(val.replace(/[^0-9]/g, '').slice(0, 4))
@@ -402,22 +387,22 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
                 </View>
 
                 {referenceNumber.length > 0 && !isRefNumberValid ? (
-                  <View style={styles.validationBannerError}>
-                    <AlertCircle size={14} color="#dc2626" />
-                    <Text style={styles.validationTextError}>
+                  <View className="flex-row items-center gap-2 bg-status-error-subtle border border-status-error rounded-xl px-3 py-2">
+                    <AlertCircle size={18} color="#9F1239" />
+                    <Text className="text-pos-base font-bold text-status-error flex-1 tabular-nums">
                       Enter exactly 4 numeric digits ({referenceNumber.length}/4)
                     </Text>
                   </View>
                 ) : isRefNumberValid ? (
-                  <View style={styles.validationBannerSuccess}>
-                    <ShieldCheck size={14} color="#16a34a" />
-                    <Text style={styles.validationTextSuccess}>
+                  <View className="flex-row items-center gap-2 bg-status-ready-subtle border border-status-ready rounded-xl px-3 py-2">
+                    <ShieldCheck size={18} color="#1F7A4C" />
+                    <Text className="text-pos-base font-bold text-status-ready flex-1 tabular-nums">
                       Verified Reference: #{referenceNumber}
                     </Text>
                   </View>
                 ) : (
-                  <Text style={styles.refHelperText}>
-                    Input the last 4 digits shown on the customer's payment confirmation slip.
+                  <Text className="text-pos-base text-ledger-muted">
+                    Input the last 4 digits shown on the customer&apos;s payment confirmation slip.
                   </Text>
                 )}
               </View>
@@ -429,13 +414,19 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
       {/* Print Receipt Toggle */}
       <Pressable
         onPress={() => setShouldPrintReceipt(!shouldPrintReceipt)}
-        style={styles.printCheckboxRow}
+        className="min-h-touch flex-row items-center gap-2.5 bg-ledger-surface border border-ledger-border rounded-xl px-3.5 py-2.5 mb-3 active:scale-[0.99] active:opacity-90"
       >
-        <View style={[styles.checkboxBox, shouldPrintReceipt && styles.checkboxBoxActive]}>
-          {shouldPrintReceipt ? <CheckCircle2 size={14} color="#F7F5F2" /> : null}
+        <View
+          className={`w-6 h-6 rounded-md border items-center justify-center ${
+            shouldPrintReceipt
+              ? 'bg-velvet border-velvet'
+              : 'bg-ledger-card border-ledger-border-strong'
+          }`}
+        >
+          {shouldPrintReceipt ? <CheckCircle2 size={16} color="#F7F5F2" /> : null}
         </View>
-        <Printer size={16} color="#4b5563" />
-        <Text style={styles.printCheckboxText}>Print Receipt (ESC/POS)</Text>
+        <Printer size={18} color="#706864" />
+        <Text className="text-pos-base font-bold text-ledger-ink">Print Receipt (ESC/POS)</Text>
       </Pressable>
     </>
   );

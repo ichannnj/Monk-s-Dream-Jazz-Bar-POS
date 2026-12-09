@@ -1,14 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  Modal,
-  Pressable,
-  Image,
-  StyleSheet,
-  ScrollView,
-  useWindowDimensions,
-} from 'react-native';
+import { View, Text, Modal, Pressable, Image, ScrollView, useWindowDimensions } from 'react-native';
 import { X, QrCode, Check } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import { useBackOverlay } from '@/features/shared';
@@ -37,110 +28,130 @@ export const FullscreenQrModal: React.FC<FullscreenQrModalProps> = ({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={[styles.backdrop, isCompactHeight && { padding: 8 }]}>
+      <View
+        className={`flex-1 bg-black/75 justify-center items-center ${
+          isCompactHeight ? 'p-2' : 'p-3 sm:p-5'
+        }`}
+      >
         <Pressable
-          style={StyleSheet.absoluteFill}
+          className="absolute inset-0"
           onPress={onClose}
           accessibilityLabel="Dismiss fullscreen QR scanner"
         />
 
         <View
-          style={[
-            styles.card,
-            isLandscape ? { maxWidth: 640 } : { maxWidth: 420 },
-            isCompactHeight && { maxHeight: '98%', padding: 14 },
-          ]}
+          className={`w-full bg-ledger-surface rounded-3xl border border-ledger-border ${
+            isLandscape ? 'max-w-[680px]' : 'max-w-[440px]'
+          } ${isCompactHeight ? 'max-h-[98%] p-3.5' : 'max-h-[94%] p-4 sm:p-5'}`}
         >
           {/* Header */}
-          <View style={styles.header}>
-            <View style={styles.headerTitleRow}>
-              <View style={styles.iconCircle}>
-                <QrCode size={18} color="#810021" />
+          <View className="w-full flex-row justify-between items-center gap-3 mb-3">
+            <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
+              <View className="w-11 h-11 rounded-xl bg-ledger-canvas border border-ledger-border justify-center items-center shrink-0">
+                <QrCode size={20} color="#810021" />
               </View>
-              <View>
-                <Text style={styles.channelTitle}>{channel.name} Payment</Text>
-                <Text style={styles.scanNotice}>Scan with your banking or wallet app</Text>
+              <View className="flex-1 min-w-0">
+                <Text className="text-pos-lg font-extrabold text-ledger-ink" numberOfLines={1}>
+                  {channel.name} Payment
+                </Text>
+                <Text className="text-pos-base font-medium text-ledger-muted" numberOfLines={1}>
+                  Scan with your banking or wallet app
+                </Text>
               </View>
             </View>
 
             <Pressable
               onPress={onClose}
-              style={styles.closeBtn}
+              className="min-w-touch min-h-touch rounded-xl bg-ledger-canvas border border-ledger-border justify-center items-center active:scale-[0.98] active:opacity-90 shrink-0"
               accessibilityRole="button"
               accessibilityLabel="Close QR scanner"
             >
-              <X size={18} color="#1A1617" />
+              <X size={20} color="#1A1617" />
             </Pressable>
           </View>
 
           <ScrollView
             showsVerticalScrollIndicator={false}
-            style={{ width: '100%' }}
-            contentContainerStyle={
-              isLandscape
-                ? { flexDirection: 'row', alignItems: 'center', gap: 16 }
-                : { alignItems: 'center' }
-            }
+            className="w-full"
+            contentContainerClassName={isLandscape ? 'flex-row items-center gap-4' : 'items-center'}
           >
             {/* High-Resolution QR Card */}
             <View
-              style={[
-                styles.qrContainer,
-                isLandscape
-                  ? { width: 170, height: 170, marginBottom: 0 }
-                  : isCompactHeight
-                    ? { width: 170, height: 170 }
-                    : null,
-              ]}
+              className={`bg-ledger-card rounded-2xl border border-ledger-border p-2.5 justify-center items-center max-w-full aspect-square ${
+                isLandscape || isCompactHeight
+                  ? 'w-40 h-40 sm:w-44 sm:h-44 mb-0'
+                  : 'w-48 h-48 sm:w-60 sm:h-60 lg:w-72 lg:h-72 mb-3.5'
+              }`}
             >
               <Image
                 source={{ uri: channel.qr_image_url }}
-                style={styles.qrImage}
+                className="w-full h-full"
                 resizeMode="contain"
                 accessibilityLabel={`${channel.name} QR Code`}
               />
             </View>
 
             {/* Right Side / Bottom Details */}
-            <View style={isLandscape ? { flex: 1, gap: 8 } : { width: '100%' }}>
+            <View className={isLandscape ? 'flex-1 min-w-0 gap-2.5' : 'w-full'}>
               {/* Amount Due Banner */}
               <View
-                style={[
-                  styles.amountBanner,
-                  isCompactHeight && { paddingVertical: 6, marginBottom: 8 },
-                ]}
+                className={`w-full bg-ledger-canvas rounded-xl border border-ledger-border px-3.5 items-center ${
+                  isCompactHeight ? 'py-2 mb-2' : 'py-2.5 mb-3'
+                }`}
               >
-                <Text style={styles.amountLabel}>EXACT AMOUNT DUE</Text>
-                <Text style={[styles.amountValue, isCompactHeight && { fontSize: 20 }]}>
+                <Text className="text-pos-base font-bold tracking-wider text-ledger-muted uppercase">
+                  Exact Amount Due
+                </Text>
+                <Text
+                  className={`font-black text-velvet tabular-nums mt-0.5 ${
+                    isCompactHeight ? 'text-pos-xl' : 'text-pos-2xl'
+                  }`}
+                >
                   {formatCurrency(amount)}
                 </Text>
               </View>
 
               {/* Account Details Box */}
               <View
-                style={[styles.accountBox, isCompactHeight && { padding: 8, marginBottom: 10 }]}
+                className={`w-full bg-ledger-canvas rounded-xl border border-ledger-border gap-1.5 ${
+                  isCompactHeight ? 'p-2.5 mb-2.5' : 'p-3 mb-3.5'
+                }`}
               >
-                <View style={styles.accountRow}>
-                  <Text style={styles.accountLabel}>Account Name:</Text>
-                  <Text style={styles.accountValue} numberOfLines={1}>
+                <View className="flex-row justify-between items-center gap-2">
+                  <Text className="text-pos-base font-semibold text-ledger-muted shrink-0">
+                    Account Name:
+                  </Text>
+                  <Text
+                    className="text-pos-base font-bold text-ledger-ink flex-1 text-right"
+                    numberOfLines={1}
+                  >
                     {channel.account_name}
                   </Text>
                 </View>
-                <View style={styles.accountRow}>
-                  <Text style={styles.accountLabel}>Account / Mobile:</Text>
-                  <Text style={styles.accountNumber}>{channel.account_number}</Text>
+                <View className="flex-row justify-between items-center gap-2">
+                  <Text className="text-pos-base font-semibold text-ledger-muted shrink-0">
+                    Account / Mobile:
+                  </Text>
+                  <Text
+                    className="text-pos-base font-extrabold text-velvet tabular-nums flex-1 text-right"
+                    numberOfLines={1}
+                  >
+                    {channel.account_number}
+                  </Text>
                 </View>
               </View>
 
               {/* Action / Done Button */}
               <Pressable
                 onPress={onClose}
-                style={styles.doneBtn}
+                className="w-full min-h-touch bg-velvet rounded-2xl flex-row items-center justify-center gap-2 px-4 py-3 active:scale-[0.985] active:opacity-90"
                 accessibilityRole="button"
                 accessibilityLabel="Done scanning, return to checkout"
               >
-                <Check size={18} color="#F7F5F2" strokeWidth={2.5} />
-                <Text style={styles.doneBtnText}>Done Scanning · Input Reference #</Text>
+                <Check size={20} color="#F7F5F2" strokeWidth={2.5} />
+                <Text className="text-pos-base font-extrabold text-ledger-surface">
+                  Done Scanning · Input Reference #
+                </Text>
               </Pressable>
             </View>
           </ScrollView>
@@ -149,157 +160,3 @@ export const FullscreenQrModal: React.FC<FullscreenQrModalProps> = ({
     </Modal>
   );
 };
-
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(26, 26, 30, 0.75)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 16,
-  },
-  card: {
-    width: '100%',
-    backgroundColor: '#F7F5F2',
-    borderRadius: 24,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.25,
-    shadowRadius: 28,
-    elevation: 20,
-    maxHeight: '94%',
-  },
-  header: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  headerTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  iconCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: '#EFECE6',
-    borderWidth: 1,
-    borderColor: '#E2DED6',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  channelTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#1A1617',
-  },
-  scanNotice: {
-    fontSize: 11,
-    fontWeight: '500',
-    color: '#78716C',
-  },
-  closeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: '#EFECE6',
-    borderWidth: 1,
-    borderColor: '#E2DED6',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  amountBanner: {
-    width: '100%',
-    backgroundColor: '#EFECE6',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E2DED6',
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  amountLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    color: '#78716C',
-    marginBottom: 2,
-  },
-  amountValue: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#810021',
-  },
-  qrContainer: {
-    width: 220,
-    height: 220,
-    backgroundColor: '#F7F5F2',
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: '#E2DED6',
-    padding: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 14,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  qrImage: {
-    width: '100%',
-    height: '100%',
-  },
-  accountBox: {
-    width: '100%',
-    backgroundColor: '#EFECE6',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E2DED6',
-    padding: 10,
-    gap: 4,
-    marginBottom: 14,
-  },
-  accountRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  accountLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#78716C',
-  },
-  accountValue: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#1A1617',
-    maxWidth: '65%',
-  },
-  accountNumber: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#810021',
-  },
-  doneBtn: {
-    width: '100%',
-    minHeight: 48,
-    backgroundColor: '#810021',
-    borderRadius: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  doneBtnText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#F7F5F2',
-  },
-});

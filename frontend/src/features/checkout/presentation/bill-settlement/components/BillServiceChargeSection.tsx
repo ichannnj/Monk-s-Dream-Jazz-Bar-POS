@@ -23,70 +23,36 @@ export const BillServiceChargeSection: React.FC<BillServiceChargeSectionProps> =
 
   return (
     <View
-      style={{
-        backgroundColor: '#F7F5F2',
-        borderRadius: 16,
-        padding: 14,
-        borderWidth: 1.5,
-        borderColor: isRequiredUnselected ? '#810021' : '#E2DED6',
-        marginBottom: 14,
-      }}
+      className={`bg-ledger-surface rounded-2xl p-3.5 border mb-3.5 ${
+        isRequiredUnselected ? 'border-velvet' : 'border-ledger-border'
+      }`}
     >
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 10,
-          gap: 8,
-        }}
-      >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
-          <Percent size={16} color="#810021" strokeWidth={2.4} />
-          <Text style={{ fontSize: 14, fontWeight: '800', color: '#1A1617' }}>
+      <View className="flex-row flex-wrap items-center justify-between gap-2 mb-2.5">
+        <View className="flex-row items-center gap-2 flex-1 min-w-[180px]">
+          <Percent size={18} color="#810021" strokeWidth={2.4} />
+          <Text className="text-pos-base font-extrabold text-ledger-ink flex-1">
             Service Charge (All F&amp;B Items)
           </Text>
         </View>
 
         {isComp ? (
-          <View
-            style={{
-              backgroundColor: '#EFECE6',
-              paddingHorizontal: 10,
-              paddingVertical: 3,
-              borderRadius: 999,
-              borderWidth: 1,
-              borderColor: '#D6CFC7',
-            }}
-          >
-            <Text style={{ fontSize: 11, fontWeight: '800', color: '#57534E' }}>WAIVED (COMP)</Text>
+          <View className="bg-ledger-canvas px-3 py-1 rounded-full border border-ledger-border-strong">
+            <Text className="text-pos-base font-extrabold text-ledger-muted">WAIVED (COMP)</Text>
           </View>
         ) : isRequiredUnselected ? (
-          <View
-            style={{
-              backgroundColor: '#810021',
-              paddingHorizontal: 10,
-              paddingVertical: 3,
-              borderRadius: 999,
-            }}
-          >
-            <Text style={{ fontSize: 11, fontWeight: '800', color: '#F7F5F2' }}>REQUIRED</Text>
+          <View className="bg-velvet px-3 py-1 rounded-full">
+            <Text className="text-pos-base font-extrabold text-ledger-surface">REQUIRED</Text>
           </View>
         ) : (
           <View
-            style={{
-              backgroundColor: serviceChargeChoice === 'with' ? '#810021' : '#EFECE6',
-              paddingHorizontal: 10,
-              paddingVertical: 3,
-              borderRadius: 999,
-            }}
+            className={`px-3 py-1 rounded-full ${
+              serviceChargeChoice === 'with' ? 'bg-velvet' : 'bg-ledger-canvas'
+            }`}
           >
             <Text
-              style={{
-                fontSize: 11,
-                fontWeight: '800',
-                color: serviceChargeChoice === 'with' ? '#F7F5F2' : '#1A1617',
-              }}
+              className={`text-pos-base font-extrabold tabular-nums ${
+                serviceChargeChoice === 'with' ? 'text-ledger-surface' : 'text-ledger-ink'
+              }`}
             >
               {serviceChargeChoice === 'with'
                 ? `+${formatCurrency(previewServiceChargeAmount)}`
@@ -97,109 +63,83 @@ export const BillServiceChargeSection: React.FC<BillServiceChargeSectionProps> =
       </View>
 
       {isComp ? (
-        <Text style={{ fontSize: 13, color: '#706864', fontWeight: '600' }}>
+        <Text className="text-pos-base text-ledger-muted font-semibold">
           Service charge is automatically ₱0.00 for House Comp settlements.
         </Text>
       ) : (
         <>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View className="flex-col sm:flex-row gap-2.5">
             <Pressable
               onPress={() => onSelectChoice('without')}
-              style={{
-                flex: 1,
-                minHeight: 54,
-                borderRadius: 12,
-                paddingHorizontal: 12,
-                paddingVertical: 10,
-                borderWidth: 1.5,
-                borderColor: serviceChargeChoice === 'without' ? '#810021' : '#D6CFC7',
-                backgroundColor: serviceChargeChoice === 'without' ? '#810021' : '#FFFFFF',
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 6,
-              }}
+              className={`flex-1 min-h-touch-lg rounded-xl px-3.5 py-2.5 border flex-row items-center justify-between gap-2 active:scale-[0.985] active:opacity-90 ${
+                serviceChargeChoice === 'without'
+                  ? 'border-velvet bg-velvet'
+                  : 'border-ledger-border-strong bg-ledger-card'
+              }`}
               accessibilityRole="button"
               accessibilityState={{ selected: serviceChargeChoice === 'without' }}
               accessibilityLabel="No Service Charge (0%)"
             >
-              <View style={{ flex: 1 }}>
+              <View className="flex-1 min-w-0">
                 <Text
-                  style={{
-                    fontSize: 13,
-                    fontWeight: '800',
-                    color: serviceChargeChoice === 'without' ? '#F7F5F2' : '#1A1617',
-                  }}
+                  className={`text-pos-base font-extrabold ${
+                    serviceChargeChoice === 'without' ? 'text-ledger-surface' : 'text-ledger-ink'
+                  }`}
                 >
                   No Service Charge
                 </Text>
                 <Text
-                  style={{
-                    fontSize: 12,
-                    fontWeight: '700',
-                    color: serviceChargeChoice === 'without' ? '#F7F5F2' : '#706864',
-                    marginTop: 2,
-                  }}
+                  className={`text-pos-base font-bold tabular-nums mt-0.5 ${
+                    serviceChargeChoice === 'without'
+                      ? 'text-ledger-surface/90'
+                      : 'text-ledger-muted'
+                  }`}
                 >
                   0% · ₱0.00
                 </Text>
               </View>
               <XCircle
-                size={18}
-                color={serviceChargeChoice === 'without' ? '#F7F5F2' : '#A8A29E'}
+                size={20}
+                color={serviceChargeChoice === 'without' ? '#F7F5F2' : '#8C857E'}
               />
             </Pressable>
 
             <Pressable
               onPress={() => onSelectChoice('with')}
-              style={{
-                flex: 1,
-                minHeight: 54,
-                borderRadius: 12,
-                paddingHorizontal: 12,
-                paddingVertical: 10,
-                borderWidth: 1.5,
-                borderColor: serviceChargeChoice === 'with' ? '#810021' : '#D6CFC7',
-                backgroundColor: serviceChargeChoice === 'with' ? '#810021' : '#FFFFFF',
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 6,
-              }}
+              className={`flex-1 min-h-touch-lg rounded-xl px-3.5 py-2.5 border flex-row items-center justify-between gap-2 active:scale-[0.985] active:opacity-90 ${
+                serviceChargeChoice === 'with'
+                  ? 'border-velvet bg-velvet'
+                  : 'border-ledger-border-strong bg-ledger-card'
+              }`}
               accessibilityRole="button"
               accessibilityState={{ selected: serviceChargeChoice === 'with' }}
               accessibilityLabel={`With Service Charge (${serviceChargeRate}%)`}
             >
-              <View style={{ flex: 1 }}>
+              <View className="flex-1 min-w-0">
                 <Text
-                  style={{
-                    fontSize: 13,
-                    fontWeight: '800',
-                    color: serviceChargeChoice === 'with' ? '#F7F5F2' : '#1A1617',
-                  }}
+                  className={`text-pos-base font-extrabold ${
+                    serviceChargeChoice === 'with' ? 'text-ledger-surface' : 'text-ledger-ink'
+                  }`}
                 >
                   With Service Charge
                 </Text>
                 <Text
-                  style={{
-                    fontSize: 12,
-                    fontWeight: '700',
-                    color: serviceChargeChoice === 'with' ? '#F7F5F2' : '#810021',
-                    marginTop: 2,
-                  }}
+                  className={`text-pos-base font-bold tabular-nums mt-0.5 ${
+                    serviceChargeChoice === 'with' ? 'text-ledger-surface/90' : 'text-velvet'
+                  }`}
                 >
                   {serviceChargeRate}% · +{formatCurrency(previewServiceChargeAmount)}
                 </Text>
               </View>
               <CheckCircle2
-                size={18}
+                size={20}
                 color={serviceChargeChoice === 'with' ? '#F7F5F2' : '#810021'}
               />
             </Pressable>
           </View>
 
           {previewServiceChargeAmount === 0 && (
-            <Text style={{ fontSize: 12, color: '#706864', marginTop: 8 }}>
+            <Text className="text-pos-base text-ledger-muted mt-2">
               No F&amp;B items eligible for Service Charge on this tab (Door Charge &amp; Corkage
               are excluded).
             </Text>

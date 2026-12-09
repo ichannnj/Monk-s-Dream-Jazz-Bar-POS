@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { View, Modal, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { View, Modal, Pressable, ScrollView, Text } from 'react-native';
+import { Receipt, CreditCard } from 'lucide-react-native';
 import {
   useResponsive,
   useVirtualKeyboard,
   useDeviceSafeArea,
   useBackOverlay,
 } from '@/features/shared';
-import { styles } from './BillSettlementModal.styles';
 import { BillSettlementModalProps } from './components/billSettlement.types';
 import { useBillSettlementController } from './components/useBillSettlementController';
 import { BillModalHeaderAndScope } from './components/BillModalHeaderAndScope';
@@ -31,8 +31,8 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
 }) => {
   const { isMobile, width, height } = useResponsive();
   const isShortHeight = height < 520;
-  const showReceiptMockup = !isMobile && width >= 900 && height >= 520;
-  const isStackedLayout = isMobile || width < 900;
+  const canShowSideBySideReceipt = !isMobile && width >= 900 && height >= 520;
+  const [isNarrowReceiptOpen, setIsNarrowReceiptOpen] = useState(false);
   const { isKeyboardOpen, keyboardHeight, viewportHeight, dismissKeyboard } = useVirtualKeyboard();
   const insets = useDeviceSafeArea();
   const [fullscreenQrTarget, setFullscreenQrTarget] = useState<{
@@ -87,39 +87,28 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={handleRequestClose}>
       <View
-        style={[
-          styles.backdrop,
-          (isMobile || isShortHeight) && { padding: 8 },
-          {
-            paddingTop: Math.max(
-              isKeyboardOpen ? 8 : isMobile || isShortHeight ? 8 : 16,
-              insets.top
-            ),
-            paddingBottom: isKeyboardOpen
-              ? Math.min(keyboardHeight, 320) + Math.max(16, insets.bottom)
-              : Math.max(isMobile || isShortHeight ? 8 : 16, insets.bottom),
-            paddingLeft: Math.max(isMobile || isShortHeight ? 8 : 16, insets.left),
-            paddingRight: Math.max(isMobile || isShortHeight ? 8 : 16, insets.right),
-          },
-          isKeyboardOpen && {
-            justifyContent: 'flex-start',
-          },
-        ]}
+        className={`flex-1 bg-black/60 items-center ${
+          isKeyboardOpen ? 'justify-start' : 'justify-center'
+        }`}
+        style={{
+          paddingTop: Math.max(isKeyboardOpen ? 8 : isMobile || isShortHeight ? 8 : 16, insets.top),
+          paddingBottom: isKeyboardOpen
+            ? Math.min(keyboardHeight, 320) + Math.max(16, insets.bottom)
+            : Math.max(isMobile || isShortHeight ? 8 : 16, insets.bottom),
+          paddingLeft: Math.max(isMobile || isShortHeight ? 8 : 16, insets.left),
+          paddingRight: Math.max(isMobile || isShortHeight ? 8 : 16, insets.right),
+        }}
       >
         <Pressable
-          style={StyleSheet.absoluteFill}
+          className="absolute inset-0"
           onPress={handleBackdropPress}
           accessibilityLabel="Close modal"
         />
         <View
-          style={[
-            styles.modalCard,
-            (isMobile || isShortHeight) && { padding: 12 },
-            isShortHeight && { maxHeight: '98%' },
-            isKeyboardOpen
-              ? { maxHeight: Math.max(260, viewportHeight - 20) }
-              : isMobile && { maxHeight: '95%' },
-          ]}
+          className={`w-full max-w-[1040px] flex-1 bg-ledger-card rounded-3xl border border-ledger-border overflow-hidden ${
+            isMobile || isShortHeight ? 'p-3' : 'p-5'
+          } ${isShortHeight ? 'max-h-[98%]' : 'max-h-[95%]'}`}
+          style={isKeyboardOpen ? { maxHeight: Math.max(260, viewportHeight - 20) } : undefined}
         >
           <BillModalHeaderAndScope
             isTakeout={ctrl.isTakeout}
@@ -140,78 +129,125 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
             isShortHeight={isShortHeight}
           />
 
+          {/* Narrow Viewport On-Demand Receipt Preview Toggle */}
+          {!canShowSideBySideReceipt ? (
+            <View className="flex-row bg-ledger-canvas rounded-xl p-1 mb-3 border border-ledger-border gap-1">
+              <Pressable
+                onPress={() => setIsNarrowReceiptOpen(false)}
+                className={`flex-1 min-h-touch flex-row items-center justify-center gap-2 rounded-lg px-3 active:scale-[0.985] active:opacity-90 ${
+                  !isNarrowReceiptOpen ? 'bg-velvet' : 'bg-transparent'
+                }`}
+                accessibilityRole="button"
+                accessibilityState={{ selected: !isNarrowReceiptOpen }}
+                accessibilityLabel="Show payment and discount controls"
+              >
+                <CreditCard size={18} color={!isNarrowReceiptOpen ? '#F7F5F2' : '#706864'} />
+                <Text
+                  className={`text-pos-base font-extrabold ${
+                    !isNarrowReceiptOpen ? 'text-ledger-surface' : 'text-ledger-muted'
+                  }`}
+                >
+                  Payment
+                </Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => setIsNarrowReceiptOpen(true)}
+                className={`flex-1 min-h-touch flex-row items-center justify-center gap-2 rounded-lg px-3 active:scale-[0.985] active:opacity-90 ${
+                  isNarrowReceiptOpen ? 'bg-velvet' : 'bg-transparent'
+                }`}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isNarrowReceiptOpen }}
+                accessibilityLabel="Preview Receipt"
+              >
+                <Receipt size={18} color={isNarrowReceiptOpen ? '#F7F5F2' : '#706864'} />
+                <Text
+                  className={`text-pos-base font-extrabold ${
+                    isNarrowReceiptOpen ? 'text-ledger-surface' : 'text-ledger-muted'
+                  }`}
+                >
+                  Preview Receipt
+                </Text>
+              </Pressable>
+            </View>
+          ) : null}
+
           <ScrollView
-            style={{ flex: 1 }}
-            contentContainerStyle={isKeyboardOpen ? { paddingBottom: 48 } : { paddingBottom: 8 }}
+            className="flex-1"
+            contentContainerClassName={isKeyboardOpen ? 'pb-12' : 'pb-2'}
             showsVerticalScrollIndicator={false}
           >
             <View
-              style={[styles.splitRow, isStackedLayout && { flexDirection: 'column', gap: 14 }]}
+              className={
+                canShowSideBySideReceipt ? 'flex-row gap-5 items-start' : 'flex-col gap-3.5'
+              }
             >
               {/* Left Column: Discounts & Payment Method */}
-              <View style={[styles.leftCol, !showReceiptMockup && { flex: 1 }]}>
-                <BillSeniorPwdDiscountSection
-                  discountType={ctrl.discountType}
-                  setDiscountType={ctrl.setDiscountType}
-                  totalDiscountAmount={ctrl.billing.totalDiscountAmount}
-                  seniorPwdId={ctrl.seniorPwdId}
-                  setSeniorPwdId={ctrl.setSeniorPwdId}
-                  seniorPwdName={ctrl.seniorPwdName}
-                  setSeniorPwdName={ctrl.setSeniorPwdName}
-                  seniorItemSelectionMode={ctrl.seniorItemSelectionMode}
-                  setSeniorItemSelectionMode={ctrl.setSeniorItemSelectionMode}
-                  selectedSeniorItemIds={ctrl.selectedSeniorItemIds}
-                  setSelectedSeniorItemIds={ctrl.setSelectedSeniorItemIds}
-                  customDiscountValue={ctrl.customDiscountValue}
-                  setCustomDiscountValue={ctrl.setCustomDiscountValue}
-                  customDiscountMode={ctrl.customDiscountMode}
-                  setCustomDiscountMode={ctrl.setCustomDiscountMode}
-                  rawItems={ctrl.rawItems}
-                />
+              {canShowSideBySideReceipt || !isNarrowReceiptOpen ? (
+                <View className="flex-1 min-w-0 w-full">
+                  <BillSeniorPwdDiscountSection
+                    discountType={ctrl.discountType}
+                    setDiscountType={ctrl.setDiscountType}
+                    totalDiscountAmount={ctrl.billing.totalDiscountAmount}
+                    seniorPwdId={ctrl.seniorPwdId}
+                    setSeniorPwdId={ctrl.setSeniorPwdId}
+                    seniorPwdName={ctrl.seniorPwdName}
+                    setSeniorPwdName={ctrl.setSeniorPwdName}
+                    seniorItemSelectionMode={ctrl.seniorItemSelectionMode}
+                    setSeniorItemSelectionMode={ctrl.setSeniorItemSelectionMode}
+                    selectedSeniorItemIds={ctrl.selectedSeniorItemIds}
+                    setSelectedSeniorItemIds={ctrl.setSelectedSeniorItemIds}
+                    customDiscountValue={ctrl.customDiscountValue}
+                    setCustomDiscountValue={ctrl.setCustomDiscountValue}
+                    customDiscountMode={ctrl.customDiscountMode}
+                    setCustomDiscountMode={ctrl.setCustomDiscountMode}
+                    rawItems={ctrl.rawItems}
+                  />
 
-                <BillServiceChargeSection
-                  serviceChargeChoice={ctrl.serviceChargeChoice}
-                  onSelectChoice={ctrl.setServiceChargeChoice}
-                  serviceChargeRate={ctrl.effectiveServiceChargeRate}
-                  previewServiceChargeAmount={ctrl.previewServiceChargeAmount}
-                  isComp={ctrl.isComp}
-                />
+                  <BillServiceChargeSection
+                    serviceChargeChoice={ctrl.serviceChargeChoice}
+                    onSelectChoice={ctrl.setServiceChargeChoice}
+                    serviceChargeRate={ctrl.effectiveServiceChargeRate}
+                    previewServiceChargeAmount={ctrl.previewServiceChargeAmount}
+                    isComp={ctrl.isComp}
+                  />
 
-                <BillPaymentMethodPane
-                  tenderTabMode={ctrl.tenderTabMode}
-                  setTenderTabMode={ctrl.setTenderTabMode}
-                  selectedMethod={ctrl.selectedMethod}
-                  setSelectedMethod={ctrl.setSelectedMethod}
-                  splitTenders={ctrl.splitTenders}
-                  splitBalance={ctrl.splitBalance}
-                  splitValidation={ctrl.splitValidation}
-                  onAddTender={ctrl.handleAddTender}
-                  onUpdateTender={ctrl.handleUpdateTender}
-                  onRemoveTender={ctrl.handleRemoveTender}
-                  onFillRemaining={ctrl.handleFillRemaining}
-                  onOpenFullscreenQr={handleOpenSplitQr}
-                  quickCashOptions={ctrl.quickCashOptions}
-                  numericTendered={ctrl.numericTendered}
-                  tenderedCash={ctrl.tenderedCash}
-                  setTenderedCash={ctrl.setTenderedCash}
-                  grandTotal={ctrl.grandTotal}
-                  isPaymentValid={ctrl.isPaymentValid}
-                  changeDue={ctrl.changeDue}
-                  isLoadingQrChannels={ctrl.isLoadingQrChannels}
-                  qrChannels={ctrl.qrChannels}
-                  selectedQrChannel={ctrl.selectedQrChannel}
-                  setSelectedQrChannel={ctrl.setSelectedQrChannel}
-                  setIsFullscreenQrOpen={ctrl.setIsFullscreenQrOpen}
-                  referenceNumber={ctrl.referenceNumber}
-                  setReferenceNumber={ctrl.setReferenceNumber}
-                  isRefNumberValid={ctrl.isRefNumberValid}
-                  shouldPrintReceipt={ctrl.shouldPrintReceipt}
-                  setShouldPrintReceipt={ctrl.setShouldPrintReceipt}
-                />
-              </View>
+                  <BillPaymentMethodPane
+                    tenderTabMode={ctrl.tenderTabMode}
+                    setTenderTabMode={ctrl.setTenderTabMode}
+                    selectedMethod={ctrl.selectedMethod}
+                    setSelectedMethod={ctrl.setSelectedMethod}
+                    splitTenders={ctrl.splitTenders}
+                    splitBalance={ctrl.splitBalance}
+                    splitValidation={ctrl.splitValidation}
+                    onAddTender={ctrl.handleAddTender}
+                    onUpdateTender={ctrl.handleUpdateTender}
+                    onRemoveTender={ctrl.handleRemoveTender}
+                    onFillRemaining={ctrl.handleFillRemaining}
+                    onOpenFullscreenQr={handleOpenSplitQr}
+                    quickCashOptions={ctrl.quickCashOptions}
+                    numericTendered={ctrl.numericTendered}
+                    tenderedCash={ctrl.tenderedCash}
+                    setTenderedCash={ctrl.setTenderedCash}
+                    grandTotal={ctrl.grandTotal}
+                    isPaymentValid={ctrl.isPaymentValid}
+                    changeDue={ctrl.changeDue}
+                    isLoadingQrChannels={ctrl.isLoadingQrChannels}
+                    qrChannels={ctrl.qrChannels}
+                    selectedQrChannel={ctrl.selectedQrChannel}
+                    setSelectedQrChannel={ctrl.setSelectedQrChannel}
+                    setIsFullscreenQrOpen={ctrl.setIsFullscreenQrOpen}
+                    referenceNumber={ctrl.referenceNumber}
+                    setReferenceNumber={ctrl.setReferenceNumber}
+                    isRefNumberValid={ctrl.isRefNumberValid}
+                    shouldPrintReceipt={ctrl.shouldPrintReceipt}
+                    setShouldPrintReceipt={ctrl.setShouldPrintReceipt}
+                  />
+                </View>
+              ) : null}
 
-              {/* Right Column: Thermal Receipt Preview (Desktop & Tall Tablets Only) */}
-              {showReceiptMockup ? (
+              {/* Right Column: Thermal Receipt Preview (Desktop side-by-side OR Narrow on-demand) */}
+              {canShowSideBySideReceipt || isNarrowReceiptOpen ? (
                 <BillThermalReceiptMockup
                   isTakeout={ctrl.isTakeout}
                   settlementMode={ctrl.settlementMode}
