@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
@@ -91,16 +92,31 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public boolean saveAndShareTextFile(String filename, String mimeType, String content) {
             if (filename == null || content == null) return false;
+            return writeAndShareBytes(filename, mimeType, content.getBytes(StandardCharsets.UTF_8), "export.txt");
+        }
+
+        @JavascriptInterface
+        public boolean saveAndShareBase64File(String filename, String mimeType, String base64Data) {
+            if (filename == null || base64Data == null) return false;
+            try {
+                byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
+                return writeAndShareBytes(filename, mimeType, bytes, "export.xlsx");
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        private boolean writeAndShareBytes(String filename, String mimeType, byte[] bytes, String fallbackName) {
             try {
                 String safeName = filename.replaceAll("[^a-zA-Z0-9._-]", "_");
-                if (safeName.isEmpty()) safeName = "export.txt";
+                if (safeName.isEmpty()) safeName = fallbackName;
                 File outDir = new File(getCacheDir(), "exports");
                 if (!outDir.exists() && !outDir.mkdirs()) {
                     return false;
                 }
                 File outFile = new File(outDir, safeName);
                 try (FileOutputStream fos = new FileOutputStream(outFile)) {
-                    fos.write(content.getBytes(StandardCharsets.UTF_8));
+                    fos.write(bytes);
                 }
                 Uri contentUri = FileProvider.getUriForFile(
                     MainActivity.this,

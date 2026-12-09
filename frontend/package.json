@@ -8,6 +8,7 @@
     "@monks/shared": "workspace:*",
     "@supabase/supabase-js": "^2.118.0",
     "@tanstack/react-query": "^5.104.1",
+    "exceljs": "^4.4.0",
     "expo": "~57.0.33",
     "expo-font": "~57.0.4",
     "expo-image": "~57.0.5",
