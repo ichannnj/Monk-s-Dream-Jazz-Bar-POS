@@ -67,13 +67,13 @@ export const OrderCartSidebar: React.FC<OrderCartSidebarProps> = ({
             onPress={() => setShowHistory(!showHistory)}
             className="min-h-[48px] flex-row items-center justify-between bg-ledger-card px-3.5 py-2.5 rounded-xl border border-ledger-border active:opacity-85"
             accessibilityRole="button"
-            accessibilityLabel={`Previous Rounds History (${previousTabItems.length})`}
+            accessibilityLabel={`Previously Sent Items (${previousTabItems.length})`}
           >
             <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
               <History size={18} color="#706864" strokeWidth={2.2} />
               <View className="flex-1 min-w-0">
                 <Text className="text-base font-bold text-ledger-ink" numberOfLines={1}>
-                  Previous Rounds ({previousTabItems.length})
+                  Previously Sent Items ({previousTabItems.length})
                 </Text>
                 <Text className="text-base text-ledger-muted" numberOfLines={1}>
                   Already sent to KDS

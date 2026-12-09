@@ -11,7 +11,7 @@ import {
 } from 'lucide-react-native';
 import type { MenuCategoryItem, MenuItem } from '@/types/floor';
 
-export function resolveCategoryIcon(slug?: string, name?: string): any {
+export function resolveCategoryIcon(slug?: string, name?: string, stationTarget?: string): any {
   const s = `${slug || ''} ${name || ''}`.toLowerCase();
   if (
     s.includes('coffee') ||
@@ -81,10 +81,20 @@ export function resolveCategoryIcon(slug?: string, name?: string): any {
     /\bbar\b/i.test(s) ||
     s.includes('spirit') ||
     s.includes('liquor') ||
+    s.includes('liqueur') ||
     s.includes('martini') ||
     s.includes('whiskey') ||
+    s.includes('whisky') ||
+    s.includes('scotch') ||
     s.includes('bourbon') ||
-    s.includes('gin')
+    s.includes('gin') ||
+    s.includes('tequila') ||
+    s.includes('rum') ||
+    s.includes('vodka') ||
+    s.includes('shot') ||
+    s.includes('on_rocks') ||
+    s.includes('on the rocks') ||
+    s.includes('rocks')
   ) {
     return Wine;
   }
@@ -98,6 +108,9 @@ export function resolveCategoryIcon(slug?: string, name?: string): any {
     s.includes('corkage')
   ) {
     return Ticket;
+  }
+  if (stationTarget === 'bar') {
+    return Wine;
   }
   return Utensils;
 }
@@ -143,7 +156,7 @@ export function buildDynamicCategories(
           label:
             it.categoryName ||
             it.category.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-          Icon: resolveCategoryIcon(it.category, it.categoryName),
+          Icon: resolveCategoryIcon(it.category, it.categoryName, it.stationTarget),
         });
       }
     });
