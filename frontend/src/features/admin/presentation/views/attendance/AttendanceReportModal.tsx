@@ -124,76 +124,89 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
 
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onClose}>
-      <View className="flex-1 bg-black/60 backdrop-blur-xs justify-center items-center p-2 sm:p-4 md:p-6">
-        <View className="bg-white rounded-2xl w-full max-w-5xl max-h-[92vh] flex-col overflow-hidden shadow-2xl border border-stone-200">
+      <View className="flex-1 bg-black/60 justify-center items-center p-2 sm:p-4 md:p-6">
+        <View className="bg-white rounded-2xl w-full max-w-5xl max-h-[92vh] flex-col overflow-hidden border border-[#E2DED6]">
           {/* Modal Header */}
-          <View className="flex-col sm:flex-row sm:items-center justify-between px-5 py-3.5 border-b border-stone-200 bg-stone-50 gap-3">
-            <View className="flex-row items-center gap-3">
-              <View className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200/80 items-center justify-center">
-                <Printer size={20} color="#810021" />
+          <View className="flex-col lg:flex-row lg:items-center justify-between px-4 sm:px-5 py-3.5 border-b border-[#E2DED6] bg-[#F7F5F2] gap-3">
+            <View className="flex-row items-center justify-between gap-3">
+              <View className="flex-row items-center gap-3 flex-1 min-w-0">
+                <View className="w-11 h-11 rounded-xl bg-white border border-[#E2DED6] items-center justify-center">
+                  <Printer size={20} color="#810021" />
+                </View>
+                <View className="flex-1 min-w-0">
+                  <Text className="text-lg sm:text-xl font-extrabold text-[#1A1617]">
+                    Daily Time Record (DTR)
+                  </Text>
+                  <Text
+                    className="text-base text-[#706864] font-medium"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                  >
+                    {dateRangeLabel} · {totals.presentCount} Staff Present
+                  </Text>
+                </View>
               </View>
-              <View>
-                <Text className="text-xl font-extrabold text-[#1A1617]">
-                  Daily Time Record (DTR)
-                </Text>
-                <Text className="text-base text-[#706864] font-medium">
-                  {dateRangeLabel} · {totals.presentCount} Staff Present
-                </Text>
-              </View>
+
+              <Pressable
+                onPress={onClose}
+                className="lg:hidden min-w-[48px] min-h-[48px] rounded-xl bg-white border border-[#E2DED6] items-center justify-center active:opacity-85"
+                accessibilityLabel="Close report modal"
+              >
+                <X size={20} color="#1A1617" />
+              </Pressable>
             </View>
 
-            <View className="flex-row items-center gap-2">
+            <View className="flex-row flex-wrap items-center gap-2">
               {/* Dual-Mode Switcher */}
-              <View className="flex-row rounded-xl border border-stone-200 bg-[#EFECE6] p-1">
+              <View className="flex-row flex-wrap rounded-xl border border-[#E2DED6] bg-[#EFECE6] p-1 gap-1 flex-1 sm:flex-initial">
                 <Pressable
                   onPress={() => setReportMode('consolidated')}
-                  className={`min-h-[40px] px-3 rounded-lg flex-row items-center gap-1.5 ${
+                  className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center justify-center gap-1.5 flex-1 sm:flex-initial ${
                     reportMode === 'consolidated' ? 'bg-[#810021]' : 'bg-transparent'
                   }`}
                 >
-                  <Users size={15} color={reportMode === 'consolidated' ? '#FFFFFF' : '#1A1617'} />
+                  <Users size={16} color={reportMode === 'consolidated' ? '#FFFFFF' : '#1A1617'} />
                   <Text
-                    className={`text-sm font-bold ${
+                    className={`text-base font-bold ${
                       reportMode === 'consolidated' ? 'text-white' : 'text-[#1A1617]'
                     }`}
                   >
-                    Consolidated Summary
+                    Consolidated
                   </Text>
                 </Pressable>
                 <Pressable
                   onPress={() => setReportMode('per_employee')}
-                  className={`min-h-[40px] px-3 rounded-lg flex-row items-center gap-1.5 ${
+                  className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center justify-center gap-1.5 flex-1 sm:flex-initial ${
                     reportMode === 'per_employee' ? 'bg-[#810021]' : 'bg-transparent'
                   }`}
                 >
-                  <User size={15} color={reportMode === 'per_employee' ? '#FFFFFF' : '#1A1617'} />
+                  <User size={16} color={reportMode === 'per_employee' ? '#FFFFFF' : '#1A1617'} />
                   <Text
-                    className={`text-sm font-bold ${
+                    className={`text-base font-bold ${
                       reportMode === 'per_employee' ? 'text-white' : 'text-[#1A1617]'
                     }`}
                   >
-                    Per-Employee DTR
+                    Per-Employee
                   </Text>
                 </Pressable>
               </View>
 
               <Pressable
                 onPress={onClose}
-                className="min-w-[48px] min-h-[48px] rounded-xl bg-stone-200/60 items-center justify-center active:bg-stone-300"
+                className="hidden lg:flex min-w-[48px] min-h-[48px] rounded-xl bg-white border border-[#E2DED6] items-center justify-center active:opacity-85"
                 accessibilityLabel="Close report modal"
               >
-                <X size={20} color="#57534e" />
+                <X size={20} color="#1A1617" />
               </Pressable>
             </View>
           </View>
 
           {/* Modal Scrollable Body */}
-          <ScrollView className="flex-1 p-4 sm:p-6 bg-[#EFECE6]" showsVerticalScrollIndicator>
+          <ScrollView className="flex-1 p-3 sm:p-6 bg-[#EFECE6]" showsVerticalScrollIndicator>
             {/* PRINTABLE DOCUMENT AREA */}
             <View
               nativeID="monks-attendance-printable-doc"
               {...({ id: 'monks-attendance-printable-doc' } as any)}
-              className="bg-white rounded-2xl border border-stone-200 p-5 sm:p-6 shadow-xs max-w-4xl mx-auto w-full"
+              className="bg-white rounded-2xl border border-[#E2DED6] p-4 sm:p-6 max-w-4xl mx-auto w-full"
             >
               {/* Document Letterhead */}
               <View className="items-center pb-3 border-b-2 border-stone-800 mb-4 print-avoid-break">
@@ -561,32 +574,32 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
           </ScrollView>
 
           {/* Modal Action Footer */}
-          <View className="flex-row items-center justify-between px-5 py-3 border-t border-stone-200 bg-stone-50 gap-3">
-            <View className="flex-row items-center gap-2">
+          <View className="flex-col sm:flex-row sm:items-center justify-between px-4 sm:px-5 py-3 border-t border-[#E2DED6] bg-[#F7F5F2] gap-2.5">
+            <View className="flex-row flex-wrap items-center gap-2">
               <Pressable
                 onPress={handleBrowserPrint}
-                className="flex-row items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 active:bg-black min-h-[48px]"
+                className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 rounded-xl bg-[#1A1617] active:opacity-90 min-h-[48px]"
                 accessibilityLabel="Print Daily Time Record to A4"
               >
                 <Printer size={18} color="#F7F5F2" />
-                <Text className="text-base font-bold text-white">Print Document (A4)</Text>
+                <Text className="text-base font-bold text-white">Print (A4)</Text>
               </Pressable>
 
               <Pressable
                 onPress={handleExportExcel}
-                className="flex-row items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 active:bg-emerald-100 min-h-[48px]"
+                className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 rounded-xl bg-white border border-[#E2DED6] active:opacity-85 min-h-[48px]"
                 accessibilityLabel="Export Daily Time Record to Excel"
               >
-                <FileSpreadsheet size={18} color="#047857" />
-                <Text className="text-base font-bold text-emerald-800">Export Excel (.xlsx)</Text>
+                <FileSpreadsheet size={18} color="#810021" />
+                <Text className="text-base font-bold text-[#1A1617]">Export Excel</Text>
               </Pressable>
             </View>
 
             <Pressable
               onPress={onClose}
-              className="px-5 py-2.5 rounded-xl border border-stone-300 active:bg-stone-200 min-h-[48px] items-center justify-center"
+              className="w-full sm:w-auto px-5 rounded-xl border border-[#E2DED6] bg-white active:opacity-85 min-h-[48px] items-center justify-center"
             >
-              <Text className="text-base font-bold text-stone-700">Close</Text>
+              <Text className="text-base font-bold text-[#1A1617]">Close</Text>
             </Pressable>
           </View>
         </View>

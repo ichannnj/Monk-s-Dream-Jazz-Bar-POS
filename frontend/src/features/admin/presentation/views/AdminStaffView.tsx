@@ -139,285 +139,300 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
 
   const directoryFilterOptions: PosDropdownOption<DirectoryFilter>[] = [
     { value: 'all', label: `All Staff (${counts.activeAll})`, icon: Users },
-    { value: 'pos_users', label: `POS Users (${counts.posUsers})`, icon: Shield },
-    { value: 'non_users', label: `Support Staff (${counts.nonUsers})`, icon: Briefcase },
+    { value: 'pos_users', label: `Operational Staff (${counts.posUsers})`, icon: Shield },
+    { value: 'non_users', label: `Support Personnel (${counts.nonUsers})`, icon: Briefcase },
     { value: 'inactive', label: `Inactive (${counts.inactive})`, icon: Users },
   ];
 
   const createStaffActions: PosDropdownOption<'create_user' | 'create_staff'>[] = [
     {
       value: 'create_user',
-      label: 'New POS User Account',
-      description: 'Cashiers, Waiters, Baristas, Chefs, Runners with station logins & PINs',
+      label: 'New Operational Staff / Back-Office',
+      description: 'Cashiers, Waiters, Baristas, Chefs, Back-Office Accounts with station logins',
       icon: Shield,
     },
     {
       value: 'create_staff',
       label: 'New Support Personnel',
-      description: 'Dishwashers, Security, Sound Techs, Cleaners with timeclock PINs',
+      description: 'Dishwashers, Security, Sound Techs, Cleaners with Staff Login PINs',
       icon: Briefcase,
     },
   ];
 
   return (
-    <ScrollView
-      className="flex-1 bg-[#EFECE6] p-4 sm:p-6 lg:p-8"
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Header Bar */}
-      <View className="mb-5 flex-col md:flex-row md:items-center justify-between gap-3">
-        <View className="flex-row items-center gap-2.5">
-          <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
-            Staff Roster
-          </Text>
-          <View className="rounded-full bg-white border border-stone-200 px-2.5 py-0.5">
-            <Text className="text-xs font-bold text-stone-700">{counts.activeAll} Active</Text>
-          </View>
-        </View>
-
-        {/* Action Shortcuts */}
-        <View className="flex-row flex-wrap items-center gap-2">
-          {Platform.OS === 'web' && (
-            <Pressable
-              onPress={() => window.open('?mode=timeclock', '_blank', 'noopener,noreferrer')}
-              className="h-10 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50 shadow-xs"
-              accessibilityLabel="Launch Timeclock Kiosk in new tab"
-            >
-              <ExternalLink size={15} color="#810021" />
-              <Text className="ml-1.5 text-xs font-bold text-[#810021]">Timeclock ↗</Text>
-            </Pressable>
-          )}
-
-          {onNavigateToAttendance && (
-            <Pressable
-              onPress={onNavigateToAttendance}
-              className="h-10 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50 shadow-xs"
-              accessibilityLabel="Go to Attendance & Payroll Ledger"
-            >
-              <Clock size={15} color="#1A1617" />
-              <Text className="ml-1.5 text-xs font-bold text-stone-800">Attendance →</Text>
-            </Pressable>
-          )}
-
-          <PosDropdown
-            mode="action"
-            options={createStaffActions}
-            onChange={(act) => {
-              if (act === 'create_user') setShowCreateUserModal(true);
-              else setShowCreateStaffModal(true);
-            }}
-            triggerLabel="+ Add Staff"
-            triggerIcon={UserPlus}
-            variant="wine"
-            sheetTitle="Add Team Member"
-            className="min-w-[130px]"
-          />
-        </View>
-      </View>
-
-      {/* Streamlined Search & Filter Row */}
-      <View className="mb-4 flex-col sm:flex-row items-stretch sm:items-center gap-2.5 rounded-2xl border border-stone-200/80 bg-white p-2.5 shadow-xs">
-        <PosDropdown
-          options={directoryFilterOptions}
-          value={directoryFilter}
-          onChange={setDirectoryFilter}
-          prefixLabel="Filter:"
-          sheetTitle="Filter Staff Directory"
-          className="w-full sm:w-56"
-        />
-
-        <View className="flex-1">
-          <AdminInput
-            placeholder="Search by name, role, @username..."
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            leftElement={<Search size={18} color="#78716c" />}
-          />
-        </View>
-      </View>
-
-      {/* Decluttered Staff Directory List */}
-      <View className="rounded-2xl border border-stone-200/80 bg-white p-3 sm:p-5 shadow-xs">
-        {filteredStaff.length === 0 ? (
-          <View className="py-12 items-center justify-center">
-            <Users size={36} color="#a8a29e" />
-            <Text className="mt-3 text-lg font-bold text-stone-700">No staff found</Text>
-            <Text className="mt-1 text-base text-stone-500 text-center">
-              Try adjusting your filter or search terms.
+    <ScrollView className="flex-1 min-w-0 bg-[#EFECE6]" showsVerticalScrollIndicator={false}>
+      <View className="w-full min-w-0 max-w-[1440px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+        {/* Header Bar */}
+        <View className="mb-5 flex-col md:flex-row md:items-center justify-between gap-3">
+          <View className="flex-row flex-wrap items-center gap-2.5">
+            <Text className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
+              Staff Roster
             </Text>
+            <View className="rounded-full bg-white border border-[#E2DED6] px-3 py-1">
+              <Text
+                className="text-base font-bold text-[#1A1617]"
+                style={{ fontVariant: ['tabular-nums'] }}
+              >
+                {counts.activeAll} Active
+              </Text>
+            </View>
           </View>
-        ) : (
-          <View className="space-y-2.5">
-            {filteredStaff.map((member) => {
-              const isPosUser = member.is_workflow_staff;
-              const isAdmin = member.role === 'admin';
-              const roleDisplay = isPosUser
-                ? ROLE_LABELS[member.role] || member.role
-                : member.job_title || 'Support Staff';
 
-              // Generate 2-letter avatar initials
-              const initials =
-                (member.display_name || '')
-                  .split(' ')
-                  .filter(Boolean)
-                  .map((n) => n[0])
-                  .slice(0, 2)
-                  .join('')
-                  .toUpperCase() || 'MD';
+          {/* Action Shortcuts */}
+          <View className="flex-row flex-wrap items-center gap-2">
+            {Platform.OS === 'web' && (
+              <Pressable
+                onPress={() => window.open('?mode=timeclock', '_blank', 'noopener,noreferrer')}
+                className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
+                accessibilityLabel="Launch Timeclock Kiosk in new tab"
+              >
+                <ExternalLink size={16} color="#810021" />
+                <Text className="ml-2 text-base font-bold text-[#810021]">Timeclock ↗</Text>
+              </Pressable>
+            )}
 
-              return (
-                <View
-                  key={member.id}
-                  className={`flex-col md:flex-row md:items-center justify-between rounded-xl border p-3.5 sm:p-4 gap-3 ${
-                    member.is_active
-                      ? 'border-stone-200 bg-white'
-                      : 'border-stone-200 bg-stone-50 opacity-60'
-                  }`}
-                >
-                  {/* Left: Identity & Metadata */}
-                  <View className="flex-row items-center space-x-3 flex-1 min-w-0">
-                    <View
-                      className={`h-11 w-11 items-center justify-center rounded-xl border ${
-                        isAdmin
-                          ? 'bg-[#810021] border-[#810021]'
-                          : isPosUser
-                            ? 'bg-stone-900 border-stone-900'
-                            : 'bg-stone-100 border-stone-200'
-                      }`}
-                    >
-                      <Text
-                        className={`text-xs font-bold ${
-                          isAdmin || isPosUser ? 'text-white' : 'text-stone-700'
+            {onNavigateToAttendance && (
+              <Pressable
+                onPress={onNavigateToAttendance}
+                className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
+                accessibilityLabel="Go to Daily Time Record"
+              >
+                <Clock size={16} color="#1A1617" />
+                <Text className="ml-2 text-base font-bold text-[#1A1617]">DTR →</Text>
+              </Pressable>
+            )}
+
+            <PosDropdown
+              mode="action"
+              options={createStaffActions}
+              onChange={(act) => {
+                if (act === 'create_user') setShowCreateUserModal(true);
+                else setShowCreateStaffModal(true);
+              }}
+              triggerLabel="Add Staff"
+              triggerIcon={UserPlus}
+              variant="wine"
+              sheetTitle="Add Team Member"
+              className="min-w-[140px]"
+            />
+          </View>
+        </View>
+
+        {/* Streamlined Search & Filter Row */}
+        <View className="mb-4 flex-col sm:flex-row items-stretch sm:items-center gap-2.5 rounded-2xl border border-[#E2DED6] bg-white p-3">
+          <PosDropdown
+            options={directoryFilterOptions}
+            value={directoryFilter}
+            onChange={setDirectoryFilter}
+            prefixLabel="Filter:"
+            sheetTitle="Filter Staff Directory"
+            className="w-full sm:w-64"
+          />
+
+          <View className="flex-1 min-w-0">
+            <AdminInput
+              placeholder="Search by name, role, @username..."
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              leftElement={<Search size={18} color="#706864" />}
+            />
+          </View>
+        </View>
+
+        {/* Stacked Ledger Staff Directory */}
+        <View className="rounded-2xl border border-[#E2DED6] bg-white p-3 sm:p-5">
+          {filteredStaff.length === 0 ? (
+            <View className="py-12 items-center justify-center">
+              <Users size={36} color="#706864" />
+              <Text className="mt-3 text-lg font-bold text-[#1A1617]">No staff found</Text>
+              <Text className="mt-1 text-base text-[#706864] text-center">
+                Try adjusting your filter or search terms.
+              </Text>
+            </View>
+          ) : (
+            <View className="space-y-3">
+              {filteredStaff.map((member) => {
+                const isPosUser = member.is_workflow_staff;
+                const isBackOffice = member.role === 'admin' || member.role === 'accountant';
+                const isAdmin = member.role === 'admin';
+                const roleDisplay = isPosUser
+                  ? ROLE_LABELS[member.role] || member.role
+                  : member.job_title || 'Support Personnel';
+                const accountTierLabel = isBackOffice
+                  ? 'Back-Office Account'
+                  : isPosUser
+                    ? 'Operational Staff'
+                    : 'Support Personnel';
+
+                const initials =
+                  (member.display_name || '')
+                    .split(' ')
+                    .filter(Boolean)
+                    .map((n) => n[0])
+                    .slice(0, 2)
+                    .join('')
+                    .toUpperCase() || 'MD';
+
+                return (
+                  <View
+                    key={member.id}
+                    className={`flex-col md:flex-row md:items-center justify-between rounded-xl border p-4 gap-3 ${
+                      member.is_active
+                        ? 'border-[#E2DED6] bg-white'
+                        : 'border-[#E2DED6] bg-[#F7F5F2] opacity-70'
+                    }`}
+                  >
+                    {/* Left: Identity & Metadata */}
+                    <View className="flex-row items-start sm:items-center gap-3 flex-1 min-w-0">
+                      <View
+                        className={`h-12 w-12 items-center justify-center rounded-xl border ${
+                          isAdmin
+                            ? 'bg-[#810021] border-[#810021]'
+                            : isPosUser
+                              ? 'bg-[#1A1617] border-[#1A1617]'
+                              : 'bg-[#F7F5F2] border-[#E2DED6]'
                         }`}
                       >
-                        {initials}
-                      </Text>
-                    </View>
-
-                    <View className="ml-3 flex-1 min-w-0">
-                      <View className="flex-row flex-wrap items-center gap-2">
-                        <Text className="text-base font-bold text-stone-900 truncate">
-                          {member.display_name}
-                        </Text>
-
-                        {/* Clean Single Role Badge */}
-                        <View
-                          className={`rounded-full px-2 py-0.5 border ${
-                            isAdmin
-                              ? 'bg-stone-100 border-[#810021]/30'
-                              : 'bg-stone-50 border-stone-200'
+                        <Text
+                          className={`text-base font-bold ${
+                            isAdmin || isPosUser ? 'text-white' : 'text-[#1A1617]'
                           }`}
                         >
-                          <Text
-                            className={`text-xs font-semibold ${
-                              isAdmin ? 'text-[#810021]' : 'text-stone-700'
-                            }`}
-                          >
-                            {roleDisplay}
-                          </Text>
-                        </View>
-
-                        {!member.is_active && (
-                          <View className="rounded-full bg-stone-200 px-2 py-0.5">
-                            <Text className="text-base font-bold text-stone-600">Inactive</Text>
-                          </View>
-                        )}
+                          {initials}
+                        </Text>
                       </View>
 
-                      {/* Clean Subtitle: Username, Account Type, Phone */}
-                      <Text className="text-base text-stone-500 mt-0.5 truncate">
-                        @{member.username} · {isPosUser ? 'POS Account' : 'Support Staff'}
-                        {member.phone ? ` · ${member.phone}` : ''}
-                      </Text>
+                      <View className="flex-1 min-w-0">
+                        <View className="flex-row flex-wrap items-center gap-2">
+                          <Text className="text-base font-bold text-[#1A1617]">
+                            {member.display_name}
+                          </Text>
+
+                          <View
+                            className={`rounded-full px-2.5 py-0.5 border ${
+                              isAdmin
+                                ? 'bg-[#F7F5F2] border-[#810021]/40'
+                                : 'bg-[#F7F5F2] border-[#E2DED6]'
+                            }`}
+                          >
+                            <Text
+                              className={`text-base font-semibold ${
+                                isAdmin ? 'text-[#810021]' : 'text-[#1A1617]'
+                              }`}
+                            >
+                              {roleDisplay}
+                            </Text>
+                          </View>
+
+                          <View className="rounded-full bg-[#EFECE6] border border-[#E2DED6] px-2.5 py-0.5">
+                            <Text className="text-base font-medium text-[#706864]">
+                              {accountTierLabel}
+                            </Text>
+                          </View>
+
+                          {!member.is_active && (
+                            <View className="rounded-full bg-[#EFECE6] border border-[#E2DED6] px-2.5 py-0.5">
+                              <Text className="text-base font-bold text-[#706864]">Inactive</Text>
+                            </View>
+                          )}
+                        </View>
+
+                        <Text className="text-base text-[#706864] mt-1">
+                          @{member.username}
+                          {member.phone ? ` · ${member.phone}` : ''}
+                        </Text>
+                      </View>
                     </View>
-                  </View>
 
-                  {/* Right: Quick Actions */}
-                  <View className="flex-row items-center justify-end gap-2 pt-2 md:pt-0 border-t border-stone-100 md:border-t-0">
-                    <Pressable
-                      onPress={() => setEditingStaff(member)}
-                      className="h-9 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-stone-50 active:bg-stone-100"
-                    >
-                      <Edit3 size={14} color="#1A1617" />
-                      <Text className="ml-1 text-xs font-semibold text-stone-800">Edit</Text>
-                    </Pressable>
-
-                    {member.role !== 'accountant' && (
+                    {/* Right: Quick Actions */}
+                    <View className="flex-row flex-wrap items-center justify-end gap-2 pt-3 md:pt-0 border-t border-[#E2DED6] md:border-t-0">
                       <Pressable
-                        onPress={() => setResetPinStaff(member)}
-                        className="h-9 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50"
+                        onPress={() => setEditingStaff(member)}
+                        className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F7F5F2] active:opacity-85"
+                      >
+                        <Edit3 size={16} color="#1A1617" />
+                        <Text className="ml-1.5 text-base font-semibold text-[#1A1617]">Edit</Text>
+                      </Pressable>
+
+                      {member.role !== 'accountant' && (
+                        <Pressable
+                          onPress={() => setResetPinStaff(member)}
+                          className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
+                          accessibilityLabel={
+                            isAdmin
+                              ? `Reset Manager Override PIN for ${member.display_name}`
+                              : `Reset Staff Login PIN for ${member.display_name}`
+                          }
+                        >
+                          <KeyRound size={16} color="#810021" />
+                          <Text className="ml-1.5 text-base font-semibold text-[#810021]">PIN</Text>
+                        </Pressable>
+                      )}
+
+                      <Pressable
+                        onPress={() => handleToggleActiveStatus(member)}
+                        className={`min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border ${
+                          member.is_active
+                            ? 'border-[#E2DED6] bg-white active:opacity-85'
+                            : 'border-[#E2DED6] bg-[#F7F5F2] active:opacity-85'
+                        }`}
                         accessibilityLabel={
-                          isAdmin
-                            ? `Reset Override PIN for ${member.display_name}`
-                            : `Reset PIN for ${member.display_name}`
+                          member.is_active ? 'Deactivate staff' : 'Activate staff'
                         }
                       >
-                        <KeyRound size={14} color="#810021" />
-                        <Text className="ml-1 text-xs font-semibold text-[#810021]">PIN</Text>
+                        <Power size={18} color={member.is_active ? '#706864' : '#810021'} />
                       </Pressable>
-                    )}
-
-                    <Pressable
-                      onPress={() => handleToggleActiveStatus(member)}
-                      className={`h-9 w-9 items-center justify-center rounded-xl border ${
-                        member.is_active
-                          ? 'border-stone-200 bg-white active:bg-stone-100'
-                          : 'border-stone-300 bg-stone-100 active:bg-stone-200'
-                      }`}
-                      accessibilityLabel={member.is_active ? 'Deactivate staff' : 'Activate staff'}
-                    >
-                      <Power size={14} color={member.is_active ? '#78716c' : '#810021'} />
-                    </Pressable>
+                    </View>
                   </View>
-                </View>
-              );
-            })}
-          </View>
+                );
+              })}
+            </View>
+          )}
+        </View>
+
+        {/* Modals */}
+        <CreateUserAccountModal
+          visible={showCreateUserModal}
+          onClose={() => setShowCreateUserModal(false)}
+          onSuccess={() => {
+            loadStaff();
+            onRefresh?.();
+          }}
+        />
+
+        <CreateNonWorkflowStaffModal
+          visible={showCreateStaffModal}
+          onClose={() => setShowCreateStaffModal(false)}
+          onSuccess={() => {
+            loadStaff();
+            onRefresh?.();
+          }}
+        />
+
+        {editingStaff && (
+          <EditStaffModal
+            visible={!!editingStaff}
+            staff={editingStaff}
+            onClose={() => setEditingStaff(null)}
+            onSuccess={() => {
+              loadStaff();
+              onRefresh?.();
+            }}
+          />
+        )}
+
+        {resetPinStaff && (
+          <ResetPinModal
+            visible={!!resetPinStaff}
+            staff={resetPinStaff}
+            onClose={() => setResetPinStaff(null)}
+            onSuccess={() => {
+              loadStaff();
+              onRefresh?.();
+            }}
+          />
         )}
       </View>
-
-      {/* Modals */}
-      <CreateUserAccountModal
-        visible={showCreateUserModal}
-        onClose={() => setShowCreateUserModal(false)}
-        onSuccess={() => {
-          loadStaff();
-          onRefresh?.();
-        }}
-      />
-
-      <CreateNonWorkflowStaffModal
-        visible={showCreateStaffModal}
-        onClose={() => setShowCreateStaffModal(false)}
-        onSuccess={() => {
-          loadStaff();
-          onRefresh?.();
-        }}
-      />
-
-      {editingStaff && (
-        <EditStaffModal
-          visible={!!editingStaff}
-          staff={editingStaff}
-          onClose={() => setEditingStaff(null)}
-          onSuccess={() => {
-            loadStaff();
-            onRefresh?.();
-          }}
-        />
-      )}
-
-      {resetPinStaff && (
-        <ResetPinModal
-          visible={!!resetPinStaff}
-          staff={resetPinStaff}
-          onClose={() => setResetPinStaff(null)}
-          onSuccess={() => {
-            loadStaff();
-            onRefresh?.();
-          }}
-        />
-      )}
     </ScrollView>
   );
 };

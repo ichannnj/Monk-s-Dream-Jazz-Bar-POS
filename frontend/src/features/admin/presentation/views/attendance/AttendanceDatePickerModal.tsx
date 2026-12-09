@@ -52,18 +52,18 @@ export const AttendanceDatePickerModal: React.FC<AttendanceDatePickerModalProps>
     >
       <View className="p-1">
         {/* Picker Mode Switcher */}
-        <View className="flex-row rounded-xl bg-stone-100 p-1 mb-4">
+        <View className="flex-row rounded-xl bg-[#EFECE6] border border-[#E2DED6] p-1 mb-4">
           {(['day', 'week', 'month'] as const).map((m) => (
             <Pressable
               key={m}
               onPress={() => setDatePickerMode(m)}
               className={`flex-1 min-h-[48px] items-center justify-center rounded-lg ${
-                datePickerMode === m ? 'bg-white shadow-xs' : 'active:bg-stone-200'
+                datePickerMode === m ? 'bg-white border border-[#E2DED6]' : 'active:opacity-85'
               }`}
             >
               <Text
                 className={`text-base font-bold capitalize ${
-                  datePickerMode === m ? 'text-[#810021]' : 'text-stone-600'
+                  datePickerMode === m ? 'text-[#810021]' : 'text-[#706864]'
                 }`}
               >
                 {m}

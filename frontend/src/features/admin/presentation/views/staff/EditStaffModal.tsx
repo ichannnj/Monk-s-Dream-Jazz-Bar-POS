@@ -189,26 +189,26 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
         </View>
 
         {isPasswordRole ? (
-          <View className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5">
+          <View className="rounded-xl border border-[#810021]/30 bg-[#F7F5F2] p-3.5">
             <View className="flex-row items-center gap-2">
               <Shield size={16} color="#810021" />
-              <Text className="text-sm font-bold text-[#810021]">
-                System Role:{' '}
+              <Text className="text-base font-bold text-[#810021]">
+                Back-Office Account:{' '}
                 {isAccountant ? 'Accountant (Read-Only Audit)' : 'Administrator / Manager'}
               </Text>
             </View>
-            <Text className="mt-1 text-xs text-stone-600">
+            <Text className="mt-1 text-base text-[#706864]">
               {isAccountant
-                ? 'Scoped Back-Office account for Sales, Receipts, and DTR Attendance audit. Role is locked.'
-                : 'Privileged account with back-office and supervisor oversight. Role is locked to preserve security credentials.'}
+                ? 'Scoped Back-Office Account for Sales, Receipts, and Daily Time Record (DTR) audit. Role is locked.'
+                : 'Privileged Back-Office Account with management and supervisor oversight. Role is locked.'}
             </Text>
           </View>
         ) : staff.is_workflow_staff ? (
           <View>
             <View className="mb-2 flex-row items-center">
-              <Shield size={16} color="#44403c" />
-              <Text className="ml-1.5 text-base font-semibold text-stone-800">
-                System Terminal Role
+              <Shield size={16} color="#1A1617" />
+              <Text className="ml-1.5 text-base font-semibold text-[#1A1617]">
+                Operational Staff Role
               </Text>
             </View>
             <View className="flex-row flex-wrap gap-2">
@@ -220,15 +220,15 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
                   <Pressable
                     key={item.value}
                     onPress={() => setRole(item.value)}
-                    className={`rounded-xl border px-3.5 py-2.5 ${
+                    className={`min-h-[48px] items-center justify-center rounded-xl border px-4 ${
                       isSelected
-                        ? 'border-[#810021] bg-[#810021]/10'
-                        : 'border-stone-200 bg-stone-50 active:bg-stone-100'
+                        ? 'border-[#810021] bg-[#F7F5F2]'
+                        : 'border-[#E2DED6] bg-white active:opacity-85'
                     }`}
                   >
                     <Text
-                      className={`text-sm font-bold ${
-                        isSelected ? 'text-[#810021]' : 'text-stone-700'
+                      className={`text-base font-bold ${
+                        isSelected ? 'text-[#810021]' : 'text-[#1A1617]'
                       }`}
                     >
                       {item.label}
@@ -240,7 +240,7 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
           </View>
         ) : (
           <View>
-            <Text className="mb-2 text-sm font-semibold text-stone-700">
+            <Text className="mb-2 text-base font-semibold text-[#1A1617]">
               Quick Select Venue Designation
             </Text>
             <View className="flex-row flex-wrap gap-2">
@@ -250,15 +250,15 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
                   <Pressable
                     key={preset}
                     onPress={() => setJobTitle(preset)}
-                    className={`rounded-xl border px-3 py-1.5 ${
+                    className={`min-h-[48px] items-center justify-center rounded-xl border px-4 ${
                       isSelected
                         ? 'border-[#810021] bg-[#810021]'
-                        : 'border-stone-200 bg-stone-100 active:bg-stone-200'
+                        : 'border-[#E2DED6] bg-[#F7F5F2] active:opacity-85'
                     }`}
                   >
                     <Text
-                      className={`text-xs font-bold ${
-                        isSelected ? 'text-white' : 'text-stone-700'
+                      className={`text-base font-bold ${
+                        isSelected ? 'text-white' : 'text-[#1A1617]'
                       }`}
                     >
                       {preset}
@@ -275,38 +275,41 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
           placeholder="e.g. Head Bartender, Dishwasher, Sound Tech"
           value={jobTitle}
           onChangeText={setJobTitle}
-          leftElement={<Briefcase size={16} color="#78716c" />}
+          leftElement={<Briefcase size={16} color="#706864" />}
         />
 
         {/* Back-Office Password Reset Section */}
         {isPasswordRole && (
-          <View className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 space-y-2">
+          <View className="rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-3.5 space-y-2">
             <View className="flex-row items-center gap-2">
-              <Lock size={16} color="#b45309" />
-              <Text className="text-sm font-bold text-amber-900">
+              <Lock size={16} color="#810021" />
+              <Text className="text-base font-bold text-[#1A1617]">
                 Reset {isAccountant ? 'Accountant' : 'Administrator'} Password (Optional)
               </Text>
             </View>
-            <View className="flex-row items-center rounded-xl border border-amber-300 bg-white px-3.5 h-[50px]">
+            <View className="flex-row items-center rounded-xl border border-[#E2DED6] bg-white px-3.5 min-h-[48px]">
               <TextInput
                 value={adminPassword}
                 onChangeText={setAdminPassword}
                 placeholder="Leave blank to keep unchanged, or min 8 chars"
-                placeholderTextColor="#a8a29e"
+                placeholderTextColor="#706864"
                 secureTextEntry={!showAdminPassword}
                 autoCapitalize="none"
                 style={{ fontSize: 16, flex: 1, color: '#1A1617' }}
               />
-              <Pressable onPress={() => setShowAdminPassword(!showAdminPassword)} className="p-2">
+              <Pressable
+                onPress={() => setShowAdminPassword(!showAdminPassword)}
+                className="min-h-[48px] min-w-[48px] items-center justify-center"
+              >
                 {showAdminPassword ? (
-                  <EyeOff size={18} color="#78716c" />
+                  <EyeOff size={18} color="#706864" />
                 ) : (
-                  <Eye size={18} color="#a8a29e" />
+                  <Eye size={18} color="#706864" />
                 )}
               </Pressable>
             </View>
-            <Text className="text-xs text-amber-800">
-              Enter at least 8 characters to rotate this Administrator's console login password.
+            <Text className="text-base text-[#706864]">
+              Enter at least 8 characters to rotate this Back-Office Account password.
             </Text>
           </View>
         )}
@@ -319,7 +322,7 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
               keyboardType="phone-pad"
               value={phone}
               onChangeText={setPhone}
-              leftElement={<Phone size={16} color="#78716c" />}
+              leftElement={<Phone size={16} color="#706864" />}
             />
           </View>
           <View className="flex-1">
@@ -330,32 +333,36 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
               autoCapitalize="none"
               value={email}
               onChangeText={setEmail}
-              leftElement={<Mail size={16} color="#78716c" />}
+              leftElement={<Mail size={16} color="#706864" />}
             />
           </View>
         </View>
 
         {/* Active / Inactive Toggle */}
-        <View className="flex-row items-center justify-between rounded-xl border border-stone-200 bg-stone-50 p-3.5">
-          <View className="flex-1 pr-4">
-            <Text className="text-base font-bold text-stone-900">Active Roster Status</Text>
-            <Text className="text-xs text-stone-500">
-              Inactive staff are hidden from active shift logins while preserving historical
-              attendance records.
+        <View className="flex-row items-center justify-between rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-3.5 gap-3">
+          <View className="flex-1">
+            <Text className="text-base font-bold text-[#1A1617]">Active Roster Status</Text>
+            <Text className="text-base text-[#706864]">
+              Inactive staff are hidden from active shift logins while preserving historical DTR
+              records.
             </Text>
           </View>
           <Pressable
             onPress={() => setIsActive(!isActive)}
-            className={`rounded-xl px-4 py-2.5 ${isActive ? 'bg-emerald-600' : 'bg-stone-300'}`}
+            className={`min-h-[48px] items-center justify-center rounded-xl px-4 ${
+              isActive ? 'bg-[#1F7A4C]' : 'bg-[#706864]'
+            }`}
           >
-            <Text className="text-sm font-bold text-white">{isActive ? 'Active' : 'Inactive'}</Text>
+            <Text className="text-base font-bold text-white">
+              {isActive ? 'Active' : 'Inactive'}
+            </Text>
           </Pressable>
         </View>
 
-        <View className="flex-row items-center justify-between pt-3 border-t border-black/10">
-          <View className="flex-1 pr-3">
-            <Text className="text-sm font-semibold text-[#1A1617]">Login Lockout</Text>
-            <Text className="text-xs text-[#706864]">
+        <View className="flex-row items-center justify-between pt-3 border-t border-[#E2DED6] gap-3">
+          <View className="flex-1">
+            <Text className="text-base font-semibold text-[#1A1617]">Login Lockout</Text>
+            <Text className="text-base text-[#706864]">
               Clear failed-attempt throttling for this account.
             </Text>
           </View>
@@ -370,9 +377,9 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
                 toast.error(res.error || 'Failed to unlock account.');
               }
             }}
-            className="px-4 py-2.5 rounded-xl bg-[#810021] active:opacity-80"
+            className="min-h-[48px] px-4 items-center justify-center rounded-xl bg-[#810021] active:opacity-85"
           >
-            <Text className="text-sm font-bold text-white">Unlock Account</Text>
+            <Text className="text-base font-bold text-white">Unlock Account</Text>
           </Pressable>
         </View>
       </View>

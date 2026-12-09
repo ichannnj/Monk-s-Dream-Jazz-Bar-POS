@@ -130,14 +130,14 @@ export const CreateNonWorkflowStaffModal: React.FC<CreateNonWorkflowStaffModalPr
       }
     >
       <View className="space-y-4">
-        {/* Non-User Info Banner */}
-        <View className="rounded-xl border border-purple-200 bg-purple-50/70 p-3.5">
-          <Text className="text-sm font-bold text-purple-900">
-            Non-POS Venue Personnel (Timeclock Attendance Only)
+        {/* Support Personnel Info Banner */}
+        <View className="rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-3.5">
+          <Text className="text-base font-bold text-[#1A1617]">
+            Support Personnel (Timeclock Kiosk Only)
           </Text>
-          <Text className="mt-0.5 text-sm text-purple-800">
-            This staff member cannot log into POS/KDS order screens, but punches in and out on the
-            Timeclock Kiosk using their Staff ID and 4-digit PIN for shift time tracking.
+          <Text className="mt-1 text-base text-[#706864]">
+            This team member cannot log into POS/KDS order screens, but punches in and out on the
+            Timeclock Kiosk using their Staff ID and 4-digit Staff Login PIN.
           </Text>
         </View>
 
@@ -151,7 +151,7 @@ export const CreateNonWorkflowStaffModal: React.FC<CreateNonWorkflowStaffModalPr
 
         {/* Quick Preset Tags */}
         <View>
-          <Text className="mb-2 text-sm font-semibold text-stone-700">
+          <Text className="mb-2 text-base font-semibold text-[#1A1617]">
             Quick Select Venue Designation
           </Text>
           <View className="flex-row flex-wrap gap-2">
@@ -161,14 +161,14 @@ export const CreateNonWorkflowStaffModal: React.FC<CreateNonWorkflowStaffModalPr
                 <Pressable
                   key={preset}
                   onPress={() => setJobTitle(preset)}
-                  className={`rounded-xl border px-3.5 py-2 ${
+                  className={`min-h-[48px] items-center justify-center rounded-xl border px-4 ${
                     isSelected
-                      ? 'border-[#810021] bg-[#810021] shadow-xs'
-                      : 'border-stone-200 bg-stone-100 active:bg-stone-200'
+                      ? 'border-[#810021] bg-[#810021]'
+                      : 'border-[#E2DED6] bg-[#F7F5F2] active:opacity-85'
                   }`}
                 >
                   <Text
-                    className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-stone-700'}`}
+                    className={`text-base font-bold ${isSelected ? 'text-white' : 'text-[#1A1617]'}`}
                   >
                     {preset}
                   </Text>

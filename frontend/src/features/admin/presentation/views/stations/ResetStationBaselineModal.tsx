@@ -80,39 +80,39 @@ export const ResetStationBaselineModal: React.FC<ResetStationBaselineModalProps>
     <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
       <View className="flex-1 items-center justify-center bg-black/60 p-4">
         <Pressable className="absolute inset-0" onPress={handleClose} />
-        <View className="w-full max-w-md rounded-2xl border border-stone-800 bg-[#1A1617] p-6 shadow-2xl">
+        <View className="w-full max-w-md rounded-2xl border border-[#E2DED6] bg-white p-6">
           {/* Header */}
-          <View className="flex-row items-center justify-between border-b border-stone-800 pb-4">
-            <View className="flex-row items-center space-x-3">
-              <View className="h-10 w-10 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400">
-                <RotateCcw size={20} color="#f59e0b" />
+          <View className="flex-row items-center justify-between border-b border-[#E2DED6] pb-4">
+            <View className="flex-row items-center gap-3 flex-1 min-w-0">
+              <View className="h-12 w-12 items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6]">
+                <RotateCcw size={20} color="#810021" />
               </View>
-              <View className="ml-3">
-                <Text className="text-lg font-bold text-white">Reset Shift Baseline</Text>
-                <Text className="text-xs text-stone-400">Manager Authorization Required</Text>
+              <View className="flex-1 min-w-0">
+                <Text className="text-lg font-bold text-[#1A1617]">Reset Shift Baseline</Text>
+                <Text className="text-base text-[#706864]">Manager Authorization Required</Text>
               </View>
             </View>
             <Pressable
               onPress={handleClose}
-              hitSlop={8}
-              className="rounded-lg p-1.5 hover:bg-stone-800"
+              className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85"
+              accessibilityLabel="Close reset modal"
             >
-              <X size={18} color="#a8a29e" />
+              <X size={20} color="#1A1617" />
             </Pressable>
           </View>
 
           {/* Body Notice */}
-          <View className="mt-4 rounded-xl border border-amber-900/40 bg-amber-950/20 p-3.5">
-            <View className="flex-row items-start space-x-2.5">
-              <ShieldAlert size={18} color="#f59e0b" />
-              <View className="ml-2 flex-1">
-                <Text className="text-xs font-semibold text-amber-300">
+          <View className="mt-4 rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-3.5">
+            <View className="flex-row items-start gap-2.5">
+              <ShieldAlert size={18} color="#810021" />
+              <View className="flex-1">
+                <Text className="text-base font-semibold text-[#1A1617]">
                   Non-Destructive Shift Reset
                 </Text>
-                <Text className="mt-0.5 text-xs text-stone-300 leading-relaxed">
+                <Text className="mt-0.5 text-base text-[#706864] leading-relaxed">
                   Resets average turnaround timers and completed order counts to start fresh from
                   this moment for the active shift. All order history and sales data remain
-                  permanently preserved in the database.
+                  preserved.
                 </Text>
               </View>
             </View>
@@ -120,108 +120,103 @@ export const ResetStationBaselineModal: React.FC<ResetStationBaselineModalProps>
 
           {/* PIN Display */}
           <View className="my-5 items-center">
-            <Text className="mb-2 text-xs font-medium text-stone-400">
-              Enter 4-Digit Manager PIN
+            <Text className="mb-2 text-base font-medium text-[#706864]">
+              Enter 4-Digit Manager Override PIN
             </Text>
-            <View className="flex-row items-center space-x-3">
+            <View className="flex-row items-center gap-3">
               {[0, 1, 2, 3].map((idx) => {
                 const filled = pin.length > idx;
                 return (
                   <View
                     key={idx}
-                    className={`h-11 w-11 items-center justify-center rounded-xl border-2 ${
-                      filled
-                        ? 'border-amber-500 bg-amber-500/20'
-                        : 'border-stone-700 bg-stone-900/60'
+                    className={`h-12 w-12 items-center justify-center rounded-xl border-2 ${
+                      filled ? 'border-[#810021] bg-[#F7F5F2]' : 'border-[#E2DED6] bg-white'
                     }`}
                   >
                     {filled ? (
-                      <View className="h-3 w-3 rounded-full bg-amber-400" />
+                      <View className="h-3 w-3 rounded-full bg-[#810021]" />
                     ) : (
-                      <View className="h-2 w-2 rounded-full bg-stone-700" />
+                      <View className="h-2 w-2 rounded-full bg-[#E2DED6]" />
                     )}
                   </View>
                 );
               })}
             </View>
             {error && (
-              <Text className="mt-2 text-xs font-semibold text-rose-400 text-center">{error}</Text>
+              <Text className="mt-2 text-base font-semibold text-[#9F1239] text-center">
+                {error}
+              </Text>
             )}
           </View>
 
           {/* Numeric Keypad */}
-          <View className="space-y-2">
-            <View className="flex-row space-x-2">
-              {['1', '2', '3'].map((num) => (
-                <Pressable
-                  key={num}
-                  onPress={() => handleKeyPress(num)}
-                  className="flex-1 items-center justify-center rounded-xl border border-stone-800 bg-stone-900/90 py-3 active:bg-amber-500/20"
-                >
-                  <Text className="text-lg font-bold text-white">{num}</Text>
-                </Pressable>
-              ))}
-            </View>
-            <View className="flex-row space-x-2">
-              {['4', '5', '6'].map((num) => (
-                <Pressable
-                  key={num}
-                  onPress={() => handleKeyPress(num)}
-                  className="flex-1 items-center justify-center rounded-xl border border-stone-800 bg-stone-900/90 py-3 active:bg-amber-500/20"
-                >
-                  <Text className="text-lg font-bold text-white">{num}</Text>
-                </Pressable>
-              ))}
-            </View>
-            <View className="flex-row space-x-2">
-              {['7', '8', '9'].map((num) => (
-                <Pressable
-                  key={num}
-                  onPress={() => handleKeyPress(num)}
-                  className="flex-1 items-center justify-center rounded-xl border border-stone-800 bg-stone-900/90 py-3 active:bg-amber-500/20"
-                >
-                  <Text className="text-lg font-bold text-white">{num}</Text>
-                </Pressable>
-              ))}
-            </View>
-            <View className="flex-row space-x-2">
+          <View className="gap-2">
+            {[
+              ['1', '2', '3'],
+              ['4', '5', '6'],
+              ['7', '8', '9'],
+            ].map((row, rIdx) => (
+              <View key={rIdx} className="flex-row gap-2">
+                {row.map((num) => (
+                  <Pressable
+                    key={num}
+                    onPress={() => handleKeyPress(num)}
+                    className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F7F5F2] active:opacity-85"
+                  >
+                    <Text
+                      className="text-lg font-bold text-[#1A1617]"
+                      style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                      {num}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            ))}
+            <View className="flex-row gap-2">
               <Pressable
                 onPress={handleClear}
-                className="flex-1 items-center justify-center rounded-xl border border-stone-800 bg-stone-900/60 py-3 active:bg-stone-800"
+                className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
               >
-                <Text className="text-xs font-semibold text-stone-400">Clear</Text>
+                <Text className="text-base font-semibold text-[#706864]">Clear</Text>
               </Pressable>
               <Pressable
                 onPress={() => handleKeyPress('0')}
-                className="flex-1 items-center justify-center rounded-xl border border-stone-800 bg-stone-900/90 py-3 active:bg-amber-500/20"
+                className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F7F5F2] active:opacity-85"
               >
-                <Text className="text-lg font-bold text-white">0</Text>
+                <Text
+                  className="text-lg font-bold text-[#1A1617]"
+                  style={{ fontVariant: ['tabular-nums'] }}
+                >
+                  0
+                </Text>
               </Pressable>
               <Pressable
                 onPress={handleBackspace}
-                className="flex-1 items-center justify-center rounded-xl border border-stone-800 bg-stone-900/60 py-3 active:bg-stone-800"
+                className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
+                accessibilityLabel="Backspace"
               >
-                <Text className="text-xs font-semibold text-stone-400">⌫</Text>
+                <Text className="text-base font-semibold text-[#706864]">⌫</Text>
               </Pressable>
             </View>
           </View>
 
           {/* Actions */}
-          <View className="mt-5 flex-row items-center space-x-3">
+          <View className="mt-5 flex-row items-center gap-3">
             <Pressable
               onPress={handleClose}
               disabled={isSubmitting}
-              className="flex-1 items-center justify-center rounded-xl border border-stone-700 bg-stone-800 py-3 active:bg-stone-700"
+              className="min-h-[48px] flex-1 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F7F5F2] active:opacity-85"
             >
-              <Text className="text-sm font-semibold text-stone-300">Cancel</Text>
+              <Text className="text-base font-semibold text-[#1A1617]">Cancel</Text>
             </Pressable>
             <Pressable
               onPress={handleConfirmReset}
               disabled={isSubmitting || pin.length !== 4}
-              className={`flex-1 flex-row items-center justify-center rounded-xl py-3 ${
+              className={`min-h-[48px] flex-1 flex-row items-center justify-center rounded-xl ${
                 pin.length === 4 && !isSubmitting
-                  ? 'bg-amber-500 active:bg-amber-600'
-                  : 'bg-stone-800 opacity-50'
+                  ? 'bg-[#810021] active:opacity-90'
+                  : 'bg-[#706864] opacity-50'
               }`}
             >
               {isSubmitting ? (
@@ -229,7 +224,7 @@ export const ResetStationBaselineModal: React.FC<ResetStationBaselineModalProps>
               ) : (
                 <>
                   <Check size={16} color="#F7F5F2" />
-                  <Text className="ml-1.5 text-sm font-bold text-white">Confirm Reset</Text>
+                  <Text className="ml-1.5 text-base font-bold text-white">Confirm Reset</Text>
                 </>
               )}
             </Pressable>

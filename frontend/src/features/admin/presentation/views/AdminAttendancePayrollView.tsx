@@ -65,93 +65,92 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
   } = useAttendancePayrollController(onRefresh);
 
   return (
-    <ScrollView
-      className="flex-1 bg-[#EFECE6] p-4 sm:p-6 lg:p-8"
-      showsVerticalScrollIndicator={false}
-    >
-      <AttendanceToolbarAndPickers
-        dateRange={dateRange}
-        todayStr={todayStr}
-        period={period}
-        setPeriod={setPeriod}
-        statusFilter={statusFilter}
-        setStatusFilter={setStatusFilter}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        isLoading={isLoading}
-        loadData={loadData}
-        handleOpenPrintModal={() => setIsReportModalOpen(true)}
-        handleExportExcel={handleExportExcel}
-        handleStepDay={handleStepDay}
-        setDatePickerMode={setDatePickerMode}
-        setIsDatePickerModalOpen={setIsDatePickerModalOpen}
-        onOpenOtPolicy={isReadOnly ? undefined : () => setIsOtPolicyModalOpen(true)}
-        onNavigateToRoster={isReadOnly ? undefined : onNavigateToRoster}
-        includeAdmins={includeAdmins}
-        setIncludeAdmins={setIncludeAdmins}
-        isReadOnly={isReadOnly}
-      />
-
-      <View className="space-y-4">
-        <AttendanceSummaryKpiRow periodTotals={periodTotals} dateRange={dateRange} />
-
-        <AttendanceRosterTable
+    <ScrollView className="flex-1 min-w-0 bg-[#EFECE6]" showsVerticalScrollIndicator={false}>
+      <View className="w-full min-w-0 max-w-[1440px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+        <AttendanceToolbarAndPickers
           dateRange={dateRange}
-          filteredSingleDayList={filteredSingleDayList}
-          multiDayAggregates={multiDayAggregates}
+          todayStr={todayStr}
+          period={period}
+          setPeriod={setPeriod}
+          statusFilter={statusFilter}
+          setStatusFilter={setStatusFilter}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          isLoading={isLoading}
           loadData={loadData}
-          setEditingRecord={setEditingRecord}
+          handleOpenPrintModal={() => setIsReportModalOpen(true)}
+          handleExportExcel={handleExportExcel}
+          handleStepDay={handleStepDay}
+          setDatePickerMode={setDatePickerMode}
+          setIsDatePickerModalOpen={setIsDatePickerModalOpen}
+          onOpenOtPolicy={isReadOnly ? undefined : () => setIsOtPolicyModalOpen(true)}
+          onNavigateToRoster={isReadOnly ? undefined : onNavigateToRoster}
+          includeAdmins={includeAdmins}
+          setIncludeAdmins={setIncludeAdmins}
           isReadOnly={isReadOnly}
         />
-      </View>
 
-      <AttendanceDatePickerModal
-        visible={isDatePickerModalOpen}
-        onClose={() => setIsDatePickerModalOpen(false)}
-        datePickerMode={datePickerMode}
-        setDatePickerMode={setDatePickerMode}
-        calendarYear={calendarYear}
-        setCalendarYear={setCalendarYear}
-        calendarMonth={calendarMonth}
-        setCalendarMonth={setCalendarMonth}
-        calendarDays={calendarDays}
-        todayStr={todayStr}
-        selectedDate={selectedDate}
-        period={period}
-        setSelectedDate={setSelectedDate}
-        setPeriod={setPeriod}
-        handleSelectDay={handleSelectDay}
-        handleSelectMonth={handleSelectMonth}
-      />
+        <View className="space-y-4">
+          <AttendanceSummaryKpiRow periodTotals={periodTotals} dateRange={dateRange} />
 
-      {!isReadOnly && (
-        <>
-          <AttendanceEditAndBonusModals
-            editingRecord={editingRecord}
+          <AttendanceRosterTable
+            dateRange={dateRange}
+            filteredSingleDayList={filteredSingleDayList}
+            multiDayAggregates={multiDayAggregates}
+            loadData={loadData}
             setEditingRecord={setEditingRecord}
-            handleSaveRecord={handleSaveRecord}
-            staffRoster={staffRoster}
-            overtimePolicy={overtimePolicy}
+            isReadOnly={isReadOnly}
           />
+        </View>
 
-          <OvertimePolicyQuickModal
-            visible={isOtPolicyModalOpen}
-            onClose={() => setIsOtPolicyModalOpen(false)}
-            policy={overtimePolicy}
-            onSaved={loadData}
-          />
-        </>
-      )}
+        <AttendanceDatePickerModal
+          visible={isDatePickerModalOpen}
+          onClose={() => setIsDatePickerModalOpen(false)}
+          datePickerMode={datePickerMode}
+          setDatePickerMode={setDatePickerMode}
+          calendarYear={calendarYear}
+          setCalendarYear={setCalendarYear}
+          calendarMonth={calendarMonth}
+          setCalendarMonth={setCalendarMonth}
+          calendarDays={calendarDays}
+          todayStr={todayStr}
+          selectedDate={selectedDate}
+          period={period}
+          setSelectedDate={setSelectedDate}
+          setPeriod={setPeriod}
+          handleSelectDay={handleSelectDay}
+          handleSelectMonth={handleSelectMonth}
+        />
 
-      <AttendanceReportModal
-        visible={isReportModalOpen}
-        onClose={() => setIsReportModalOpen(false)}
-        dateRangeLabel={dateRange.label}
-        isSingleDay={dateRange.isSingleDay}
-        items={exportItems}
-        dailyLogs={dailyLogs}
-        totals={periodTotals}
-      />
+        {!isReadOnly && (
+          <>
+            <AttendanceEditAndBonusModals
+              editingRecord={editingRecord}
+              setEditingRecord={setEditingRecord}
+              handleSaveRecord={handleSaveRecord}
+              staffRoster={staffRoster}
+              overtimePolicy={overtimePolicy}
+            />
+
+            <OvertimePolicyQuickModal
+              visible={isOtPolicyModalOpen}
+              onClose={() => setIsOtPolicyModalOpen(false)}
+              policy={overtimePolicy}
+              onSaved={loadData}
+            />
+          </>
+        )}
+
+        <AttendanceReportModal
+          visible={isReportModalOpen}
+          onClose={() => setIsReportModalOpen(false)}
+          dateRangeLabel={dateRange.label}
+          isSingleDay={dateRange.isSingleDay}
+          items={exportItems}
+          dailyLogs={dailyLogs}
+          totals={periodTotals}
+        />
+      </View>
     </ScrollView>
   );
 };
