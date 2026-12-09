@@ -104,7 +104,7 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
 
   const renderNavGroup = (title: string, items: NavItem[]) => (
     <View className="mb-5">
-      <Text className="mb-2 px-3 text-base font-bold tracking-wide text-[#706864]">{title}</Text>
+      <Text className="mb-2 px-3 text-base font-bold tracking-wide text-[#F5F3EB]/60">{title}</Text>
       <View className="gap-1">
         {items.map((item) => {
           const isActive = currentRoute === item.id;
@@ -115,16 +115,16 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
               onPress={() => handleSelectRoute(item.id)}
               className={`min-h-[48px] flex-row items-center justify-between rounded-xl px-3.5 py-2.5 border active:scale-[0.98] active:opacity-85 ${
                 isActive
-                  ? 'bg-[#810021]/10 border-[#810021]/20'
-                  : 'bg-transparent border-transparent active:bg-[#EFECE6]'
+                  ? 'bg-[#F5F3EB]/15 border-[#F5F3EB]/15'
+                  : 'bg-transparent border-transparent active:bg-[#F5F3EB]/10'
               }`}
             >
               <View className="flex-row items-center flex-1 min-w-0">
-                <IconComponent size={20} color={isActive ? '#810021' : '#706864'} />
+                <IconComponent size={20} color={isActive ? '#F5F3EB' : '#D4C8C6'} />
                 <Text
                   numberOfLines={1}
                   className={`ml-3 text-base ${
-                    isActive ? 'font-bold text-[#810021]' : 'font-medium text-[#1A1617]'
+                    isActive ? 'font-bold text-[#F5F3EB]' : 'font-medium text-[#D4C8C6]'
                   }`}
                 >
                   {item.label}
@@ -133,7 +133,7 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
 
               {item.badgeCount && item.badgeCount > 0 ? (
                 <View className="rounded-full bg-[#810021] px-2.5 py-0.5 ml-2">
-                  <Text className="text-base font-bold text-white tabular-nums">
+                  <Text className="text-base font-bold text-[#F5F3EB] tabular-nums">
                     {item.badgeCount}
                   </Text>
                 </View>
@@ -150,7 +150,7 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
       <View className="flex-1 flex-row bg-black/40">
         {/* Drawer Card */}
         <View
-          className="w-[85%] max-w-[340px] h-full flex-col justify-between bg-[#F7F5F2] border-r border-[#E2DED6] p-5 z-20"
+          className="w-[85%] max-w-[300px] h-full flex-col justify-between bg-[#431721] border-r border-[#331018] p-5 z-20"
           style={{
             paddingTop: Math.max(20, insets.top + 12),
             paddingBottom: Math.max(20, insets.bottom + 12),
@@ -176,23 +176,23 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
                   onSwitchToFloor ? 'Switch to Floor POS View' : 'Back to Dashboard'
                 }
               >
-                <View className="h-12 w-12 items-center justify-center rounded-xl bg-white p-2 border border-[#E2DED6]">
-                  <Music size={22} color="#810021" />
+                <View className="h-12 w-12 items-center justify-center rounded-xl bg-[#F5F3EB]/10 p-2 border border-[#F5F3EB]/15">
+                  <Music size={22} color="#F5F3EB" />
                 </View>
                 <View className="ml-3">
-                  <Text className="font-serif text-lg font-bold tracking-tight text-[#1A1617]">
+                  <Text className="font-serif text-lg font-bold tracking-tight text-[#F5F3EB]">
                     Monk's Dream
                   </Text>
-                  <Text className="text-base font-medium text-[#706864]">Admin Console</Text>
+                  <Text className="text-base font-medium text-[#D4C8C6]">Admin Console</Text>
                 </View>
               </Pressable>
 
               <Pressable
                 onPress={onClose}
-                className="min-h-[48px] min-w-[48px] h-12 w-12 items-center justify-center rounded-xl bg-white border border-[#E2DED6] active:bg-[#EFECE6]"
+                className="min-h-[48px] min-w-[48px] h-12 w-12 items-center justify-center rounded-xl bg-[#F5F3EB]/10 border border-[#F5F3EB]/15 active:bg-[#F5F3EB]/20"
                 accessibilityLabel="Close Drawer"
               >
-                <X size={22} color="#1A1617" />
+                <X size={22} color="#F5F3EB" />
               </Pressable>
             </View>
 
@@ -200,19 +200,19 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
             <Pressable
               onPress={isAccountant ? undefined : () => handleSelectRoute('profile')}
               disabled={isAccountant}
-              className={`mb-5 flex-row items-center rounded-xl bg-white p-3 border border-[#E2DED6] ${
-                isAccountant ? '' : 'active:bg-[#EFECE6]'
+              className={`mb-5 flex-row items-center rounded-xl bg-[#F5F3EB]/10 p-3 border border-[#F5F3EB]/15 ${
+                isAccountant ? '' : 'active:bg-[#F5F3EB]/20'
               }`}
               accessibilityLabel={isAccountant ? 'Accountant Profile' : 'View Profile & Security'}
             >
               <View className="h-12 w-12 items-center justify-center rounded-full bg-[#810021] flex-shrink-0">
-                <Text className="text-base font-bold text-white">{staffInitials}</Text>
+                <Text className="text-base font-bold text-[#F5F3EB]">{staffInitials}</Text>
               </View>
               <View className="ml-3 flex-1 min-w-0">
-                <Text numberOfLines={1} className="text-base font-bold text-[#1A1617]">
+                <Text numberOfLines={1} className="text-base font-bold text-[#F5F3EB]">
                   {staffName}
                 </Text>
-                <Text numberOfLines={1} className="text-base font-medium text-[#706864]">
+                <Text numberOfLines={1} className="text-base font-medium text-[#D4C8C6]">
                   {staffRole}
                 </Text>
               </View>
@@ -227,25 +227,25 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
           </View>
 
           {/* Bottom Actions Footer (Strict 3-Color Velvet Ledger) */}
-          <View className="border-t border-[#E2DED6] pt-4 gap-2.5 flex-shrink-0">
+          <View className="border-t border-[#F5F3EB]/20 pt-4 gap-2.5 flex-shrink-0">
             {/* Operating Mode Switcher */}
             {onToggleOperatingMode && (
               <Pressable
                 onPress={onToggleOperatingMode}
                 className={`min-h-[48px] flex-row items-center justify-center rounded-xl border px-4 py-2.5 active:scale-[0.98] active:opacity-85 ${
                   operatingMode === 'EVENT'
-                    ? 'bg-[#810021] border-[#810021]'
-                    : 'bg-white border-[#E2DED6]'
+                    ? 'bg-[#F5F3EB]/15 border-[#F5F3EB]/40'
+                    : 'bg-[#F5F3EB] border-[#F5F3EB] active:bg-[#EAE6DA]'
                 }`}
               >
                 {operatingMode === 'EVENT' ? (
-                  <Flame size={20} color="#F7F5F2" />
+                  <Flame size={20} color="#F5F3EB" />
                 ) : (
-                  <Sun size={20} color="#1A1617" />
+                  <Sun size={20} color="#810021" />
                 )}
                 <Text
                   className={`ml-2 text-base font-bold ${
-                    operatingMode === 'EVENT' ? 'text-white' : 'text-[#1A1617]'
+                    operatingMode === 'EVENT' ? 'text-[#F5F3EB]' : 'text-[#810021]'
                   }`}
                 >
                   {operatingMode === 'EVENT' ? 'Switch to Cafe Mode' : 'Switch to Event Mode'}
@@ -260,10 +260,10 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
                   onClose();
                   onSwitchToFloor();
                 }}
-                className="min-h-[48px] flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white px-4 py-2.5 active:bg-[#EFECE6]"
+                className="min-h-[48px] flex-row items-center justify-center rounded-xl border border-[#F5F3EB] bg-[#F5F3EB] px-4 py-2.5 active:bg-[#EAE6DA]"
               >
-                <Layers size={20} color="#1A1617" />
-                <Text className="ml-2 text-base font-bold text-[#1A1617]">Switch to Floor POS</Text>
+                <Layers size={20} color="#810021" />
+                <Text className="ml-2 text-base font-bold text-[#810021]">Switch to Floor POS</Text>
               </Pressable>
             )}
 
@@ -273,10 +273,10 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
                 onClose();
                 logout();
               }}
-              className="min-h-[48px] flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white px-4 py-2.5 active:bg-[#EFECE6]"
+              className="min-h-[48px] flex-row items-center justify-center rounded-xl border border-[#F5F3EB]/30 bg-[#F5F3EB]/15 px-4 py-2.5 active:bg-[#F5F3EB]/25"
             >
-              <LogOut size={20} color="#810021" />
-              <Text className="ml-2 text-base font-bold text-[#810021]">Log Out</Text>
+              <LogOut size={20} color="#F5F3EB" />
+              <Text className="ml-2 text-base font-bold text-[#F5F3EB]">Log Out</Text>
             </Pressable>
           </View>
         </View>
