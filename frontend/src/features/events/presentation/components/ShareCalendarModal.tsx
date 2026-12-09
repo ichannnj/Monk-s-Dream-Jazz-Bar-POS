@@ -3,6 +3,7 @@ import { useBackOverlay } from '@/features/shared';
 import { View, Text, TextInput, Pressable, Modal, Platform } from 'react-native';
 import { X, Share2, Copy, Check, ExternalLink, Printer, Download } from 'lucide-react-native';
 import { toast } from '@/features/shared/toast/useToastStore';
+import { printHtmlElement } from '@/features/shared/utils/printHelpers';
 import type { VenueEvent } from '../../domain/event.types';
 import { generateMonthScheduleIcs, triggerIcsDownload } from '../../utils/eventIcsExport';
 import { formatMonthYearTitle } from '../utils/eventFormatters';
@@ -54,9 +55,13 @@ export const ShareCalendarModal: React.FC<ShareCalendarModalProps> = ({
   };
 
   const handlePrint = () => {
-    if (typeof window !== 'undefined') {
-      window.print();
-    }
+    onClose();
+    setTimeout(() => {
+      printHtmlElement('events-calendar-print-area', {
+        title: `Monk's Dream Jazz Calendar - ${formatMonthYearTitle(currentDate)}`,
+        pageSize: 'A4',
+      });
+    }, 100);
   };
 
   const handleDownloadMonthIcs = () => {
@@ -87,7 +92,7 @@ export const ShareCalendarModal: React.FC<ShareCalendarModalProps> = ({
               </View>
               <View>
                 <Text className="text-base font-bold text-stone-900">Share calendar</Text>
-                <Text className="text-xs text-stone-500">Public link & exports for guests</Text>
+                <Text className="text-base text-stone-500">Public link & exports for guests</Text>
               </View>
             </View>
 
@@ -103,13 +108,13 @@ export const ShareCalendarModal: React.FC<ShareCalendarModalProps> = ({
 
           {/* Primary Action: Read-only URL Field with labeled Copy Button */}
           <View className="space-y-1.5">
-            <Text className="text-xs font-semibold text-stone-700">Public guest link</Text>
+            <Text className="text-base font-semibold text-stone-700">Public guest link</Text>
             <View className="flex-row items-center gap-2">
               <TextInput
                 value={shareUrl}
                 editable={false}
                 selectTextOnFocus
-                className="flex-1 rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-xs text-stone-700"
+                className="flex-1 rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-base text-stone-700"
                 accessibilityLabel="Public calendar URL"
               />
               <Pressable
@@ -123,7 +128,7 @@ export const ShareCalendarModal: React.FC<ShareCalendarModalProps> = ({
                 ) : (
                   <Copy size={14} color="#F7F5F2" aria-hidden={true} />
                 )}
-                <Text className="text-xs font-bold text-white">{copied ? 'Copied' : 'Copy'}</Text>
+                <Text className="text-base font-bold text-white">{copied ? 'Copied' : 'Copy'}</Text>
               </Pressable>
             </View>
           </View>
@@ -138,9 +143,9 @@ export const ShareCalendarModal: React.FC<ShareCalendarModalProps> = ({
             >
               <View className="flex-row items-center gap-2.5">
                 <ExternalLink size={15} color="#57534e" aria-hidden={true} />
-                <Text className="text-xs font-medium text-stone-800">Open guest view</Text>
+                <Text className="text-base font-medium text-stone-800">Open guest view</Text>
               </View>
-              <Text className="text-xs text-stone-400">New tab</Text>
+              <Text className="text-base text-stone-400">New tab</Text>
             </Pressable>
 
             <Pressable
@@ -151,9 +156,11 @@ export const ShareCalendarModal: React.FC<ShareCalendarModalProps> = ({
             >
               <View className="flex-row items-center gap-2.5">
                 <Download size={15} color="#57534e" aria-hidden={true} />
-                <Text className="text-xs font-medium text-stone-800">Download calendar (.ics)</Text>
+                <Text className="text-base font-medium text-stone-800">
+                  Download calendar (.ics)
+                </Text>
               </View>
-              <Text className="text-xs text-stone-400">iCal</Text>
+              <Text className="text-base text-stone-400">iCal</Text>
             </Pressable>
 
             <Pressable
@@ -164,9 +171,9 @@ export const ShareCalendarModal: React.FC<ShareCalendarModalProps> = ({
             >
               <View className="flex-row items-center gap-2.5">
                 <Printer size={15} color="#57534e" aria-hidden={true} />
-                <Text className="text-xs font-medium text-stone-800">Print schedule</Text>
+                <Text className="text-base font-medium text-stone-800">Print schedule</Text>
               </View>
-              <Text className="text-xs text-stone-400">A4 / PDF</Text>
+              <Text className="text-base text-stone-400">A4 / PDF</Text>
             </Pressable>
           </View>
         </View>

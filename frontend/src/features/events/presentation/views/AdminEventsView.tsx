@@ -14,6 +14,7 @@ import { EventCalendarControls } from '../components/EventCalendarControls';
 import { EventActionMenu } from '../components/EventActionMenu';
 import { generateMonthScheduleIcs, triggerIcsDownload } from '../../utils/eventIcsExport';
 import { toast } from '@/features/shared/toast/useToastStore';
+import { printHtmlElement } from '@/features/shared/utils/printHelpers';
 import { useWindowVisibilitySync, useResponsive } from '@/features/shared';
 import { dedupeInFlight } from '@/features/shared/utils/inFlightDedupe';
 import { formatMonthYearTitle, formatWeekPeriodTitle } from '../utils/eventFormatters';
@@ -70,9 +71,10 @@ export const AdminEventsView: React.FC = () => {
   };
 
   const handlePrint = () => {
-    if (typeof window !== 'undefined') {
-      window.print();
-    }
+    printHtmlElement('events-calendar-print-area', {
+      title: `Monk's Dream Events - ${currentPeriodTitle()}`,
+      pageSize: 'A4',
+    });
   };
 
   const handleExportMonthIcs = () => {
@@ -132,7 +134,7 @@ export const AdminEventsView: React.FC = () => {
               className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl bg-[#810021] px-3.5 text-white active:bg-[#600018] shadow-xs"
             >
               <Plus size={16} color="#F7F5F2" aria-hidden={true} />
-              <Text className="text-xs font-bold text-white">+ Add Event</Text>
+              <Text className="text-base font-bold text-white">+ Add Event</Text>
             </Pressable>
           </View>
         </View>

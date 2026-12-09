@@ -267,10 +267,10 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
                 }`}
               >
                 <View className="flex-1">
-                  <Text className="text-sm font-bold text-[#1A1617]">
+                  <Text className="text-base font-bold text-[#1A1617]">
                     Print 4-Line VAT Breakdown on Customer Receipts
                   </Text>
-                  <Text className="text-xs text-[#706864] mt-0.5">
+                  <Text className="text-base text-[#706864] mt-0.5">
                     {showVatOnReceipt
                       ? 'Enabled: Prints (V) VATable, 12% VAT, (E) Exempt, (Z) Zero-Rated + Name/Address/TIN.'
                       : 'Pre-BIR Safe: VAT is tracked internally; customer slips stay non-VAT until BIR PTU.'}
@@ -315,9 +315,9 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
                     setIsRecalculatingCosting(false);
                   }
                 }}
-                className="min-h-[40px] px-3.5 rounded-xl border border-[#810021] bg-[#810021]/10 items-center justify-center active:opacity-80"
+                className="min-h-[48px] px-4 rounded-xl border border-[#810021] bg-[#810021]/10 items-center justify-center active:opacity-80"
               >
-                <Text className="text-xs sm:text-sm font-bold text-[#810021]">
+                <Text className="text-base font-bold text-[#810021]">
                   {isRecalculatingCosting ? 'Recalculating…' : 'Recalculate All Unit Costs'}
                 </Text>
               </Pressable>
@@ -335,12 +335,12 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
                   <Pressable
                     key={String(opt.key)}
                     onPress={() => setNonVatCostingEnabled(opt.key)}
-                    className={`flex-1 min-h-[44px] items-center justify-center rounded-lg px-2 ${
-                      isSel ? 'bg-white shadow-xs' : 'active:bg-stone-200'
+                    className={`flex-1 min-h-[48px] items-center justify-center rounded-lg px-3 ${
+                      isSel ? 'bg-white border border-[#E2DED6]' : 'active:bg-stone-200'
                     }`}
                   >
                     <Text
-                      className={`text-xs sm:text-sm font-bold text-center ${
+                      className={`text-base font-bold text-center ${
                         isSel ? 'text-[#810021]' : 'text-stone-600'
                       }`}
                     >
@@ -448,20 +448,20 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
           {!isTabletApkRuntime() ? (
             <View className="p-3.5 rounded-xl bg-[#EFECE6] border border-stone-200 flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <View className="flex-1">
-                <Text className="text-xs font-bold text-stone-900">
+                <Text className="text-base font-bold text-stone-900">
                   Hardware Print &amp; Cash Drawer Station (?mode=printer)
                 </Text>
-                <Text className="text-xs text-stone-500 mt-0.5">
+                <Text className="text-base text-stone-500 mt-0.5">
                   Background terminal for USB thermal printer and RJ11 cash drawer kicks.
                 </Text>
               </View>
               <Pressable
                 onPress={() => window.open('?mode=printer', '_blank', 'noopener,noreferrer')}
-                className="h-9 px-3 rounded-xl bg-[#810021] active:bg-[#600018] flex-row items-center"
+                className="min-h-[48px] px-4 rounded-xl bg-[#810021] active:bg-[#600018] flex-row items-center"
               >
-                <Printer size={14} color="#F7F5F2" />
-                <Text className="ml-1.5 text-xs font-bold text-white">Open Station</Text>
-                <ExternalLink size={12} color="#F7F5F2" className="ml-1" />
+                <Printer size={16} color="#F7F5F2" />
+                <Text className="ml-2 text-base font-bold text-white">Open Station</Text>
+                <ExternalLink size={14} color="#F7F5F2" className="ml-1.5" />
               </Pressable>
             </View>
           ) : null}

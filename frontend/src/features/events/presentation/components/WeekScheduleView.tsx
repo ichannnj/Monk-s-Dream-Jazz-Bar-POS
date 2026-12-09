@@ -81,13 +81,13 @@ export const WeekScheduleView: React.FC<WeekScheduleViewProps> = ({
               <View className="flex-row items-center justify-between pb-2 border-b border-stone-100">
                 <View className="flex-row items-center gap-2">
                   <Text
-                    className={`text-sm font-bold uppercase tracking-wider ${
+                    className={`text-base font-bold uppercase tracking-wider ${
                       col.isToday ? 'text-[#810021]' : 'text-stone-700'
                     }`}
                   >
                     {col.dayOfWeekName}
                   </Text>
-                  <Text className="text-sm font-semibold text-stone-500">
+                  <Text className="text-base font-semibold text-stone-500">
                     {formatShortDate(col.dateString)}
                   </Text>
                   {col.isToday && (
@@ -105,14 +105,14 @@ export const WeekScheduleView: React.FC<WeekScheduleViewProps> = ({
                     className="flex-row items-center gap-1 rounded-lg bg-stone-100 hover:bg-stone-200 active:bg-stone-300 px-2.5 py-1"
                   >
                     <Plus size={13} color="#44403c" aria-hidden={true} />
-                    <Text className="text-xs font-semibold text-stone-700">Add</Text>
+                    <Text className="text-base font-semibold text-stone-700">Add</Text>
                   </Pressable>
                 ) : null}
               </View>
 
               {/* Day's Events */}
               {!hasEvents ? (
-                <Text className="text-xs text-stone-400 py-1">No scheduled performances</Text>
+                <Text className="text-base text-stone-400 py-1">No scheduled performances</Text>
               ) : (
                 <View className="space-y-2">
                   {col.events.map((ev) => (
@@ -202,7 +202,7 @@ export const WeekScheduleView: React.FC<WeekScheduleViewProps> = ({
                     >
                       <Text
                         numberOfLines={1}
-                        className="text-xs font-bold text-stone-900 leading-tight"
+                        className="text-base font-bold text-stone-900 leading-tight"
                       >
                         {ev.title}
                       </Text>

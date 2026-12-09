@@ -128,11 +128,11 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
           </View>
 
           <View className="p-3.5 rounded-xl bg-[#EFECE6] border border-stone-200 space-y-1.5">
-            <Text className="text-sm text-[#706864]">
+            <Text className="text-base text-[#706864]">
               Band / Event:{' '}
               <Text className="font-bold text-[#1A1617]">{performerName || eventTitle}</Text>
             </Text>
-            <Text className="text-sm text-[#706864]">
+            <Text className="text-base text-[#706864]">
               Paid Tickets:{' '}
               <Text className="font-bold text-[#1A1617]">
                 {paidTickets} (Gross ₱
@@ -144,7 +144,7 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
               </Text>
             </Text>
             <View className="pt-1.5 border-t border-stone-300/80 flex-row items-center justify-between">
-              <Text className="text-sm font-bold text-[#1A1617]">Payout Due to Band:</Text>
+              <Text className="text-base font-bold text-[#1A1617]">Payout Due to Band:</Text>
               <Text className="text-lg font-black text-[#810021]">
                 ₱
                 {Number(artistShare || 0).toLocaleString('en-US', {
@@ -158,7 +158,7 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
           {pendingTickets > 0 && (
             <View className="flex-row items-start gap-2 p-3 rounded-xl bg-[#F7F5F2] border border-stone-200">
               <AlertCircle size={15} color="#810021" className="mt-0.5 shrink-0" />
-              <Text className="text-xs text-[#706864] flex-1">
+              <Text className="text-base text-[#706864] flex-1">
                 Note:{' '}
                 <Text className="font-bold text-[#1A1617]">{pendingTickets} open ticket(s)</Text> (₱
                 {Number(pendingGross || 0).toLocaleString()}) are still unpaid on floor tables.
@@ -168,7 +168,7 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
 
           {/* Payout Source Selector */}
           <View className="space-y-1.5">
-            <Text className="text-xs font-bold uppercase tracking-wider text-[#706864]">
+            <Text className="text-base font-bold uppercase tracking-wider text-[#706864]">
               Payout Source
             </Text>
             <View className="space-y-2">
@@ -198,7 +198,7 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
                     </View>
                     <View className="flex-1 min-w-0">
                       <Text
-                        className={`text-sm font-bold ${
+                        className={`text-base font-bold ${
                           selected ? 'text-[#810021]' : 'text-[#1A1617]'
                         }`}
                       >
@@ -214,7 +214,7 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
 
           {/* Notes */}
           <View className="space-y-1">
-            <Text className="text-xs font-bold uppercase tracking-wider text-[#706864]">
+            <Text className="text-base font-bold uppercase tracking-wider text-[#706864]">
               Settlement Notes / Reference
             </Text>
             <TextInput
@@ -239,7 +239,7 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
                 isSubmitting ? 'opacity-40' : 'active:bg-stone-100'
               }`}
             >
-              <Text className="text-sm font-semibold text-[#1A1617]">Cancel</Text>
+              <Text className="text-base font-semibold text-[#1A1617]">Cancel</Text>
             </Pressable>
             <Pressable
               onPress={handleConfirm}
@@ -253,7 +253,7 @@ export const SettleBandPayoutModal: React.FC<SettleBandPayoutModalProps> = ({
               ) : (
                 <CheckCircle2 size={16} color="#F7F5F2" />
               )}
-              <Text className="text-sm font-bold text-white">
+              <Text className="text-base font-bold text-white">
                 {isSubmitting ? 'Recording...' : 'Confirm Paid'}
               </Text>
             </Pressable>

@@ -12,6 +12,7 @@ import { EventCalendarControls } from '../components/EventCalendarControls';
 import { EventActionMenu } from '../components/EventActionMenu';
 import { generateMonthScheduleIcs, triggerIcsDownload } from '../../utils/eventIcsExport';
 import { toast } from '@/features/shared/toast/useToastStore';
+import { printHtmlElement } from '@/features/shared/utils/printHelpers';
 import { formatMonthYearTitle, formatWeekPeriodTitle } from '../utils/eventFormatters';
 
 export const PublicEventCalendarScreen: React.FC = () => {
@@ -46,9 +47,10 @@ export const PublicEventCalendarScreen: React.FC = () => {
   };
 
   const handlePrint = () => {
-    if (typeof window !== 'undefined') {
-      window.print();
-    }
+    printHtmlElement('events-calendar-print-area', {
+      title: `Monk's Dream Jazz Calendar - ${currentPeriodTitle()}`,
+      pageSize: 'A4',
+    });
   };
 
   const handleExportMonthIcs = () => {
@@ -84,7 +86,9 @@ export const PublicEventCalendarScreen: React.FC = () => {
                 <Text className="text-base font-extrabold text-stone-900 tracking-wide uppercase">
                   Monk's Dream Jazz Bar
                 </Text>
-                <Text className="text-xs text-stone-500">Performance calendar & guest lineup</Text>
+                <Text className="text-base text-stone-500">
+                  Performance calendar & guest lineup
+                </Text>
               </View>
             </View>
 
@@ -97,7 +101,7 @@ export const PublicEventCalendarScreen: React.FC = () => {
               className="flex-row items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-[#810021] active:bg-rose-100 shadow-xs"
             >
               <Share2 size={13} color="#810021" aria-hidden={true} />
-              <Text className="text-xs font-bold text-[#810021]">Share</Text>
+              <Text className="text-base font-bold text-[#810021]">Share</Text>
             </Pressable>
           </View>
         </View>

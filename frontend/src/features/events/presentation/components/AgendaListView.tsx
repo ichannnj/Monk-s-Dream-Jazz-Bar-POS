@@ -16,7 +16,7 @@ export const AgendaListView: React.FC<AgendaListViewProps> = ({ events, onSelect
       <View className="rounded-2xl border border-stone-200/90 bg-white p-8 sm:p-12 items-center justify-center shadow-xs">
         <Calendar size={36} color="#a8a29e" aria-hidden={true} style={{ marginBottom: 12 }} />
         <Text className="text-base sm:text-lg font-bold text-stone-800">No events scheduled</Text>
-        <Text className="text-xs sm:text-sm text-stone-500 mt-1 max-w-sm text-center">
+        <Text className="text-base sm:text-base text-stone-500 mt-1 max-w-sm text-center">
           There are no upcoming jazz gigs or tasting sessions scheduled for this period.
         </Text>
       </View>
@@ -41,7 +41,7 @@ export const AgendaListView: React.FC<AgendaListViewProps> = ({ events, onSelect
           {/* Date Section Header */}
           <View className="flex-row items-center gap-2 px-1">
             <Calendar size={14} color="#810021" aria-hidden={true} />
-            <Text className="text-xs font-bold text-[#810021] uppercase tracking-wide">
+            <Text className="text-base font-bold text-[#810021] uppercase tracking-wide">
               {formatFullDate(dateStr)}
             </Text>
             <View className="h-px flex-1 bg-stone-200/80" />
@@ -112,7 +112,7 @@ export const AgendaListView: React.FC<AgendaListViewProps> = ({ events, onSelect
                         {showtime ? (
                           <View className="flex-row items-center gap-1 bg-stone-50 border border-stone-200 px-2 py-0.5 rounded-md">
                             <Clock size={11} color="#810021" aria-hidden={true} />
-                            <Text className="text-xs font-bold text-stone-800">{showtime}</Text>
+                            <Text className="text-base font-bold text-stone-800">{showtime}</Text>
                           </View>
                         ) : null}
                       </View>
@@ -127,7 +127,7 @@ export const AgendaListView: React.FC<AgendaListViewProps> = ({ events, onSelect
                       {ev.performer_name ? (
                         <Text
                           numberOfLines={1}
-                          className="text-xs font-semibold text-[#810021] mt-0.5"
+                          className="text-base font-semibold text-[#810021] mt-0.5"
                         >
                           {ev.performer_name}
                         </Text>
@@ -136,7 +136,7 @@ export const AgendaListView: React.FC<AgendaListViewProps> = ({ events, onSelect
                       {ev.description ? (
                         <Text
                           numberOfLines={2}
-                          className="text-xs text-stone-500 leading-relaxed mt-1.5"
+                          className="text-base text-stone-500 leading-relaxed mt-1.5"
                         >
                           {ev.description}
                         </Text>
@@ -144,7 +144,7 @@ export const AgendaListView: React.FC<AgendaListViewProps> = ({ events, onSelect
                     </View>
 
                     <View className="pt-2 sm:pt-3 border-t border-stone-100 flex-row items-center justify-between mt-2">
-                      <Text className="text-xs font-semibold text-[#810021]">View details</Text>
+                      <Text className="text-base font-semibold text-[#810021]">View details</Text>
                       {ev.sound_check_time ? (
                         <Text className="text-[11px] text-stone-400">
                           Sound check: {ev.sound_check_time.slice(0, 5)}

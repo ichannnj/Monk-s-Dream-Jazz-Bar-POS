@@ -154,7 +154,7 @@ export const TodaysEventBanner: React.FC<TodaysEventBannerProps> = ({
               ) : null}
 
               {firstEvent.genre ? (
-                <Text className="text-xs font-semibold text-stone-500" numberOfLines={1}>
+                <Text className="text-base font-semibold text-stone-500" numberOfLines={1}>
                   {firstEvent.genre}
                 </Text>
               ) : null}
@@ -176,7 +176,7 @@ export const TodaysEventBanner: React.FC<TodaysEventBannerProps> = ({
             </Text>
 
             {firstEvent.performer_name ? (
-              <Text numberOfLines={1} className="text-xs font-semibold text-[#810021]">
+              <Text numberOfLines={1} className="text-base font-semibold text-[#810021]">
                 {firstEvent.performer_name}
               </Text>
             ) : null}
@@ -188,12 +188,12 @@ export const TodaysEventBanner: React.FC<TodaysEventBannerProps> = ({
           {showtime ? (
             <View className="flex-row items-center gap-1.5 bg-stone-50 px-2.5 py-1.5 rounded-xl border border-stone-200">
               <Clock size={13} color="#810021" aria-hidden={true} />
-              <Text className="text-xs font-bold text-stone-800">Show: {showtime}</Text>
+              <Text className="text-base font-bold text-stone-800">Show: {showtime}</Text>
             </View>
           ) : null}
 
           <View className="flex-row items-center gap-1 text-[#810021]">
-            <Text className="text-xs font-bold text-[#810021]">View details</Text>
+            <Text className="text-base font-bold text-[#810021]">View details</Text>
             <ChevronRight size={14} color="#810021" aria-hidden={true} />
           </View>
         </View>
