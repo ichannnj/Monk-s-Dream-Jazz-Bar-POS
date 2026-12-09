@@ -45,8 +45,8 @@ export const ChatComposerBar: React.FC<ChatComposerBarProps> = ({
       )}
 
       {/* Message Input Bar */}
-      <View className="flex-row items-center px-3 sm:px-4 py-2.5 border-t border-stone-100 gap-2 bg-white">
-        <View className="flex-1 min-h-[46px] bg-[#EFECE6] rounded-full px-3.5 py-1.5 justify-center border border-stone-200/80 focus-within:border-stone-400">
+      <View className="flex-row items-center px-3 sm:px-4 py-2.5 border-t border-[#E2DED6] gap-2 bg-white">
+        <View className="flex-1 min-h-[48px] bg-[#EFECE6] rounded-full px-4 py-1.5 justify-center border border-[#E2DED6]">
           <TextInput
             ref={inputRef}
             autoFocus={!isMobile}

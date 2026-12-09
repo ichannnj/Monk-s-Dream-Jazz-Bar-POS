@@ -110,7 +110,7 @@ export const ManagerModeSwitchModal: React.FC<ManagerModeSwitchModalProps> = ({
                   Confirm Switch to {nextMode === 'EVENT' ? 'Event Mode' : 'Cafe Mode'}?
                 </Text>
                 <Text className="text-base text-stone-500 font-medium">
-                  Currently in {currentMode === 'EVENT' ? '🎷 Event Mode' : '☀️ Cafe Mode'}
+                  Currently in {currentMode === 'EVENT' ? 'Event Mode' : 'Cafe Mode'}
                 </Text>
               </View>
             </View>
@@ -149,8 +149,8 @@ export const ManagerModeSwitchModal: React.FC<ManagerModeSwitchModalProps> = ({
               }`}
             >
               {nextMode === 'EVENT'
-                ? '🎷 Live Jazz Night (Monitoring Only): All new tabs and orders will be tagged as Event Mode for sales reporting. Service charge is still chosen per bill at settlement.'
-                : '☀️ Daytime Operations (Monitoring Only): All new tabs and orders will be tagged as Cafe Mode for sales reporting. Service charge is still chosen per bill at settlement.'}
+                ? 'Live Jazz Night (Monitoring Only): All new tabs and orders will be tagged as Event Mode for sales reporting. Service charge is still chosen per bill at settlement.'
+                : 'Daytime Operations (Monitoring Only): All new tabs and orders will be tagged as Cafe Mode for sales reporting. Service charge is still chosen per bill at settlement.'}
             </Text>
             <Text className="text-base text-stone-600 mt-1.5">
               Existing open tabs retain their original mode upon settlement.

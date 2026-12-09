@@ -1,6 +1,6 @@
 import React from 'react';
 import { useBackOverlay } from '@/features/shared';
-import { View, Text, Modal, Pressable, TextInput, StyleSheet } from 'react-native';
+import { View, Text, Modal, Pressable, TextInput } from 'react-native';
 import { X } from 'lucide-react-native';
 import { useVirtualKeyboard } from '../../../shared';
 import { PosActionButton } from '@/features/shared/ui/PosActionButton';
@@ -66,44 +66,44 @@ export const CashDrawerActionModal: React.FC<CashDrawerActionModalProps> = ({
         }}
       >
         <Pressable
-          style={StyleSheet.absoluteFill}
+          className="absolute inset-0"
           onPress={handleClose}
           disabled={isRecording}
           accessibilityLabel="Close modal"
         />
         <View
-          className="bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl"
+          className="bg-white rounded-3xl w-full max-w-lg p-6 border border-[#E2DED6]"
           style={{
             maxHeight: isKeyboardOpen ? Math.max(260, viewportHeight - 24) : undefined,
           }}
         >
           {/* Header */}
-          <View className="flex-row items-center justify-between pb-4 border-b border-gray-100">
-            <Text className="text-base font-extrabold text-jazz-text">{title}</Text>
+          <View className="flex-row items-center justify-between pb-4 border-b border-[#E2DED6]">
+            <Text className="text-base font-extrabold text-[#1A1617]">{title}</Text>
             <Pressable
               onPress={handleClose}
               disabled={isRecording}
-              className={`w-9 h-9 rounded-xl bg-gray-100 items-center justify-center ${
-                isRecording ? 'opacity-40' : 'active:bg-gray-200'
+              className={`min-h-[48px] min-w-[48px] rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center ${
+                isRecording ? 'opacity-40' : 'active:opacity-80'
               }`}
               accessibilityRole="button"
               accessibilityLabel="Close dialog"
             >
-              <X size={18} color="#6b7280" />
+              <X size={20} color="#706864" />
             </Pressable>
           </View>
 
           {/* Form */}
           <View className="my-4 gap-4">
             <View>
-              <Text className="text-base font-bold text-gray-500 uppercase tracking-wider">
+              <Text className="text-base font-bold text-[#706864] uppercase tracking-wider">
                 Amount (₱):
               </Text>
               <TextInput
-                className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-base font-extrabold text-jazz-text mt-1.5"
+                className="min-h-[48px] bg-[#F7F5F2] border border-[#E2DED6] rounded-xl px-4 py-3 text-base font-extrabold text-[#1A1617] mt-1.5"
                 keyboardType="numeric"
                 placeholder="0.00"
-                placeholderTextColor="#9ca3af"
+                placeholderTextColor="#8C857E"
                 value={amount}
                 onChangeText={onAmountChange}
                 editable={!isRecording}
@@ -112,16 +112,16 @@ export const CashDrawerActionModal: React.FC<CashDrawerActionModalProps> = ({
             </View>
 
             <View>
-              <Text className="text-base font-bold text-gray-500 uppercase tracking-wider">
+              <Text className="text-base font-bold text-[#706864] uppercase tracking-wider">
                 Reason / Expense Description:
               </Text>
               <View className="relative justify-center mt-1.5">
                 <TextInput
-                  className={`bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-base text-jazz-text ${
-                    reason.length > 0 ? 'pr-10' : ''
+                  className={`min-h-[48px] bg-[#F7F5F2] border border-[#E2DED6] rounded-xl px-4 py-3 text-base text-[#1A1617] ${
+                    reason.length > 0 ? 'pr-14' : ''
                   }`}
                   placeholder="e.g. Ice bag from store, ₱100 change restock..."
-                  placeholderTextColor="#9ca3af"
+                  placeholderTextColor="#8C857E"
                   value={reason}
                   onChangeText={onReasonChange}
                   editable={!isRecording}
@@ -129,12 +129,11 @@ export const CashDrawerActionModal: React.FC<CashDrawerActionModalProps> = ({
                 {reason.length > 0 && !isRecording && (
                   <Pressable
                     onPress={() => onReasonChange('')}
-                    hitSlop={8}
-                    className="absolute right-2.5 h-7 w-7 items-center justify-center rounded-full active:bg-gray-200"
+                    className="absolute right-0 min-h-[48px] min-w-[48px] items-center justify-center rounded-xl active:opacity-70"
                     accessibilityRole="button"
                     accessibilityLabel="Clear reason"
                   >
-                    <X size={14} color="#6b7280" />
+                    <X size={18} color="#706864" />
                   </Pressable>
                 )}
               </View>
@@ -146,11 +145,11 @@ export const CashDrawerActionModal: React.FC<CashDrawerActionModalProps> = ({
             <Pressable
               onPress={handleClose}
               disabled={isRecording}
-              className={`flex-1 py-3.5 rounded-xl bg-gray-100 items-center justify-center min-h-[48px] ${
-                isRecording ? 'opacity-40' : 'active:bg-gray-200'
+              className={`flex-1 py-3.5 rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center min-h-[48px] ${
+                isRecording ? 'opacity-40' : 'active:opacity-80'
               }`}
             >
-              <Text className="text-base font-bold text-gray-700">Cancel</Text>
+              <Text className="text-base font-bold text-[#1A1617]">Cancel</Text>
             </Pressable>
             <View className="flex-1">
               <PosActionButton

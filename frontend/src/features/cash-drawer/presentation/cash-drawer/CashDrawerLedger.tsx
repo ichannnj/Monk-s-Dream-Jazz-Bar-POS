@@ -9,8 +9,8 @@ interface CashDrawerLedgerProps {
 
 export const CashDrawerLedger: React.FC<CashDrawerLedgerProps> = ({ entries }) => {
   return (
-    <View className="bg-white rounded-2xl p-4 sm:p-5 border border-stone-200 flex-1 shadow-xs">
-      <Text className="text-base font-extrabold text-stone-900 mb-3">
+    <View className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E2DED6] flex-1">
+      <Text className="text-base font-extrabold text-[#1A1617] mb-3">
         Cash Ledger &amp; Movements
       </Text>
 

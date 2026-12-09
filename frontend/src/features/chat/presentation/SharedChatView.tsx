@@ -87,7 +87,7 @@ export const SharedChatView: React.FC<SharedChatViewProps> = ({
 
         {/* Right Column: Active Conversation Thread */}
         {showThread && (
-          <View className="flex-1 bg-white rounded-2xl shadow-xs border border-stone-200/80 flex-col overflow-hidden relative">
+          <View className="flex-1 bg-white rounded-2xl border border-[#E2DED6] flex-col overflow-hidden relative">
             <ChatThreadHeader
               isCompact={isCompact}
               activeConversation={activeConversation}
@@ -116,15 +116,13 @@ export const SharedChatView: React.FC<SharedChatViewProps> = ({
             {showScrollBottomPill && (
               <Pressable
                 onPress={() => scrollToBottom(true)}
-                className="absolute bottom-24 self-center flex-row items-center bg-[#810021] px-3.5 py-1.5 rounded-full shadow-md active:opacity-90 z-20"
+                className="min-h-[48px] absolute bottom-24 self-center flex-row items-center bg-[#810021] px-4 py-2 rounded-full active:opacity-90 z-20"
                 accessibilityRole="button"
                 accessibilityLabel="Jump to new messages"
               >
                 <ChevronDown size={18} color="#F7F5F2" />
                 <Text className="ml-1.5 text-base font-bold text-white tabular-nums">
-                  {unseenMessagesCount > 1
-                    ? `${unseenMessagesCount} new messages ↓`
-                    : 'New message ↓'}
+                  {unseenMessagesCount > 1 ? `${unseenMessagesCount} new messages` : 'New message'}
                 </Text>
               </Pressable>
             )}

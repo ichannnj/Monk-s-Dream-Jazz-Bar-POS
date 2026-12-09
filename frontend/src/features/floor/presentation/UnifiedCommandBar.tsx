@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, Pressable, TextInput, ScrollView } from 'react-native';
 import {
   Sparkles,
@@ -7,26 +7,14 @@ import {
   ShoppingBag,
   Bike,
   PlusCircle,
-  Printer,
   CloudOff,
   Search,
   X,
   Layers,
 } from 'lucide-react-native';
 import { ChannelCategory, TableStatus } from '../../../types/floor';
-import {
-  PosDropdown,
-  PosDropdownOption,
-  useResponsive,
-  isTabletApkRuntime,
-} from '@/features/shared';
+import { PosDropdown, PosDropdownOption, useResponsive } from '@/features/shared';
 import { TodaysEventBanner } from '@/features/events';
-import {
-  HardwareStationToggleModal,
-  useDeviceHardwareStation,
-  usePrinterStationStore,
-  isWindowsPlatform,
-} from '@/features/printer';
 import { useOrderStore } from '@/features/orders';
 
 export type StatusFilter = 'all' | TableStatus;
@@ -78,27 +66,11 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
   onInputOnlineOrder,
   openDineInTabsCount = 0,
   onOpenMultiTabCheckout,
-  staffName = 'Floor Staff',
-  staffInitials = 'MD',
   operatingMode = 'CAFE',
   onToggleOperatingMode,
 }) => {
   const { isMobile } = useResponsive();
-  const [stationModalVisible, setStationModalVisible] = useState(false);
-  const isHardwareStation = useDeviceHardwareStation((s) => s.isHardwareStation);
-  const bridgeReachable = usePrinterStationStore((s) => s.bridgeReachable);
-  const bridgeUpdateAvailable = usePrinterStationStore((s) => s.bridgeUpdateAvailable);
   const offlineQueueCount = useOrderStore((s) => s.offlineQueue?.length || 0);
-  const needsWindowsSetup = isWindowsPlatform() && !isHardwareStation && !bridgeReachable;
-  const stationLabel = isHardwareStation
-    ? bridgeUpdateAvailable
-      ? 'Update Service'
-      : 'Station Active'
-    : needsWindowsSetup
-      ? 'Setup Printer'
-      : bridgeUpdateAvailable
-        ? 'Update Service'
-        : 'Station';
 
   const channelOptions: PosDropdownOption<ChannelCategory>[] = [
     { value: 'all', label: 'All Channels', badge: channelCounts.all, icon: Sparkles },
@@ -173,7 +145,7 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
               accessibilityLabel={`Settle multiple tabs (${openDineInTabsCount} open)`}
             >
               <Layers size={16} color="#810021" strokeWidth={2.4} />
-              <Text className="text-sm font-extrabold text-[#810021]">Multi-Tab</Text>
+              <Text className="text-base font-extrabold text-[#810021]">Multi-Tab</Text>
             </Pressable>
           ) : null}
 
@@ -221,12 +193,12 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
               {operatingMode === 'EVENT' ? (
                 <>
                   <Sparkles size={16} color="#F7F5F2" />
-                  <Text className="text-base font-bold text-white">Event</Text>
+                  <Text className="text-base font-bold text-white">Event Mode</Text>
                 </>
               ) : (
                 <>
                   <Coffee size={16} color="#1A1617" />
-                  <Text className="text-base font-bold text-[#1A1617]">Cafe</Text>
+                  <Text className="text-base font-bold text-[#1A1617]">Cafe Mode</Text>
                 </>
               )}
             </Pressable>
@@ -247,11 +219,6 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
             <TodaysEventBanner compact />
           </View>
         </ScrollView>
-
-        <HardwareStationToggleModal
-          visible={stationModalVisible}
-          onClose={() => setStationModalVisible(false)}
-        />
       </View>
     );
   }
@@ -303,7 +270,7 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
         <TodaysEventBanner compact />
       </View>
 
-      {/* Right: + New Order, Offline Pill, Mode Toggle, Station, Staff */}
+      {/* Right: Multi-Tab, + New Order, Offline Pill, Mode Toggle */}
       <View className="flex-row flex-wrap items-center gap-2.5">
         {onOpenMultiTabCheckout && openDineInTabsCount >= 2 ? (
           <Pressable
@@ -313,7 +280,7 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
             accessibilityLabel={`Settle multiple tabs (${openDineInTabsCount} open)`}
           >
             <Layers size={16} color="#810021" strokeWidth={2.4} />
-            <Text className="text-sm font-extrabold text-[#810021]">Multi-Tab</Text>
+            <Text className="text-base font-extrabold text-[#810021]">Multi-Tab</Text>
           </Pressable>
         ) : null}
 
@@ -355,65 +322,16 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
           {operatingMode === 'EVENT' ? (
             <>
               <Sparkles size={16} color="#F7F5F2" />
-              <Text className="text-base font-bold text-white">Event</Text>
+              <Text className="text-base font-bold text-white">Event Mode</Text>
             </>
           ) : (
             <>
               <Coffee size={16} color="#1A1617" />
-              <Text className="text-base font-bold text-[#1A1617]">Cafe</Text>
+              <Text className="text-base font-bold text-[#1A1617]">Cafe Mode</Text>
             </>
           )}
         </Pressable>
-
-        {!isTabletApkRuntime() ? (
-          <Pressable
-            onPress={() => setStationModalVisible(true)}
-            className={`min-h-[48px] px-3.5 rounded-xl border flex-row items-center gap-2 active:opacity-80 ${
-              isHardwareStation
-                ? 'bg-[#810021]/10 border-[#810021]/30'
-                : needsWindowsSetup || bridgeUpdateAvailable
-                  ? 'bg-amber-50 border-amber-300'
-                  : 'bg-[#EFECE6] border-[#E2DED6]'
-            }`}
-            accessibilityRole="button"
-            accessibilityLabel="Hardware Printer & Cash Drawer Station Settings"
-          >
-            <Printer
-              size={16}
-              color={
-                isHardwareStation
-                  ? '#810021'
-                  : needsWindowsSetup || bridgeUpdateAvailable
-                    ? '#B45309'
-                    : '#57534E'
-              }
-            />
-            <Text
-              className={`text-base font-semibold ${
-                isHardwareStation
-                  ? 'text-[#810021]'
-                  : needsWindowsSetup || bridgeUpdateAvailable
-                    ? 'text-amber-900'
-                    : 'text-[#57534E]'
-              }`}
-            >
-              {stationLabel}
-            </Text>
-          </Pressable>
-        ) : null}
-
-        <View className="min-h-[48px] px-3 rounded-xl bg-[#EFECE6] border border-[#E2DED6] flex-row items-center gap-2">
-          <View className="w-7 h-7 rounded-full bg-[#810021] items-center justify-center">
-            <Text className="text-xs font-bold text-white">{staffInitials}</Text>
-          </View>
-          <Text className="text-base font-semibold text-[#1A1617]">{staffName.split(' ')[0]}</Text>
-        </View>
       </View>
-
-      <HardwareStationToggleModal
-        visible={stationModalVisible}
-        onClose={() => setStationModalVisible(false)}
-      />
     </View>
   );
 };

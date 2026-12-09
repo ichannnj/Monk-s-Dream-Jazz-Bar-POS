@@ -89,7 +89,7 @@ export function handleIncomingRealtimeMessage({
       chatApi.markMessagesAsRead(convId, authUser?.id);
     } else {
       toast.info(newDbMsg.message, {
-        title: `💬 ${newDbMsg.sender_name} (${newDbMsg.sender_role})`,
+        title: `${newDbMsg.sender_name} (${newDbMsg.sender_role})`,
       });
     }
   }

@@ -265,8 +265,8 @@ export const FloorWorkspaceView: React.FC<FloorWorkspaceViewProps> = ({
           await setOperatingMode(next, overrideToken, currentUser?.id);
           toast.success(
             next === 'EVENT'
-              ? '🎷 Event Mode Activated! New orders tagged for Live Jazz Set (auto-reverts to Cafe Mode at 6:00 AM).'
-              : '☀️ Daytime Cafe Mode Activated! New orders tagged for Cafe.',
+              ? 'Event Mode Activated! New orders tagged for Live Jazz Set (auto-reverts to Cafe Mode at 6:00 AM).'
+              : 'Daytime Cafe Mode Activated! New orders tagged for Cafe.',
             { title: 'Operating Mode Updated' }
           );
         }}

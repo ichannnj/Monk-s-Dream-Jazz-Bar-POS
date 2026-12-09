@@ -73,7 +73,7 @@ export const FohWorkspaceView: React.FC = () => {
             </Text>
           </View>
         ) : (
-          <View className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+          <View className="grid grid-cols-1 md:grid-cols-2 min-[1140px]:grid-cols-3 min-[1440px]:grid-cols-4 min-[1920px]:grid-cols-5 min-[2560px]:grid-cols-6 gap-3 md:gap-4 items-stretch">
             {filteredTickets.map((ticket) => (
               <RunnerTicketCard
                 key={ticket.id}

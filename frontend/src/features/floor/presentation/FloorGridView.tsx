@@ -106,7 +106,7 @@ export const FloorGridView: React.FC<FloorGridViewProps> = ({
               badge={`${cafeTables.filter((t) => t.status !== 'empty').length}/${cafeTables.length} occupied`}
             />
           ) : null}
-          <View className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 md:gap-4">
+          <View className="grid grid-cols-1 md:grid-cols-2 min-[1140px]:grid-cols-3 min-[1440px]:grid-cols-4 min-[1920px]:grid-cols-5 min-[2560px]:grid-cols-6 gap-3 md:gap-4 items-stretch">
             {cafeTables.map((table) => (
               <TableCard
                 key={table.id}
@@ -129,7 +129,7 @@ export const FloorGridView: React.FC<FloorGridViewProps> = ({
               badge={`${barTables.filter((t) => t.status !== 'empty').length}/${barTables.length} occupied`}
             />
           ) : null}
-          <View className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 md:gap-4">
+          <View className="grid grid-cols-1 md:grid-cols-2 min-[1140px]:grid-cols-3 min-[1440px]:grid-cols-4 min-[1920px]:grid-cols-5 min-[2560px]:grid-cols-6 gap-3 md:gap-4 items-stretch">
             {barTables.map((table) => (
               <TableCard
                 key={table.id}
@@ -149,7 +149,7 @@ export const FloorGridView: React.FC<FloorGridViewProps> = ({
           {renderHeaders ? (
             <SectionHeader title="TAKEOUT & DELIVERY" badge={`${offPremiseCount} active`} />
           ) : null}
-          <View className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 md:gap-4">
+          <View className="grid grid-cols-1 md:grid-cols-2 min-[1140px]:grid-cols-3 min-[1440px]:grid-cols-4 min-[1920px]:grid-cols-5 min-[2560px]:grid-cols-6 gap-3 md:gap-4 items-stretch">
             {filteredTakeoutOrders.map((toOrder) => (
               <TakeoutQueueCard
                 key={toOrder.id}
