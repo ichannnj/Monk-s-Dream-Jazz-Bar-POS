@@ -25,7 +25,7 @@ export const TableActionTabSelector: React.FC<TableActionTabSelectorProps> = ({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 8, paddingVertical: 2 }}
+        contentContainerClassName="flex-row gap-2 py-0.5"
       >
         {tabs.map((tab) => {
           const isSelected = tab.tabIndex === selectedTabIndex;
@@ -36,32 +36,29 @@ export const TableActionTabSelector: React.FC<TableActionTabSelectorProps> = ({
             <Pressable
               key={tab.id || tab.tabIndex}
               onPress={() => onSelectTab(tab.tabIndex)}
-              className={`flex-row items-center gap-2 px-3.5 py-2.5 rounded-2xl border min-h-[48px] ${
-                isSelected
-                  ? 'bg-[#810021] border-[#810021]'
-                  : 'bg-[#EFECE6] border-stone-200 active:bg-stone-100'
+              className={`flex-row items-center gap-2 px-3.5 py-2.5 rounded-2xl border min-h-[48px] active:scale-[0.985] active:opacity-90 ${
+                isSelected ? 'bg-velvet border-velvet' : 'bg-ledger-canvas border-ledger-border'
               }`}
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
               accessibilityLabel={`Tab ${tab.tabIndex}: ${tab.guestName}, ${formatCurrency(tab.totalAmount)}`}
             >
               <View
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: 4,
-                  backgroundColor: isSelected ? '#F7F5F2' : dotColor,
-                }}
+                className="w-2.5 h-2.5 rounded-full"
+                style={{ backgroundColor: isSelected ? '#F7F5F2' : dotColor }}
               />
               <Text
-                className={`text-sm font-extrabold ${isSelected ? 'text-white' : 'text-stone-900'}`}
+                className={`text-pos-base font-extrabold ${
+                  isSelected ? 'text-ledger-surface' : 'text-ledger-ink'
+                }`}
                 numberOfLines={1}
               >
                 {tab.guestName}
               </Text>
               <Text
-                className={`text-xs font-bold ${isSelected ? 'text-white/85' : 'text-stone-500'}`}
-                style={{ fontVariant: ['tabular-nums'] }}
+                className={`text-pos-base font-bold tabular-nums ${
+                  isSelected ? 'text-ledger-surface/85' : 'text-ledger-muted'
+                }`}
               >
                 {formatCurrency(tab.totalAmount)}
               </Text>
@@ -72,12 +69,12 @@ export const TableActionTabSelector: React.FC<TableActionTabSelectorProps> = ({
         {onAddSplitTab ? (
           <Pressable
             onPress={onAddSplitTab}
-            className="flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-2xl border border-dashed border-stone-300 bg-white active:bg-stone-50 min-h-[48px]"
+            className="flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-2xl border border-dashed border-ledger-border-strong bg-ledger-card active:scale-[0.985] min-h-[48px]"
             accessibilityRole="button"
             accessibilityLabel="Add new split tab"
           >
-            <Plus size={15} color="#810021" strokeWidth={2.5} />
-            <Text className="text-sm font-extrabold text-[#810021]">Split</Text>
+            <Plus size={16} color="#810021" strokeWidth={2.5} />
+            <Text className="text-pos-base font-extrabold text-velvet">Split</Text>
           </Pressable>
         ) : null}
       </ScrollView>

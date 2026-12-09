@@ -1,2 +1,1 @@
-export * from './TableTransferModal';
-export { styles as tableTransferStyles } from './TableTransferModal.styles';
+export { TableTransferModal } from './TableTransferModal';

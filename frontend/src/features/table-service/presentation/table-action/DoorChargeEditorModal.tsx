@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useBackOverlay } from '@/features/shared';
-import { View, Text, Modal, Pressable, TextInput, StyleSheet, ScrollView } from 'react-native';
-import { X, Trash2, Check, Ticket } from 'lucide-react-native';
+import { View, Text, Pressable, TextInput } from 'react-native';
+import { Trash2, Check, Ticket } from 'lucide-react-native';
+import { ResponsiveModal } from '@/features/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
 
 interface DoorChargeEditorModalProps {
@@ -18,14 +18,12 @@ interface DoorChargeEditorModalProps {
 export const DoorChargeEditorModal: React.FC<DoorChargeEditorModalProps> = ({
   visible,
   onClose,
-  tabId,
   tableName,
   currentPax,
   currentPrice,
   onSave,
   onVoid,
 }) => {
-  useBackOverlay(visible, onClose, { label: 'DoorChargeEditorModal' });
   const [pax, setPax] = useState<number>(currentPax || 1);
   const [priceText, setPriceText] = useState<string>(String(currentPrice || 300));
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,8 +58,9 @@ export const DoorChargeEditorModal: React.FC<DoorChargeEditorModalProps> = ({
         title: 'Door Charge Saved',
       });
       onClose();
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to update Door Charge', {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to update Door Charge';
+      toast.error(message, {
         title: 'Update Error',
       });
     } finally {
@@ -77,8 +76,9 @@ export const DoorChargeEditorModal: React.FC<DoorChargeEditorModalProps> = ({
         title: 'Door Charge Removed',
       });
       onClose();
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to void Door Charge', {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to void Door Charge';
+      toast.error(message, {
         title: 'Void Error',
       });
     } finally {
@@ -86,301 +86,104 @@ export const DoorChargeEditorModal: React.FC<DoorChargeEditorModalProps> = ({
     }
   };
 
+  const footer = (
+    <View className="flex-row gap-3">
+      <Pressable
+        onPress={handleVoid}
+        disabled={isSubmitting}
+        className={`flex-1 min-h-[48px] rounded-xl border border-status-error bg-status-error-subtle flex-row items-center justify-center gap-2 px-4 active:scale-[0.985] active:opacity-90 ${
+          isSubmitting ? 'opacity-50' : ''
+        }`}
+        accessibilityRole="button"
+        accessibilityLabel="Remove door cover"
+      >
+        <Trash2 size={16} color="#9F1239" />
+        <Text className="text-pos-base font-bold text-status-error">Remove</Text>
+      </Pressable>
+
+      <Pressable
+        onPress={handleSave}
+        disabled={isSubmitting}
+        className={`flex-[1.5] min-h-[48px] rounded-xl bg-velvet flex-row items-center justify-center gap-2 px-4 active:scale-[0.985] active:opacity-90 ${
+          isSubmitting ? 'opacity-50' : ''
+        }`}
+        accessibilityRole="button"
+        accessibilityLabel="Save door cover"
+      >
+        <Check size={18} color="#F7F5F2" strokeWidth={2.5} />
+        <Text className="text-pos-base font-extrabold text-ledger-surface">
+          {isSubmitting ? 'Saving...' : 'Save Cover'}
+        </Text>
+      </Pressable>
+    </View>
+  );
+
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
-        <View style={styles.card}>
-          {/* Header */}
-          <View style={styles.header}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={styles.iconCircle}>
-                <Ticket size={20} color="#810021" />
-              </View>
-              <View>
-                <Text style={styles.title}>Door Cover</Text>
-                <Text style={styles.subtitle}>{tableName}</Text>
-              </View>
-            </View>
-            <Pressable onPress={onClose} style={styles.closeBtn}>
-              <X size={18} color="#1A1617" />
-            </Pressable>
-          </View>
-
-          {/* Stepper & Price Input */}
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 8 }}
-          >
-            <View style={styles.body}>
-              {/* Pax Counter */}
-              <View style={styles.inputRow}>
-                <Text style={styles.label}>Pax</Text>
-                <View style={styles.stepperContainer}>
-                  <Pressable
-                    onPress={() => setPax((p) => Math.max(1, p - 1))}
-                    style={styles.stepperBtn}
-                  >
-                    <Text style={styles.stepperBtnText}>−</Text>
-                  </Pressable>
-                  <Text style={styles.paxText}>{pax}</Text>
-                  <Pressable onPress={() => setPax((p) => p + 1)} style={styles.stepperBtn}>
-                    <Text style={styles.stepperBtnText}>+</Text>
-                  </Pressable>
-                </View>
-              </View>
-
-              {/* Price Per Head */}
-              <View style={styles.inputRow}>
-                <Text style={styles.label}>Rate per Head</Text>
-                <View style={styles.priceContainer}>
-                  <Text style={styles.currencyPrefix}>₱</Text>
-                  <TextInput
-                    style={styles.priceInput}
-                    value={priceText}
-                    onChangeText={setPriceText}
-                    keyboardType="numeric"
-                    placeholder="300"
-                    placeholderTextColor="#78716c"
-                  />
-                </View>
-              </View>
-
-              {/* Summary calculation */}
-              <View style={styles.summaryCard}>
-                <Text style={styles.summaryLabel}>Total Cover</Text>
-                <Text style={styles.summaryValue}>
-                  ₱{totalAmount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}
-                </Text>
-              </View>
-            </View>
-          </ScrollView>
-
-          {/* Actions */}
-          <View style={styles.footer}>
+    <ResponsiveModal
+      visible={visible}
+      onClose={onClose}
+      title="Door Cover"
+      subtitle={tableName}
+      headerIcon={
+        <View className="w-10 h-10 rounded-xl bg-velvet-subtle border border-ledger-border items-center justify-center">
+          <Ticket size={18} color="#810021" />
+        </View>
+      }
+      footer={footer}
+      size="sm"
+      closeDisabled={isSubmitting}
+    >
+      <View className="gap-4">
+        {/* Pax Counter */}
+        <View className="flex-row flex-wrap items-center justify-between gap-3">
+          <Text className="text-pos-base font-bold text-ledger-ink">Pax</Text>
+          <View className="flex-row items-center gap-3">
             <Pressable
-              onPress={handleVoid}
-              disabled={isSubmitting}
-              style={({ pressed }) => [
-                styles.voidBtn,
-                pressed && { opacity: 0.8 },
-                isSubmitting && { opacity: 0.5 },
-              ]}
+              onPress={() => setPax((p) => Math.max(1, p - 1))}
+              className="min-w-[48px] min-h-[48px] rounded-xl bg-ledger-card border border-ledger-border-strong items-center justify-center active:scale-[0.97]"
+              accessibilityRole="button"
+              accessibilityLabel="Decrease pax"
             >
-              <Trash2 size={16} color="#dc2626" />
-              <Text style={styles.voidBtnText}>Remove</Text>
+              <Text className="text-pos-lg font-bold text-ledger-ink">−</Text>
             </Pressable>
-
+            <Text className="text-pos-lg font-extrabold text-ledger-ink min-w-[32px] text-center tabular-nums">
+              {pax}
+            </Text>
             <Pressable
-              onPress={handleSave}
-              disabled={isSubmitting}
-              style={({ pressed }) => [
-                styles.saveBtn,
-                pressed && { opacity: 0.9 },
-                isSubmitting && { opacity: 0.5 },
-              ]}
+              onPress={() => setPax((p) => p + 1)}
+              className="min-w-[48px] min-h-[48px] rounded-xl bg-ledger-card border border-ledger-border-strong items-center justify-center active:scale-[0.97]"
+              accessibilityRole="button"
+              accessibilityLabel="Increase pax"
             >
-              <Check size={18} color="#F7F5F2" strokeWidth={2.5} />
-              <Text style={styles.saveBtnText}>{isSubmitting ? 'Saving...' : 'Save Cover'}</Text>
+              <Text className="text-pos-lg font-bold text-ledger-ink">+</Text>
             </Pressable>
           </View>
         </View>
+
+        {/* Price Per Head */}
+        <View className="flex-row flex-wrap items-center justify-between gap-3">
+          <Text className="text-pos-base font-bold text-ledger-ink">Rate per Head</Text>
+          <View className="flex-row items-center bg-ledger-card border border-ledger-border-strong rounded-xl px-3 min-h-[48px] min-w-[130px]">
+            <Text className="text-pos-base font-bold text-ledger-muted mr-1.5">₱</Text>
+            <TextInput
+              className="flex-1 text-pos-base font-extrabold text-ledger-ink text-right tabular-nums min-h-[48px]"
+              value={priceText}
+              onChangeText={setPriceText}
+              keyboardType="numeric"
+              placeholder="300"
+              placeholderTextColor="#8C857E"
+            />
+          </View>
+        </View>
+
+        {/* Summary calculation */}
+        <View className="flex-row items-center justify-between bg-ledger-canvas border border-ledger-border p-3.5 rounded-xl">
+          <Text className="text-pos-base font-bold text-ledger-muted">Total Cover</Text>
+          <Text className="text-pos-md font-extrabold text-velvet tabular-nums">
+            ₱{totalAmount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}
+          </Text>
+        </View>
       </View>
-    </Modal>
+    </ResponsiveModal>
   );
 };
-
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(28, 25, 23, 0.65)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 440,
-    maxHeight: '96%',
-    backgroundColor: '#EFECE6',
-    borderRadius: 20,
-    padding: 24,
-    borderWidth: 1,
-    borderColor: '#E2DED6',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
-    elevation: 8,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 20,
-  },
-  iconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: '#EFECE6',
-    borderWidth: 1.5,
-    borderColor: '#810021',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#1A1617',
-  },
-  subtitle: {
-    fontSize: 13,
-    color: '#78716c',
-    marginTop: 2,
-  },
-  closeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: '#F7F5F2',
-    borderWidth: 1,
-    borderColor: '#E2DED6',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  body: {
-    gap: 16,
-    marginBottom: 24,
-  },
-  inputRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#F7F5F2',
-    padding: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#E2DED6',
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#1A1617',
-  },
-  hint: {
-    fontSize: 12,
-    color: '#78716c',
-    marginTop: 2,
-  },
-  stepperContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  stepperBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
-    backgroundColor: '#EFECE6',
-    borderWidth: 1,
-    borderColor: '#d6d3d1',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepperBtnText: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1A1617',
-    lineHeight: 20,
-  },
-  paxText: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#810021',
-    minWidth: 24,
-    textAlign: 'center',
-  },
-  priceContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#EFECE6',
-    borderWidth: 1,
-    borderColor: '#d6d3d1',
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    height: 38,
-  },
-  currencyPrefix: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#1A1617',
-    marginRight: 4,
-  },
-  priceInput: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#1A1617',
-    width: 80,
-    textAlign: 'right',
-    padding: 0,
-  },
-  summaryCard: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#F7F5F2',
-    padding: 16,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: '#810021',
-  },
-  summaryLabel: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#1A1617',
-  },
-  summaryValue: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#810021',
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 12,
-  },
-  voidBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    backgroundColor: '#F7F5F2',
-    borderWidth: 1,
-    borderColor: '#fca5a5',
-  },
-  voidBtnText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#dc2626',
-  },
-  saveBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 12,
-    backgroundColor: '#810021',
-  },
-  saveBtnText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#F7F5F2',
-  },
-});

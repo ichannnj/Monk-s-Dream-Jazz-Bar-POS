@@ -1,24 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { useBackOverlay } from '@/features/shared';
-import {
-  View,
-  Text,
-  Pressable,
-  Modal,
-  TextInput,
-  StyleSheet,
-  ScrollView,
-  useWindowDimensions,
-  ActivityIndicator,
-} from 'react-native';
-import { AlertTriangle, Trash2, X } from 'lucide-react-native';
+import { View, Text, Pressable, ActivityIndicator } from 'react-native';
+import { AlertTriangle, Trash2 } from 'lucide-react-native';
+import { ResponsiveModal, useAsyncAction } from '@/features/shared';
 import { OrderLineItem } from '../../../../types/floor';
 import { formatCurrency } from '@monks/shared';
 import { toast } from '../../../shared/toast/useToastStore';
 import { posApi } from '../../../shared/infrastructure/api';
 import { useAuthStore } from '@/features/auth';
 import { ManagerOverridePinSection } from '@/features/auth/presentation/components/ManagerOverridePinSection';
-import { useAsyncAction } from '../../../shared';
 
 interface TableActionVoidModalProps {
   visible: boolean;
@@ -44,7 +33,6 @@ export const TableActionVoidModal: React.FC<TableActionVoidModalProps> = ({
     item.productId === 'd1000001-0000-0000-0000-000000000001' ||
     item.productName?.toLowerCase().includes('door charge');
 
-  // Door charge is admission cover, not kitchen/bar prep: no waste logging & no manager PIN required
   const isPostPrep =
     !isDoorCharge &&
     (item.status === 'preparing' || item.status === 'ready' || item.status === 'served');
@@ -85,148 +73,127 @@ export const TableActionVoidModal: React.FC<TableActionVoidModalProps> = ({
     onClose();
   };
 
-  const handleConfirm = () => {
-    executeVoid();
-  };
+  const footer = (
+    <View className="flex-row gap-3">
+      <Pressable
+        onPress={handleClose}
+        disabled={isSubmitting}
+        className={`flex-1 min-h-[48px] rounded-xl bg-ledger-card border border-ledger-border items-center justify-center px-4 active:scale-[0.985] active:opacity-90 ${
+          isSubmitting ? 'opacity-40' : ''
+        }`}
+        accessibilityRole="button"
+        accessibilityLabel="Cancel void"
+      >
+        <Text className="text-pos-base font-bold text-ledger-ink">Cancel</Text>
+      </Pressable>
 
-  const { height } = useWindowDimensions();
-  const isCompactHeight = height < 520;
-
-  useBackOverlay(visible, handleClose, { label: 'TableActionVoidModal' });
+      <Pressable
+        onPress={() => executeVoid()}
+        disabled={isSubmitting}
+        className={`flex-1 min-h-[48px] rounded-xl bg-velvet flex-row items-center justify-center gap-2 px-4 active:scale-[0.985] active:opacity-90 ${
+          isSubmitting ? 'opacity-70' : ''
+        }`}
+        accessibilityRole="button"
+        accessibilityLabel="Confirm void item"
+      >
+        {isSubmitting ? <ActivityIndicator size="small" color="#F7F5F2" /> : null}
+        <Text className="text-pos-base font-extrabold text-ledger-surface">
+          {isSubmitting ? 'Voiding…' : 'Void Item'}
+        </Text>
+      </Pressable>
+    </View>
+  );
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
-      <View
-        className={`flex-1 bg-wine-950/75 justify-center items-center ${isCompactHeight ? 'p-2' : 'p-5'}`}
-      >
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          onPress={handleClose}
-          disabled={isSubmitting}
-          accessibilityLabel="Close void modal"
-        />
-        <View
-          className={`w-full max-w-md bg-white rounded-3xl ${isCompactHeight ? 'p-4 max-h-[96%]' : 'p-5 sm:p-6 max-h-[92%]'} shadow-2xl flex-col`}
-        >
-          {/* Header */}
-          <View
-            className={`flex-row items-center justify-between ${isCompactHeight ? 'mb-2' : 'mb-4'}`}
-          >
-            <View className="flex-row items-center gap-3">
-              <View className="w-10 h-10 rounded-2xl bg-[#EFECE6] border border-stone-200 items-center justify-center">
-                <Trash2 size={18} color="#810021" />
-              </View>
-              <Text className="text-xl font-extrabold text-stone-900">Void Item</Text>
-            </View>
-            <Pressable
-              onPress={onClose}
-              className="min-w-[44px] min-h-[44px] rounded-xl bg-[#EFECE6] border border-stone-200 items-center justify-center active:bg-stone-100"
-              accessibilityRole="button"
-              accessibilityLabel="Close void dialog"
-            >
-              <X size={18} color="#1A1617" />
-            </Pressable>
+    <ResponsiveModal
+      visible={visible}
+      onClose={handleClose}
+      title="Void Item"
+      headerIcon={
+        <View className="w-10 h-10 rounded-xl bg-ledger-canvas border border-ledger-border items-center justify-center">
+          <Trash2 size={18} color="#810021" />
+        </View>
+      }
+      footer={footer}
+      size="md"
+      closeDisabled={isSubmitting}
+    >
+      <View className="gap-3.5">
+        {/* Item details */}
+        <View className="bg-ledger-canvas rounded-2xl p-3.5 border border-ledger-border">
+          <Text className="text-pos-base font-bold text-ledger-ink">
+            {item.quantity}x {item.productName}
+          </Text>
+          <Text className="text-pos-base text-ledger-muted font-medium mt-0.5 tabular-nums">
+            {formatCurrency(item.unitPrice * item.quantity)} · Round {item.roundNumber || 1}
+          </Text>
+        </View>
+
+        {/* Notice */}
+        {isDoorCharge ? (
+          <View className="bg-ledger-canvas border border-ledger-border rounded-xl p-3.5">
+            <Text className="text-pos-base text-ledger-muted font-medium">
+              Door cover will be removed from tab without waste logging.
+            </Text>
           </View>
+        ) : isPostPrep ? (
+          <View className="bg-velvet-subtle border border-velvet/30 rounded-xl p-3.5 flex-row items-center gap-2.5">
+            <AlertTriangle size={18} color="#810021" />
+            <Text className="text-pos-base text-velvet font-semibold flex-1">
+              Item in prep ({item.status}). Waste recorded; Manager PIN required.
+            </Text>
+          </View>
+        ) : null}
 
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 8 }}
-          >
-            {/* Item details */}
-            <View className="bg-[#EFECE6] rounded-2xl p-3.5 border border-stone-200 mb-3.5">
-              <Text className="text-base font-bold text-stone-900">
-                {item.quantity}x {item.productName}
-              </Text>
-              <Text className="text-sm text-stone-500 font-medium mt-0.5">
-                {formatCurrency(item.unitPrice * item.quantity)} · Round {item.roundNumber || 1}
-              </Text>
-            </View>
-
-            {/* Notice */}
-            {isDoorCharge ? (
-              <View className="bg-[#EFECE6] border border-stone-200 rounded-xl p-3 mb-3.5">
-                <Text className="text-xs text-stone-600 font-medium">
-                  Door cover will be removed from tab without waste logging.
-                </Text>
-              </View>
-            ) : isPostPrep ? (
-              <View className="bg-[#EFECE6] border border-stone-200 rounded-xl p-3 mb-3.5 flex-row items-center gap-2">
-                <AlertTriangle size={15} color="#810021" />
-                <Text className="text-xs text-[#810021] font-semibold flex-1">
-                  Item in prep ({item.status}). Waste recorded; Manager PIN required.
-                </Text>
-              </View>
-            ) : null}
-
-            {/* Reason Selector */}
-            <Text className="text-sm font-bold text-stone-800 mb-1.5">Reason:</Text>
-            <View className="gap-1.5 mb-3.5">
-              {[
-                'Customer Changed Mind',
-                'Accidental Entry',
-                'Preparation Error',
-                'Customer Return',
-              ].map((r) => (
+        {/* Reason Selector */}
+        <View>
+          <Text className="text-pos-base font-bold text-ledger-ink mb-2">Reason:</Text>
+          <View className="gap-2">
+            {[
+              'Customer Changed Mind',
+              'Accidental Entry',
+              'Preparation Error',
+              'Customer Return',
+            ].map((r) => {
+              const active = voidReason === r;
+              return (
                 <Pressable
                   key={r}
                   onPress={() => setVoidReason(r)}
-                  className={`min-h-[44px] py-2 px-3.5 rounded-xl border justify-center active:opacity-90 ${
-                    voidReason === r
-                      ? 'border-[#810021] bg-[#810021]/5'
-                      : 'border-stone-200 bg-[#EFECE6]'
+                  className={`min-h-[48px] py-2.5 px-3.5 rounded-xl border justify-center active:scale-[0.99] active:opacity-90 ${
+                    active
+                      ? 'border-velvet bg-velvet-subtle'
+                      : 'border-ledger-border bg-ledger-card'
                   }`}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: active }}
                 >
                   <Text
-                    className={`text-sm font-semibold ${
-                      voidReason === r ? 'text-[#810021]' : 'text-stone-700'
+                    className={`text-pos-base font-semibold ${
+                      active ? 'text-velvet font-bold' : 'text-ledger-ink'
                     }`}
                   >
                     {r}
                   </Text>
                 </Pressable>
-              ))}
-            </View>
-
-            {/* Manager PIN */}
-            {isPostPrep ? (
-              <ManagerOverridePinSection
-                active={visible && isPostPrep}
-                selectedManagerId={selectedManagerId}
-                onSelectManagerId={setSelectedManagerId}
-                managerPin={managerPin}
-                onChangeManagerPin={setManagerPin}
-                pinError={pinError}
-                onClearPinError={() => setPinError('')}
-              />
-            ) : null}
-          </ScrollView>
-
-          {/* Action buttons */}
-          <View className="flex-row gap-2.5 pt-2">
-            <Pressable
-              onPress={handleClose}
-              disabled={isSubmitting}
-              className={`flex-1 min-h-[48px] py-3 rounded-2xl bg-[#EFECE6] border border-stone-200 items-center justify-center ${
-                isSubmitting ? 'opacity-40' : 'active:bg-stone-100'
-              }`}
-            >
-              <Text className="text-base font-bold text-stone-700">Cancel</Text>
-            </Pressable>
-            <Pressable
-              onPress={handleConfirm}
-              disabled={isSubmitting}
-              className={`flex-1 min-h-[48px] py-3 rounded-2xl bg-[#810021] flex-row items-center justify-center gap-2 ${
-                isSubmitting ? 'opacity-70' : 'active:opacity-90'
-              } shadow-xs`}
-            >
-              {isSubmitting ? <ActivityIndicator size="small" color="#F7F5F2" /> : null}
-              <Text className="text-base font-extrabold text-white">
-                {isSubmitting ? 'Voiding…' : 'Void Item'}
-              </Text>
-            </Pressable>
+              );
+            })}
           </View>
         </View>
+
+        {/* Manager PIN */}
+        {isPostPrep ? (
+          <ManagerOverridePinSection
+            active={visible && isPostPrep}
+            selectedManagerId={selectedManagerId}
+            onSelectManagerId={setSelectedManagerId}
+            managerPin={managerPin}
+            onChangeManagerPin={setManagerPin}
+            pinError={pinError}
+            onClearPinError={() => setPinError('')}
+          />
+        ) : null}
       </View>
-    </Modal>
+    </ResponsiveModal>
   );
 };
