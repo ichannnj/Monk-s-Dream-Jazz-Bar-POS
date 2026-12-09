@@ -38,7 +38,7 @@ export const ChatMessageFeed: React.FC<ChatMessageFeedProps> = ({
     <View className="flex-1 flex-col">
       {/* Pinned Announcement Banner */}
       {activeConversation.pinnedMessage ? (
-        <View className="mx-4 sm:mx-6 mt-3 p-3 rounded-xl bg-[#EFECE6] border border-[#E2DED6] flex-row items-start justify-between gap-2">
+        <View className="mx-4 sm:mx-6 mt-3 p-3 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] flex-row items-start justify-between gap-2">
           <View className="flex-1">
             <View className="flex-row items-center mb-0.5">
               <Pin size={14} color="#810021" />
@@ -73,7 +73,7 @@ export const ChatMessageFeed: React.FC<ChatMessageFeedProps> = ({
       >
         {currentMessages.length === 0 ? (
           <View className="items-center justify-center py-16 px-4">
-            <View className="w-14 h-14 rounded-full bg-[#EFECE6] border border-[#E2DED6] items-center justify-center mb-2.5">
+            <View className="w-14 h-14 rounded-full bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center mb-2.5">
               <Text className="text-base font-bold text-[#706864]">
                 {activeConversation.avatarText || 'MD'}
               </Text>
@@ -82,7 +82,7 @@ export const ChatMessageFeed: React.FC<ChatMessageFeedProps> = ({
             {activeConversation.type === 'dm' ? (
               <Pressable
                 onPress={() => onSend('Hello!')}
-                className="mt-3 flex-row items-center gap-2 bg-[#EFECE6] border border-[#E2DED6] px-4 py-2 rounded-full active:opacity-80 min-h-[48px]"
+                className="mt-3 flex-row items-center gap-2 bg-[#EAE6DA] border border-[#E2DED6] px-4 py-2 rounded-full active:opacity-80 min-h-[48px]"
                 accessibilityRole="button"
                 accessibilityLabel="Say hello to colleague"
               >
@@ -96,7 +96,7 @@ export const ChatMessageFeed: React.FC<ChatMessageFeedProps> = ({
             if (msg.isSystem) {
               return (
                 <View key={msg.id} className="self-center max-w-[85%] my-2">
-                  <View className="bg-[#EFECE6] border border-[#E2DED6] rounded-xl px-3.5 py-2">
+                  <View className="bg-[#EAE6DA] border border-[#E2DED6] rounded-xl px-3.5 py-2">
                     <Text className="text-base font-bold text-[#810021] text-center mb-0.5">
                       Notice · {msg.timestamp}
                     </Text>
@@ -121,7 +121,7 @@ export const ChatMessageFeed: React.FC<ChatMessageFeedProps> = ({
               return (
                 <View key={msg.id} className="self-end max-w-[78%] mb-2.5 items-end">
                   <View className="bg-[#810021] rounded-2xl rounded-br-xs px-3.5 py-2.5">
-                    <Text className="text-base font-normal text-white leading-relaxed">
+                    <Text className="text-base font-normal text-[#F5F3EB] leading-relaxed">
                       {msg.message}
                     </Text>
                   </View>
@@ -150,7 +150,7 @@ export const ChatMessageFeed: React.FC<ChatMessageFeedProps> = ({
                 <Text className="text-base font-semibold text-[#706864] mb-0.5 ml-1">
                   {msg.senderName}
                 </Text>
-                <View className="bg-[#EFECE6] rounded-2xl rounded-bl-xs px-3.5 py-2.5 border border-[#E2DED6]">
+                <View className="bg-[#EAE6DA] rounded-2xl rounded-bl-xs px-3.5 py-2.5 border border-[#E2DED6]">
                   <Text className="text-base font-normal text-[#1A1617] leading-relaxed">
                     {msg.message}
                   </Text>

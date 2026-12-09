@@ -56,7 +56,7 @@ export const TrainingModeSwitch: React.FC<TrainingModeSwitchProps> = ({
         style={trackAnimatedStyle}
       >
         <Animated.View
-          className="w-[18px] h-[18px] rounded-full bg-[#F7F5F2] border border-[#E2DED6]"
+          className="w-[18px] h-[18px] rounded-full bg-[#F5F3EB] border border-[#E2DED6]"
           style={knobAnimatedStyle}
         />
       </Animated.View>

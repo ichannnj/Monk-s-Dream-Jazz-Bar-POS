@@ -110,7 +110,7 @@ export const DoorChargeEditorModal: React.FC<DoorChargeEditorModalProps> = ({
         accessibilityRole="button"
         accessibilityLabel="Save door cover"
       >
-        <Check size={18} color="#F7F5F2" strokeWidth={2.5} />
+        <Check size={18} color="#F5F3EB" strokeWidth={2.5} />
         <Text className="text-pos-base font-extrabold text-ledger-surface">
           {isSubmitting ? 'Saving...' : 'Save Cover'}
         </Text>

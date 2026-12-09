@@ -145,7 +145,7 @@ export const TableItemTransferModal: React.FC<TableItemTransferModalProps> = ({
         accessibilityRole="button"
         accessibilityLabel="Confirm move items"
       >
-        <ArrowRightLeft size={18} color="#F7F5F2" strokeWidth={2.3} />
+        <ArrowRightLeft size={18} color="#F5F3EB" strokeWidth={2.3} />
         <Text className="text-pos-base font-extrabold text-ledger-surface">
           {isSubmitting
             ? 'Moving...'
@@ -165,7 +165,7 @@ export const TableItemTransferModal: React.FC<TableItemTransferModalProps> = ({
       subtitle={`Table ${table.code} · Tab #${sourceTabIndex} (${sourceTab.guestName})`}
       headerIcon={
         <View className="w-10 h-10 rounded-xl bg-velvet items-center justify-center">
-          <ArrowRightLeft size={18} color="#F7F5F2" strokeWidth={2.5} />
+          <ArrowRightLeft size={18} color="#F5F3EB" strokeWidth={2.5} />
         </View>
       }
       footer={footer}
@@ -195,7 +195,7 @@ export const TableItemTransferModal: React.FC<TableItemTransferModalProps> = ({
                   >
                     Tab #{tb.tabIndex}: {tb.guestName}
                   </Text>
-                  {isSelected ? <Check size={16} color="#F7F5F2" strokeWidth={3} /> : null}
+                  {isSelected ? <Check size={16} color="#F5F3EB" strokeWidth={3} /> : null}
                 </Pressable>
               );
             })}
@@ -210,7 +210,7 @@ export const TableItemTransferModal: React.FC<TableItemTransferModalProps> = ({
             >
               <Plus
                 size={16}
-                color={targetDestination === 'new' ? '#F7F5F2' : '#810021'}
+                color={targetDestination === 'new' ? '#F5F3EB' : '#810021'}
                 strokeWidth={2.5}
               />
               <Text
@@ -221,7 +221,7 @@ export const TableItemTransferModal: React.FC<TableItemTransferModalProps> = ({
                 New Tab
               </Text>
               {targetDestination === 'new' ? (
-                <Check size={16} color="#F7F5F2" strokeWidth={3} />
+                <Check size={16} color="#F5F3EB" strokeWidth={3} />
               ) : null}
             </Pressable>
           </View>
@@ -289,7 +289,7 @@ export const TableItemTransferModal: React.FC<TableItemTransferModalProps> = ({
                               : 'border-ledger-border-strong bg-ledger-card'
                           }`}
                         >
-                          {isSelected ? <Check size={14} color="#F7F5F2" strokeWidth={3} /> : null}
+                          {isSelected ? <Check size={14} color="#F5F3EB" strokeWidth={3} /> : null}
                         </View>
 
                         <View className="flex-1 min-w-0">

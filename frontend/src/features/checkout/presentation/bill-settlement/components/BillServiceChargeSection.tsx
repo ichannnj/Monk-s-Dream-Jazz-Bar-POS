@@ -100,7 +100,7 @@ export const BillServiceChargeSection: React.FC<BillServiceChargeSectionProps> =
               </View>
               <XCircle
                 size={20}
-                color={serviceChargeChoice === 'without' ? '#F7F5F2' : '#8C857E'}
+                color={serviceChargeChoice === 'without' ? '#F5F3EB' : '#8C857E'}
               />
             </Pressable>
 
@@ -133,7 +133,7 @@ export const BillServiceChargeSection: React.FC<BillServiceChargeSectionProps> =
               </View>
               <CheckCircle2
                 size={20}
-                color={serviceChargeChoice === 'with' ? '#F7F5F2' : '#810021'}
+                color={serviceChargeChoice === 'with' ? '#F5F3EB' : '#810021'}
               />
             </Pressable>
           </View>

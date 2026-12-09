@@ -68,7 +68,7 @@ export const AttendanceClockInReminderBanner: React.FC = () => {
 
   return (
     <>
-      <View className="mx-3 mt-2 mb-1 flex-row items-center justify-between rounded-xl border border-[#810021]/25 bg-[#F7F5F2] px-3.5 py-2.5 shadow-xs">
+      <View className="mx-3 mt-2 mb-1 flex-row items-center justify-between rounded-xl border border-[#810021]/25 bg-[#F5F3EB] px-3.5 py-2.5 shadow-xs">
         <View className="flex-row items-center gap-2.5 flex-1 pr-2">
           <View className="h-7 w-7 rounded-lg bg-[#810021]/10 items-center justify-center">
             <Clock size={15} color="#810021" />
@@ -84,8 +84,8 @@ export const AttendanceClockInReminderBanner: React.FC = () => {
               onPress={handleOpenClockIn}
               className="min-h-[36px] px-3 flex-row items-center gap-1 rounded-lg bg-[#810021] active:opacity-90"
             >
-              <ExternalLink size={13} color="#F7F5F2" />
-              <Text className="text-base font-bold text-white">Clock In</Text>
+              <ExternalLink size={13} color="#F5F3EB" />
+              <Text className="text-base font-bold text-[#F5F3EB]">Clock In</Text>
             </Pressable>
           )}
           <Pressable

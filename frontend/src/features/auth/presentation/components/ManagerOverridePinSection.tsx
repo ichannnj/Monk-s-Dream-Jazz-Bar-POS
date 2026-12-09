@@ -77,7 +77,7 @@ export const ManagerOverridePinSection: React.FC<ManagerOverridePinSectionProps>
                 }`}
               >
                 <Text
-                  className={`text-base font-bold ${isSelected ? 'text-white' : 'text-stone-800'}`}
+                  className={`text-base font-bold ${isSelected ? 'text-[#F5F3EB]' : 'text-stone-800'}`}
                 >
                   {admin.displayName || admin.username}
                 </Text>
@@ -99,7 +99,7 @@ export const ManagerOverridePinSection: React.FC<ManagerOverridePinSectionProps>
         secureTextEntry
         maxLength={4}
         autoFocus={autoFocus}
-        className={`min-h-[48px] w-full rounded-xl border-[1.5px] bg-white px-4 text-center text-lg font-bold tracking-widest text-stone-900 ${
+        className={`min-h-[48px] w-full rounded-xl border-[1.5px] bg-[#F5F3EB] px-4 text-center text-lg font-bold tracking-widest text-stone-900 ${
           pinError ? 'border-rose-500' : 'border-stone-300'
         }`}
       />

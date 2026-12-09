@@ -90,7 +90,7 @@ export const ManagerModeSwitchModal: React.FC<ManagerModeSwitchModalProps> = ({
           accessibilityLabel="Close mode switch modal"
         />
 
-        <View className="w-full max-w-lg bg-white rounded-3xl p-5 sm:p-6 shadow-2xl elevation-8">
+        <View className="w-full max-w-lg bg-[#F5F3EB] rounded-3xl p-5 sm:p-6 shadow-2xl elevation-8">
           {/* Header */}
           <View className="flex-row items-center justify-between mb-4">
             <View className="flex-row items-center gap-3 flex-1 pr-2">
@@ -203,9 +203,9 @@ export const ManagerModeSwitchModal: React.FC<ManagerModeSwitchModalProps> = ({
               accessibilityRole="button"
             >
               {isSubmitting ? (
-                <ActivityIndicator size="small" color="#F7F5F2" />
+                <ActivityIndicator size="small" color="#F5F3EB" />
               ) : (
-                <Text className="text-base font-bold text-white">
+                <Text className="text-base font-bold text-[#F5F3EB]">
                   Confirm {nextMode === 'EVENT' ? 'Event' : 'Cafe'} Mode
                 </Text>
               )}

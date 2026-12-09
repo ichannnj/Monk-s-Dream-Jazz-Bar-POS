@@ -9,7 +9,7 @@ interface CashDrawerLedgerProps {
 
 export const CashDrawerLedger: React.FC<CashDrawerLedgerProps> = ({ entries }) => {
   return (
-    <View className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E2DED6] flex-1">
+    <View className="bg-[#F5F3EB] rounded-2xl p-4 sm:p-5 border border-[#E2DED6] flex-1">
       <Text className="text-base font-extrabold text-[#1A1617] mb-3">
         Cash Ledger &amp; Movements
       </Text>
@@ -25,14 +25,14 @@ export const CashDrawerLedger: React.FC<CashDrawerLedgerProps> = ({ entries }) =
           return (
             <View
               key={entry.id}
-              className="flex-row items-center justify-between p-3 rounded-xl bg-[#EFECE6] border border-stone-200/80"
+              className="flex-row items-center justify-between p-3 rounded-xl bg-[#EAE6DA] border border-stone-200/80"
             >
               <View className="flex-row items-center gap-3 flex-1 mr-3">
                 <View
                   className={`px-2.5 py-1 rounded-lg border ${
                     entry.type === 'sale'
-                      ? 'bg-white border-[#810021]'
-                      : 'bg-white border-stone-300'
+                      ? 'bg-[#F5F3EB] border-[#810021]'
+                      : 'bg-[#F5F3EB] border-stone-300'
                   }`}
                 >
                   <Text

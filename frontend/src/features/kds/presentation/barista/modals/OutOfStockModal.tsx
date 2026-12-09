@@ -74,7 +74,7 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
           onPress={onClose}
           accessibilityLabel="Close availability modal"
         />
-        <View className="w-full max-w-[560px] max-h-[90%] bg-[#F7F5F2] rounded-[20px] p-5 border border-[#E2DED6]">
+        <View className="w-full max-w-[560px] max-h-[90%] bg-[#F5F3EB] rounded-[20px] p-5 border border-[#E2DED6]">
           {/* Modal Header */}
           <View className="flex-row items-center justify-between mb-3.5">
             <View className="flex-1 pr-2">
@@ -85,14 +85,14 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
             </View>
             <Pressable
               onPress={onClose}
-              className="min-h-[48px] min-w-[48px] rounded-full bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-80"
+              className="min-h-[48px] min-w-[48px] rounded-full bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center active:opacity-80"
             >
               <X size={20} color="#706864" />
             </Pressable>
           </View>
 
           {/* Search Box */}
-          <View className="min-h-[48px] flex-row items-center gap-2.5 bg-[#FFFFFF] border border-[#E2DED6] rounded-xl px-3.5 mb-3">
+          <View className="min-h-[48px] flex-row items-center gap-2.5 bg-[#F5F3EB] border border-[#E2DED6] rounded-xl px-3.5 mb-3">
             <Search size={18} color="#706864" />
             <TextInput
               value={searchQuery}
@@ -119,12 +119,12 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
                     key={tab.key}
                     onPress={() => setStationFilter(tab.key)}
                     className={`min-h-[48px] px-3.5 py-2 rounded-xl border justify-center active:opacity-85 ${
-                      isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-[#FFFFFF] border-[#E2DED6]'
+                      isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-[#F5F3EB] border-[#E2DED6]'
                     }`}
                   >
                     <Text
                       className={`text-base font-bold ${
-                        isSelected ? 'text-[#F7F5F2]' : 'text-[#1A1617]'
+                        isSelected ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
                       }`}
                     >
                       {tab.label}
@@ -152,12 +152,12 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
                     key={r}
                     onPress={() => setSelectedReason(r)}
                     className={`min-h-[48px] px-3.5 py-2 rounded-xl border justify-center active:opacity-85 ${
-                      isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-[#FFFFFF] border-[#E2DED6]'
+                      isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-[#F5F3EB] border-[#E2DED6]'
                     }`}
                   >
                     <Text
                       className={`text-base font-bold ${
-                        isSelected ? 'text-[#F7F5F2]' : 'text-[#1A1617]'
+                        isSelected ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
                       }`}
                     >
                       {r}
@@ -173,7 +173,7 @@ export const OutOfStockModal: React.FC<OutOfStockModalProps> = ({
             {filtered.map((item) => (
               <View
                 key={item.id}
-                className="flex-row items-center justify-between gap-2.5 bg-[#FFFFFF] border border-[#E2DED6] rounded-xl p-3 mb-2"
+                className="flex-row items-center justify-between gap-2.5 bg-[#F5F3EB] border border-[#E2DED6] rounded-xl p-3 mb-2"
               >
                 <View className="flex-1">
                   <Text className="text-base font-bold text-[#1A1617]">{item.name}</Text>

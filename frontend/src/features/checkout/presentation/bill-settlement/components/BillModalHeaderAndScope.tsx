@@ -157,7 +157,7 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
                       accessibilityState={{ selected: isSelected }}
                       accessibilityLabel={`Toggle ${tab.guestName} tab for ${formatCurrency(tab.totalAmount)}`}
                     >
-                      {isSelected ? <Check size={16} color="#F7F5F2" strokeWidth={2.8} /> : null}
+                      {isSelected ? <Check size={16} color="#F5F3EB" strokeWidth={2.8} /> : null}
                       <Text
                         className={`text-pos-base font-extrabold ${
                           isSelected ? 'text-ledger-surface' : 'text-ledger-ink'
@@ -190,7 +190,7 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
                 >
                   <Layers
                     size={16}
-                    color={allCurrentTableSelected ? '#F7F5F2' : '#810021'}
+                    color={allCurrentTableSelected ? '#F5F3EB' : '#810021'}
                     strokeWidth={2.4}
                   />
                   <Text
@@ -217,7 +217,7 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
                 >
                   <Plus
                     size={16}
-                    color={isCrossTablePickerOpen ? '#F7F5F2' : '#1A1617'}
+                    color={isCrossTablePickerOpen ? '#F5F3EB' : '#1A1617'}
                     strokeWidth={2.5}
                   />
                   <Text
@@ -274,7 +274,7 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
                                 accessibilityState={{ selected: isSelected }}
                               >
                                 {isSelected ? (
-                                  <Check size={15} color="#F7F5F2" strokeWidth={2.8} />
+                                  <Check size={15} color="#F5F3EB" strokeWidth={2.8} />
                                 ) : null}
                                 <Text
                                   className={`text-pos-base font-extrabold ${

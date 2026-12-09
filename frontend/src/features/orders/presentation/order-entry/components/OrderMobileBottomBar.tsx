@@ -25,7 +25,7 @@ export const OrderMobileBottomBar: React.FC<OrderMobileBottomBarProps> = ({
         accessibilityLabel="Open order basket"
       >
         <View className="flex-row items-center gap-2 min-w-0">
-          <ShoppingBag size={18} color="#F7F5F2" strokeWidth={2.2} />
+          <ShoppingBag size={18} color="#F5F3EB" strokeWidth={2.2} />
           <Text className="text-base font-bold text-ledger-surface tabular-nums" numberOfLines={1}>
             Basket ({totalCartQty})
           </Text>

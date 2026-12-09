@@ -110,7 +110,7 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 bg-black/65 justify-center items-center p-4">
         <Pressable className="absolute inset-0" onPress={onClose} />
-        <View className="w-full max-w-[480px] bg-[#F7F5F2] rounded-[20px] p-5 border border-[#E2DED6]">
+        <View className="w-full max-w-[480px] bg-[#F5F3EB] rounded-[20px] p-5 border border-[#E2DED6]">
           {/* Header */}
           <View className="flex-row items-center justify-between mb-3.5">
             <View className="flex-row items-center gap-2.5 flex-1">
@@ -126,7 +126,7 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
             </View>
             <Pressable
               onPress={onClose}
-              className="min-h-[48px] min-w-[48px] rounded-full bg-[#EFECE6] border border-[#E2DED6] justify-center items-center active:opacity-80"
+              className="min-h-[48px] min-w-[48px] rounded-full bg-[#EAE6DA] border border-[#E2DED6] justify-center items-center active:opacity-80"
             >
               <X size={18} color="#706864" />
             </Pressable>
@@ -155,12 +155,12 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
                     key={reason}
                     onPress={() => setSelectedReason(reason)}
                     className={`min-h-[48px] px-3.5 py-2 rounded-xl border justify-center active:opacity-85 ${
-                      isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-[#FFFFFF] border-[#E2DED6]'
+                      isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-[#F5F3EB] border-[#E2DED6]'
                     }`}
                   >
                     <Text
                       className={`text-base font-bold ${
-                        isSelected ? 'text-[#F7F5F2]' : 'text-[#1A1617]'
+                        isSelected ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
                       }`}
                     >
                       {reason}
@@ -181,7 +181,7 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
               onChangeText={setCustomReason}
               placeholder="e.g. Glass cracked, dropped drink, customer left counter..."
               placeholderTextColor="#706864"
-              className="min-h-[48px] bg-[#FFFFFF] border border-[#E2DED6] rounded-xl px-3.5 py-2.5 text-base font-medium text-[#1A1617]"
+              className="min-h-[48px] bg-[#F5F3EB] border border-[#E2DED6] rounded-xl px-3.5 py-2.5 text-base font-medium text-[#1A1617]"
             />
           </View>
 
@@ -203,7 +203,7 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
             <Pressable
               onPress={onClose}
               disabled={isSubmitting}
-              className="min-h-[48px] px-5 rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-85"
+              className="min-h-[48px] px-5 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center active:opacity-85"
             >
               <Text className="text-base font-extrabold text-[#1A1617]">Back</Text>
             </Pressable>
@@ -215,11 +215,11 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
               }`}
             >
               {isSubmitting ? (
-                <ActivityIndicator size="small" color="#F7F5F2" />
+                <ActivityIndicator size="small" color="#F5F3EB" />
               ) : (
-                <Check size={16} color="#F7F5F2" />
+                <Check size={16} color="#F5F3EB" />
               )}
-              <Text className="text-base font-extrabold text-[#F7F5F2]">
+              <Text className="text-base font-extrabold text-[#F5F3EB]">
                 {isSubmitting ? 'Cancelling...' : 'Confirm Void'}
               </Text>
             </Pressable>

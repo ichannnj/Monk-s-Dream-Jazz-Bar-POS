@@ -52,14 +52,14 @@ const STATUS_VISUAL_MAP: Record<
   occupied: {
     label: 'Open',
     cardBorder: 'border-[#D6CFC7]',
-    badgeBg: 'bg-[#EFECE6] border-[#E2DED6]',
+    badgeBg: 'bg-[#EAE6DA] border-[#E2DED6]',
     badgeText: 'text-[#1A1617]',
     dotBg: 'bg-[#78716C]',
   },
   empty: {
     label: 'Available',
     cardBorder: 'border-[#E2DED6]',
-    badgeBg: 'bg-[#EFECE6] border-[#E2DED6]',
+    badgeBg: 'bg-[#EAE6DA] border-[#E2DED6]',
     badgeText: 'text-[#57534E]',
     dotBg: 'bg-[#A8A29E]',
   },
@@ -106,7 +106,7 @@ export const TableCard: React.FC<TableCardProps> = React.memo(
 
     return (
       <View
-        className={`min-h-[188px] sm:min-h-[216px] justify-between rounded-2xl bg-white border p-4 ${statusVisual.cardBorder}`}
+        className={`min-h-[188px] sm:min-h-[216px] justify-between rounded-2xl bg-[#F5F3EB] border p-4 ${statusVisual.cardBorder}`}
       >
         <View className="flex-1 justify-between gap-2.5">
           {/* 1. Single Card Tap Target */}
@@ -201,7 +201,7 @@ export const TableCard: React.FC<TableCardProps> = React.memo(
                   <Pressable
                     key={tab.id || tab.tabIndex}
                     onPress={() => onPress(table, tab.tabIndex)}
-                    className="min-h-[48px] shrink flex-row items-center gap-1.5 rounded-xl border border-[#E2DED6] bg-[#EFECE6] px-2.5 py-2 active:opacity-80"
+                    className="min-h-[48px] shrink flex-row items-center gap-1.5 rounded-xl border border-[#E2DED6] bg-[#EAE6DA] px-2.5 py-2 active:opacity-80"
                     accessibilityRole="button"
                     accessibilityLabel={`Open tab for ${tab.guestName}`}
                   >
@@ -241,8 +241,8 @@ export const TableCard: React.FC<TableCardProps> = React.memo(
               accessibilityRole="button"
               accessibilityLabel={`Open Tab at ${displayName}`}
             >
-              <Plus size={18} color="#F7F5F2" strokeWidth={2.2} />
-              <Text className="text-base font-semibold text-white">Open Tab</Text>
+              <Plus size={18} color="#F5F3EB" strokeWidth={2.2} />
+              <Text className="text-base font-semibold text-[#F5F3EB]">Open Tab</Text>
             </Pressable>
           ) : (
             <>
@@ -251,7 +251,7 @@ export const TableCard: React.FC<TableCardProps> = React.memo(
                 className={`min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl px-3 py-2.5 active:opacity-80 ${
                   isReady
                     ? 'bg-emerald-50 border border-emerald-300'
-                    : 'bg-[#EFECE6] border border-[#E2DED6]'
+                    : 'bg-[#EAE6DA] border border-[#E2DED6]'
                 }`}
                 accessibilityRole="button"
                 accessibilityLabel={
@@ -275,15 +275,15 @@ export const TableCard: React.FC<TableCardProps> = React.memo(
               <Pressable
                 onPress={() => (onQuickSettle || onPress)(table)}
                 className={`min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl px-3 py-2.5 active:opacity-80 ${
-                  isServed ? 'bg-[#810021]' : 'bg-white border border-[#E2DED6]'
+                  isServed ? 'bg-[#810021]' : 'bg-[#F5F3EB] border border-[#E2DED6]'
                 }`}
                 accessibilityRole="button"
                 accessibilityLabel={`Settle bill for ${displayName}`}
               >
-                <CreditCard size={18} color={isServed ? '#F7F5F2' : '#1A1617'} strokeWidth={2} />
+                <CreditCard size={18} color={isServed ? '#F5F3EB' : '#1A1617'} strokeWidth={2} />
                 <Text
                   className={`text-base font-semibold ${
-                    isServed ? 'text-white' : 'text-[#1A1617]'
+                    isServed ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
                   }`}
                 >
                   Settle

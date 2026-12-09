@@ -37,13 +37,13 @@ export const ChatConversationSidebar: React.FC<ChatConversationSidebarProps> = (
     <View
       className={`${
         isCompact ? 'w-full flex-1' : 'w-72 lg:w-80'
-      } bg-white rounded-2xl p-3 sm:p-4 border border-[#E2DED6] flex-col`}
+      } bg-[#F5F3EB] rounded-2xl p-3 sm:p-4 border border-[#E2DED6] flex-col`}
     >
       {onBack ? (
         <View className="mb-2 pb-2 border-b border-[#E2DED6] flex-row items-center">
           <Pressable
             onPress={onBack}
-            className="flex-row items-center px-3 py-2 rounded-xl bg-[#EFECE6] border border-[#E2DED6] active:opacity-80 min-h-[48px]"
+            className="flex-row items-center px-3 py-2 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] active:opacity-80 min-h-[48px]"
             accessibilityRole="button"
             accessibilityLabel={backLabel}
           >
@@ -67,17 +67,17 @@ export const ChatConversationSidebar: React.FC<ChatConversationSidebarProps> = (
               onPress={() => onSelectConversation(chan.id)}
               className={`flex-row items-center p-2.5 mb-1 rounded-xl min-h-[48px] ${
                 isActive
-                  ? 'bg-[#EFECE6] border border-[#E2DED6]'
-                  : 'bg-transparent border border-transparent active:bg-[#F7F5F2]'
+                  ? 'bg-[#EAE6DA] border border-[#E2DED6]'
+                  : 'bg-transparent border border-transparent active:bg-[#F5F3EB]'
               }`}
             >
               <View
                 className={`w-10 h-10 rounded-full items-center justify-center mr-2.5 shrink-0 ${
-                  isActive ? 'bg-[#810021]' : 'bg-[#F7F5F2] border border-[#E2DED6]'
+                  isActive ? 'bg-[#810021]' : 'bg-[#F5F3EB] border border-[#E2DED6]'
                 }`}
               >
                 <Text
-                  className={`text-base font-bold ${isActive ? 'text-white' : 'text-[#1A1617]'}`}
+                  className={`text-base font-bold ${isActive ? 'text-[#F5F3EB]' : 'text-[#1A1617]'}`}
                 >
                   {chan.avatarText}
                 </Text>
@@ -102,7 +102,7 @@ export const ChatConversationSidebar: React.FC<ChatConversationSidebarProps> = (
                 ) : null}
                 {chan.unreadCount > 0 ? (
                   <View className="min-w-[24px] h-6 px-1.5 rounded-full bg-[#810021] items-center justify-center">
-                    <Text className="text-base font-bold text-white tabular-nums">
+                    <Text className="text-base font-bold text-[#F5F3EB] tabular-nums">
                       {chan.unreadCount}
                     </Text>
                   </View>
@@ -137,18 +137,18 @@ export const ChatConversationSidebar: React.FC<ChatConversationSidebarProps> = (
               onPress={() => onSelectConversation(dm.id)}
               className={`flex-row items-center p-2.5 mb-1 rounded-xl min-h-[48px] ${
                 isActive
-                  ? 'bg-[#EFECE6] border border-[#E2DED6]'
-                  : 'bg-transparent border border-transparent active:bg-[#F7F5F2]'
+                  ? 'bg-[#EAE6DA] border border-[#E2DED6]'
+                  : 'bg-transparent border border-transparent active:bg-[#F5F3EB]'
               }`}
             >
               <View className="relative mr-2.5 shrink-0">
                 <View
                   className={`w-10 h-10 rounded-full items-center justify-center ${
-                    isActive ? 'bg-[#810021]' : 'bg-[#EFECE6] border border-[#E2DED6]'
+                    isActive ? 'bg-[#810021]' : 'bg-[#EAE6DA] border border-[#E2DED6]'
                   }`}
                 >
                   <Text
-                    className={`text-base font-bold ${isActive ? 'text-white' : 'text-[#1A1617]'}`}
+                    className={`text-base font-bold ${isActive ? 'text-[#F5F3EB]' : 'text-[#1A1617]'}`}
                   >
                     {dm.avatarText}
                   </Text>
@@ -177,7 +177,7 @@ export const ChatConversationSidebar: React.FC<ChatConversationSidebarProps> = (
                 ) : null}
                 {dm.unreadCount > 0 ? (
                   <View className="min-w-[24px] h-6 px-1.5 rounded-full bg-[#810021] items-center justify-center">
-                    <Text className="text-base font-bold text-white tabular-nums">
+                    <Text className="text-base font-bold text-[#F5F3EB] tabular-nums">
                       {dm.unreadCount}
                     </Text>
                   </View>
@@ -196,10 +196,10 @@ export const ChatConversationSidebar: React.FC<ChatConversationSidebarProps> = (
             <Pressable
               key={colleague.id}
               onPress={() => onStartDmWithColleague(colleague)}
-              className="flex-row items-center p-2.5 mb-1 rounded-xl bg-transparent border border-transparent active:bg-[#F7F5F2] min-h-[48px]"
+              className="flex-row items-center p-2.5 mb-1 rounded-xl bg-transparent border border-transparent active:bg-[#F5F3EB] min-h-[48px]"
             >
               <View className="relative mr-2.5 shrink-0">
-                <View className="w-10 h-10 rounded-full bg-[#F7F5F2] border border-[#E2DED6] items-center justify-center">
+                <View className="w-10 h-10 rounded-full bg-[#F5F3EB] border border-[#E2DED6] items-center justify-center">
                   <Text className="text-base font-bold text-[#1A1617]">
                     {colleague.displayName
                       .split(' ')
@@ -227,7 +227,7 @@ export const ChatConversationSidebar: React.FC<ChatConversationSidebarProps> = (
         })}
 
         {directMessages.length === 0 && availableColleagues.length === 0 ? (
-          <View className="px-3 py-3 bg-[#F7F5F2] border border-[#E2DED6] rounded-xl mb-2">
+          <View className="px-3 py-3 bg-[#F5F3EB] border border-[#E2DED6] rounded-xl mb-2">
             <Text className="text-base text-[#706864]">No other active staff.</Text>
           </View>
         ) : null}

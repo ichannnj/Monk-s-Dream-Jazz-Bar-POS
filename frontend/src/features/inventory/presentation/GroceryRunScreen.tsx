@@ -182,10 +182,10 @@ export const GroceryRunScreen: React.FC = () => {
 
   if (!verifiedStaffName) {
     return (
-      <View className="flex-1 bg-[#EFECE6] items-center justify-center p-4">
-        <View className="w-full max-w-md rounded-2xl border border-[#E2DED6] bg-white p-6 gap-5">
+      <View className="flex-1 bg-[#EAE6DA] items-center justify-center p-4">
+        <View className="w-full max-w-md rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-6 gap-5">
           <View className="flex-row items-center gap-3">
-            <View className="h-12 w-12 rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center">
+            <View className="h-12 w-12 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center">
               <Lock size={22} color="#810021" />
             </View>
             <View className="flex-1">
@@ -232,7 +232,7 @@ export const GroceryRunScreen: React.FC = () => {
             disabled={isAuthenticating}
             className="min-h-[48px] rounded-xl bg-[#810021] items-center justify-center active:opacity-85"
           >
-            <Text className="text-base font-bold text-white">
+            <Text className="text-base font-bold text-[#F5F3EB]">
               {isAuthenticating ? 'Verifying...' : 'Open Grocery List'}
             </Text>
           </Pressable>
@@ -242,9 +242,9 @@ export const GroceryRunScreen: React.FC = () => {
   }
 
   return (
-    <View className="flex-1 bg-[#EFECE6]">
+    <View className="flex-1 bg-[#EAE6DA]">
       {/* Sticky Top Header */}
-      <View className="bg-white border-b border-[#E2DED6] px-4 py-3.5 gap-3">
+      <View className="bg-[#F5F3EB] border-b border-[#E2DED6] px-4 py-3.5 gap-3">
         <View className="flex-row items-center justify-between gap-2">
           <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
             <ShoppingBag size={22} color="#810021" />
@@ -261,7 +261,7 @@ export const GroceryRunScreen: React.FC = () => {
           {!currentUser && (
             <Pressable
               onPress={() => setVerifiedStaffName(null)}
-              className="min-h-[48px] min-w-[48px] px-3 rounded-xl border border-[#E2DED6] bg-white flex-row items-center justify-center active:opacity-80"
+              className="min-h-[48px] min-w-[48px] px-3 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] flex-row items-center justify-center active:opacity-80"
               accessibilityLabel="Lock grocery list"
             >
               <LogOut size={18} color="#1A1617" />
@@ -291,12 +291,12 @@ export const GroceryRunScreen: React.FC = () => {
                 key={tab.key}
                 onPress={() => setShowFilter(tab.key)}
                 className={`min-h-[48px] flex-1 px-2 rounded-xl border items-center justify-center ${
-                  isActive ? 'bg-[#810021] border-[#810021]' : 'bg-white border-[#E2DED6]'
+                  isActive ? 'bg-[#810021] border-[#810021]' : 'bg-[#F5F3EB] border-[#E2DED6]'
                 }`}
               >
                 <Text
                   className={`text-base font-bold tabular-nums ${
-                    isActive ? 'text-white' : 'text-[#1A1617]'
+                    isActive ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
                   }`}
                 >
                   {tab.label}
@@ -317,7 +317,7 @@ export const GroceryRunScreen: React.FC = () => {
             <ActivityIndicator size="large" color="#810021" />
           </View>
         ) : filteredItems.length === 0 ? (
-          <View className="rounded-2xl border border-[#E2DED6] bg-white p-10 items-center justify-center">
+          <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-10 items-center justify-center">
             <CheckCircle2 size={36} color="#10b981" />
             <Text className="mt-3 text-lg font-bold text-[#1A1617] text-center">
               {items.length === 0 ? 'Everything is stocked above par.' : 'No items in this view.'}
@@ -337,7 +337,7 @@ export const GroceryRunScreen: React.FC = () => {
             return (
               <View
                 key={item.id}
-                className={`rounded-2xl border bg-white overflow-hidden ${
+                className={`rounded-2xl border bg-[#F5F3EB] overflow-hidden ${
                   inBasket ? 'border-[#E2DED6] opacity-75' : 'border-[#E2DED6]'
                 }`}
               >
@@ -351,7 +351,7 @@ export const GroceryRunScreen: React.FC = () => {
                         note: item.grocery_note,
                       })
                     }
-                    className="h-48 w-full bg-[#EFECE6] border-b border-[#E2DED6]"
+                    className="h-48 w-full bg-[#EAE6DA] border-b border-[#E2DED6]"
                   >
                     <Image
                       source={{ uri: item.reference_image_url }}
@@ -361,7 +361,7 @@ export const GroceryRunScreen: React.FC = () => {
                     />
                   </Pressable>
                 ) : (
-                  <View className="h-20 w-full bg-[#EFECE6] border-b border-[#E2DED6] flex-row items-center justify-center gap-2">
+                  <View className="h-20 w-full bg-[#EAE6DA] border-b border-[#E2DED6] flex-row items-center justify-center gap-2">
                     <Camera size={18} color="#78716C" />
                     <Text className="text-base text-[#78716C]">No reference photo</Text>
                   </View>
@@ -377,7 +377,7 @@ export const GroceryRunScreen: React.FC = () => {
                     </View>
                     <View
                       className={`rounded-lg px-2.5 py-1 border ${
-                        isOut ? 'bg-rose-50 border-rose-200' : 'bg-[#EFECE6] border-[#E2DED6]'
+                        isOut ? 'bg-rose-50 border-rose-200' : 'bg-[#EAE6DA] border-[#E2DED6]'
                       }`}
                     >
                       <Text
@@ -390,7 +390,7 @@ export const GroceryRunScreen: React.FC = () => {
                     </View>
                   </View>
 
-                  <View className="rounded-xl bg-[#EFECE6] border border-[#E2DED6] px-3.5 py-2.5 flex-row items-center justify-between">
+                  <View className="rounded-xl bg-[#EAE6DA] border border-[#E2DED6] px-3.5 py-2.5 flex-row items-center justify-between">
                     <Text className="text-base font-semibold text-[#1A1617]">Buy Qty</Text>
                     <Text className="text-lg font-extrabold text-[#810021] tabular-nums">
                       {buyQty} {item.unit}
@@ -405,7 +405,7 @@ export const GroceryRunScreen: React.FC = () => {
                     {supplierPhone ? (
                       <Pressable
                         onPress={() => Linking.openURL(`tel:${sanitizePhoneForTel(supplierPhone)}`)}
-                        className="min-h-[48px] px-4 rounded-xl border border-[#E2DED6] bg-white flex-row items-center justify-center active:opacity-80"
+                        className="min-h-[48px] px-4 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] flex-row items-center justify-center active:opacity-80"
                       >
                         <Phone size={18} color="#810021" />
                         <Text className="ml-1.5 text-base font-bold text-[#810021]">Call</Text>
@@ -415,13 +415,13 @@ export const GroceryRunScreen: React.FC = () => {
                     <Pressable
                       onPress={() => toggleBasket(item.id)}
                       className={`min-h-[48px] flex-1 rounded-xl flex-row items-center justify-center border ${
-                        inBasket ? 'bg-[#EFECE6] border-[#E2DED6]' : 'bg-[#810021] border-[#810021]'
+                        inBasket ? 'bg-[#EAE6DA] border-[#E2DED6]' : 'bg-[#810021] border-[#810021]'
                       }`}
                     >
-                      <Check size={18} color={inBasket ? '#10b981' : '#F7F5F2'} />
+                      <Check size={18} color={inBasket ? '#10b981' : '#F5F3EB'} />
                       <Text
                         className={`ml-2 text-base font-bold ${
-                          inBasket ? 'text-[#1A1617]' : 'text-white'
+                          inBasket ? 'text-[#1A1617]' : 'text-[#F5F3EB]'
                         }`}
                       >
                         {inBasket ? 'In Basket' : 'Mark In Basket'}

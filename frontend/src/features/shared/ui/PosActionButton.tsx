@@ -29,8 +29,8 @@ const BUTTON_VARIANTS: Record<
     container: 'bg-velvet border border-velvet-strong',
     pressed: 'active:bg-velvet-strong',
     text: 'text-ledger-surface font-bold',
-    spinnerColor: '#F7F5F2',
-    iconColor: '#F7F5F2',
+    spinnerColor: '#F5F3EB',
+    iconColor: '#F5F3EB',
   },
   secondary: {
     container: 'bg-ledger-surface border border-ledger-border',
@@ -57,8 +57,8 @@ const BUTTON_VARIANTS: Record<
     container: 'bg-status-prep border border-status-prep',
     pressed: 'active:opacity-90',
     text: 'text-ledger-surface font-bold',
-    spinnerColor: '#F7F5F2',
-    iconColor: '#F7F5F2',
+    spinnerColor: '#F5F3EB',
+    iconColor: '#F5F3EB',
   },
   ghost: {
     container: 'bg-transparent border border-transparent',

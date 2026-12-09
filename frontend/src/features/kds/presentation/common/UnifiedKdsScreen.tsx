@@ -228,8 +228,8 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
         embedded
           ? 'flex-1'
           : isMobile
-            ? 'flex-1 flex-col bg-[#EFECE6] py-2 px-2.5'
-            : 'flex-1 flex-row bg-[#EFECE6] py-3.5 pl-3.5 pr-[18px]'
+            ? 'flex-1 flex-col bg-[#EAE6DA] py-2 px-2.5'
+            : 'flex-1 flex-row bg-[#EAE6DA] py-3.5 pl-3.5 pr-[18px]'
       }
     >
       {/* 1. App-Wide Navigation Sidebar (mode="kds") */}

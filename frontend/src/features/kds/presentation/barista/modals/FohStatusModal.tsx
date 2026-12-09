@@ -62,7 +62,7 @@ export const FohStatusModal: React.FC<FohStatusModalProps> = ({
           onPress={onClose}
           accessibilityLabel="Close FOH status modal"
         />
-        <View className="w-full max-w-[520px] bg-[#F7F5F2] rounded-[20px] p-5 border border-[#E2DED6]">
+        <View className="w-full max-w-[520px] bg-[#F5F3EB] rounded-[20px] p-5 border border-[#E2DED6]">
           {/* Header */}
           <View className="flex-row items-center justify-between mb-3.5">
             <View className="flex-1">
@@ -75,7 +75,7 @@ export const FohStatusModal: React.FC<FohStatusModalProps> = ({
             </View>
             <Pressable
               onPress={onClose}
-              className="min-h-[48px] min-w-[48px] rounded-full bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-80"
+              className="min-h-[48px] min-w-[48px] rounded-full bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center active:opacity-80"
             >
               <X size={20} color="#706864" />
             </Pressable>
@@ -95,7 +95,7 @@ export const FohStatusModal: React.FC<FohStatusModalProps> = ({
           </View>
 
           {/* Waiter Info Card */}
-          <View className="flex-row items-center gap-3 bg-[#FFFFFF] border border-[#E2DED6] rounded-xl p-3 mb-3">
+          <View className="flex-row items-center gap-3 bg-[#F5F3EB] border border-[#E2DED6] rounded-xl p-3 mb-3">
             <View className="w-10 h-10 rounded-full bg-[#810021]/10 items-center justify-center">
               <User size={18} color="#810021" />
             </View>
@@ -110,7 +110,7 @@ export const FohStatusModal: React.FC<FohStatusModalProps> = ({
           </View>
 
           {/* Ticket Items Overview */}
-          <View className="bg-[#FFFFFF] border border-[#E2DED6] rounded-xl p-3 mb-3">
+          <View className="bg-[#F5F3EB] border border-[#E2DED6] rounded-xl p-3 mb-3">
             <Text className="text-base font-extrabold text-[#706864] mb-1.5">ORDER ITEMS</Text>
             {ticket.items.map((item) => (
               <View key={item.id} className="flex-row items-center gap-2 py-0.5">
@@ -142,7 +142,7 @@ export const FohStatusModal: React.FC<FohStatusModalProps> = ({
                 isKitchen ? 'Type custom dish substitution...' : 'Type custom drink swap...'
               }
               placeholderTextColor="#706864"
-              className="min-h-[48px] bg-[#FFFFFF] border border-[#E2DED6] rounded-xl px-3.5 py-2.5 text-base font-medium text-[#1A1617] mb-2"
+              className="min-h-[48px] bg-[#F5F3EB] border border-[#E2DED6] rounded-xl px-3.5 py-2.5 text-base font-medium text-[#1A1617] mb-2"
             />
 
             {/* Quick Preset Pills */}
@@ -158,12 +158,12 @@ export const FohStatusModal: React.FC<FohStatusModalProps> = ({
                     key={preset}
                     onPress={() => setSuggestion(preset)}
                     className={`min-h-[48px] px-3.5 py-2 rounded-xl border justify-center active:opacity-85 ${
-                      isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-[#FFFFFF] border-[#E2DED6]'
+                      isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-[#F5F3EB] border-[#E2DED6]'
                     }`}
                   >
                     <Text
                       className={`text-base font-bold ${
-                        isSelected ? 'text-[#F7F5F2]' : 'text-[#1A1617]'
+                        isSelected ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
                       }`}
                     >
                       {preset}
@@ -180,8 +180,8 @@ export const FohStatusModal: React.FC<FohStatusModalProps> = ({
               onPress={handleSendPrompt}
               className="min-h-[48px] bg-[#810021] rounded-xl flex-row items-center justify-center gap-2 px-4 active:opacity-85 active:scale-[0.98]"
             >
-              <Send size={18} color="#F7F5F2" />
-              <Text className="text-base font-extrabold text-[#F7F5F2]">
+              <Send size={18} color="#F5F3EB" />
+              <Text className="text-base font-extrabold text-[#F5F3EB]">
                 Prompt Floor Waiter with Suggestion
               </Text>
             </Pressable>

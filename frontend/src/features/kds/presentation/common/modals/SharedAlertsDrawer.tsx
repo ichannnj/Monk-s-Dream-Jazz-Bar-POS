@@ -27,7 +27,7 @@ export const SharedAlertsDrawer: React.FC<SharedAlertsDrawerProps> = ({ visible,
           onPress={onClose}
           accessibilityLabel="Close alerts"
         />
-        <View className="w-full max-w-[980px] h-[92%] bg-[#EFECE6] rounded-[24px] p-5 border border-[#E2DED6]">
+        <View className="w-full max-w-[980px] h-[92%] bg-[#EAE6DA] rounded-[24px] p-5 border border-[#E2DED6]">
           <SharedAlertsView onBack={onClose} backLabel="Close Alerts" />
         </View>
       </View>

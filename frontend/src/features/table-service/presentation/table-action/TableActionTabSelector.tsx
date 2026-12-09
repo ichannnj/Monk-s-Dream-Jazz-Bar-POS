@@ -45,7 +45,7 @@ export const TableActionTabSelector: React.FC<TableActionTabSelectorProps> = ({
             >
               <View
                 className="w-2.5 h-2.5 rounded-full"
-                style={{ backgroundColor: isSelected ? '#F7F5F2' : dotColor }}
+                style={{ backgroundColor: isSelected ? '#F5F3EB' : dotColor }}
               />
               <Text
                 className={`text-pos-base font-extrabold ${

@@ -117,21 +117,21 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
         const hasPrep = activeItems.some((i) => i.status === 'preparing');
 
         let statusText = 'NEW';
-        let statusBg = '#EFECE6';
+        let statusBg = '#EAE6DA';
         let statusColor = '#1A1617';
 
         if (allCancelled) {
           statusText = 'VOIDED';
-          statusBg = '#EFECE6';
+          statusBg = '#EAE6DA';
           statusColor = '#706864';
         } else if (allServed) {
           statusText = 'SERVED';
-          statusBg = '#EFECE6';
+          statusBg = '#EAE6DA';
           statusColor = '#706864';
         } else if (allReady) {
           statusText = 'READY';
           statusBg = '#810021';
-          statusColor = '#F7F5F2';
+          statusColor = '#F5F3EB';
         } else if (hasReady) {
           statusText = 'PARTIAL READY';
           statusBg = '#EBF5F0';
@@ -379,7 +379,7 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
               accessibilityRole="button"
               accessibilityLabel={`Order Round ${nextRound}`}
             >
-              <UtensilsCrossed size={18} color="#F7F5F2" strokeWidth={2.3} />
+              <UtensilsCrossed size={18} color="#F5F3EB" strokeWidth={2.3} />
               <Text className="text-pos-base font-extrabold text-ledger-surface">
                 + Order Round {nextRound}
               </Text>
@@ -447,7 +447,7 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={`Settle Tab for ${formatCurrency(billing.totalAmountDue)}`}
               >
-                <CreditCard size={18} color="#F7F5F2" strokeWidth={2.3} />
+                <CreditCard size={18} color="#F5F3EB" strokeWidth={2.3} />
                 <Text className="text-pos-base font-extrabold text-ledger-surface tabular-nums">
                   Settle Tab · {formatCurrency(billing.totalAmountDue)}
                 </Text>

@@ -46,7 +46,7 @@ export const TakeoutQueueCard: React.FC<TakeoutQueueCardProps> = ({
 
   return (
     <View
-      className={`min-h-[188px] sm:min-h-[216px] justify-between rounded-2xl bg-white border p-4 ${
+      className={`min-h-[188px] sm:min-h-[216px] justify-between rounded-2xl bg-[#F5F3EB] border p-4 ${
         isReady ? 'border-emerald-300' : 'border-amber-300'
       }`}
     >
@@ -135,15 +135,15 @@ export const TakeoutQueueCard: React.FC<TakeoutQueueCardProps> = ({
               accessibilityRole="button"
               accessibilityLabel={`Pay and collect order ${order.ticketNumber}`}
             >
-              <CreditCard size={18} color="#F7F5F2" strokeWidth={2.2} />
-              <Text className="text-base font-semibold text-white">Pay &amp; Collect</Text>
+              <CreditCard size={18} color="#F5F3EB" strokeWidth={2.2} />
+              <Text className="text-base font-semibold text-[#F5F3EB]">Pay &amp; Collect</Text>
             </Pressable>
           )
         ) : !order.isPrepaid && onPayTakeout ? (
           <View className="flex-row gap-2.5">
             <Pressable
               onPress={() => handlePayTakeout(false)}
-              className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-white border border-[#E2DED6] px-3 active:opacity-80"
+              className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] px-3 active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel={`Collect payment now for order ${order.ticketNumber}`}
             >
@@ -152,7 +152,7 @@ export const TakeoutQueueCard: React.FC<TakeoutQueueCardProps> = ({
             </Pressable>
             <Pressable
               onPress={handleMarkReady}
-              className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-[#EFECE6] border border-[#E2DED6] px-3 active:opacity-80"
+              className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] px-3 active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel={`Mark order ${order.ticketNumber} as ready`}
             >
@@ -163,7 +163,7 @@ export const TakeoutQueueCard: React.FC<TakeoutQueueCardProps> = ({
         ) : (
           <Pressable
             onPress={handleMarkReady}
-            className="min-h-[48px] w-full flex-row items-center justify-center gap-2 rounded-xl bg-[#EFECE6] border border-[#E2DED6] px-4 active:opacity-80"
+            className="min-h-[48px] w-full flex-row items-center justify-center gap-2 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] px-4 active:opacity-80"
             accessibilityRole="button"
             accessibilityLabel={`Mark order ${order.ticketNumber} as ready`}
           >

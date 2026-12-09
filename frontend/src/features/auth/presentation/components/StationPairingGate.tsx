@@ -66,7 +66,7 @@ export const StationPairingGate: React.FC<StationPairingGateProps> = ({
 
   if (isChecking) {
     return (
-      <View className="flex-1 bg-[#EFECE6] items-center justify-center p-6">
+      <View className="flex-1 bg-[#EAE6DA] items-center justify-center p-6">
         <ActivityIndicator size="large" color="#810021" />
         <Text className="mt-3 text-base text-[#706864] font-medium">
           Verifying {stationLabel} credential...
@@ -80,8 +80,8 @@ export const StationPairingGate: React.FC<StationPairingGateProps> = ({
   }
 
   return (
-    <View className="flex-1 bg-[#EFECE6] items-center justify-center p-6">
-      <View className="w-full max-w-[420px] bg-[#F7F5F2] rounded-2xl p-7 border border-[#E2DDD5] items-center">
+    <View className="flex-1 bg-[#EAE6DA] items-center justify-center p-6">
+      <View className="w-full max-w-[420px] bg-[#F5F3EB] rounded-2xl p-7 border border-[#E2DDD5] items-center">
         <View className="w-[52px] h-[52px] rounded-full bg-[#F3E8EA] items-center justify-center mb-4">
           <KeyRound size={24} color="#810021" />
         </View>
@@ -94,7 +94,7 @@ export const StationPairingGate: React.FC<StationPairingGateProps> = ({
         </Text>
 
         <TextInput
-          className="w-full min-h-[48px] bg-white border border-[#D6D0C6] rounded-xl px-4 text-base font-bold text-[#1A1617] text-center tracking-widest mb-3"
+          className="w-full min-h-[48px] bg-[#F5F3EB] border border-[#D6D0C6] rounded-xl px-4 text-base font-bold text-[#1A1617] text-center tracking-widest mb-3"
           value={pairingCode}
           onChangeText={(t) => setPairingCode(t.toUpperCase())}
           placeholder="6-CHARACTER CODE"
@@ -116,8 +116,8 @@ export const StationPairingGate: React.FC<StationPairingGateProps> = ({
           onPress={handlePair}
           disabled={isSubmitting}
         >
-          <ShieldCheck size={18} color="#ffffff" />
-          <Text className="text-base text-white font-bold">
+          <ShieldCheck size={18} color="#F5F3EB" />
+          <Text className="text-base text-[#F5F3EB] font-bold">
             {isSubmitting ? 'Pairing...' : 'Pair Terminal'}
           </Text>
         </TouchableOpacity>

@@ -65,18 +65,18 @@ export const BaristaTicketCard: React.FC<BaristaTicketCardProps> = ({
         stage === 'cancelled'
           ? 'bg-rose-50 border-[#9F1239]'
           : ticket.transferredFrom
-            ? 'bg-[#FFFFFF] border-[#B86B12]'
-            : 'bg-[#FFFFFF] border-[#E2DED6]'
+            ? 'bg-[#F5F3EB] border-[#B86B12]'
+            : 'bg-[#F5F3EB] border-[#E2DED6]'
       }`}
     >
       {/* High-visibility Cancellation Banner */}
       {stage === 'cancelled' ? (
         <View className="bg-[#9F1239] rounded-xl p-2.5 mb-2.5">
           <View className="flex-row items-center gap-1.5 mb-0.5">
-            <AlertTriangle size={16} color="#F7F5F2" strokeWidth={2.5} />
-            <Text className="text-base font-extrabold text-[#F7F5F2]">ORDER CANCELLED / VOID</Text>
+            <AlertTriangle size={16} color="#F5F3EB" strokeWidth={2.5} />
+            <Text className="text-base font-extrabold text-[#F5F3EB]">ORDER CANCELLED / VOID</Text>
           </View>
-          <Text className="text-base font-medium text-[#F7F5F2]/90">
+          <Text className="text-base font-medium text-[#F5F3EB]/90">
             Order was voided. Do not prepare or serve.
           </Text>
         </View>

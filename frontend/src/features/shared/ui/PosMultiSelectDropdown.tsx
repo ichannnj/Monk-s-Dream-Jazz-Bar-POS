@@ -200,7 +200,7 @@ export const PosMultiSelectDropdown: React.FC<PosMultiSelectDropdownProps> = ({
                       : 'bg-ledger-card border-ledger-border-strong'
                   }`}
                 >
-                  {isSelected && <Check size={14} color="#F7F5F2" strokeWidth={3} />}
+                  {isSelected && <Check size={14} color="#F5F3EB" strokeWidth={3} />}
                 </View>
               </Pressable>
             );

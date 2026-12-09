@@ -37,12 +37,12 @@ export const ChatThreadHeader: React.FC<ChatThreadHeaderProps> = ({
   const isOnlineNow = counterpartId ? onlineUserIds.includes(counterpartId) : false;
 
   return (
-    <View className="px-4 sm:px-5 py-3 border-b border-stone-200/80 flex-row items-center justify-between bg-white min-h-[52px]">
+    <View className="px-4 sm:px-5 py-3 border-b border-stone-200/80 flex-row items-center justify-between bg-[#F5F3EB] min-h-[52px]">
       <View className="flex-row items-center flex-1 min-w-0 mr-2">
         {isCompact && (
           <Pressable
             onPress={onBackToList}
-            className="flex-row items-center mr-2 px-3.5 py-2 -ml-1 rounded-xl bg-[#EFECE6] border border-[#E2DED6] active:opacity-80 min-h-[48px] justify-center shrink-0"
+            className="flex-row items-center mr-2 px-3.5 py-2 -ml-1 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] active:opacity-80 min-h-[48px] justify-center shrink-0"
             accessibilityRole="button"
             accessibilityLabel="Back to conversations list"
           >
@@ -74,7 +74,7 @@ export const ChatThreadHeader: React.FC<ChatThreadHeaderProps> = ({
       {!isCompact && onBack && (
         <Pressable
           onPress={onBack}
-          className="flex-row items-center px-3.5 py-2 rounded-xl bg-[#EFECE6] border border-[#E2DED6] active:opacity-80 min-h-[48px] shrink-0"
+          className="flex-row items-center px-3.5 py-2 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] active:opacity-80 min-h-[48px] shrink-0"
           accessibilityRole="button"
           accessibilityLabel={backLabel}
         >

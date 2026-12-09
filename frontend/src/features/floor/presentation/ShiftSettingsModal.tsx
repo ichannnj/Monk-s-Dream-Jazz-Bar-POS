@@ -21,7 +21,7 @@ export const ShiftSettingsModal: React.FC<ShiftSettingsModalProps> = ({ onLogout
   const [stationModalVisible, setStationModalVisible] = useState(false);
 
   return (
-    <ScrollView className="flex-1 bg-[#EFECE6]" showsVerticalScrollIndicator={false}>
+    <ScrollView className="flex-1 bg-[#EAE6DA]" showsVerticalScrollIndicator={false}>
       <FloorSectionHeader
         title="Station & Shift Settings"
         subtitle="Staff session, training sandbox, and thermal printer station"
@@ -29,7 +29,7 @@ export const ShiftSettingsModal: React.FC<ShiftSettingsModalProps> = ({ onLogout
 
       <View className="grid grid-cols-1 md:grid-cols-2 gap-4 pb-8">
         {/* Staff Profile Card */}
-        <View className="bg-white rounded-2xl p-5 border border-[#E2DED6] justify-between gap-4">
+        <View className="bg-[#F5F3EB] rounded-2xl p-5 border border-[#E2DED6] justify-between gap-4">
           <View>
             <View className="flex-row items-center gap-2 mb-4">
               <User size={18} color="#810021" />
@@ -66,13 +66,13 @@ export const ShiftSettingsModal: React.FC<ShiftSettingsModalProps> = ({ onLogout
             accessibilityRole="button"
             accessibilityLabel="Log Out and Switch Staff"
           >
-            <LogOut size={18} color="#F7F5F2" />
-            <Text className="text-base font-semibold text-white">Log Out / Switch Staff</Text>
+            <LogOut size={18} color="#F5F3EB" />
+            <Text className="text-base font-semibold text-[#F5F3EB]">Log Out / Switch Staff</Text>
           </Pressable>
         </View>
 
         {/* Training Mode Card */}
-        <View className="bg-white rounded-2xl p-5 border border-[#E2DED6] justify-between gap-4">
+        <View className="bg-[#F5F3EB] rounded-2xl p-5 border border-[#E2DED6] justify-between gap-4">
           <View>
             <View className="flex-row items-center gap-2 mb-3">
               <Sparkles size={18} color="#B45309" />
@@ -85,7 +85,7 @@ export const ShiftSettingsModal: React.FC<ShiftSettingsModalProps> = ({ onLogout
             </Text>
           </View>
 
-          <View className="min-h-[52px] flex-row items-center justify-between bg-[#EFECE6] border border-[#E2DED6] px-4 py-2.5 rounded-xl">
+          <View className="min-h-[52px] flex-row items-center justify-between bg-[#EAE6DA] border border-[#E2DED6] px-4 py-2.5 rounded-xl">
             <Text className="text-base font-semibold text-[#1A1617]">
               {isTrainingMode ? 'Sandbox Active (Demo)' : 'Live Production Mode'}
             </Text>
@@ -103,14 +103,14 @@ export const ShiftSettingsModal: React.FC<ShiftSettingsModalProps> = ({ onLogout
                 }
               }}
               trackColor={{ false: '#D6D3D1', true: '#FDE68A' }}
-              thumbColor={isTrainingMode ? '#D97706' : '#EFECE6'}
+              thumbColor={isTrainingMode ? '#D97706' : '#EAE6DA'}
             />
           </View>
         </View>
 
         {/* Hardware Print Station Card (Hidden on Tablet APK; Web PC Counter only) */}
         {!isTabletApkRuntime() ? (
-          <View className="bg-white rounded-2xl p-5 border border-[#E2DED6] justify-between gap-4 md:col-span-2">
+          <View className="bg-[#F5F3EB] rounded-2xl p-5 border border-[#E2DED6] justify-between gap-4 md:col-span-2">
             <View>
               <View className="flex-row flex-wrap items-center justify-between gap-2 mb-3">
                 <View className="flex-row items-center gap-2">
@@ -124,7 +124,7 @@ export const ShiftSettingsModal: React.FC<ShiftSettingsModalProps> = ({ onLogout
                   className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1 ${
                     isHardwareStation
                       ? 'bg-emerald-50 border-emerald-200'
-                      : 'bg-[#EFECE6] border-[#E2DED6]'
+                      : 'bg-[#EAE6DA] border-[#E2DED6]'
                   }`}
                 >
                   <View
@@ -151,7 +151,7 @@ export const ShiftSettingsModal: React.FC<ShiftSettingsModalProps> = ({ onLogout
             <View className="flex-row flex-wrap gap-2.5">
               <Pressable
                 onPress={() => setStationModalVisible(true)}
-                className="min-h-[48px] flex-1 min-w-[200px] rounded-xl bg-[#EFECE6] border border-[#E2DED6] px-4 flex-row items-center justify-center gap-2 active:opacity-80"
+                className="min-h-[48px] flex-1 min-w-[200px] rounded-xl bg-[#EAE6DA] border border-[#E2DED6] px-4 flex-row items-center justify-center gap-2 active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel="Configure Hardware Print Station"
               >
@@ -167,7 +167,7 @@ export const ShiftSettingsModal: React.FC<ShiftSettingsModalProps> = ({ onLogout
                     window.open('?mode=printer', '_blank', 'noopener,noreferrer');
                   }
                 }}
-                className="min-h-[48px] flex-1 min-w-[200px] rounded-xl bg-white border border-[#E2DED6] px-4 flex-row items-center justify-center gap-2 active:opacity-80"
+                className="min-h-[48px] flex-1 min-w-[200px] rounded-xl bg-[#F5F3EB] border border-[#E2DED6] px-4 flex-row items-center justify-center gap-2 active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel="Open Dedicated Print Station Tab"
               >

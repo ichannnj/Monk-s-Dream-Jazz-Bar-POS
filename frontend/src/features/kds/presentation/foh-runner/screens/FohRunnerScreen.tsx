@@ -101,7 +101,7 @@ export const FohRunnerScreen: React.FC = () => {
   ];
 
   return (
-    <View className={`flex-1 bg-[#EFECE6] ${isMobile ? 'flex-col' : 'flex-row'}`}>
+    <View className={`flex-1 bg-[#EAE6DA] ${isMobile ? 'flex-col' : 'flex-row'}`}>
       <Sidebar
         mode="kds"
         activeTab={activeTab}

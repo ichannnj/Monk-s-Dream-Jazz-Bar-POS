@@ -173,7 +173,7 @@ export const OrderModifierModal: React.FC<OrderModifierModalProps> = ({
         accessibilityRole="button"
         accessibilityLabel={`Add to Order, ${formatCurrency(totalEffectivePrice)}`}
       >
-        <CheckCircle2 size={18} color="#F7F5F2" strokeWidth={2.4} />
+        <CheckCircle2 size={18} color="#F5F3EB" strokeWidth={2.4} />
         <Text className="text-base font-extrabold text-ledger-surface tabular-nums">
           Add to Order · {formatCurrency(totalEffectivePrice)}
         </Text>
@@ -386,7 +386,7 @@ export const OrderModifierModal: React.FC<OrderModifierModalProps> = ({
                         }`}
                       >
                         {isSelected ? (
-                          <CheckCircle2 size={14} color="#F7F5F2" strokeWidth={3} />
+                          <CheckCircle2 size={14} color="#F5F3EB" strokeWidth={3} />
                         ) : null}
                       </View>
                       <Text

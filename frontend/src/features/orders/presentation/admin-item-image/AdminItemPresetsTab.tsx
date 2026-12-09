@@ -76,7 +76,7 @@ export const AdminItemPresetsTab: React.FC<AdminItemPresetsTabProps> = ({
                 </View>
                 {isSelected ? (
                   <View className="w-7 h-7 rounded-full bg-velvet items-center justify-center shrink-0">
-                    <Check size={14} color="#F7F5F2" strokeWidth={3} />
+                    <Check size={14} color="#F5F3EB" strokeWidth={3} />
                   </View>
                 ) : null}
               </Pressable>

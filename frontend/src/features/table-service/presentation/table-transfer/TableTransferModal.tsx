@@ -123,7 +123,7 @@ export const TableTransferModal: React.FC<TableTransferModalProps> = ({
           accessibilityLabel="Confirm table transfer"
         >
           <Text className="text-pos-base font-extrabold text-ledger-surface">Confirm Transfer</Text>
-          <ArrowRight size={18} color="#F7F5F2" strokeWidth={2.4} />
+          <ArrowRight size={18} color="#F5F3EB" strokeWidth={2.4} />
         </Pressable>
       </View>
     </View>
@@ -307,7 +307,7 @@ export const TableTransferModal: React.FC<TableTransferModalProps> = ({
                     : 'bg-ledger-card border-ledger-border'
                 }`}
               >
-                <Coffee size={16} color={targetAreaFilter === 'cafe' ? '#F7F5F2' : '#706864'} />
+                <Coffee size={16} color={targetAreaFilter === 'cafe' ? '#F5F3EB' : '#706864'} />
                 <Text
                   className={`text-pos-base font-bold ${
                     targetAreaFilter === 'cafe' ? 'text-ledger-surface' : 'text-ledger-muted'
@@ -325,7 +325,7 @@ export const TableTransferModal: React.FC<TableTransferModalProps> = ({
                     : 'bg-ledger-card border-ledger-border'
                 }`}
               >
-                <Wine size={16} color={targetAreaFilter === 'bar' ? '#F7F5F2' : '#706864'} />
+                <Wine size={16} color={targetAreaFilter === 'bar' ? '#F5F3EB' : '#706864'} />
                 <Text
                   className={`text-pos-base font-bold ${
                     targetAreaFilter === 'bar' ? 'text-ledger-surface' : 'text-ledger-muted'

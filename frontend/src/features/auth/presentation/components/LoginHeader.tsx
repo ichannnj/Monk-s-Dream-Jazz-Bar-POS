@@ -33,7 +33,7 @@ export const LoginHeader: React.FC<LoginHeaderProps> = ({
           onClearErrors();
         }}
         className={`flex-1 min-h-[48px] flex-row items-center justify-center gap-1.5 rounded-[10px] px-2 py-2 ${
-          active ? 'bg-white border border-[#E2DED6]' : ''
+          active ? 'bg-[#F5F3EB] border border-[#E2DED6]' : ''
         }`}
         accessibilityRole="tab"
         accessibilityState={{ selected: active }}
@@ -69,7 +69,7 @@ export const LoginHeader: React.FC<LoginHeaderProps> = ({
 
       {/* Mode Toggle Pills */}
       <View
-        className="flex-row bg-[#F7F5F2] border border-[#E2DED6] rounded-[12px] p-1 mb-5 gap-1"
+        className="flex-row bg-[#F5F3EB] border border-[#E2DED6] rounded-[12px] p-1 mb-5 gap-1"
         accessibilityRole="tablist"
       >
         {renderTab('staff', 'Floor POS', 'Floor POS Mode', Users)}

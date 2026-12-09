@@ -51,7 +51,7 @@ export const PinPadModal: React.FC<PinPadModalProps> = ({
           onPress={handleClose}
           accessibilityLabel="Close modal"
         />
-        <View className="w-full max-w-[340px] bg-white border border-[#E2DED6] rounded-[20px] p-6 items-center">
+        <View className="w-full max-w-[340px] bg-[#F5F3EB] border border-[#E2DED6] rounded-[20px] p-6 items-center">
           {/* Header */}
           <View className="w-full flex-row items-center justify-between mb-4">
             <View className="flex-row items-center gap-2">
@@ -81,7 +81,7 @@ export const PinPadModal: React.FC<PinPadModalProps> = ({
                 className={`w-4 h-4 rounded-full border ${
                   pin.length > idx
                     ? 'bg-[#810021] border-[#810021]'
-                    : 'bg-[#F7F5F2] border-[#E2DED6]'
+                    : 'bg-[#F5F3EB] border-[#E2DED6]'
                 }`}
               />
             ))}
@@ -98,7 +98,7 @@ export const PinPadModal: React.FC<PinPadModalProps> = ({
                   <TouchableOpacity
                     key={idx}
                     onPress={handleDelete}
-                    className="w-[30%] min-h-[52px] rounded-[12px] bg-[#F7F5F2] border border-[#E2DED6] items-center justify-center"
+                    className="w-[30%] min-h-[52px] rounded-[12px] bg-[#F5F3EB] border border-[#E2DED6] items-center justify-center"
                     accessibilityLabel="Delete digit"
                   >
                     <Delete size={20} color="#706864" />
@@ -109,7 +109,7 @@ export const PinPadModal: React.FC<PinPadModalProps> = ({
                 <TouchableOpacity
                   key={idx}
                   onPress={() => handleDigit(key)}
-                  className="w-[30%] min-h-[52px] rounded-[12px] bg-[#F7F5F2] border border-[#E2DED6] items-center justify-center active:bg-[#810021]/10"
+                  className="w-[30%] min-h-[52px] rounded-[12px] bg-[#F5F3EB] border border-[#E2DED6] items-center justify-center active:bg-[#810021]/10"
                 >
                   <Text className="text-[#1A1617] text-xl font-bold tabular-nums">{key}</Text>
                 </TouchableOpacity>

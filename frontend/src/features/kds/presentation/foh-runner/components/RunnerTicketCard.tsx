@@ -48,7 +48,7 @@ export const RunnerTicketCard: React.FC<RunnerTicketCardProps> = ({
 
   return (
     <View
-      className={`rounded-2xl bg-white border p-4 gap-3.5 ${
+      className={`rounded-2xl bg-[#F5F3EB] border p-4 gap-3.5 ${
         ticket.allDone ? 'border-emerald-300' : 'border-[#E2DED6]'
       }`}
     >
@@ -106,7 +106,7 @@ export const RunnerTicketCard: React.FC<RunnerTicketCardProps> = ({
               ? 'bg-rose-50 border-rose-200'
               : liveTimer.urgency === 'warning'
                 ? 'bg-amber-50 border-amber-200'
-                : 'bg-[#EFECE6] border-[#E2DED6]'
+                : 'bg-[#EAE6DA] border-[#E2DED6]'
           }`}
         >
           <Clock
@@ -135,7 +135,7 @@ export const RunnerTicketCard: React.FC<RunnerTicketCardProps> = ({
 
       {/* Assembly Progress Bar */}
       <View className="gap-1.5">
-        <View className="h-2 bg-[#EFECE6] border border-[#E2DED6] rounded-full overflow-hidden">
+        <View className="h-2 bg-[#EAE6DA] border border-[#E2DED6] rounded-full overflow-hidden">
           <View
             className={`h-full rounded-full ${ticket.allDone ? 'bg-emerald-500' : 'bg-[#810021]'}`}
             style={{ width: `${progressPct}%` }}
@@ -158,7 +158,7 @@ export const RunnerTicketCard: React.FC<RunnerTicketCardProps> = ({
           {readyBarCount > 0 ? (
             <Pressable
               onPress={() => handleDeliverTarget('bar')}
-              className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-[#EFECE6] border border-[#E2DED6] px-3 active:opacity-80"
+              className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] px-3 active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel={`Deliver ready drinks for ${ticket.sourceTitle}`}
             >
@@ -172,7 +172,7 @@ export const RunnerTicketCard: React.FC<RunnerTicketCardProps> = ({
           {readyKitchenCount > 0 ? (
             <Pressable
               onPress={() => handleDeliverTarget('kitchen')}
-              className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-[#EFECE6] border border-[#E2DED6] px-3 active:opacity-80"
+              className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] px-3 active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel={`Deliver ready food for ${ticket.sourceTitle}`}
             >
@@ -190,7 +190,7 @@ export const RunnerTicketCard: React.FC<RunnerTicketCardProps> = ({
         <Pressable
           onPress={handleHandoff}
           className={`min-h-[48px] w-full flex-row items-center justify-center gap-2 rounded-xl px-4 active:opacity-85 ${
-            ticket.allDone ? 'bg-[#810021]' : 'bg-[#EFECE6] border border-[#E2DED6]'
+            ticket.allDone ? 'bg-[#810021]' : 'bg-[#EAE6DA] border border-[#E2DED6]'
           }`}
           accessibilityRole="button"
           accessibilityLabel={
@@ -201,9 +201,9 @@ export const RunnerTicketCard: React.FC<RunnerTicketCardProps> = ({
               : `Deliver ${ticket.readyOnlyCount} ready items for ${ticket.sourceTitle}`
           }
         >
-          <CheckCircle2 size={18} color={ticket.allDone ? '#F7F5F2' : '#1A1617'} />
+          <CheckCircle2 size={18} color={ticket.allDone ? '#F5F3EB' : '#1A1617'} />
           <Text
-            className={`text-base font-semibold ${ticket.allDone ? 'text-white' : 'text-[#1A1617]'}`}
+            className={`text-base font-semibold ${ticket.allDone ? 'text-[#F5F3EB]' : 'text-[#1A1617]'}`}
           >
             {ticket.allDone
               ? ticket.orderType === 'dine_in'
@@ -213,7 +213,7 @@ export const RunnerTicketCard: React.FC<RunnerTicketCardProps> = ({
           </Text>
         </Pressable>
       ) : (
-        <View className="min-h-[44px] w-full flex-row items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] px-4">
+        <View className="min-h-[44px] w-full flex-row items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] px-4">
           <Text className="text-base font-medium text-[#57534E]">Waiting on Station Prep...</Text>
         </View>
       )}

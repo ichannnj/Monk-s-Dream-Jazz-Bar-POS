@@ -96,7 +96,7 @@ export const TableActionVoidModal: React.FC<TableActionVoidModalProps> = ({
         accessibilityRole="button"
         accessibilityLabel="Confirm void item"
       >
-        {isSubmitting ? <ActivityIndicator size="small" color="#F7F5F2" /> : null}
+        {isSubmitting ? <ActivityIndicator size="small" color="#F5F3EB" /> : null}
         <Text className="text-pos-base font-extrabold text-ledger-surface">
           {isSubmitting ? 'Voiding…' : 'Void Item'}
         </Text>

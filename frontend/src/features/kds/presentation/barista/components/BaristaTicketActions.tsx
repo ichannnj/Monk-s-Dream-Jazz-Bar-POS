@@ -55,14 +55,14 @@ export const BaristaTicketActions: React.FC<BaristaTicketActionsProps> = ({
           onPress={() => onDismiss?.(ticket)}
           className="min-h-[48px] w-full bg-[#9F1239] rounded-xl items-center justify-center px-3 active:opacity-85 active:scale-[0.98]"
         >
-          <Text className="text-base font-extrabold text-[#F7F5F2]">Dismiss Cancelled Alert</Text>
+          <Text className="text-base font-extrabold text-[#F5F3EB]">Dismiss Cancelled Alert</Text>
         </Pressable>
       </View>
     );
   }
 
   return (
-    <View className="mt-2 pt-2 border-t border-[#EFECE6]">
+    <View className="mt-2 pt-2 border-t border-[#EAE6DA]">
       {stage === 'new' ? (
         hasFohStatusAlert ? (
           <Pressable
@@ -85,7 +85,7 @@ export const BaristaTicketActions: React.FC<BaristaTicketActionsProps> = ({
               onPress={handleStart}
               className="flex-1 min-h-[48px] bg-[#810021] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98]"
             >
-              <Text className="text-base font-extrabold text-[#F7F5F2]">Start</Text>
+              <Text className="text-base font-extrabold text-[#F5F3EB]">Start</Text>
             </Pressable>
           </View>
         )
@@ -114,8 +114,8 @@ export const BaristaTicketActions: React.FC<BaristaTicketActionsProps> = ({
               className="flex-1 min-h-[48px] bg-[#810021] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98]"
             >
               <View className="flex-row items-center gap-1.5">
-                <Check size={16} color="#F7F5F2" strokeWidth={3} />
-                <Text className="text-base font-extrabold text-[#F7F5F2]">Ready</Text>
+                <Check size={16} color="#F5F3EB" strokeWidth={3} />
+                <Text className="text-base font-extrabold text-[#F5F3EB]">Ready</Text>
               </View>
             </Pressable>
           </View>
@@ -126,7 +126,7 @@ export const BaristaTicketActions: React.FC<BaristaTicketActionsProps> = ({
         <View className="flex-row gap-2">
           <Pressable
             onPress={handleRecall}
-            className="min-h-[48px] min-w-[48px] bg-[#EFECE6] border border-[#E2DED6] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98]"
+            className="min-h-[48px] min-w-[48px] bg-[#EAE6DA] border border-[#E2DED6] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98]"
           >
             <Text className="text-base font-extrabold text-[#1A1617]">Recall</Text>
           </Pressable>
@@ -134,8 +134,8 @@ export const BaristaTicketActions: React.FC<BaristaTicketActionsProps> = ({
             onPress={handleDismiss}
             className="flex-1 min-h-[48px] bg-[#1F7A4C] rounded-xl flex-row items-center justify-center gap-1.5 px-4 active:opacity-85 active:scale-[0.98]"
           >
-            <Check size={16} color="#F7F5F2" strokeWidth={3} />
-            <Text className="text-base font-extrabold text-[#F7F5F2]">Picked Up</Text>
+            <Check size={16} color="#F5F3EB" strokeWidth={3} />
+            <Text className="text-base font-extrabold text-[#F5F3EB]">Picked Up</Text>
           </Pressable>
         </View>
       ) : null}
