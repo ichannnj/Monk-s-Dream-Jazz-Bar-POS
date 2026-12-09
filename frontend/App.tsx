@@ -75,6 +75,10 @@ export default function App() {
 
   useSystemBackBridge();
 
+  useEffect(() => {
+    void useAuthStore.getState().restoreSession();
+  }, []);
+
   // Scoped Realtime Subscriptions: Strictly isolate order CDC and private chat to authenticated staff.
   // Public modes (?mode=events) subscribe exclusively to public venue events.
   useEffect(() => {
