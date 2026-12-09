@@ -74,10 +74,13 @@ export const AdminFloatingChat: React.FC<AdminFloatingChatProps> = ({ unreadCoun
                     </Text>
                     <View className="flex-row items-center bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
                       <View className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1" />
-                      <Text className="text-[11px] font-semibold text-emerald-800">Live</Text>
+                      <Text className="text-base font-semibold text-emerald-800">Live</Text>
                     </View>
                   </View>
-                  <Text className="text-xs text-stone-500 mt-0.5 shrink min-w-0" numberOfLines={1}>
+                  <Text
+                    className="text-base text-stone-500 mt-0.5 shrink min-w-0"
+                    numberOfLines={1}
+                  >
                     Floor, Bar, Kitchen & Staff Channels
                   </Text>
                 </View>

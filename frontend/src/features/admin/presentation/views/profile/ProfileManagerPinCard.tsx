@@ -64,7 +64,7 @@ export const ProfileManagerPinCard: React.FC<ProfileManagerPinCardProps> = ({
               value={pinPasswordVerify}
               onChangeText={setPinPasswordVerify}
               placeholder="Enter admin password to authorize"
-              placeholderTextColor="#a8a29e"
+              placeholderTextColor="#706864"
               secureTextEntry={!showPinPassword}
               autoCapitalize="none"
               style={{ fontSize: 16, flex: 1, color: '#1A1617' }}
@@ -89,7 +89,7 @@ export const ProfileManagerPinCard: React.FC<ProfileManagerPinCardProps> = ({
                 value={newOverridePin}
                 onChangeText={(v) => setNewOverridePin(v.replace(/\D/g, '').slice(0, 4))}
                 placeholder="4 digits"
-                placeholderTextColor="#a8a29e"
+                placeholderTextColor="#706864"
                 keyboardType="number-pad"
                 maxLength={4}
                 style={{
@@ -109,7 +109,7 @@ export const ProfileManagerPinCard: React.FC<ProfileManagerPinCardProps> = ({
                 value={confirmOverridePin}
                 onChangeText={(v) => setConfirmOverridePin(v.replace(/\D/g, '').slice(0, 4))}
                 placeholder="Re-enter 4 digits"
-                placeholderTextColor="#a8a29e"
+                placeholderTextColor="#706864"
                 keyboardType="number-pad"
                 maxLength={4}
                 style={{

@@ -384,7 +384,7 @@ const TimeclockKioskContent: React.FC<TimeclockKioskScreenProps> = ({
                         if (errorMessage) setErrorMessage(null);
                       }}
                       placeholder="Enter Staff ID (e.g. coltrane_cashier, rosa_dish)"
-                      placeholderTextColor="#a8a29e"
+                      placeholderTextColor="#706864"
                       autoCapitalize="none"
                       autoCorrect={false}
                       className="w-full min-h-[50px] rounded-2xl border border-stone-200 bg-stone-50/80 px-4 text-base font-semibold text-stone-900 focus:border-[#810021] focus:bg-white"

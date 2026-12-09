@@ -150,7 +150,7 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
                   value={seniorPwdId}
                   onChangeText={setSeniorPwdId}
                   placeholder="e.g. 12-3456-7890"
-                  placeholderTextColor="#8C857E"
+                  placeholderTextColor="#706864"
                   className={`min-h-touch bg-ledger-surface border border-ledger-border-strong rounded-xl px-3 py-2 text-pos-base font-bold text-ledger-ink ${
                     seniorPwdId.length > 0 ? 'pr-12' : ''
                   }`}
@@ -178,7 +178,7 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
                   value={seniorPwdName}
                   onChangeText={setSeniorPwdName}
                   placeholder="e.g. Maria Santos"
-                  placeholderTextColor="#8C857E"
+                  placeholderTextColor="#706864"
                   className={`min-h-touch bg-ledger-surface border border-ledger-border-strong rounded-xl px-3 py-2 text-pos-base font-bold text-ledger-ink ${
                     seniorPwdName.length > 0 ? 'pr-12' : ''
                   }`}
@@ -368,7 +368,7 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
                   ? 'Enter discount % (e.g. 10)'
                   : 'Enter peso discount (e.g. 100)'
               }
-              placeholderTextColor="#8C857E"
+              placeholderTextColor="#706864"
               keyboardType="numeric"
               className="flex-1 text-pos-base font-bold text-ledger-ink py-2"
             />

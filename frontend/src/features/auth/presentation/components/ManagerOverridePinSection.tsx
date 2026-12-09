@@ -94,7 +94,7 @@ export const ManagerOverridePinSection: React.FC<ManagerOverridePinSectionProps>
           onClearPinError();
         }}
         placeholder={placeholder}
-        placeholderTextColor="#a8a29e"
+        placeholderTextColor="#706864"
         keyboardType="number-pad"
         secureTextEntry
         maxLength={4}

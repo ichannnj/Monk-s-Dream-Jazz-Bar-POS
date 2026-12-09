@@ -63,7 +63,7 @@ export const ChecksFilterToolbar: React.FC<ChecksFilterToolbarProps> = ({
           <TextInput
             className="flex-1 ml-2 text-base text-stone-900"
             placeholder="Search check #, guest, table..."
-            placeholderTextColor="#a8a29e"
+            placeholderTextColor="#706864"
             value={searchQuery}
             onChangeText={onSearchChange}
           />

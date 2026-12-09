@@ -6,6 +6,62 @@ import reactPlugin from 'eslint-plugin-react';
 import reactNativePlugin from 'eslint-plugin-react-native';
 import tailwindPlugin from 'eslint-plugin-tailwindcss';
 
+const frontendRestrictedSyntax = [
+  {
+    selector:
+      "JSXOpeningElement > JSXIdentifier[name=/^(div|span|p|button|input|h1|h2|h3|h4|h5|h6|ul|li|ol|form|section|article|nav|aside|header|footer|table|tbody|thead|tr|td|th)$/]",
+    message:
+      '❌ [React Native Guardrail] Do not use web DOM elements in React Native. Use View, Text, Pressable, TextInput, etc. from "react-native".',
+  },
+  {
+    selector: "CallExpression[callee.object.name='StyleSheet'][callee.property.name='create']",
+    message:
+      '❌ [NativeWind Guardrail] StyleSheet.create is prohibited. Use NativeWind className utilities instead.',
+  },
+  {
+    selector:
+      'Literal[value=/\\b(?:bg|text|border|ring|from|to|via|fill|stroke|divide|outline|decoration|accent|caret|shadow)-(?:jazz|wine)-/]',
+    message:
+      '❌ [Velvet Ledger Guardrail] Legacy jazz-* and wine-* color tokens are prohibited. Use Velvet Ledger tokens (velvet-*, ledger-*, or #810021).',
+  },
+  {
+    selector:
+      'TemplateElement[value.raw=/\\b(?:bg|text|border|ring|from|to|via|fill|stroke|divide|outline|decoration|accent|caret|shadow)-(?:jazz|wine)-/]',
+    message:
+      '❌ [Velvet Ledger Guardrail] Legacy jazz-* and wine-* color tokens are prohibited. Use Velvet Ledger tokens (velvet-*, ledger-*, or #810021).',
+  },
+  {
+    selector: "Property[key.name='fontSize'][value.type='Literal'][value.value<16]",
+    message:
+      '❌ [Typography Guardrail] Inline fontSize must be >= 16 to prevent iOS Safari auto-zoom and preserve POS readability.',
+  },
+];
+
+const sub16pxTailwindRules = [
+  {
+    selector: 'Literal[value=/\\btext-(?:xs|sm|pos-xs|pos-sm)\\b/]',
+    message:
+      '❌ [Typography Guardrail] Sub-16px Tailwind text classes (text-xs, text-sm, text-pos-xs, text-pos-sm) are prohibited in active UI views. Use text-base or larger.',
+  },
+  {
+    selector: 'TemplateElement[value.raw=/\\btext-(?:xs|sm|pos-xs|pos-sm)\\b/]',
+    message:
+      '❌ [Typography Guardrail] Sub-16px Tailwind text classes (text-xs, text-sm, text-pos-xs, text-pos-sm) are prohibited in active UI views. Use text-base or larger.',
+  },
+];
+
+const printOnlyTemplateIgnores = [
+  'frontend/src/features/admin/presentation/views/attendance/AttendanceReportModal.tsx',
+  'frontend/src/features/admin/presentation/views/readings/components/ReadingDocumentSheet.tsx',
+  'frontend/src/features/admin/presentation/views/readings/components/ReadingThermalSheet.tsx',
+  'frontend/src/features/admin/presentation/views/transactions-overview/FinancialOverviewChartsAndBreakdown.tsx',
+  'frontend/src/features/admin/presentation/views/transactions-overview/FinancialOverviewModeAndKpi.tsx',
+  'frontend/src/features/admin/presentation/views/trends/AdminTrendsReportView.tsx',
+  'frontend/src/features/check-history/presentation/components/CheckReceiptInspector.tsx',
+  'frontend/src/features/checkout/presentation/bill-settlement/components/BillThermalReceiptMockup.tsx',
+  'frontend/src/features/admin/presentation/views/payroll/**/*Thermal*.tsx',
+];
+
 export default tseslint.config(
   // 1. Global ignore patterns (compiled artifacts, lockfiles, temporary files, agent scripts)
   {
@@ -100,17 +156,8 @@ export default tseslint.config(
       // React Native requires require() for static image assets
       '@typescript-eslint/no-require-imports': 'off',
 
-      // Guardrail 1: Ban Web DOM Primitives in React Native
-      // Uses JSXOpeningElement > JSXIdentifier to specifically target element tags without triggering on props
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector:
-            "JSXOpeningElement > JSXIdentifier[name=/^(div|span|p|button|input|h1|h2|h3|h4|h5|h6|ul|li|ol|form|section|article|nav|aside|header|footer|table|tbody|thead|tr|td|th)$/]",
-          message:
-            '❌ [React Native Guardrail] Do not use web DOM elements in React Native. Use View, Text, Pressable, TextInput, etc. from "react-native".',
-        },
-      ],
+      // Guardrail 1: Ban Web DOM Primitives, StyleSheet.create, legacy jazz/wine tokens, and inline fontSize < 16
+      'no-restricted-syntax': ['error', ...frontendRestrictedSyntax],
 
       // Guardrail 2: Ban Expo Router & Navigation Frameworks (Role-based App.tsx invariant)
       'no-restricted-imports': [
@@ -130,6 +177,15 @@ export default tseslint.config(
           ],
         },
       ],
+    },
+  },
+
+  // 5b. Guardrail 2b: Ban sub-16px Tailwind utilities in active UI views (outside print-only A4/thermal templates)
+  {
+    files: ['frontend/**/*.{ts,tsx}'],
+    ignores: printOnlyTemplateIgnores,
+    rules: {
+      'no-restricted-syntax': ['error', ...frontendRestrictedSyntax, ...sub16pxTailwindRules],
     },
   },
 

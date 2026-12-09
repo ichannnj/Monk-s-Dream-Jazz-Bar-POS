@@ -203,7 +203,7 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
                   keyboardType="numeric"
                   value={tender.amount > 0 ? tender.amount.toString() : ''}
                   placeholder="0.00"
-                  placeholderTextColor="#8C857E"
+                  placeholderTextColor="#706864"
                   onChangeText={(val) => {
                     const numeric = parseFloat(val.replace(/[^0-9.]/g, '')) || 0;
                     onUpdateTender(tender.id, { amount: numeric });
@@ -237,7 +237,7 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
                       : ''
                   }
                   placeholder={tender.amount.toString()}
-                  placeholderTextColor="#8C857E"
+                  placeholderTextColor="#706864"
                   onChangeText={(val) => {
                     const numeric = parseFloat(val.replace(/[^0-9.]/g, '')) || 0;
                     onUpdateTender(tender.id, { tendered: numeric });
@@ -342,7 +342,7 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
                     maxLength={4}
                     value={tender.referenceNumber || ''}
                     placeholder="e.g. 8921"
-                    placeholderTextColor="#8C857E"
+                    placeholderTextColor="#706864"
                     onChangeText={(val) => {
                       const sanitized = val.replace(/[^0-9]/g, '').slice(0, 4);
                       onUpdateTender(tender.id, { referenceNumber: sanitized });
@@ -369,7 +369,7 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
                   maxLength={4}
                   value={tender.last4Digits || ''}
                   placeholder="e.g. 4022"
-                  placeholderTextColor="#8C857E"
+                  placeholderTextColor="#706864"
                   onChangeText={(val) => {
                     const sanitized = val.replace(/[^0-9]/g, '').slice(0, 4);
                     onUpdateTender(tender.id, { last4Digits: sanitized });
@@ -385,7 +385,7 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
                   className="flex-1 text-pos-base font-semibold text-ledger-ink py-2"
                   value={tender.reason || ''}
                   placeholder="VIP, Management, or House"
-                  placeholderTextColor="#8C857E"
+                  placeholderTextColor="#706864"
                   onChangeText={(val) => {
                     onUpdateTender(tender.id, { reason: val });
                   }}

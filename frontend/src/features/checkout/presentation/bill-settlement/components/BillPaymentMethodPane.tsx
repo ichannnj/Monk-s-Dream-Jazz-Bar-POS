@@ -243,7 +243,7 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
                   className="flex-1 text-pos-lg font-extrabold text-ledger-ink py-2 tabular-nums"
                   keyboardType="numeric"
                   placeholder={grandTotal.toFixed(2)}
-                  placeholderTextColor="#8C857E"
+                  placeholderTextColor="#706864"
                   value={tenderedCash}
                   onChangeText={setTenderedCash}
                 />
@@ -251,7 +251,7 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
 
               {/* Cash Validation Warning */}
               {!isPaymentValid ? (
-                <View className="flex-row items-center gap-2 bg-status-error-subtle border border-status-error rounded-xl py-2.5 px-3 mb-2.5">
+                <View className="flex-row items-center gap-2 py-1.5 mb-2.5">
                   <AlertTriangle size={18} color="#9F1239" />
                   <Text className="text-pos-base font-bold text-status-error flex-1 tabular-nums">
                     {numericTendered === 0
@@ -378,7 +378,7 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
                     keyboardType="numeric"
                     maxLength={4}
                     placeholder="8921"
-                    placeholderTextColor="#8C857E"
+                    placeholderTextColor="#706864"
                     value={referenceNumber}
                     onChangeText={(val) =>
                       setReferenceNumber(val.replace(/[^0-9]/g, '').slice(0, 4))

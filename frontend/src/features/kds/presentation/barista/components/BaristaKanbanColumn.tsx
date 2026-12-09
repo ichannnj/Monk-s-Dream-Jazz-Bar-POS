@@ -44,7 +44,7 @@ export const BaristaKanbanColumn: React.FC<BaristaKanbanColumnProps> = ({
       case 'ready':
         return 'text-[#1F7A4C]';
       case 'preparing':
-        return 'text-[#B86B12]';
+        return 'text-[#945208]';
       case 'cancelled':
         return 'text-[#9F1239]';
       case 'new':

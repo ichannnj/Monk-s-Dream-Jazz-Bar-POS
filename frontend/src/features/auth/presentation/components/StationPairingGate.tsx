@@ -98,7 +98,7 @@ export const StationPairingGate: React.FC<StationPairingGateProps> = ({
           value={pairingCode}
           onChangeText={(t) => setPairingCode(t.toUpperCase())}
           placeholder="6-CHARACTER CODE"
-          placeholderTextColor="#9ca3af"
+          placeholderTextColor="#706864"
           autoCapitalize="characters"
           autoCorrect={false}
           maxLength={12}

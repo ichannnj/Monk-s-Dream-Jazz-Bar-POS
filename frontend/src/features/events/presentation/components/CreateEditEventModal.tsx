@@ -387,7 +387,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     value={title}
                     onChangeText={setTitle}
                     placeholder="e.g., Thelonious Monk Birthday Set"
-                    placeholderTextColor="#a8a29e"
+                    placeholderTextColor="#706864"
                     className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                     accessibilityLabel="Event title"
                   />
@@ -403,7 +403,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     value={performerName}
                     onChangeText={setPerformerName}
                     placeholder="e.g., Manila Bebop Collective"
-                    placeholderTextColor="#a8a29e"
+                    placeholderTextColor="#706864"
                     className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                     accessibilityLabel="Performer or band name"
                   />
@@ -419,7 +419,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                       value={eventDate}
                       onChangeText={setEventDate}
                       placeholder="YYYY-MM-DD"
-                      placeholderTextColor="#a8a29e"
+                      placeholderTextColor="#706864"
                       className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                       accessibilityLabel="Event date in YYYY-MM-DD format"
                     />
@@ -436,7 +436,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                       value={startTime}
                       onChangeText={setStartTime}
                       placeholder="HH:MM (e.g. 20:00)"
-                      placeholderTextColor="#a8a29e"
+                      placeholderTextColor="#706864"
                       className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                       accessibilityLabel="Start time in 24-hour format"
                     />
@@ -451,7 +451,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                       value={endTime}
                       onChangeText={setEndTime}
                       placeholder="HH:MM (e.g. 23:30)"
-                      placeholderTextColor="#a8a29e"
+                      placeholderTextColor="#706864"
                       className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                       accessibilityLabel="End time in 24-hour format"
                     />
@@ -525,7 +525,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     value={description}
                     onChangeText={setDescription}
                     placeholder="Short description of the performance or tasting evening…"
-                    placeholderTextColor="#a8a29e"
+                    placeholderTextColor="#706864"
                     multiline
                     numberOfLines={3}
                     className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
@@ -616,7 +616,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     value={soundCheckTime}
                     onChangeText={setSoundCheckTime}
                     placeholder="HH:MM (e.g. 18:00)"
-                    placeholderTextColor="#a8a29e"
+                    placeholderTextColor="#706864"
                     className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                     accessibilityLabel="Sound check time"
                   />
@@ -631,7 +631,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     value={gearRequirements}
                     onChangeText={setGearRequirements}
                     placeholder="e.g. Grand Piano, drum kit, 2x vocal mics…"
-                    placeholderTextColor="#a8a29e"
+                    placeholderTextColor="#706864"
                     multiline
                     numberOfLines={2}
                     className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
@@ -648,7 +648,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     value={reservedTables}
                     onChangeText={setReservedTables}
                     placeholder="e.g. T1 and T2 reserved for artist guests…"
-                    placeholderTextColor="#a8a29e"
+                    placeholderTextColor="#706864"
                     className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
                     accessibilityLabel="Reserved tables note"
                   />
@@ -663,7 +663,7 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     value={specialRequests}
                     onChangeText={setSpecialRequests}
                     placeholder="e.g. Sparkling water, bourbon on ice during sound check…"
-                    placeholderTextColor="#a8a29e"
+                    placeholderTextColor="#706864"
                     multiline
                     numberOfLines={2}
                     className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"

@@ -14,7 +14,7 @@ export const ShiftVarianceTrendChart: React.FC<ShiftVarianceTrendChartProps> = (
       <View className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-xs items-center justify-center">
         <ShieldCheck size={32} color="#059669" />
         <Text className="text-base font-bold text-stone-800 mt-2">No Variance Discrepancies</Text>
-        <Text className="text-sm text-stone-500 mt-0.5 text-center">
+        <Text className="text-base text-stone-500 mt-0.5 text-center">
           Past shift handovers and Z-readings have operated with balanced drawers.
         </Text>
       </View>
@@ -44,15 +44,15 @@ export const ShiftVarianceTrendChart: React.FC<ShiftVarianceTrendChartProps> = (
         <View className="flex-row items-center gap-4">
           <View className="flex-row items-center gap-1.5">
             <View className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-            <Text className="text-sm font-semibold text-stone-600">Balanced (₱0)</Text>
+            <Text className="text-base font-semibold text-stone-600">Balanced (₱0)</Text>
           </View>
           <View className="flex-row items-center gap-1.5">
             <View className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-            <Text className="text-sm font-semibold text-stone-600">Surplus (+)</Text>
+            <Text className="text-base font-semibold text-stone-600">Surplus (+)</Text>
           </View>
           <View className="flex-row items-center gap-1.5">
             <View className="w-2.5 h-2.5 rounded-full bg-red-500" />
-            <Text className="text-sm font-semibold text-stone-600">Deficit (-)</Text>
+            <Text className="text-base font-semibold text-stone-600">Deficit (-)</Text>
           </View>
         </View>
       </View>
@@ -110,10 +110,10 @@ export const ShiftVarianceTrendChart: React.FC<ShiftVarianceTrendChartProps> = (
       <View className="flex-row justify-between pt-2">
         {data.map((pt) => (
           <View key={pt.id} className="items-center flex-1">
-            <Text className="text-xs font-bold text-stone-700">
+            <Text className="text-base font-bold text-stone-700">
               {pt.type}-{pt.number}
             </Text>
-            <Text className="text-[10px] text-stone-400">{pt.date}</Text>
+            <Text className="text-base text-stone-500">{pt.date}</Text>
           </View>
         ))}
       </View>

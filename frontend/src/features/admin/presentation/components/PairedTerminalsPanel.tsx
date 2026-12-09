@@ -126,7 +126,7 @@ export const PairedTerminalsPanel: React.FC = () => {
           value={stationName}
           onChangeText={setStationName}
           placeholder="Optional label (e.g. Bar Counter PC)"
-          placeholderTextColor="#a8a29e"
+          placeholderTextColor="#706864"
           className="flex-1 min-h-[48px] px-3 rounded-xl bg-white border border-stone-200 text-base text-stone-900"
         />
         <Pressable
