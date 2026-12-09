@@ -1,9 +1,9 @@
 import React from 'react';
-import { View, Text, Pressable, TextInput } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { Image } from 'expo-image';
-import { Link, Sparkles, Check, X } from 'lucide-react-native';
+import { Link, Sparkles, Check } from 'lucide-react-native';
+import { TouchTextInput } from '@/features/shared';
 import { IMAGE_PRESETS, ImagePreset } from './presets';
-import { styles } from './AdminItemImageModal.styles';
 
 export interface AdminItemPresetsTabProps {
   imageUrl: string;
@@ -19,67 +19,71 @@ export const AdminItemPresetsTab: React.FC<AdminItemPresetsTabProps> = ({
   onChangeUrl,
 }) => {
   return (
-    <>
-      <View style={styles.section}>
-        <View style={styles.inputLabelRow}>
-          <Link size={14} color="#4b5563" />
-          <Text style={styles.sectionLabel}>PHOTO URL</Text>
-        </View>
-        <View style={styles.inputWrapper}>
-          <TextInput
-            value={imageUrl}
-            onChangeText={onChangeUrl}
-            placeholder="https://images.unsplash.com/..."
-            placeholderTextColor="#9ca3af"
-            style={styles.urlInput}
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-          {imageUrl.length > 0 && (
-            <Pressable onPress={onClearImage} style={styles.clearBtn}>
-              <X size={15} color="#9ca3af" />
-            </Pressable>
-          )}
-        </View>
-      </View>
+    <View className="gap-4">
+      <TouchTextInput
+        label="Photo URL"
+        leftElement={<Link size={18} color="#706864" strokeWidth={2.2} />}
+        value={imageUrl}
+        onChangeText={onChangeUrl}
+        onClear={onClearImage}
+        clearable
+        placeholder="https://images.unsplash.com/..."
+        autoCapitalize="none"
+        autoCorrect={false}
+        accessibilityLabel="Photo URL"
+      />
 
-      <View style={styles.section}>
-        <View style={styles.inputLabelRow}>
-          <Sparkles size={14} color="#832238" />
-          <Text style={styles.sectionLabel}>CURATED PRESETS</Text>
+      <View className="gap-2">
+        <View className="flex-row items-center gap-2">
+          <Sparkles size={16} color="#810021" strokeWidth={2.2} />
+          <Text className="text-base font-extrabold text-ledger-ink">Curated Presets</Text>
         </View>
 
-        <View style={styles.presetsGrid}>
+        <View className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {IMAGE_PRESETS.map((preset: ImagePreset) => {
             const isSelected = imageUrl === preset.url;
             return (
               <Pressable
                 key={preset.label}
                 onPress={() => onSelectPreset(preset.url)}
-                style={[styles.presetCard, isSelected && styles.presetCardSelected]}
+                className={`min-h-[64px] flex-row items-center p-2.5 rounded-xl border gap-3 active:scale-[0.985] ${
+                  isSelected
+                    ? 'border-velvet bg-velvet-subtle'
+                    : 'border-ledger-border bg-ledger-card'
+                }`}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
+                accessibilityLabel={`Select ${preset.label} preset`}
               >
                 <Image
                   source={{ uri: preset.url }}
-                  style={styles.presetThumb}
+                  style={{ width: 48, height: 48, borderRadius: 10 }}
                   contentFit="cover"
                   transition={150}
                 />
-                <View style={styles.presetInfo}>
-                  <Text style={styles.presetName} numberOfLines={1}>
+                <View className="flex-1 min-w-0">
+                  <Text
+                    className={`text-base font-bold ${
+                      isSelected ? 'text-velvet' : 'text-ledger-ink'
+                    }`}
+                    numberOfLines={1}
+                  >
                     {preset.label}
                   </Text>
-                  <Text style={styles.presetCategory}>{preset.category}</Text>
+                  <Text className="text-base text-ledger-muted" numberOfLines={1}>
+                    {preset.category}
+                  </Text>
                 </View>
-                {isSelected && (
-                  <View style={styles.selectedBadge}>
-                    <Check size={12} color="#F7F5F2" strokeWidth={3} />
+                {isSelected ? (
+                  <View className="w-7 h-7 rounded-full bg-velvet items-center justify-center shrink-0">
+                    <Check size={14} color="#F7F5F2" strokeWidth={3} />
                   </View>
-                )}
+                ) : null}
               </Pressable>
             );
           })}
         </View>
       </View>
-    </>
+    </View>
   );
 };

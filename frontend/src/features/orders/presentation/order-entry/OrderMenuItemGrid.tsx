@@ -3,6 +3,8 @@ import { View, Text, Pressable, ScrollView } from 'react-native';
 import { Image } from 'expo-image';
 import {
   UtensilsCrossed,
+  Coffee,
+  CreditCard,
   Leaf,
   AlertTriangle,
   AlertCircle,
@@ -14,7 +16,6 @@ import { formatCurrency } from '@monks/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { MenuItem } from '../../../../types/floor';
 import { resolveCategoryIcon } from './OrderCategoryBar';
-import { styles } from './OrderEntryModal.styles';
 
 export interface OrderMenuItemGridProps {
   items: MenuItem[];
@@ -34,8 +35,6 @@ const MenuItemCard: React.FC<{
   const isLowStock = item.stockStatus === 'low_stock';
   const CategoryIcon = resolveCategoryIcon(item.category, item.categoryName);
 
-  // Step 4.3: Resold outside food +20% locked price calculation
-  // Resold outside food +20% locked price calculation or variant pricing
   const hasVariants = Boolean(item.variants && item.variants.length > 0);
   const minVariantPrice = hasVariants
     ? Math.min(...(item.variants?.map((v) => v.price) || [item.price]))
@@ -54,6 +53,10 @@ const MenuItemCard: React.FC<{
       ? `From ${formatCurrency(minVariantPrice)}`
       : formatCurrency(displayPrice);
 
+  const isFeeItem =
+    item.isOpenPrice || item.category === 'fees_charges' || item.category === 'door_charge';
+  const isBarTarget = isFeeItem || item.stationTarget === 'bar';
+
   const handlePress = () => {
     if (isExplicitlyDisabled) return;
     if (isDepleted) {
@@ -69,133 +72,146 @@ const MenuItemCard: React.FC<{
     onItemClick(item);
   };
 
+  const cardBorderClass = isExplicitlyDisabled
+    ? 'border-ledger-border opacity-55'
+    : isDepleted
+      ? 'border-status-error'
+      : isLowStock
+        ? 'border-status-prep'
+        : 'border-ledger-border';
+
   return (
     <Pressable
       onPress={handlePress}
       disabled={isExplicitlyDisabled}
-      style={({ pressed }) => [
-        styles.productCard,
-        isExplicitlyDisabled && styles.productCardDisabled,
-        isLowStock && !isExplicitlyDisabled && styles.productCardLowStock,
-        isDepleted && !isExplicitlyDisabled && styles.productCardDepleted,
-        pressed && !isExplicitlyDisabled && styles.productCardPressed,
-      ]}
+      className={`min-h-[48px] rounded-xl bg-ledger-card border ${cardBorderClass} overflow-hidden flex-col justify-between ${
+        !isExplicitlyDisabled ? 'active:scale-[0.985] active:opacity-90' : ''
+      }`}
+      accessibilityRole="button"
+      accessibilityLabel={`${item.name}, ${priceLabel}`}
     >
-      {/* Top Image Banner (height: 110 with smooth fallback) */}
-      <View style={styles.imageBannerContainer}>
+      {/* Top Image Banner */}
+      <View className="h-28 w-full bg-ledger-surface relative overflow-hidden border-b border-ledger-border">
         {item.imageUrl && !imageFailed ? (
           <Image
             source={{ uri: item.imageUrl }}
-            style={styles.productImage}
+            style={{ width: '100%', height: '100%' }}
             contentFit="cover"
             transition={200}
             cachePolicy="memory-disk"
             onError={() => setImageFailed(true)}
           />
         ) : (
-          <View style={styles.imagePlaceholder}>
-            <CategoryIcon size={32} color="#9ca3af" strokeWidth={1.8} />
+          <View className="flex-1 items-center justify-center bg-ledger-surface">
+            <CategoryIcon size={32} color="#8C857E" strokeWidth={1.8} />
           </View>
         )}
 
-        {/* Floating Station Target Tag */}
+        {/* Station Target Tag */}
         <View
-          style={[
-            styles.stationBadgeFloating,
-            item.isOpenPrice || item.category === 'fees_charges' || item.category === 'door_charge'
-              ? styles.badgeBar
-              : item.stationTarget === 'bar'
-                ? styles.badgeBar
-                : styles.badgeKitchen,
-          ]}
+          className={`absolute top-2 right-2 px-2.5 py-1 rounded-lg border flex-row items-center gap-1.5 ${
+            isBarTarget
+              ? 'bg-ledger-card border-ledger-border'
+              : 'bg-velvet-subtle border-velvet/20'
+          }`}
         >
+          {isFeeItem ? (
+            <CreditCard size={14} color="#1A1617" strokeWidth={2.2} />
+          ) : isBarTarget ? (
+            <Coffee size={14} color="#1A1617" strokeWidth={2.2} />
+          ) : (
+            <UtensilsCrossed size={14} color="#810021" strokeWidth={2.2} />
+          )}
           <Text
-            style={[
-              styles.stationBadgeText,
-              item.isOpenPrice ||
-              item.category === 'fees_charges' ||
-              item.category === 'door_charge'
-                ? styles.textBar
-                : item.stationTarget === 'bar'
-                  ? styles.textBar
-                  : styles.textKitchen,
-            ]}
+            className={`text-base font-bold ${isBarTarget ? 'text-ledger-ink' : 'text-velvet'}`}
           >
-            {item.isOpenPrice || item.category === 'fees_charges' || item.category === 'door_charge'
-              ? '💳 FEE'
-              : item.stationTarget === 'bar'
-                ? '☕ BAR'
-                : '🍳 KITCHEN'}
+            {isFeeItem ? 'FEE' : isBarTarget ? 'BAR' : 'KITCHEN'}
           </Text>
         </View>
 
-        {/* Soft Non-Blocking Low Stock / Depleted Badge */}
-        {!isExplicitlyDisabled && isDepleted && (
-          <View style={[styles.stockWarningBadge, styles.stockWarningBadgeRose]}>
-            <AlertTriangle size={11} color="#be123c" strokeWidth={2.4} />
-            <Text style={styles.stockWarningBadgeTextRose}>
+        {/* Non-Blocking Low Stock / Depleted Badge */}
+        {!isExplicitlyDisabled && isDepleted ? (
+          <View className="absolute bottom-2 left-2 px-2.5 py-1 rounded-lg bg-status-error-subtle border border-status-error/30 flex-row items-center gap-1.5">
+            <AlertTriangle size={14} color="#9F1239" strokeWidth={2.4} />
+            <Text className="text-base font-bold text-status-error tabular-nums" numberOfLines={1}>
               {item.lowestStockIngredient
                 ? `Depleted (${item.lowestStockIngredient.currentStock.toFixed(1)}${item.lowestStockIngredient.unit})`
-                : 'Depleted Stock'}
+                : 'Depleted'}
             </Text>
           </View>
-        )}
+        ) : null}
 
-        {!isExplicitlyDisabled && !isDepleted && isLowStock && (
-          <View style={[styles.stockWarningBadge, styles.stockWarningBadgeAmber]}>
-            <AlertCircle size={11} color="#b45309" strokeWidth={2.4} />
-            <Text style={styles.stockWarningBadgeTextAmber}>
+        {!isExplicitlyDisabled && !isDepleted && isLowStock ? (
+          <View className="absolute bottom-2 left-2 px-2.5 py-1 rounded-lg bg-status-prep-subtle border border-status-prep/30 flex-row items-center gap-1.5">
+            <AlertCircle size={14} color="#B86B12" strokeWidth={2.4} />
+            <Text className="text-base font-bold text-status-prep tabular-nums" numberOfLines={1}>
               {item.lowestStockIngredient
                 ? `Low (${item.lowestStockIngredient.currentStock.toFixed(1)}${item.lowestStockIngredient.unit})`
                 : 'Low Stock'}
             </Text>
           </View>
-        )}
+        ) : null}
       </View>
 
-      {/* Product Card Body: Name, Price, Description & Badges */}
-      <View style={styles.productCardBody}>
-        <View style={styles.productTitleRow}>
-          <Text style={styles.productName} numberOfLines={1}>
-            {item.name}
-          </Text>
-          <Text style={styles.productPrice}>{priceLabel}</Text>
-        </View>
+      {/* Card Body */}
+      <View className="p-3.5 flex-1 justify-between gap-2">
+        <View>
+          <View className="flex-row items-start justify-between gap-2">
+            <Text className="text-base font-extrabold text-ledger-ink flex-1" numberOfLines={2}>
+              {item.name}
+            </Text>
+            <Text className="text-base font-extrabold text-velvet tabular-nums shrink-0">
+              {priceLabel}
+            </Text>
+          </View>
 
-        <Text style={styles.productDesc} numberOfLines={2}>
-          {item.description}
-        </Text>
-
-        {/* Dietary & Allergens Row */}
-        <View style={styles.badgesRow}>
-          {item.dietary.map((d) => (
-            <View key={d} style={styles.dietaryPill}>
-              <Leaf size={10} color="#15803d" />
-              <Text style={styles.dietaryPillText}>{d}</Text>
-            </View>
-          ))}
-
-          {item.allergens.map((a) => (
-            <View key={a} style={styles.allergenPill}>
-              <AlertTriangle size={10} color="#b45309" />
-              <Text style={styles.allergenPillText}>{a}</Text>
-            </View>
-          ))}
-
-          {item.isResoldOutsideFood ? (
-            <View style={styles.resoldPill}>
-              <Text style={styles.resoldPillText}>Outside (+20%)</Text>
-            </View>
+          {item.description ? (
+            <Text className="text-base text-ledger-muted mt-1 leading-snug" numberOfLines={2}>
+              {item.description}
+            </Text>
           ) : null}
         </View>
+
+        {/* Dietary, Allergens & Outside Food Row */}
+        {item.dietary.length > 0 || item.allergens.length > 0 || item.isResoldOutsideFood ? (
+          <View className="flex-row flex-wrap gap-1.5 pt-1">
+            {item.dietary.map((d) => (
+              <View
+                key={d}
+                className="px-2 py-0.5 rounded-lg bg-status-ready-subtle border border-status-ready/25 flex-row items-center gap-1"
+              >
+                <Leaf size={13} color="#1F7A4C" strokeWidth={2.2} />
+                <Text className="text-base font-semibold text-status-ready">{d}</Text>
+              </View>
+            ))}
+
+            {item.allergens.map((a) => (
+              <View
+                key={a}
+                className="px-2 py-0.5 rounded-lg bg-status-prep-subtle border border-status-prep/25 flex-row items-center gap-1"
+              >
+                <AlertTriangle size={13} color="#B86B12" strokeWidth={2.2} />
+                <Text className="text-base font-semibold text-status-prep">{a}</Text>
+              </View>
+            ))}
+
+            {item.isResoldOutsideFood ? (
+              <View className="px-2 py-0.5 rounded-lg bg-velvet-subtle border border-velvet/20">
+                <Text className="text-base font-semibold text-velvet">Outside (+20%)</Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
       </View>
 
-      {/* DISABLED OVERLAY (Only if administratively marked unavailable) */}
+      {/* Unavailable Overlay */}
       {isExplicitlyDisabled ? (
-        <View style={styles.soldOutOverlay}>
-          <Ban size={22} color="#dc2626" strokeWidth={2.4} />
-          <Text style={styles.soldOutTitle}>UNAVAILABLE</Text>
-          <Text style={styles.soldOutReason}>
+        <View className="absolute inset-0 bg-ledger-surface/90 items-center justify-center p-4">
+          <Ban size={24} color="#9F1239" strokeWidth={2.4} />
+          <Text className="text-base font-extrabold text-status-error mt-1.5 tracking-wide">
+            UNAVAILABLE
+          </Text>
+          <Text className="text-base text-ledger-muted text-center mt-0.5" numberOfLines={2}>
             {item.outOfStockReason || 'Temporarily disabled'}
           </Text>
         </View>
@@ -215,25 +231,27 @@ export const OrderMenuItemGrid: React.FC<OrderMenuItemGridProps> = ({
     const isSearching = searchQuery.trim().length > 0;
     return (
       <ScrollView
-        style={styles.productsScroll}
-        contentContainerStyle={[
-          styles.productsGrid,
-          { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 48 },
-        ]}
+        className="flex-1 bg-ledger-canvas"
+        contentContainerStyle={{
+          flexGrow: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          padding: 24,
+        }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="items-center justify-center max-w-sm px-6 py-10 bg-stone-50 rounded-2xl border border-stone-200/80">
+        <View className="items-center justify-center max-w-md w-full px-6 py-8 bg-ledger-card rounded-2xl border border-ledger-border">
           {isSearching ? (
-            <Search size={36} color="#a8a29e" />
+            <Search size={36} color="#8C857E" />
           ) : (
-            <FolderPlus size={36} color="#a8a29e" />
+            <FolderPlus size={36} color="#8C857E" />
           )}
-          <Text className="mt-3 text-base font-bold text-stone-800 text-center">
+          <Text className="mt-3 text-pos-md font-extrabold text-ledger-ink text-center">
             {isSearching
               ? `No dishes or drinks match "${searchQuery.trim()}"`
               : `No menu items in "${selectedCategoryLabel}" yet`}
           </Text>
-          <Text className="mt-1 text-xs text-stone-500 text-center leading-relaxed">
+          <Text className="mt-1.5 text-base text-ledger-muted text-center leading-relaxed">
             {isSearching
               ? 'Check the spelling or try searching for another menu item.'
               : 'Products assigned to this category in Admin Back-Office > Menu Recipes will appear here.'}
@@ -241,11 +259,11 @@ export const OrderMenuItemGrid: React.FC<OrderMenuItemGridProps> = ({
           {isSearching && onClearSearch ? (
             <Pressable
               onPress={onClearSearch}
-              className="mt-4 px-4 py-2 bg-stone-200 active:bg-stone-300 rounded-lg"
+              className="mt-5 min-h-[48px] px-5 bg-ledger-canvas border border-ledger-border active:opacity-85 rounded-xl items-center justify-center"
               accessibilityRole="button"
               accessibilityLabel="Clear search filter"
             >
-              <Text className="text-xs font-bold text-stone-700">Clear Search</Text>
+              <Text className="text-base font-bold text-ledger-ink">Clear Search</Text>
             </Pressable>
           ) : null}
         </View>
@@ -255,13 +273,15 @@ export const OrderMenuItemGrid: React.FC<OrderMenuItemGridProps> = ({
 
   return (
     <ScrollView
-      style={styles.productsScroll}
-      contentContainerStyle={styles.productsGrid}
+      className="flex-1 bg-ledger-canvas"
+      contentContainerStyle={{ padding: 16 }}
       showsVerticalScrollIndicator={false}
     >
-      {items.map((item) => (
-        <MenuItemCard key={item.id} item={item} onItemClick={onItemClick} />
-      ))}
+      <View className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 min-[1920px]:grid-cols-5 gap-3 items-stretch">
+        {items.map((item) => (
+          <MenuItemCard key={item.id} item={item} onItemClick={onItemClick} />
+        ))}
+      </View>
     </ScrollView>
   );
 };

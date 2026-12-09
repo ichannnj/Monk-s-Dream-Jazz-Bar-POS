@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Modal, Pressable, StyleSheet } from 'react-native';
+import { View, Modal, Pressable } from 'react-native';
 import { OrderLineItem } from '@/types/floor';
 import { formatCurrency } from '@monks/shared';
 import {
@@ -15,7 +15,6 @@ import { OrderModifierModal } from './OrderModifierModal';
 import { OrderEntryTopBar } from './components/OrderEntryTopBar';
 import { OrderMobileBottomBar } from './components/OrderMobileBottomBar';
 import { useOrderEntryController } from './useOrderEntryController';
-import { styles } from './OrderEntryModal.styles';
 
 export interface OrderEntryModalProps {
   visible: boolean;
@@ -40,7 +39,7 @@ export const OrderEntryModal: React.FC<OrderEntryModalProps> = ({
   onClose,
   onSendOrder,
 }) => {
-  const { isMobile } = useResponsive();
+  const { isMobile, isCompactHeight } = useResponsive();
   const insets = useDeviceSafeArea();
 
   const {
@@ -103,26 +102,27 @@ export const OrderEntryModal: React.FC<OrderEntryModalProps> = ({
     label: 'OrderMobileCart',
   });
 
-  const baseBackdropPad = isMobile ? 6 : 16;
+  const baseBackdropPad = isMobile ? 6 : isCompactHeight ? 8 : 16;
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View
-        style={[
-          styles.backdrop,
-          {
-            paddingTop: Math.max(baseBackdropPad, insets.top + 4),
-            paddingBottom: Math.max(baseBackdropPad, insets.bottom + 4),
-            paddingLeft: Math.max(baseBackdropPad, insets.left + 4),
-            paddingRight: Math.max(baseBackdropPad, insets.right + 4),
-          },
-        ]}
+        className="flex-1 bg-black/55 items-center justify-center"
+        style={{
+          paddingTop: Math.max(baseBackdropPad, insets.top + 4),
+          paddingBottom: Math.max(baseBackdropPad, insets.bottom + 4),
+          paddingLeft: Math.max(baseBackdropPad, insets.left + 4),
+          paddingRight: Math.max(baseBackdropPad, insets.right + 4),
+        }}
       >
         <Pressable
-          style={StyleSheet.absoluteFill}
+          className="absolute inset-0"
           onPress={onClose}
+          accessibilityRole="button"
           accessibilityLabel="Close modal"
         />
-        <View style={[styles.fullscreenModal, isMobile && { height: '98%', borderRadius: 20 }]}>
+
+        <View className="w-full max-w-[1600px] flex-1 rounded-2xl border border-ledger-border bg-ledger-canvas overflow-hidden flex-col">
           {/* Top Bar */}
           <OrderEntryTopBar
             title={title}
@@ -133,9 +133,9 @@ export const OrderEntryModal: React.FC<OrderEntryModalProps> = ({
           />
 
           {/* Main Content: Responsive Split on Desktop/Tablet | Toggleable on Mobile */}
-          <View style={[styles.mainSplit, isMobile && { flexDirection: 'column' }]}>
+          <View className="flex-1 flex-col md:flex-row min-h-0">
             {(!isMobile || !isMobileCartOpen) && (
-              <View style={styles.catalogPanel}>
+              <View className="flex-1 flex-col min-w-0 min-h-0 bg-ledger-canvas">
                 <OrderCategoryBar
                   categories={categoriesList}
                   selectedCategory={selectedCategory}

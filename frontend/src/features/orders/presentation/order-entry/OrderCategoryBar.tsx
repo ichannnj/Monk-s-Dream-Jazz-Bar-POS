@@ -1,14 +1,13 @@
 import React from 'react';
-import { View, Pressable, TextInput } from 'react-native';
-import { Search, X, LayoutGrid } from 'lucide-react-native';
+import { View } from 'react-native';
+import { Search, LayoutGrid } from 'lucide-react-native';
 import { MenuCategoryItem } from '../../../../types/floor';
-import { PosDropdown, PosDropdownOption } from '@/features/shared';
+import { PosDropdown, PosDropdownOption, TouchTextInput } from '@/features/shared';
 import {
   resolveCategoryIcon,
   DEFAULT_CATEGORIES,
   buildDynamicCategories,
 } from './orderCategoryResolution';
-import { styles } from './OrderEntryModal.styles';
 
 export { resolveCategoryIcon, DEFAULT_CATEGORIES, buildDynamicCategories };
 
@@ -45,7 +44,7 @@ export const OrderCategoryBar: React.FC<OrderCategoryBarProps> = ({
   ];
 
   return (
-    <View className="bg-white border-b border-stone-200 px-4 py-3 flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+    <View className="bg-ledger-card border-b border-ledger-border px-4 py-3 flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
       <PosDropdown
         options={categoryOptions}
         value={selectedCategory}
@@ -57,30 +56,19 @@ export const OrderCategoryBar: React.FC<OrderCategoryBarProps> = ({
         className="w-full sm:w-56"
       />
 
-      {/* Instant Search Bar */}
-      <View style={[styles.searchRow, { flex: 1 }]}>
-        <Search size={18} color="#9ca3af" />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search dishes, drinks, cocktails..."
-          placeholderTextColor="#9ca3af"
-          value={searchQuery}
-          onChangeText={onSearchChange}
-          autoCapitalize="none"
-          autoCorrect={false}
-          spellCheck={false}
-          accessibilityLabel="Search menu items"
-        />
-        {searchQuery.length > 0 ? (
-          <Pressable
-            onPress={() => onSearchChange('')}
-            accessibilityRole="button"
-            accessibilityLabel="Clear search"
-          >
-            <X size={18} color="#9ca3af" />
-          </Pressable>
-        ) : null}
-      </View>
+      <TouchTextInput
+        containerClassName="flex-1"
+        leftElement={<Search size={18} color="#706864" strokeWidth={2.2} />}
+        placeholder="Search dishes, drinks, cocktails..."
+        value={searchQuery}
+        onChangeText={onSearchChange}
+        onClear={() => onSearchChange('')}
+        clearable
+        autoCapitalize="none"
+        autoCorrect={false}
+        spellCheck={false}
+        accessibilityLabel="Search menu items"
+      />
     </View>
   );
 };

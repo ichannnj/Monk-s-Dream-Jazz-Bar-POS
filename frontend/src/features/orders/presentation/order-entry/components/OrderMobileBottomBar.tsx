@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { ShoppingBag } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 
@@ -17,83 +17,34 @@ export const OrderMobileBottomBar: React.FC<OrderMobileBottomBarProps> = ({
   onOpenConfirm,
 }) => {
   return (
-    <View style={localStyles.container}>
+    <View className="bg-ledger-surface border-t border-ledger-border px-4 py-3 flex-row items-center justify-between gap-3">
       <Pressable
         onPress={onOpenCart}
-        style={({ pressed }) => [localStyles.basketButton, pressed && { opacity: 0.9 }]}
+        className="flex-1 min-h-[48px] rounded-xl bg-ledger-ink px-4 py-2.5 flex-row items-center justify-between active:scale-[0.985] active:opacity-90"
         accessibilityRole="button"
         accessibilityLabel="Open order basket"
       >
-        <View style={localStyles.basketLeft}>
-          <ShoppingBag size={18} color="#F7F5F2" />
-          <Text style={localStyles.basketText}>Basket ({totalCartQty})</Text>
+        <View className="flex-row items-center gap-2 min-w-0">
+          <ShoppingBag size={18} color="#F7F5F2" strokeWidth={2.2} />
+          <Text className="text-base font-bold text-ledger-surface tabular-nums" numberOfLines={1}>
+            Basket ({totalCartQty})
+          </Text>
         </View>
-        <Text style={localStyles.basketPrice}>{formatCurrency(grandTotal)}</Text>
+        <Text className="text-base font-extrabold text-ledger-surface tabular-nums ml-2">
+          {formatCurrency(grandTotal)}
+        </Text>
       </Pressable>
 
       {totalCartQty > 0 ? (
         <Pressable
           onPress={onOpenConfirm}
-          style={({ pressed }) => [localStyles.sendButton, pressed && { opacity: 0.9 }]}
+          className="min-h-[48px] rounded-xl bg-velvet active:bg-velvet-strong px-5 items-center justify-center active:scale-[0.985]"
           accessibilityRole="button"
           accessibilityLabel="Send Order"
         >
-          <Text style={localStyles.sendButtonText}>Send</Text>
+          <Text className="text-base font-extrabold text-ledger-surface">Send</Text>
         </Pressable>
       ) : null}
     </View>
   );
 };
-
-const localStyles = StyleSheet.create({
-  container: {
-    backgroundColor: '#F7F5F2',
-    borderTopWidth: 1,
-    borderTopColor: '#E2DED6',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  basketButton: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: 12,
-    backgroundColor: '#1A1617',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  basketLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  basketText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#F7F5F2',
-  },
-  basketPrice: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#fcd34d',
-  },
-  sendButton: {
-    minHeight: 48,
-    borderRadius: 12,
-    backgroundColor: '#810021',
-    paddingHorizontal: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sendButtonText: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#F7F5F2',
-  },
-});
