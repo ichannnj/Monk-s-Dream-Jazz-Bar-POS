@@ -14,13 +14,15 @@ export const DashboardAlertsSection: React.FC<DashboardAlertsSectionProps> = ({
   onNavigateRoute,
 }) => {
   return (
-    <View className="rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-6 shadow-xs mb-8 overflow-hidden">
+    <View className="flex-1 min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5 overflow-hidden">
       <View className="flex-row items-center justify-between mb-3 flex-wrap gap-2">
-        <View className="flex-row items-center gap-2">
-          <Text className="text-lg font-bold text-stone-900">Attention</Text>
+        <View className="flex-row items-center gap-2.5">
+          <Text className="text-pos-lg font-bold text-[#1A1617]">Attention</Text>
           {alerts.length > 0 && (
-            <View className="h-5 w-5 items-center justify-center rounded-full bg-[#EFECE6] border border-stone-200">
-              <Text className="text-xs font-bold text-[#810021]">{alerts.length}</Text>
+            <View className="min-w-[28px] h-7 px-2 items-center justify-center rounded-full bg-[#F5EBEF] border border-[#E2DED6]">
+              <Text className="text-base font-bold text-[#810021] tabular-nums">
+                {alerts.length}
+              </Text>
             </View>
           )}
         </View>
@@ -28,51 +30,45 @@ export const DashboardAlertsSection: React.FC<DashboardAlertsSectionProps> = ({
         {alerts.length > 0 && (
           <Pressable
             onPress={onClearAlerts}
-            className="px-3 py-1 items-center justify-center rounded-lg bg-stone-50 active:bg-stone-100 border border-stone-200"
+            accessibilityRole="button"
+            className="min-h-[48px] min-w-[48px] px-3 items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85"
           >
-            <Text className="text-xs font-medium text-stone-700">Clear</Text>
+            <Text className="text-base font-semibold text-[#1A1617]">Clear</Text>
           </Pressable>
         )}
       </View>
 
       {alerts.length === 0 ? (
-        <View className="py-4 items-center">
-          <Text className="text-xs font-medium text-stone-500 text-center">
+        <View className="py-6 items-center">
+          <Text className="text-base text-[#706864] text-center">
             All stations and inventory items are healthy.
           </Text>
         </View>
       ) : (
-        <View className="space-y-2.5">
-          {alerts.map((alert) => {
-            return (
-              <View
-                key={alert.id}
-                className="flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-stone-200/80 bg-[#EFECE6] p-3 gap-2"
-              >
-                <View className="flex-row items-center flex-1 min-w-0 gap-2.5">
-                  <View className="rounded-md px-2 py-0.5 border border-stone-200 bg-white shrink-0">
-                    <Text className="text-[11px] font-bold text-stone-800">{alert.badgeLabel}</Text>
-                  </View>
-
-                  <View className="flex-1 min-w-0">
-                    <Text className="text-xs font-bold text-stone-900" numberOfLines={1}>
-                      {alert.title}
-                    </Text>
-                    <Text className="text-xs text-stone-500 mt-0.5" numberOfLines={1}>
-                      {alert.description}
-                    </Text>
-                  </View>
-                </View>
-
-                <Pressable
-                  onPress={() => onNavigateRoute(alert.targetRoute)}
-                  className="px-2.5 py-1 items-center justify-center rounded-lg bg-white border border-stone-200 active:bg-stone-50 shrink-0 self-end sm:self-center"
-                >
-                  <Text className="text-xs font-bold text-[#810021]">View</Text>
-                </Pressable>
+        <View className="divide-y divide-[#E2DED6]">
+          {alerts.map((alert) => (
+            <View
+              key={alert.id}
+              className="py-3 first:pt-1 last:pb-1 flex-row items-center justify-between gap-3"
+            >
+              <View className="flex-1 min-w-0">
+                <Text className="text-base font-bold text-[#1A1617]" numberOfLines={1}>
+                  {alert.badgeLabel} · {alert.title}
+                </Text>
+                <Text className="text-base text-[#706864] mt-0.5" numberOfLines={1}>
+                  {alert.description}
+                </Text>
               </View>
-            );
-          })}
+
+              <Pressable
+                onPress={() => onNavigateRoute(alert.targetRoute)}
+                accessibilityRole="button"
+                className="min-h-[48px] min-w-[48px] px-3 items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85 shrink-0"
+              >
+                <Text className="text-base font-bold text-[#810021]">View</Text>
+              </Pressable>
+            </View>
+          ))}
         </View>
       )}
     </View>

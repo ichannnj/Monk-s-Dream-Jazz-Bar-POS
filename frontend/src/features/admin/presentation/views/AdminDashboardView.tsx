@@ -52,19 +52,22 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   if (!telemetry) {
     return (
       <View className="flex-1 items-center justify-center bg-[#EFECE6] p-6">
-        <Text className="text-base font-semibold text-stone-600">No telemetry data available.</Text>
+        <Text className="text-base font-semibold text-[#706864]">No telemetry data available.</Text>
       </View>
     );
   }
 
   return (
     <ScrollView className="flex-1 min-w-0 bg-[#EFECE6]" showsVerticalScrollIndicator={false}>
-      <View className="w-full min-w-0 max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6 overflow-hidden">
-        {/* Minimal Header: Title & Timeframe Selector (Refresh button removed as this is a live dashboard) */}
-        <View className="flex-row items-center justify-between pb-1 gap-3">
-          <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
-            Overview
-          </Text>
+      <View className="w-full min-w-0 max-w-[1440px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 space-y-6 overflow-hidden">
+        {/* Tier 1 Header: Title, Active-Night Event Strip & Period Selector */}
+        <View className="flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <View className="flex-row items-center flex-wrap gap-3 min-w-0">
+            <Text className="text-pos-xl sm:text-pos-2xl font-bold tracking-tight text-[#1A1617]">
+              Overview
+            </Text>
+            <TodaysEventBanner compact />
+          </View>
 
           <PosDropdown
             options={TIMEFRAME_OPTIONS.map((opt) => ({
@@ -80,12 +83,9 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           />
         </View>
 
-        {/* Tonight's Event Live Highlight */}
-        <TodaysEventBanner />
-
-        {/* Operational Floor KPI Cards & Mode Split */}
         <AnimatedFadeTransition transitionKey={timeframe} duration={240}>
           <View className="space-y-6">
+            {/* Tier 1: 4 Single-Value KPI Cards */}
             <DashboardKpiAndModeSection
               telemetry={telemetry}
               timeframe={timeframe}
@@ -95,7 +95,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               isReadOnly={isReadOnly}
             />
 
-            {/* Standardized Gross → Net → VAT → Service Charge Reconciliation */}
+            {/* Tier 2: Reconciliation Ledger & Visual Mix */}
             <SalesReconciliationCard
               breakdown={telemetry.financialBreakdown}
               doorChargeLedger={telemetry.doorChargeLedger}
@@ -106,39 +106,30 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               onPayoutSettled={onRefresh}
             />
 
-            {/* Real Labor, Attendance & Payroll Cost Snapshot */}
-            <DashboardLaborAndPayrollSection
-              telemetry={telemetry}
-              activeTimeframeOption={ctrl.activeTimeframeOption}
-              onNavigateRoute={onNavigateRoute}
-            />
-
-            {/* Hourly Velocity Chart & Payment/Department Breakdown */}
             <DashboardChartsAndTendersSection
               telemetry={telemetry}
               departmentShares={ctrl.departmentShares}
             />
 
-            {/* Ranked Best Sellers & Station Performance */}
-            <DashboardBestSellersAndStationsSection
-              telemetry={telemetry}
-              activeTimeframeOption={ctrl.activeTimeframeOption}
-              bestSellerFilter={ctrl.bestSellerFilter}
-              setBestSellerFilter={ctrl.setBestSellerFilter}
-              selectedCategory={ctrl.selectedCategory}
-              setSelectedCategory={ctrl.setSelectedCategory}
-              availableCategories={ctrl.availableCategories}
-              visibleBestSellers={ctrl.visibleBestSellers}
-              nowMs={ctrl.nowMs}
-              onNavigateRoute={onNavigateRoute}
-            />
+            {/* Tier 3: Operations Snapshot (Live Stations, Attention Alerts, Staff DTR) */}
+            <View className="grid grid-cols-1 lg:grid-cols-3 gap-5 pb-4">
+              <DashboardBestSellersAndStationsSection
+                telemetry={telemetry}
+                nowMs={ctrl.nowMs}
+                onNavigateRoute={onNavigateRoute}
+              />
 
-            {/* Actionable Floor & Inventory Alerts */}
-            <DashboardAlertsSection
-              alerts={ctrl.alerts}
-              onClearAlerts={ctrl.handleClearAlerts}
-              onNavigateRoute={onNavigateRoute}
-            />
+              <DashboardAlertsSection
+                alerts={ctrl.alerts}
+                onClearAlerts={ctrl.handleClearAlerts}
+                onNavigateRoute={onNavigateRoute}
+              />
+
+              <DashboardLaborAndPayrollSection
+                telemetry={telemetry}
+                onNavigateRoute={onNavigateRoute}
+              />
+            </View>
           </View>
         </AnimatedFadeTransition>
       </View>

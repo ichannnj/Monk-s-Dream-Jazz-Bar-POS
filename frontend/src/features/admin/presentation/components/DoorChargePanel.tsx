@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { Ticket, CheckCircle2 } from 'lucide-react-native';
+import { CheckCircle2 } from 'lucide-react-native';
 import { ACCOUNTING_LABELS } from '@monks/shared';
 import type {
   DoorChargeLedger,
@@ -65,21 +65,20 @@ export const DoorChargePanel: React.FC<DoorChargePanelProps> = ({
   const hasAnyDc = gross > 0 || pendingGross > 0;
 
   return (
-    <View className="flex-1 min-w-0 rounded-xl border border-stone-200/80 bg-[#F7F5F2] p-3.5 sm:p-4">
-      <View className="flex-row items-center justify-between flex-wrap gap-2 mb-3">
-        <View className="flex-row items-center gap-1.5">
-          <Ticket size={14} color="#810021" />
-          <Text className="text-xs font-extrabold uppercase tracking-wider text-[#810021]">
-            {ACCOUNTING_LABELS.doorChargeTitle}
-          </Text>
-        </View>
+    <View className="min-w-0 pt-5 border-t border-[#E2DED6] space-y-3">
+      <View className="flex-row items-center justify-between flex-wrap gap-2">
+        <Text className="text-base font-bold text-[#810021] uppercase tracking-wide">
+          {ACCOUNTING_LABELS.doorChargeTitle}
+        </Text>
         <View
-          className={`px-2 py-0.5 rounded-full border ${
-            hasUnsettled ? 'bg-[#810021] border-[#810021]' : 'bg-white border-stone-200'
+          className={`px-3 py-1 rounded-full border ${
+            hasUnsettled ? 'bg-[#810021] border-[#810021]' : 'bg-[#F7F5F2] border-[#E2DED6]'
           }`}
         >
           <Text
-            className={`text-[11px] font-bold ${hasUnsettled ? 'text-white' : 'text-[#1A1617]'}`}
+            className={`text-base font-bold tabular-nums ${
+              hasUnsettled ? 'text-white' : 'text-[#1A1617]'
+            }`}
           >
             {hasUnsettled
               ? `Unsettled ${fmtPhp(bandUnsettled)}`
@@ -90,91 +89,100 @@ export const DoorChargePanel: React.FC<DoorChargePanelProps> = ({
         </View>
       </View>
 
-      <View className="rounded-xl bg-white border border-stone-200 p-3.5 space-y-2.5">
-        <View className="flex-row items-baseline justify-between gap-2">
-          <View>
-            <Text className="text-xs font-semibold text-[#706864]">
-              {ACCOUNTING_LABELS.doorChargeGross}
-            </Text>
-            <Text className="mt-0.5 text-2xl font-black text-[#1A1617] tracking-tight">
+      <View className="divide-y divide-[#E2DED6]">
+        <View className="flex-row items-baseline justify-between py-2.5 gap-2 flex-wrap">
+          <Text className="text-base font-semibold text-[#706864]">
+            {ACCOUNTING_LABELS.doorChargeGross}
+          </Text>
+          <View className="flex-row items-baseline gap-2">
+            <Text className="text-pos-lg font-bold text-[#1A1617] tabular-nums">
               {fmtPhp(gross)}
             </Text>
-          </View>
-          <Text className="text-xs font-bold text-[#706864]">
-            {tickets} paid ticket{tickets === 1 ? '' : 's'}
-          </Text>
-        </View>
-
-        {/* Band vs Venue Split */}
-        <View className="pt-2 border-t border-stone-100 space-y-1">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-xs font-semibold text-[#810021]">
-              Owed to Band (Excluded from Sales)
+            <Text className="text-base text-[#706864] tabular-nums">
+              ({tickets} ticket{tickets === 1 ? '' : 's'})
             </Text>
-            <Text className="text-xs font-black text-[#810021]">{fmtPhp(bandShare)}</Text>
-          </View>
-          {bandPaid > 0 && (
-            <View className="flex-row items-center justify-between pl-2">
-              <Text className="text-[11px] text-[#706864]">• Settled / Paid</Text>
-              <Text className="text-[11px] font-bold text-[#1A1617]">{fmtPhp(bandPaid)}</Text>
-            </View>
-          )}
-          <View className="flex-row items-center justify-between">
-            <Text className="text-xs text-[#706864]">Venue Share (In Sales)</Text>
-            <Text className="text-xs font-bold text-[#1A1617]">{fmtPhp(venueShare)}</Text>
           </View>
         </View>
 
-        {/* Pending Open Tabs */}
-        <View className="pt-2 border-t border-stone-100 flex-row items-center justify-between">
-          <Text className="text-[11px] font-semibold text-[#706864]">
-            Pending (Open Tabs): {pendingTickets}
+        <View className="flex-row items-center justify-between py-2.5 gap-2">
+          <Text className="text-base font-semibold text-[#810021] flex-1">
+            Owed to Band (Excluded from Sales)
           </Text>
-          <Text className="text-[11px] font-bold text-[#1A1617]">
+          <Text className="text-base font-bold text-[#810021] tabular-nums shrink-0">
+            {fmtPhp(bandShare)}
+          </Text>
+        </View>
+
+        {bandPaid > 0 && (
+          <View className="flex-row items-center justify-between py-2.5 gap-2">
+            <Text className="text-base text-[#706864] flex-1">Settled / Paid to Band</Text>
+            <Text className="text-base font-bold text-[#1A1617] tabular-nums shrink-0">
+              {fmtPhp(bandPaid)}
+            </Text>
+          </View>
+        )}
+
+        <View className="flex-row items-center justify-between py-2.5 gap-2">
+          <Text className="text-base text-[#706864] flex-1">Venue Share (In Sales)</Text>
+          <Text className="text-base font-bold text-[#1A1617] tabular-nums shrink-0">
+            {fmtPhp(venueShare)}
+          </Text>
+        </View>
+
+        <View className="flex-row items-center justify-between py-2.5 gap-2 flex-wrap">
+          <Text className="text-base text-[#706864] tabular-nums">
+            Pending Open Tabs: {pendingTickets}
+          </Text>
+          <Text className="text-base font-bold text-[#1A1617] tabular-nums">
             {fmtPhp(pendingGross)}
             {pendingBand > 0 ? ` (Band ${fmtPhp(pendingBand)})` : ''}
           </Text>
         </View>
-
-        {/* 1-Tap Settle Action for Unsettled Events (Admin Only) */}
-        {!isReadOnly && unsettledEvents.length > 0 && (
-          <View className="pt-2 border-t border-stone-100 space-y-1.5">
-            {unsettledEvents.slice(0, 2).map((ev) => (
-              <Pressable
-                key={ev.event_id || ev.title}
-                onPress={() => setSettlingEvent(ev)}
-                className="min-h-[40px] flex-row items-center justify-between px-3 py-1.5 rounded-lg bg-[#810021] active:bg-[#600018]"
-              >
-                <View className="flex-1 min-w-0 pr-2">
-                  <Text className="text-xs font-bold text-white" numberOfLines={1}>
-                    Settle {ev.performer_name || ev.title}
-                  </Text>
-                </View>
-                <View className="flex-row items-center gap-1 shrink-0">
-                  <CheckCircle2 size={13} color="#F7F5F2" />
-                  <Text className="text-xs font-black text-white">
-                    {fmtPhp(ev.paid_band_share)}
-                  </Text>
-                </View>
-              </Pressable>
-            ))}
-          </View>
-        )}
       </View>
 
-      <SettleBandPayoutModal
-        isOpen={Boolean(settlingEvent)}
-        eventId={settlingEvent?.event_id || null}
-        eventTitle={settlingEvent?.title || ''}
-        performerName={settlingEvent?.performer_name}
-        paidTickets={settlingEvent?.paid_tickets ?? 0}
-        paidGross={settlingEvent?.paid_gross ?? 0}
-        artistShare={settlingEvent?.paid_band_share ?? 0}
-        pendingTickets={settlingEvent?.pending_tickets ?? 0}
-        pendingGross={settlingEvent?.pending_gross ?? 0}
-        onClose={() => setSettlingEvent(null)}
-        onSettled={onPayoutSettled}
-      />
+      {!isReadOnly && unsettledEvents.length > 0 && (
+        <View className="pt-2 space-y-2">
+          {unsettledEvents.slice(0, 2).map((ev) => (
+            <Pressable
+              key={ev.event_id || ev.title}
+              onPress={() => setSettlingEvent(ev)}
+              accessibilityRole="button"
+              className="min-h-[48px] flex-row items-center justify-between px-4 py-2.5 rounded-xl bg-[#810021] active:bg-[#630019]"
+            >
+              <View className="flex-1 min-w-0 pr-2">
+                <Text className="text-base font-bold text-white" numberOfLines={1}>
+                  Settle {ev.performer_name || ev.title}
+                </Text>
+              </View>
+              <View className="flex-row items-center gap-1.5 shrink-0">
+                <CheckCircle2 size={16} color="#F7F5F2" />
+                <Text className="text-base font-bold text-white tabular-nums">
+                  {fmtPhp(ev.paid_band_share)}
+                </Text>
+              </View>
+            </Pressable>
+          ))}
+        </View>
+      )}
+
+      {settlingEvent && (
+        <SettleBandPayoutModal
+          isOpen={Boolean(settlingEvent)}
+          eventId={settlingEvent.event_id}
+          eventTitle={settlingEvent.title}
+          performerName={settlingEvent.performer_name}
+          paidTickets={settlingEvent.paid_tickets}
+          paidGross={settlingEvent.paid_gross}
+          artistShare={settlingEvent.paid_band_share}
+          pendingTickets={settlingEvent.pending_tickets}
+          pendingGross={settlingEvent.pending_gross}
+          onClose={() => setSettlingEvent(null)}
+          onSettled={() => {
+            setSettlingEvent(null);
+            onPayoutSettled?.();
+          }}
+        />
+      )}
     </View>
   );
 };
