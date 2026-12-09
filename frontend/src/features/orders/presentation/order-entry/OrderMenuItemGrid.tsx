@@ -33,7 +33,7 @@ const MenuItemCard: React.FC<{
   const isExplicitlyDisabled = !item.isAvailable;
   const isDepleted = item.stockStatus === 'depleted';
   const isLowStock = item.stockStatus === 'low_stock';
-  const CategoryIcon = resolveCategoryIcon(item.category, item.categoryName);
+  const CategoryIcon = resolveCategoryIcon(item.category, item.categoryName, item.stationTarget);
 
   const hasVariants = Boolean(item.variants && item.variants.length > 0);
   const minVariantPrice = hasVariants
@@ -118,7 +118,7 @@ const MenuItemCard: React.FC<{
           {isFeeItem ? (
             <CreditCard size={14} color="#1A1617" strokeWidth={2.2} />
           ) : isBarTarget ? (
-            <Coffee size={14} color="#1A1617" strokeWidth={2.2} />
+            <CategoryIcon size={14} color="#1A1617" strokeWidth={2.2} />
           ) : (
             <UtensilsCrossed size={14} color="#810021" strokeWidth={2.2} />
           )}

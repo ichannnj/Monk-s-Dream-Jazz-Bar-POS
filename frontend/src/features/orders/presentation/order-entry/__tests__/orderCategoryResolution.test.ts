@@ -51,6 +51,12 @@ describe('Order Category Resolution & Dynamic Mapping', () => {
       expect(resolveCategoryIcon('cocktails_wine', 'Bar & Wine')).toBe(Wine);
       expect(resolveCategoryIcon('single-malt', 'Whiskey & Spirits')).toBe(Wine);
       expect(resolveCategoryIcon('gin-tonic', 'Dry Gin')).toBe(Wine);
+      expect(resolveCategoryIcon('on_rocks', 'On the Rocks')).toBe(Wine);
+      expect(resolveCategoryIcon('tequila', '1800 Tequila')).toBe(Wine);
+      expect(resolveCategoryIcon('rum', 'Bacardi Rum')).toBe(Wine);
+      expect(resolveCategoryIcon('vodka', 'Grey Goose Vodka')).toBe(Wine);
+      expect(resolveCategoryIcon('scotch', 'Single Malt Whisky')).toBe(Wine);
+      expect(resolveCategoryIcon('liqueurs', 'Herbal Liqueur & Shots')).toBe(Wine);
     });
 
     it('resolves water, soda, juice, and mocktail keywords to GlassWater icon', () => {
@@ -87,11 +93,14 @@ describe('Order Category Resolution & Dynamic Mapping', () => {
       expect(resolveCategoryIcon('starters', 'Appetizers & Starters')).toBe(UtensilsCrossed);
     });
 
-    it('falls back gracefully to Utensils icon for arbitrary novel categories', () => {
+    it('falls back gracefully to Utensils icon for arbitrary novel categories, or Wine when stationTarget is bar', () => {
       expect(resolveCategoryIcon('merchandise', 'Band T-Shirts')).toBe(Utensils);
       expect(resolveCategoryIcon('vinyl-records', 'Jazz Vinyl LPs')).toBe(Utensils);
       expect(resolveCategoryIcon('misc', 'Miscellaneous Item')).toBe(Utensils);
       expect(resolveCategoryIcon(undefined, undefined)).toBe(Utensils);
+      expect(resolveCategoryIcon('custom-drink', 'House Special', 'bar')).toBe(Wine);
+      expect(resolveCategoryIcon(undefined, undefined, 'bar')).toBe(Wine);
+      expect(resolveCategoryIcon('custom-dish', 'Chef Special', 'kitchen')).toBe(Utensils);
     });
   });
 
