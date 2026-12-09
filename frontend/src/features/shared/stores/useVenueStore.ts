@@ -127,10 +127,16 @@ export const useVenueStore = create<VenueState>((set, get) => ({
       const { operatingMode } = get();
       if (operatingMode === 'EVENT') {
         try {
-          await get().setOperatingMode('CAFE');
-          toast.info('☀️ 6:00 AM Auto-Switch: Venue automatically returned to Daytime Cafe Mode.', {
-            title: 'Morning Cafe Mode Active',
-          });
+          const reconciled = await adminApi.reconcileOperatingMode6Am();
+          if (reconciled?.operating_mode === 'CAFE') {
+            set({ operatingMode: 'CAFE' });
+            toast.info(
+              '☀️ 6:00 AM Auto-Switch: Venue automatically returned to Daytime Cafe Mode.',
+              {
+                title: 'Morning Cafe Mode Active',
+              }
+            );
+          }
         } catch (err) {
           console.warn('[useVenueStore] 6:00 AM auto-revert failed:', err);
         }

@@ -9,6 +9,7 @@ export type AuthGatewayAction =
   | 'timeclock-punch'
   | 'timeclock-status'
   | 'station-pair'
+  | 'station-validate'
   | 'override-verify'
   | 'unlock-account';
 
@@ -69,6 +70,14 @@ export const RATE_LIMIT_POLICIES: Record<AuthGatewayAction, RateLimitPolicy> = {
     hardThreshold: 10,
     hardLockSeconds: 1800,
     ipHardThreshold: 25,
+  },
+  'station-validate': {
+    windowSeconds: 900,
+    softThreshold: 10,
+    softCooldownSeconds: 60,
+    hardThreshold: 20,
+    hardLockSeconds: 900,
+    ipHardThreshold: 50,
   },
   'unlock-account': {
     windowSeconds: 600,
@@ -179,15 +188,56 @@ export function isValidPinFormat(pin: string): boolean {
   return /^\d{4}$/.test(pin.trim());
 }
 
+export interface RpcEnvelopeUser {
+  id?: string;
+  username?: string;
+  role?: string | null;
+  is_workflow_staff?: boolean | null;
+  isWorkflowStaff?: boolean | null;
+  is_active?: boolean | null;
+  isActive?: boolean | null;
+  [key: string]: unknown;
+}
+
+export function unwrapAuthRpcResult(data: unknown): {
+  ok: boolean;
+  user?: RpcEnvelopeUser;
+  error?: string;
+} {
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row || typeof row !== 'object') {
+    return { ok: false, error: 'Invalid credentials' };
+  }
+  const obj = row as Record<string, unknown>;
+  if ('success' in obj) {
+    if (obj.success !== true) {
+      return { ok: false, error: typeof obj.error === 'string' ? obj.error : 'Invalid credentials' };
+    }
+    const inner = obj.user;
+    if (!inner || typeof inner !== 'object') {
+      return { ok: false, error: 'Authentication response missing user record' };
+    }
+    return { ok: true, user: inner as RpcEnvelopeUser };
+  }
+  if (!obj.id) {
+    return { ok: false, error: 'Invalid credentials' };
+  }
+  return { ok: true, user: obj as RpcEnvelopeUser };
+}
+
 export function isOperationalWorkstationUser(user: {
   role?: string | null;
   is_workflow_staff?: boolean | null;
+  isWorkflowStaff?: boolean | null;
   is_active?: boolean | null;
+  isActive?: boolean | null;
 }): { ok: boolean; reason?: string } {
-  if (user.is_active === false) {
+  const isActive = user.is_active ?? user.isActive;
+  const isWorkflowStaff = user.is_workflow_staff ?? user.isWorkflowStaff;
+  if (isActive === false) {
     return { ok: false, reason: 'Account is inactive' };
   }
-  if (user.is_workflow_staff === false) {
+  if (isWorkflowStaff === false) {
     return { ok: false, reason: 'Support personnel cannot log into POS workstations' };
   }
   if (user.role === 'admin' || user.role === 'accountant') {

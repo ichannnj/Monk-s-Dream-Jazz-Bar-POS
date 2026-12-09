@@ -3,7 +3,11 @@
  * Monk's Dream Jazz Bar POS (Supabase BaaS)
  */
 
-import { dispatchOrderWithDepletion, cancelOrderItem } from './depletion.api';
+import {
+  dispatchOrderWithDepletion,
+  cancelOrderItem,
+  cancelOrderItemsBatch,
+} from './depletion.api';
 import type { DispatchOrderResult, CancelOrderItemResult } from './depletion.api';
 import {
   resolveProductId,
@@ -17,6 +21,7 @@ import {
 export class OrdersApi {
   dispatchOrderWithDepletion = dispatchOrderWithDepletion;
   cancelOrderItem = cancelOrderItem;
+  cancelOrderItemsBatch = cancelOrderItemsBatch;
   resolveProductId = resolveProductId;
   getActiveOrders = getActiveOrders;
   ensureTab = ensureTab;
@@ -30,6 +35,7 @@ export const ordersApi = new OrdersApi();
 export {
   dispatchOrderWithDepletion,
   cancelOrderItem,
+  cancelOrderItemsBatch,
   resolveProductId,
   getActiveOrders,
   ensureTab,

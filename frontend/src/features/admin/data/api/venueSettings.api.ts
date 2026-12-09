@@ -73,25 +73,20 @@ export const venueSettingsApi = {
       };
     }
 
-    const settings = data as VenueSettings;
-    if (settings.operating_mode === 'EVENT') {
-      const switchedAtStr = settings.mode_switched_at || settings.updated_at;
-      if (switchedAtStr) {
-        const switchedAt = new Date(switchedAtStr);
-        const cutoff6Am = getLatest6AmCutoff();
-        if (!isNaN(switchedAt.getTime()) && switchedAt.getTime() < cutoff6Am.getTime()) {
-          const nowIso = new Date().toISOString();
-          settings.operating_mode = 'CAFE';
-          settings.mode_switched_at = nowIso;
-          settings.updated_at = nowIso;
-          await (supabase.from as any)('venue_settings')
-            .update({ operating_mode: 'CAFE', updated_at: nowIso })
-            .eq('id', settings.id);
-        }
-      }
-    }
+    return data as VenueSettings;
+  },
 
-    return settings;
+  async reconcileOperatingMode6Am(): Promise<VenueSettings | null> {
+    const { data, error } = await (supabase.rpc as any)('reconcile_operating_mode_6am');
+    if (error) {
+      console.error('[venueSettingsApi.reconcileOperatingMode6Am] Failed:', error);
+      throw error;
+    }
+    if (data && (data as any).id) {
+      realtimeGateway.broadcastPosSync('operating_mode_switched');
+      return data as VenueSettings;
+    }
+    return null;
   },
 
   async setOperatingMode(

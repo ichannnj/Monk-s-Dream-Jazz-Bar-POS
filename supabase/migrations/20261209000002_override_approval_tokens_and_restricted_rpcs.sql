@@ -1,7 +1,9 @@
+CREATE SCHEMA IF NOT EXISTS security;
+
 -- ============================================================================
 -- Migration: 20261209000002_override_approval_tokens_and_restricted_rpcs.sql
 -- Purpose:
---   1. Create security.override_approval_tokens for short-lived (60s), single-use
+--   1. Create public.override_approval_tokens for short-lived (60s), single-use
 --      Manager Override Approval Tokens bound to approving Admin, staff session,
 --      and target action ('post_prep_void' | 'operating_mode_switch').
 --   2. Update public.verify_manager_override_pin(p_pin, p_manager_id) to support
@@ -88,7 +90,7 @@ BEGIN
 
   v_token_hash := encode(extensions.digest(v_clean_token, 'sha256'), 'hex');
 
-  UPDATE security.override_approval_tokens
+  UPDATE public.override_approval_tokens
   SET consumed_at = now()
   WHERE token_hash = v_token_hash
     AND action = p_expected_action
@@ -149,7 +151,7 @@ BEGIN
       updated_at = now()
   WHERE id = v_target_id;
 
-  INSERT INTO security.audit_logs (
+  INSERT INTO public.security_audit_logs (
     event_type,
     actor_user_id,
     success,
@@ -175,20 +177,17 @@ $$;
 
 GRANT EXECUTE ON FUNCTION public.set_operating_mode(public.operating_mode, UUID, TEXT) TO authenticated, service_role;
 
--- 5. Update cancel_order_item_with_restoral to require Override Approval Token for post-prep voids
-DROP FUNCTION IF EXISTS public.cancel_order_item_with_restoral(UUID, TEXT, UUID);
-
-CREATE OR REPLACE FUNCTION public.cancel_order_item_with_restoral(
+-- 5. Internal order-item void helper + restricted public void RPCs
+CREATE OR REPLACE FUNCTION security.void_order_item_core(
   p_order_item_id UUID,
   p_reason TEXT DEFAULT 'Customer Cancellation',
-  p_staff_id UUID DEFAULT NULL::UUID,
-  p_override_token TEXT DEFAULT NULL::TEXT
+  p_staff_id UUID DEFAULT NULL::UUID
 )
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, security, extensions, pg_temp
-AS $
+AS $$
 DECLARE
   v_item RECORD;
   v_cat_slug TEXT;
@@ -208,7 +207,6 @@ DECLARE
   v_restored_stock BOOLEAN := false;
   v_waste_logged BOOLEAN := false;
   v_waste_reason public.waste_reason;
-  v_approving_manager_id UUID;
 BEGIN
   SELECT * INTO v_item
   FROM public.order_items
@@ -235,30 +233,6 @@ BEGIN
   );
 
   v_is_post_prep := (NOT v_is_door_charge) AND (v_item.status IN ('PREPARING', 'READY', 'SERVED'));
-
-  IF v_is_post_prep THEN
-    v_approving_manager_id := security.consume_override_approval_token(
-      p_override_token,
-      'post_prep_void',
-      p_staff_id
-    );
-
-    INSERT INTO security.audit_logs (
-      event_type,
-      actor_user_id,
-      success,
-      metadata
-    ) VALUES (
-      'post_prep_void:approved',
-      v_approving_manager_id,
-      true,
-      jsonb_build_object(
-        'order_item_id', p_order_item_id,
-        'requested_by', p_staff_id,
-        'reason', p_reason
-      )
-    );
-  END IF;
 
   IF COALESCE(p_reason, '') ILIKE '%prep%' THEN
     v_waste_reason := 'PREPARATION_ERROR';
@@ -469,4 +443,202 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION security.void_order_item_core(UUID, TEXT, UUID) FROM PUBLIC, anon, authenticated;
+
+DROP FUNCTION IF EXISTS public.cancel_order_item_with_restoral(UUID, TEXT, UUID);
+
+CREATE OR REPLACE FUNCTION public.cancel_order_item_with_restoral(
+  p_order_item_id UUID,
+  p_reason TEXT DEFAULT 'Customer Cancellation',
+  p_staff_id UUID DEFAULT NULL::UUID,
+  p_override_token TEXT DEFAULT NULL::TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, security, extensions, pg_temp
+AS $$
+DECLARE
+  v_item RECORD;
+  v_cat_slug TEXT;
+  v_prod_name TEXT;
+  v_is_door_charge BOOLEAN := false;
+  v_is_post_prep BOOLEAN := false;
+  v_approving_manager_id UUID;
+BEGIN
+  SELECT * INTO v_item
+  FROM public.order_items
+  WHERE id = p_order_item_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Order item not found: %', p_order_item_id;
+  END IF;
+
+  IF v_item.status = 'CANCELLED' THEN
+    RETURN jsonb_build_object('success', true, 'already_cancelled', true);
+  END IF;
+
+  SELECT c.slug, p.name INTO v_cat_slug, v_prod_name
+  FROM public.products p
+  LEFT JOIN public.categories c ON c.id = p.category_id
+  WHERE p.id = v_item.product_id;
+
+  v_is_door_charge := (
+    v_cat_slug = 'door_charge'
+    OR v_item.product_id = 'd1000001-0000-0000-0000-000000000001'::UUID
+    OR COALESCE(v_prod_name, '') ILIKE '%door charge%'
+  );
+
+  v_is_post_prep := (NOT v_is_door_charge) AND (v_item.status IN ('PREPARING', 'READY', 'SERVED'));
+
+  IF v_is_post_prep THEN
+    v_approving_manager_id := security.consume_override_approval_token(
+      p_override_token,
+      'post_prep_void',
+      p_staff_id
+    );
+
+    INSERT INTO public.security_audit_logs (
+      event_type,
+      actor_user_id,
+      success,
+      metadata
+    ) VALUES (
+      'post_prep_void:approved',
+      v_approving_manager_id,
+      true,
+      jsonb_build_object(
+        'order_item_id', p_order_item_id,
+        'requested_by', p_staff_id,
+        'reason', p_reason
+      )
+    );
+  END IF;
+
+  RETURN security.void_order_item_core(p_order_item_id, p_reason, p_staff_id);
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.cancel_order_item_with_restoral(UUID, TEXT, UUID, TEXT) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.cancel_order_item_with_restoral(UUID, TEXT, UUID, TEXT) TO authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION public.cancel_order_items_batch_with_restoral(
+  p_order_item_ids UUID[],
+  p_reason TEXT DEFAULT 'Cancelled at KDS Station',
+  p_staff_id UUID DEFAULT NULL::UUID,
+  p_override_token TEXT DEFAULT NULL::TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, security, extensions, pg_temp
+AS $$
+DECLARE
+  v_item_id UUID;
+  v_has_post_prep BOOLEAN := false;
+  v_approving_manager_id UUID;
+  v_cancelled_count INT := 0;
+  v_res JSONB;
+BEGIN
+  IF p_order_item_ids IS NULL OR array_length(p_order_item_ids, 1) IS NULL THEN
+    RETURN jsonb_build_object('success', true, 'cancelled_items_count', 0);
+  END IF;
+
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.order_items oi
+    LEFT JOIN public.products p ON p.id = oi.product_id
+    LEFT JOIN public.categories c ON c.id = p.category_id
+    WHERE oi.id = ANY(p_order_item_ids)
+      AND oi.status IN ('PREPARING', 'READY', 'SERVED')
+      AND NOT (
+        c.slug = 'door_charge'
+        OR oi.product_id = 'd1000001-0000-0000-0000-000000000001'::UUID
+        OR COALESCE(p.name, '') ILIKE '%door charge%'
+      )
+  ) INTO v_has_post_prep;
+
+  IF v_has_post_prep THEN
+    v_approving_manager_id := security.consume_override_approval_token(
+      p_override_token,
+      'post_prep_void',
+      p_staff_id
+    );
+
+    INSERT INTO public.security_audit_logs (
+      event_type,
+      actor_user_id,
+      success,
+      metadata
+    ) VALUES (
+      'post_prep_void:batch_approved',
+      v_approving_manager_id,
+      true,
+      jsonb_build_object(
+        'order_item_ids', p_order_item_ids,
+        'requested_by', p_staff_id,
+        'reason', p_reason
+      )
+    );
+  END IF;
+
+  FOREACH v_item_id IN ARRAY p_order_item_ids LOOP
+    v_res := security.void_order_item_core(v_item_id, p_reason, p_staff_id);
+    IF NOT COALESCE((v_res ->> 'already_cancelled')::boolean, false) THEN
+      v_cancelled_count := v_cancelled_count + 1;
+    END IF;
+  END LOOP;
+
+  RETURN jsonb_build_object(
+    'success', true,
+    'cancelled_items_count', v_cancelled_count
+  );
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.cancel_order_items_batch_with_restoral(UUID[], TEXT, UUID, TEXT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.cancel_order_items_batch_with_restoral(UUID[], TEXT, UUID, TEXT) TO authenticated, service_role;
+
+DROP FUNCTION IF EXISTS public.cancel_station_ticket_with_restoral(UUID, TEXT, UUID, TEXT);
+
+CREATE OR REPLACE FUNCTION public.cancel_station_ticket_with_restoral(
+  p_order_id UUID,
+  p_station_target TEXT,
+  p_staff_id UUID DEFAULT NULL::UUID,
+  p_reason TEXT DEFAULT 'Cancelled at KDS Station',
+  p_override_token TEXT DEFAULT NULL::TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, security, extensions, pg_temp
+AS $$
+DECLARE
+  v_item_ids UUID[];
+BEGIN
+  SELECT array_agg(id) INTO v_item_ids
+  FROM public.order_items
+  WHERE order_id = p_order_id
+    AND station_target = p_station_target::public.station_target
+    AND status <> 'CANCELLED';
+
+  RETURN public.cancel_order_items_batch_with_restoral(
+    COALESCE(v_item_ids, ARRAY[]::UUID[]),
+    p_reason,
+    p_staff_id,
+    p_override_token
+  ) || jsonb_build_object('order_id', p_order_id);
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.cancel_station_ticket_with_restoral(UUID, TEXT, UUID, TEXT, TEXT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.cancel_station_ticket_with_restoral(UUID, TEXT, UUID, TEXT, TEXT) TO authenticated, service_role;
+
+-- 6. Harden reconcile_operating_mode_6am search_path for authenticated 6AM auto-revert
+DO $$
+BEGIN
+  IF to_regprocedure('public.reconcile_operating_mode_6am()') IS NOT NULL THEN
+    ALTER FUNCTION public.reconcile_operating_mode_6am() SET search_path = public, pg_temp;
+  END IF;
+END $$;

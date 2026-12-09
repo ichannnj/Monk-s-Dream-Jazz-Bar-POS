@@ -14,7 +14,7 @@ import { Image as ExpoImage } from 'expo-image';
 import { Clock, ShieldCheck, ArrowLeft, ExternalLink, AlertCircle } from 'lucide-react-native';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { posApi } from '@/features/shared/infrastructure/api';
-import { realtimeGateway } from '@/features/shared';
+import { realtimeGateway } from '@/features/shared/infrastructure/realtime';
 import { PinCodeInput } from '../components/PinCodeInput';
 import { PunchResultBanner } from '../components/PunchResultBanner';
 import { StationPairingGate } from '../components/StationPairingGate';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useBackOverlay } from '@/features/shared';
+import { useBackOverlay } from '@/features/shared/navigation/useBackOverlay';
 import { View, Text, Pressable, Modal, StyleSheet, ScrollView } from 'react-native';
 import { ShieldCheck, X, ShieldAlert, UserCheck } from 'lucide-react-native';
 

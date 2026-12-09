@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { AdminRoute } from '../../admin/domain/admin.types';
-import type { NavTabId } from './Sidebar';
+export type NavTabId =
+  'tables' | 'foh' | 'board' | 'chat' | 'checks' | 'drawer' | 'printer' | 'alerts' | 'settings';
 
 export type AuthMode = 'staff' | 'admin' | 'timeclock';
 export type HeadlessMode = 'printer' | 'events' | 'timeclock' | 'grocery';

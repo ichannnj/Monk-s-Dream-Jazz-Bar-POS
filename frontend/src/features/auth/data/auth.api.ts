@@ -27,6 +27,40 @@ export interface AuthResponse {
   error?: string;
 }
 
+class AuthGatewayHttpError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'AuthGatewayHttpError';
+  }
+}
+
+async function extractEdgeFunctionError(error: any, fallbackMessage: string): Promise<Error> {
+  if (!error) return new Error(fallbackMessage);
+
+  const isHttpError =
+    error.name === 'FunctionsHttpError' ||
+    (error.context && typeof error.context.json === 'function');
+
+  if (isHttpError) {
+    try {
+      const body = await error.context.json();
+      if (body && typeof body.error === 'string' && body.error.trim()) {
+        if (typeof body.retryAfterSeconds === 'number' && body.retryAfterSeconds > 0) {
+          const mins = Math.ceil(body.retryAfterSeconds / 60);
+          const waitText = body.retryAfterSeconds >= 60 ? `${mins}m` : `${body.retryAfterSeconds}s`;
+          return new AuthGatewayHttpError(`${body.error} (Try again in ${waitText}.)`);
+        }
+        return new AuthGatewayHttpError(body.error);
+      }
+    } catch {
+      // Response body was not JSON; still an HTTP response from the gateway, not offline.
+    }
+    return new AuthGatewayHttpError(fallbackMessage);
+  }
+
+  return error instanceof Error ? error : new Error(error.message || fallbackMessage);
+}
+
 export class AuthApi {
   /**
    * Authenticate staff member with strict Username and 4-digit PIN pairing.
@@ -53,11 +87,11 @@ export class AuthApi {
       });
 
       if (error) {
-        throw new Error(error.message || 'Invalid Staff ID or PIN. Access denied.');
+        throw await extractEdgeFunctionError(error, 'Invalid Staff ID or PIN. Access denied.');
       }
 
       if (data?.error) {
-        throw new Error(data.error);
+        throw new AuthGatewayHttpError(data.error);
       }
 
       if (data?.session?.access_token && data?.session?.refresh_token) {
@@ -72,13 +106,14 @@ export class AuthApi {
       }
     } catch (err: any) {
       if (
-        err.message &&
-        (err.message.includes('Invalid') ||
-          err.message.includes('required') ||
-          err.message.includes('denied') ||
-          err.message.includes('inactive') ||
-          err.message.includes('locked') ||
-          err.message.includes('Too many'))
+        err instanceof AuthGatewayHttpError ||
+        (err.message &&
+          (err.message.includes('Invalid') ||
+            err.message.includes('required') ||
+            err.message.includes('denied') ||
+            err.message.includes('inactive') ||
+            err.message.includes('locked') ||
+            err.message.includes('Too many')))
       ) {
         throw err;
       }
@@ -120,11 +155,11 @@ export class AuthApi {
       });
 
       if (error) {
-        throw new Error(error.message || 'Invalid Admin credentials. Access denied.');
+        throw await extractEdgeFunctionError(error, 'Invalid Admin credentials. Access denied.');
       }
 
       if (data?.error) {
-        throw new Error(data.error);
+        throw new AuthGatewayHttpError(data.error);
       }
 
       if (data?.session?.access_token && data?.session?.refresh_token) {
@@ -139,14 +174,15 @@ export class AuthApi {
       }
     } catch (err: any) {
       if (
-        err.message &&
-        (err.message.includes('Invalid') ||
-          err.message.includes('required') ||
-          err.message.includes('denied') ||
-          err.message.includes('inactive') ||
-          err.message.includes('configured') ||
-          err.message.includes('locked') ||
-          err.message.includes('Too many'))
+        err instanceof AuthGatewayHttpError ||
+        (err.message &&
+          (err.message.includes('Invalid') ||
+            err.message.includes('required') ||
+            err.message.includes('denied') ||
+            err.message.includes('inactive') ||
+            err.message.includes('configured') ||
+            err.message.includes('locked') ||
+            err.message.includes('Too many')))
       ) {
         throw err;
       }
@@ -230,7 +266,8 @@ export class AuthApi {
       }
 
       if (error) {
-        return { success: false, error: error.message || 'Invalid Manager PIN.' };
+        const parsed = await extractEdgeFunctionError(error, 'Invalid Manager PIN.');
+        return { success: false, error: parsed.message };
       }
     } catch (err: any) {
       return { success: false, error: err?.message || 'Unable to verify Manager PIN.' };
@@ -251,7 +288,8 @@ export class AuthApi {
         },
       });
       if (error) {
-        return { success: false, error: error.message || 'Failed to unlock account.' };
+        const parsed = await extractEdgeFunctionError(error, 'Failed to unlock account.');
+        return { success: false, error: parsed.message };
       }
       if (data?.error) {
         return { success: false, error: data.error };
@@ -360,12 +398,17 @@ export class AuthApi {
     if (!cleanUsername) throw new Error('Staff ID / Username is required.');
     if (!cleanPin || cleanPin.length !== 4) throw new Error('4-digit PIN is required.');
 
-    const { data, error } = await (supabase.rpc as any)('verify_timeclock_staff_status', {
-      p_username: cleanUsername,
-      p_pin: cleanPin,
+    const { data, error } = await supabase.functions.invoke('auth-gateway', {
+      body: {
+        action: 'timeclock-status',
+        username: cleanUsername,
+        pin: cleanPin,
+      },
     });
 
-    if (error) throw new Error(error.message || 'Verification failed.');
+    if (error) {
+      throw await extractEdgeFunctionError(error, 'Verification failed.');
+    }
     if (!data || !(data as any).success) {
       throw new Error((data as any)?.error || 'Invalid Staff ID or PIN.');
     }
@@ -435,20 +478,24 @@ export class AuthApi {
       throw new Error('4-digit PIN is required.');
     }
 
-    const { data, error } = await (supabase.rpc as any)('punch_staff_timeclock', {
-      p_username: cleanUsername,
-      p_pin: cleanPin,
-      p_action: action,
+    const { data, error } = await supabase.functions.invoke('auth-gateway', {
+      body: {
+        action: 'timeclock-punch',
+        username: cleanUsername,
+        pin: cleanPin,
+        clockAction: action,
+      },
     });
 
     if (error) {
-      throw new Error(error.message || 'Timeclock punch failed.');
+      throw await extractEdgeFunctionError(error, 'Timeclock punch failed.');
     }
-    if (!data || !(data as any).success) {
-      throw new Error((data as any)?.error || 'Timeclock punch failed. Please verify credentials.');
+    const result = (data as any)?.result ?? data;
+    if (!result || !result.success) {
+      throw new Error(result?.error || 'Timeclock punch failed. Please verify credentials.');
     }
 
-    return data as any;
+    return result as any;
   }
 
   /**

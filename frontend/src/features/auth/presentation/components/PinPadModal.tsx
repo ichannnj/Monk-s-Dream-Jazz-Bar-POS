@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useBackOverlay } from '@/features/shared';
+import { useBackOverlay } from '@/features/shared/navigation/useBackOverlay';
 import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from 'react-native';
 import { Delete, Lock, X } from 'lucide-react-native';
 

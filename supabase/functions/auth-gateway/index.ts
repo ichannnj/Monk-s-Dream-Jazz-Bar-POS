@@ -8,6 +8,7 @@ import {
   evaluateRateLimit,
   isOperationalWorkstationUser,
   isValidPinFormat,
+  unwrapAuthRpcResult,
 } from './authGatewayCore.ts';
 
 const CORS_HEADERS = {
@@ -76,6 +77,7 @@ Deno.serve(async (req: Request) => {
     'timeclock-punch',
     'timeclock-status',
     'station-pair',
+    'station-validate',
     'override-verify',
     'unlock-account',
   ];
@@ -89,7 +91,13 @@ Deno.serve(async (req: Request) => {
   const nowMs = Date.now();
 
   const identifier = String(
-    payload.username || payload.identifier || payload.email || payload.managerId || payload.pairingCode || 'unknown'
+    payload.username ||
+      payload.identifier ||
+      payload.email ||
+      payload.managerId ||
+      payload.pairingCode ||
+      payload.stationId ||
+      'unknown'
   );
   const { accountScopeKey, ipScopeKey } = buildScopeKeys(
     action,
@@ -183,6 +191,8 @@ Deno.serve(async (req: Request) => {
     posUserId: string | null;
     posRole: string;
     stationScope: string | null;
+    stationId?: string | null;
+    stationType?: string | null;
     email: string;
   }) {
     const shadowPassword = crypto.randomUUID() + crypto.randomUUID();
@@ -195,20 +205,33 @@ Deno.serve(async (req: Request) => {
         .eq('id', params.posUserId)
         .maybeSingle();
       authUserId = userRow?.auth_user_id || null;
+    } else if (params.stationId) {
+      const { data: stationRow } = await adminClient
+        .from('station_credentials')
+        .select('auth_user_id')
+        .eq('id', params.stationId)
+        .maybeSingle();
+      authUserId = stationRow?.auth_user_id || null;
     }
 
     const appMetadata = {
       pos_user_id: params.posUserId,
       pos_role: params.posRole,
       station_scope: params.stationScope,
+      ...(params.stationType ? { station_type: params.stationType } : {}),
+      ...(params.stationId ? { station_id: params.stationId } : {}),
     };
 
     if (authUserId) {
-      await adminClient.auth.admin.updateUserById(authUserId, {
+      const { error: updateErr } = await adminClient.auth.admin.updateUserById(authUserId, {
         password: shadowPassword,
         app_metadata: appMetadata,
       });
-    } else {
+      if (updateErr) {
+        authUserId = null;
+      }
+    }
+    if (!authUserId) {
       const { data: created, error: createErr } = await adminClient.auth.admin.createUser({
         email: params.email,
         password: shadowPassword,
@@ -221,6 +244,11 @@ Deno.serve(async (req: Request) => {
       authUserId = created.user.id;
       if (params.posUserId) {
         await adminClient.from('users').update({ auth_user_id: authUserId }).eq('id', params.posUserId);
+      } else if (params.stationId) {
+        await adminClient
+          .from('station_credentials')
+          .update({ auth_user_id: authUserId })
+          .eq('id', params.stationId);
       }
     }
 
@@ -256,11 +284,17 @@ Deno.serve(async (req: Request) => {
         p_pin: pin,
       });
 
-      const user = Array.isArray(data) ? data[0] : data;
-      if (error || !user) {
+      const rpcResult = unwrapAuthRpcResult(data);
+      const user = rpcResult.user;
+      if (error || !rpcResult.ok || !user || !user.id) {
         await recordFailure();
-        await writeAuditLog({ eventType: 'staff-login:failed', actorUsername: username, success: false, reason: 'Invalid credentials' });
-        return jsonResponse({ error: 'Invalid username or PIN' }, 401);
+        await writeAuditLog({
+          eventType: 'staff-login:failed',
+          actorUsername: username,
+          success: false,
+          reason: rpcResult.error || error?.message || 'Invalid credentials',
+        });
+        return jsonResponse({ error: rpcResult.error || 'Invalid username or PIN' }, 401);
       }
 
       const check = isOperationalWorkstationUser(user);
@@ -287,7 +321,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === 'admin-login') {
-      const usernameOrEmail = String(payload.username || payload.email || '').trim();
+      const usernameOrEmail = String(payload.identifier || payload.username || payload.email || '').trim();
       const password = String(payload.password || '');
       if (!usernameOrEmail || !password) {
         return jsonResponse({ error: 'Username/email and password are required' }, 400);
@@ -297,11 +331,17 @@ Deno.serve(async (req: Request) => {
         p_identifier: usernameOrEmail,
         p_password: password,
       });
-      const user = Array.isArray(data) ? data[0] : data;
-      if (error || !user) {
+      const rpcResult = unwrapAuthRpcResult(data);
+      const user = rpcResult.user;
+      if (error || !rpcResult.ok || !user || !user.id) {
         await recordFailure();
-        await writeAuditLog({ eventType: 'admin-login:failed', actorUsername: usernameOrEmail, success: false, reason: 'Invalid credentials' });
-        return jsonResponse({ error: 'Invalid credentials' }, 401);
+        await writeAuditLog({
+          eventType: 'admin-login:failed',
+          actorUsername: usernameOrEmail,
+          success: false,
+          reason: rpcResult.error || error?.message || 'Invalid credentials',
+        });
+        return jsonResponse({ error: rpcResult.error || 'Invalid credentials' }, 401);
       }
 
       await clearAccountRateLimit();
@@ -318,77 +358,144 @@ Deno.serve(async (req: Request) => {
     if (action === 'timeclock-punch') {
       const username = String(payload.username || '').trim();
       const pin = String(payload.pin || '').trim();
+      const clockAction = String(payload.clockAction || payload.p_action || 'AUTO').trim().toUpperCase();
       if (!username || !isValidPinFormat(pin)) {
         return jsonResponse({ error: 'Username and 4-digit PIN are required' }, 400);
       }
       const { data, error } = await adminClient.rpc('punch_staff_timeclock', {
         p_username: username,
         p_pin: pin,
+        p_action: clockAction,
       });
-      if (error || !data) {
+      if (error || !data || data.success === false) {
         await recordFailure();
-        await writeAuditLog({ eventType: 'timeclock-punch:failed', actorUsername: username, success: false, reason: error?.message || 'Invalid PIN' });
-        return jsonResponse({ error: error?.message || 'Invalid username or PIN' }, 401);
+        await writeAuditLog({
+          eventType: 'timeclock-punch:failed',
+          actorUsername: username,
+          success: false,
+          reason: data?.error || error?.message || 'Invalid PIN',
+        });
+        return jsonResponse({ error: data?.error || error?.message || 'Invalid username or PIN' }, 401);
       }
       await clearAccountRateLimit();
-      await writeAuditLog({ eventType: 'timeclock-punch:success', actorUsername: username, success: true });
+      await writeAuditLog({
+        eventType: 'timeclock-punch:success',
+        actorUserId: data?.user?.id || null,
+        actorUsername: username,
+        success: true,
+      });
       return jsonResponse({ result: data });
     }
 
     if (action === 'timeclock-status') {
       const username = String(payload.username || '').trim();
-      const { data: userRow } = await adminClient
-        .from('users')
-        .select('id, username, display_name, role, is_active')
-        .ilike('username', username)
-        .maybeSingle();
-      if (!userRow) {
-        return jsonResponse({ error: 'Staff member not found' }, 404);
+      const pin = String(payload.pin || '').trim();
+      if (!username || !isValidPinFormat(pin)) {
+        return jsonResponse({ error: 'Username and 4-digit PIN are required' }, 400);
       }
-      const { data: record } = await adminClient
-        .from('attendance_records')
-        .select('id, status, clock_in_at, clock_out_at, business_date')
-        .eq('user_id', userRow.id)
-        .order('clock_in_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      return jsonResponse({ user: userRow, attendance: record || null });
+      const { data, error } = await adminClient.rpc('verify_timeclock_staff_status', {
+        p_username: username,
+        p_pin: pin,
+      });
+      if (error || !data || data.success === false) {
+        await recordFailure();
+        await writeAuditLog({
+          eventType: 'timeclock-status:failed',
+          actorUsername: username,
+          success: false,
+          reason: data?.error || error?.message || 'Invalid Staff ID or PIN',
+        });
+        return jsonResponse({ error: data?.error || error?.message || 'Invalid Staff ID or PIN.' }, 401);
+      }
+      await clearAccountRateLimit();
+      return jsonResponse(data);
     }
 
     if (action === 'station-pair') {
-      const pairingCode = String(payload.pairingCode || '').trim();
-      if (!pairingCode) {
-        return jsonResponse({ error: 'Pairing code is required' }, 400);
+      const pairingCode = String(payload.pairingCode || '').trim().toUpperCase();
+      const stationType = payload.stationType ? String(payload.stationType).trim().toUpperCase() : null;
+      if (!pairingCode || pairingCode.length < 4) {
+        return jsonResponse({ error: 'Valid pairing code is required' }, 400);
       }
-      const codeHash = await sha256Hex(pairingCode);
-      const { data: codeRow } = await adminClient
-        .from('station_pairing_codes')
-        .select('*')
-        .eq('code_hash', codeHash)
-        .is('used_at', null)
-        .gt('expires_at', new Date().toISOString())
-        .maybeSingle();
+      if (stationType && stationType !== 'PRINTER_STATION' && stationType !== 'TIMECLOCK_KIOSK') {
+        return jsonResponse({ error: 'Invalid stationType' }, 400);
+      }
 
-      if (!codeRow) {
+      const { data, error } = await adminClient.rpc('redeem_station_pairing_code', {
+        p_pairing_code: pairingCode,
+        p_station_type: stationType,
+      });
+
+      if (error || !data || data.success !== true || !data.station_id || !data.station_token) {
         await recordFailure();
-        await writeAuditLog({ eventType: 'station-pair:failed', success: false, reason: 'Invalid or expired pairing code' });
-        return jsonResponse({ error: 'Invalid or expired pairing code' }, 401);
+        await writeAuditLog({
+          eventType: 'station-pair:failed',
+          success: false,
+          reason: data?.error || error?.message || 'Invalid or expired pairing code',
+        });
+        return jsonResponse({ error: data?.error || 'Invalid or expired pairing code' }, 401);
       }
 
-      await adminClient.from('station_pairing_codes').update({ used_at: new Date().toISOString() }).eq('id', codeRow.id);
       const session = await mintShadowSession({
         posUserId: null,
-        posRole: 'station',
-        stationScope: codeRow.station_scope,
-        email: `station-${codeRow.station_scope}-${codeRow.id}@pos.monksdream.local`,
+        posRole: data.station_type,
+        stationScope: data.station_type,
+        stationId: data.station_id,
+        stationType: data.station_type,
+        email: `station-${String(data.station_type).toLowerCase()}-${data.station_id}@pos.monksdream.local`,
       });
       await clearAccountRateLimit();
       await writeAuditLog({
         eventType: 'station-pair:success',
+        stationId: data.station_id,
         success: true,
-        metadata: { station_scope: codeRow.station_scope },
+        metadata: { station_type: data.station_type, station_name: data.station_name },
       });
-      return jsonResponse({ stationScope: codeRow.station_scope, session });
+      return jsonResponse({
+        success: true,
+        stationId: data.station_id,
+        stationToken: data.station_token,
+        stationType: data.station_type,
+        stationName: data.station_name,
+        session,
+      });
+    }
+
+    if (action === 'station-validate') {
+      const stationId = String(payload.stationId || '').trim();
+      const stationToken = String(payload.stationToken || '').trim();
+      const stationType = String(payload.stationType || '').trim().toUpperCase();
+      if (!stationId || !stationToken || (stationType !== 'PRINTER_STATION' && stationType !== 'TIMECLOCK_KIOSK')) {
+        return jsonResponse({ valid: false }, 400);
+      }
+
+      const { data, error } = await adminClient.rpc('validate_station_credential', {
+        p_station_id: stationId,
+        p_station_token: stationToken,
+        p_station_type: stationType,
+      });
+
+      if (error || !data || data.valid !== true) {
+        await recordFailure();
+        return jsonResponse({ valid: false }, 401);
+      }
+
+      const session = await mintShadowSession({
+        posUserId: null,
+        posRole: data.station_type,
+        stationScope: data.station_type,
+        stationId: data.station_id,
+        stationType: data.station_type,
+        email: `station-${String(data.station_type).toLowerCase()}-${data.station_id}@pos.monksdream.local`,
+      });
+      await clearAccountRateLimit();
+      return jsonResponse({
+        valid: true,
+        stationId: data.station_id,
+        stationType: data.station_type,
+        stationName: data.station_name,
+        session,
+      });
     }
 
     if (action === 'override-verify') {
@@ -429,12 +536,11 @@ Deno.serve(async (req: Request) => {
       const expiresAt = new Date(Date.now() + 60_000).toISOString();
 
       const { error: tokenInsertErr } = await adminClient
-        .schema('security')
         .from('override_approval_tokens')
         .insert({
           token_hash: tokenHash,
           manager_id: result.managerId,
-          staff_user_id: staffUserId,
+          staff_user_id: staffUserId || result.managerId,
           action: targetAction,
           expires_at: expiresAt,
         });
@@ -473,19 +579,49 @@ Deno.serve(async (req: Request) => {
         return jsonResponse({ error: 'Forbidden: Admin role required' }, 403);
       }
 
-      const targetUsername = String(payload.targetUsername || '').trim().toLowerCase();
-      if (!targetUsername) {
-        return jsonResponse({ error: 'targetUsername is required' }, 400);
+      const userId = payload.userId ? String(payload.userId).trim() : '';
+      let targetUsername = String(payload.targetUsername || '').trim().toLowerCase();
+      let targetEmail = '';
+
+      if (userId) {
+        const { data: targetUser } = await adminClient
+          .from('users')
+          .select('username, email')
+          .eq('id', userId)
+          .maybeSingle();
+        if (targetUser?.username) {
+          targetUsername = String(targetUser.username).trim().toLowerCase();
+        }
+        if (targetUser?.email) {
+          targetEmail = String(targetUser.email).trim().toLowerCase();
+        }
       }
-      await adminClient.from('auth_rate_limits').delete().eq('scope_key', `acct:${targetUsername}`);
+
+      if (!targetUsername && !userId) {
+        return jsonResponse({ error: 'userId or targetUsername is required' }, 400);
+      }
+
+      const scopeKeysToClear = [
+        targetUsername ? `acct:${targetUsername}` : null,
+        targetEmail ? `acct:${targetEmail}` : null,
+      ].filter((k): k is string => Boolean(k));
+
+      if (scopeKeysToClear.length > 0) {
+        await adminClient.from('auth_rate_limits').delete().in('scope_key', scopeKeysToClear);
+      }
+      if (userId) {
+        await adminClient.from('auth_rate_limits').delete().like('scope_key', `override:${userId}:%`);
+      }
+
       await writeAuditLog({
         eventType: 'unlock-account:success',
         actorUserId: callerData.user.app_metadata?.pos_user_id || null,
         actorUsername: callerData.user.email || 'admin',
+        targetUserId: userId || null,
         success: true,
-        metadata: { targetUsername },
+        metadata: { targetUsername: targetUsername || null, userId: userId || null },
       });
-      return jsonResponse({ unlocked: true, targetUsername });
+      return jsonResponse({ unlocked: true, targetUsername: targetUsername || null, userId: userId || null });
     }
   } catch (err: any) {
     return jsonResponse({ error: err?.message || 'Internal server error' }, 500);

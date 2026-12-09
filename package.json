@@ -16,6 +16,7 @@
     "db:lint": "bash scripts/lint-migrations.sh",
     "db:types:check": "bash scripts/check-supabase-types.sh",
     "test": "vitest run",
+    "test:integration": "SUPABASE_INTEGRATION=1 vitest run frontend/src/features/auth/data/__tests__/securityContracts.integration.test.ts",
     "supabase:start": "npx supabase start",
     "supabase:stop": "npx supabase stop",
     "supabase:push": "npx supabase db push",

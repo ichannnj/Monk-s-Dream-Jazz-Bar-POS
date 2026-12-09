@@ -14,7 +14,7 @@ import { DualStationBoard, DualStationQueue } from './components/DualStationBoar
 import { SharedChatView } from '../../../chat/presentation/SharedChatView';
 import { useChatStore } from '../../../chat';
 import { SharedAlertsView } from '../../../alerts/presentation/SharedAlertsView';
-import { FloorWorkspaceView } from '../../../floor';
+import { FloorWorkspaceView } from '../../../floor/presentation/FloorWorkspaceView';
 import { ChecksHistoryView } from '../../../check-history';
 import { CashDrawerModalView } from '../../../cash-drawer';
 import { useKdsStock } from './hooks/useKdsStock';
@@ -127,7 +127,7 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
   const [voidModalStation, setVoidModalStation] = React.useState<'bar' | 'kitchen'>(stationTarget);
   const [isVoidModalOpen, setIsVoidModalOpen] = React.useState(false);
 
-  const handleConfirmVoid = async (reason: string) => {
+  const handleConfirmVoid = async (reason: string, overrideToken?: string) => {
     const voidItemFn =
       dualStationMode && voidModalStation === 'kitchen'
         ? kitchenTickets.handleVoidItem
@@ -137,15 +137,20 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
         ? kitchenTickets.handleVoidTicket
         : handleVoidTicket;
 
-    if (voidModalItem) {
-      await voidItemFn(
-        voidModalItem.id,
-        reason,
-        voidModalTicket?.tableId,
-        voidModalTicket?.tabIndex
-      );
-    } else if (voidModalTicket) {
-      await voidTicketFn(voidModalTicket, reason);
+    const ok = voidModalItem
+      ? await voidItemFn(
+          voidModalItem.id,
+          reason,
+          voidModalTicket?.tableId,
+          voidModalTicket?.tabIndex,
+          overrideToken
+        )
+      : voidModalTicket
+        ? await voidTicketFn(voidModalTicket, reason, overrideToken)
+        : false;
+
+    if (!ok) {
+      throw new Error('Void was rejected by server. Please verify authorization and retry.');
     }
   };
 

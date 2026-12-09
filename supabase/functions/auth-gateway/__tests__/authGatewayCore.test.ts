@@ -5,6 +5,7 @@ import {
   evaluateRateLimit,
   isOperationalWorkstationUser,
   isValidPinFormat,
+  unwrapAuthRpcResult,
   type RateLimitRecord,
 } from '../authGatewayCore';
 
@@ -86,5 +87,46 @@ describe('authGatewayCore', () => {
     expect(isValidPinFormat('2222')).toBe(true);
     expect(isValidPinFormat('123')).toBe(false);
     expect(isValidPinFormat('abcd')).toBe(false);
+  });
+
+  it('unwraps JSONB { success, user, error } envelopes and rejects failures', () => {
+    expect(
+      unwrapAuthRpcResult({ success: false, error: 'Invalid Back-Office credentials. Access denied.' })
+    ).toEqual({
+      ok: false,
+      error: 'Invalid Back-Office credentials. Access denied.',
+    });
+
+    expect(
+      unwrapAuthRpcResult({
+        success: true,
+        user: { id: 'u1', username: 'stacy', role: 'admin' },
+      })
+    ).toEqual({
+      ok: true,
+      user: { id: 'u1', username: 'stacy', role: 'admin' },
+    });
+
+    expect(unwrapAuthRpcResult({ success: true })).toEqual({
+      ok: false,
+      error: 'Authentication response missing user record',
+    });
+
+    expect(unwrapAuthRpcResult({ id: 'u2', role: 'waiter' })).toEqual({
+      ok: true,
+      user: { id: 'u2', role: 'waiter' },
+    });
+  });
+
+  it('supports camelCase isWorkflowStaff and isActive from RPC user envelopes', () => {
+    expect(
+      isOperationalWorkstationUser({ role: 'waiter', isWorkflowStaff: false, isActive: true }).ok
+    ).toBe(false);
+    expect(
+      isOperationalWorkstationUser({ role: 'waiter', isWorkflowStaff: true, isActive: false }).ok
+    ).toBe(false);
+    expect(
+      isOperationalWorkstationUser({ role: 'waiter', isWorkflowStaff: true }).ok
+    ).toBe(true);
   });
 });

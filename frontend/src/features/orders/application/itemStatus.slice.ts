@@ -288,7 +288,26 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
     tabIndex?: number,
     overrideToken?: string
   ): Promise<boolean> => {
-    let cancelledItemName = 'Item';
+    return get().voidOrderItems([itemId], staffId, reason, tableId, tabIndex, overrideToken);
+  },
+
+  voidOrderItems: async (
+    itemIds: string[],
+    staffId: string,
+    reason: string,
+    tableId?: string,
+    tabIndex?: number,
+    overrideToken?: string
+  ): Promise<boolean> => {
+    if (itemIds.length === 0) return true;
+    const itemIdSet = new Set(itemIds);
+    const snapshot = {
+      tables: get().tables,
+      takeoutOrders: get().takeoutOrders,
+      onlineOrders: get().onlineOrders,
+      alerts: get().alerts,
+    };
+    const cancelledNames: string[] = [];
 
     set((state) => {
       // 1. Update Tables
@@ -299,10 +318,12 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
         const updatedTabs = (table.tabs || []).map((tab) => {
           if (tabIndex !== undefined && tab.tabIndex !== tabIndex) return tab;
 
+          let tabFound = false;
           const updatedItems = tab.items.map((item) => {
-            if (item.id === itemId) {
+            if (itemIdSet.has(item.id)) {
               found = true;
-              cancelledItemName = item.productName;
+              tabFound = true;
+              cancelledNames.push(item.productName);
               return {
                 ...item,
                 status: 'cancelled' as const,
@@ -312,7 +333,7 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
             return item;
           });
 
-          if (!found) return tab;
+          if (!tabFound) return tab;
 
           const updatedTab: CustomerTab = {
             ...tab,
@@ -337,9 +358,9 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
       const updatedTakeout = state.takeoutOrders.map((order) => {
         let found = false;
         const updatedItems = order.items.map((item) => {
-          if (item.id === itemId) {
+          if (itemIdSet.has(item.id)) {
             found = true;
-            cancelledItemName = item.productName;
+            cancelledNames.push(item.productName);
             return { ...item, status: 'cancelled' as const, voidReason: reason };
           }
           return item;
@@ -363,9 +384,9 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
       const updatedOnline = state.onlineOrders.map((order) => {
         let found = false;
         const updatedItems = order.items.map((item) => {
-          if (item.id === itemId) {
+          if (itemIdSet.has(item.id)) {
             found = true;
-            cancelledItemName = item.productName;
+            cancelledNames.push(item.productName);
             return { ...item, status: 'cancelled' as const, voidReason: reason };
           }
           return item;
@@ -385,10 +406,13 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
         };
       });
 
+      const label =
+        cancelledNames.length > 1 ? `${cancelledNames.length} items` : cancelledNames[0] || 'Item';
+
       const newAlert: FloorAlert = {
         id: `alt-void-${Date.now()}`,
-        title: `🚨 Item Voided: ${cancelledItemName}`,
-        description: `${cancelledItemName} cancelled. Reason: ${reason}. Restoral/waste logged.`,
+        title: `🚨 Item Voided: ${label}`,
+        description: `${label} cancelled. Reason: ${reason}. Restoral/waste logged.`,
         type: 'spoilage_alert',
         time: 'Just now',
         isRead: false,
@@ -403,11 +427,16 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
     });
 
     try {
-      await ordersApi.cancelOrderItem(itemId, staffId, reason, overrideToken);
+      if (itemIds.length === 1) {
+        await ordersApi.cancelOrderItem(itemIds[0], staffId, reason, overrideToken);
+      } else {
+        await ordersApi.cancelOrderItemsBatch(itemIds, staffId, reason, overrideToken);
+      }
       realtimeGateway.broadcastPosSync('item_voided');
       return true;
     } catch (err) {
-      console.warn('cancelOrderItem network/db error (mutation preserved in UI):', err);
+      console.warn('cancelOrderItem db error (rolling back optimistic void):', err);
+      set(snapshot);
       return false;
     }
   },

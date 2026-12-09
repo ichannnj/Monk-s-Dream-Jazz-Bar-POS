@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useBackOverlay } from '@/features/shared';
 import {
   View,
@@ -12,13 +12,15 @@ import {
 import { X, AlertTriangle, Check, ShieldAlert } from 'lucide-react-native';
 import { BarTicket, BarItemLine } from '../../barista/types';
 import { toast } from '@/features/shared/toast/useToastStore';
+import { posApi } from '@/features/shared/infrastructure/api';
+import { useAuthStore } from '@/features/auth';
 
 interface KdsVoidModalProps {
   visible: boolean;
   ticket: BarTicket | null;
   item: BarItemLine | null;
   onClose: () => void;
-  onConfirmVoid: (reason: string, pin?: string) => Promise<void>;
+  onConfirmVoid: (reason: string, overrideToken?: string) => Promise<void>;
 }
 
 const PRESET_REASONS = [
@@ -37,20 +39,46 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
   onConfirmVoid,
 }) => {
   useBackOverlay(visible, onClose, { label: 'KdsVoidModal' });
+  const currentUser = useAuthStore((s) => s.currentUser);
   const [selectedReason, setSelectedReason] = useState('Spill / Waste');
   const [customReason, setCustomReason] = useState('');
+  const [admins, setAdmins] = useState<
+    Array<{ id: string; displayName: string; username: string }>
+  >([]);
+  const [selectedManagerId, setSelectedManagerId] = useState('');
   const [managerPin, setManagerPin] = useState('');
+  const [pinError, setPinError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const isPostPrep = item
+    ? item.status === 'preparing' || item.status === 'ready'
+    : Boolean(
+        ticket &&
+        (ticket.stage === 'preparing' ||
+          ticket.stage === 'ready' ||
+          ticket.items.some((it) => it.status === 'preparing' || it.status === 'ready'))
+      );
+
+  useEffect(() => {
+    if (visible && isPostPrep) {
+      setPinError('');
+      setManagerPin('');
+      posApi.listActiveAdmins().then((list) => {
+        setAdmins(list);
+        if (list.length > 0) {
+          setSelectedManagerId((prev) =>
+            prev && list.some((a) => a.id === prev) ? prev : list[0].id
+          );
+        }
+      });
+    }
+  }, [visible, isPostPrep]);
 
   if (!visible || (!ticket && !item)) return null;
 
   const targetTitle = item
     ? `Void Item: ${item.productName}`
     : `Cancel Entire Ticket: ${ticket?.orderNumber}`;
-
-  const isPostPrep = item
-    ? item.status === 'preparing' || item.status === 'ready'
-    : ticket?.stage === 'preparing' || ticket?.stage === 'ready';
 
   const handleConfirm = async () => {
     const finalReason = customReason.trim() || selectedReason;
@@ -59,9 +87,35 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
       return;
     }
 
+    setPinError('');
     setIsSubmitting(true);
     try {
-      await onConfirmVoid(finalReason, managerPin.trim() || undefined);
+      let overrideToken: string | undefined;
+      if (isPostPrep) {
+        if (!selectedManagerId) {
+          setPinError('Please select an approving Admin.');
+          return;
+        }
+        if (managerPin.trim().length !== 4) {
+          setPinError('4-digit Manager Override PIN is required.');
+          return;
+        }
+        const pinResult = await posApi.verifyManagerPin(managerPin, {
+          managerId: selectedManagerId,
+          staffUserId: currentUser?.id,
+          targetAction: 'post_prep_void',
+        });
+        if (!pinResult.success) {
+          const msg = pinResult.error || 'Invalid Manager PIN. Action denied.';
+          setPinError(msg);
+          toast.error(msg, { title: 'Supervisor PIN Required' });
+          return;
+        }
+        overrideToken = pinResult.overrideToken;
+      }
+
+      await onConfirmVoid(finalReason, overrideToken);
+      setManagerPin('');
       onClose();
     } catch (err: any) {
       toast.error(err?.message || 'Failed to void item from station');
@@ -137,6 +191,54 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
               style={styles.textInput}
             />
           </View>
+
+          {/* Manager Override PIN (Required for Post-Prep Voids) */}
+          {isPostPrep ? (
+            <View style={styles.section}>
+              <Text style={styles.sectionLabel}>Approving Admin &amp; Manager Override PIN</Text>
+              {admins.length > 0 ? (
+                <View style={[styles.presetsGrid, { marginBottom: 8 }]}>
+                  {admins.map((admin) => (
+                    <Pressable
+                      key={admin.id}
+                      onPress={() => setSelectedManagerId(admin.id)}
+                      style={[
+                        styles.presetChip,
+                        selectedManagerId === admin.id && styles.presetChipActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.presetChipText,
+                          selectedManagerId === admin.id && styles.presetChipTextActive,
+                        ]}
+                      >
+                        {admin.displayName || admin.username}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
+              <TextInput
+                value={managerPin}
+                onChangeText={(val) => {
+                  setManagerPin(val.replace(/[^0-9]/g, '').slice(0, 4));
+                  if (pinError) setPinError('');
+                }}
+                placeholder="4-digit Manager PIN"
+                placeholderTextColor="#a8a29e"
+                keyboardType="number-pad"
+                secureTextEntry
+                maxLength={4}
+                style={styles.textInput}
+              />
+              {pinError ? (
+                <Text style={{ fontSize: 12, color: '#dc2626', fontWeight: '600', marginTop: 4 }}>
+                  {pinError}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
 
           {/* Footer Action Buttons */}
           <View style={styles.footer}>

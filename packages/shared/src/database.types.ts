@@ -1249,10 +1249,13 @@ isOneToOne: false
 { Args: { "p_last_activity_at"?: string,"p_user_id": string }; Returns: Json
                            },
 "cancel_order_item_with_restoral":
-{ Args: { "p_order_item_id": string,"p_reason"?: string,"p_staff_id"?: string }; Returns: Json
+{ Args: { "p_order_item_id": string,"p_override_token"?: string,"p_reason"?: string,"p_staff_id"?: string }; Returns: Json
+                           },
+"cancel_order_items_batch_with_restoral":
+{ Args: { "p_order_item_ids": (string)[],"p_override_token"?: string,"p_reason"?: string,"p_staff_id"?: string }; Returns: Json
                            },
 "cancel_station_ticket_with_restoral":
-{ Args: { "p_order_id": string,"p_reason"?: string,"p_staff_id"?: string,"p_station_target": string }; Returns: Json
+{ Args: { "p_order_id": string,"p_override_token"?: string,"p_reason"?: string,"p_staff_id"?: string,"p_station_target": string }; Returns: Json
                            },
 "change_admin_override_pin":
 { Args: { "p_current_password": string,"p_new_pin": string,"p_user_id": string }; Returns: Json
@@ -1289,6 +1292,15 @@ isOneToOne: false
 "create_staff_account_with_secrets":
 { Args: { "p_base_daily_rate"?: number,"p_display_name": string,"p_email"?: string,"p_job_title"?: string,"p_password"?: string,"p_phone"?: string,"p_pin": string,"p_role": string,"p_username": string }; Returns: Json
                            },
+"create_station_pairing_code":
+{ Args: { "p_station_name"?: string,"p_station_type": string }; Returns: Json
+                           },
+"current_pos_role":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"current_station_type":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "dispatch_order_round_atomic":
 { Args: { "p_order_id": string }; Returns: Json
                            },
@@ -1324,6 +1336,11 @@ isOneToOne: false
 "get_or_assign_tab_bill_number":
 { Args: { "p_tab_id": string }; Returns: string
                            },
+"get_public_events_calendar":
+{ Args: { "p_end_date"?: string,"p_start_date"?: string }; Returns: {
+              "description": string,"end_time": string,"event_date": string,"genre": string,"id": string,"performer": string,"poster_url": string,"start_time": string,"status": string,"title": string
+            }[]
+                           },
 "get_staff_today_clock_status":
 { Args: { "p_user_id": string }; Returns: Json
                            },
@@ -1336,6 +1353,35 @@ isOneToOne: false
 { Args: { "p_inventory_item_id": string,"p_invoice_number"?: string,"p_invoice_unit_cost": number,"p_quantity": number,"p_supplier_id"?: string,"p_supplier_name"?: string }; Returns: Json
                            } |
 { Args: { "p_entry_unit"?: string,"p_inventory_item_id": string,"p_invoice_number"?: string,"p_invoice_unit_cost": number,"p_quantity": number,"p_supplier_id"?: string,"p_supplier_name"?: string }; Returns: Json
+                           },
+"is_pos_accountant":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_pos_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_pos_bar":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_pos_floor":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_pos_kitchen":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_pos_staff":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_printer_station":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_timeclock_kiosk":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"list_station_credentials":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"id": string,"is_paired": boolean,"is_revoked": boolean,"last_seen_at": string,"paired_at": string,"pairing_expires_at": string,"revoked_at": string,"station_name": string,"station_type": string
+            }[]
                            },
 "log_inventory_waste":
 { Args: { "p_inventory_item_id": string,"p_quantity": number,"p_reason": Database["public"]['Enums']["waste_reason"],"p_reported_by_id"?: string }; Returns: Json
@@ -1381,6 +1427,9 @@ isOneToOne: false
 "record_product_image_upload":
 { Args: { "p_height"?: number,"p_mime_type"?: string,"p_original_filename"?: string,"p_product_id": string,"p_public_url": string,"p_size_bytes"?: number,"p_storage_path": string,"p_uploaded_by"?: string,"p_width"?: number }; Returns: Json
                            },
+"redeem_station_pairing_code":
+{ Args: { "p_pairing_code": string,"p_station_type"?: string }; Returns: Json
+                           },
 "refresh_draft_payroll_run":
 { Args: { "p_actor_id"?: string,"p_run_id": string }; Returns: Json
                            },
@@ -1401,8 +1450,14 @@ isOneToOne: false
               "artist_share": number,"venue_share": number
             }[]
                            },
+"revoke_station_credential":
+{ Args: { "p_station_id": string }; Returns: boolean
+                           },
 "save_stocktake_draft":
 { Args: { "p_conducted_by_id"?: string,"p_department"?: Database["public"]['Enums']["inventory_department"],"p_items"?: Json,"p_notes"?: string,"p_session_id"?: string,"p_status"?: string,"p_tolerance_percent"?: number }; Returns: Json
+                           },
+"set_operating_mode":
+{ Args: { "p_mode": Database["public"]['Enums']["operating_mode"],"p_override_token"?: string,"p_staff_id"?: string }; Returns: Json
                            },
 "settle_artist_door_charge_payout":
 { Args: { "p_event_id": string,"p_notes"?: string,"p_staff_id": string }; Returns: Json
@@ -1442,8 +1497,11 @@ isOneToOne: false
 "upsert_tab_door_charge":
 { Args: { "p_event_id"?: string,"p_notes"?: string,"p_quantity": number,"p_tab_id": string,"p_unit_price": number }; Returns: Json
                            },
+"validate_station_credential":
+{ Args: { "p_station_id": string,"p_station_token": string,"p_station_type": string }; Returns: Json
+                           },
 "verify_manager_override_pin":
-{ Args: { "p_pin": string }; Returns: Json
+{ Args: { "p_manager_id"?: string,"p_pin": string }; Returns: Json
                            },
 "verify_timeclock_staff_status":
 { Args: { "p_pin": string,"p_username": string }; Returns: Json

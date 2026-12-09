@@ -51,6 +51,7 @@ export function useKdsTickets({ stationTarget, inventory }: UseKdsTicketsProps) 
     markTakeoutServed,
     markOnlineServed,
     voidOrderItem,
+    voidOrderItems,
   } = useOrderStore();
   const currentUser = useAuthStore((s) => s.currentUser);
 
@@ -245,18 +246,31 @@ export function useKdsTickets({ stationTarget, inventory }: UseKdsTicketsProps) 
     itemId: string,
     reason: string,
     tableId?: string,
-    tabIndex?: number
+    tabIndex?: number,
+    overrideToken?: string
   ) => {
     const staffId = currentUser?.id || '';
-    const success = await voidOrderItem(itemId, staffId, reason, tableId, tabIndex);
+    const success = await voidOrderItem(itemId, staffId, reason, tableId, tabIndex, overrideToken);
+    if (!success) {
+      toast.error('Failed to void item in database. Please verify authorization and retry.');
+    }
     return success;
   };
 
-  const handleVoidTicket = async (ticket: BarTicket, reason: string) => {
+  const handleVoidTicket = async (ticket: BarTicket, reason: string, overrideToken?: string) => {
     const staffId = currentUser?.id || '';
-    const activeItems = ticket.items.filter((i) => i.status !== 'cancelled');
-    for (const item of activeItems) {
-      await voidOrderItem(item.id, staffId, reason, ticket.tableId, ticket.tabIndex);
+    const activeIds = ticket.items.filter((i) => i.status !== 'cancelled').map((i) => i.id);
+    const success = await voidOrderItems(
+      activeIds,
+      staffId,
+      reason,
+      ticket.tableId,
+      ticket.tabIndex,
+      overrideToken
+    );
+    if (!success) {
+      toast.error('Failed to cancel order in database. Please verify authorization and retry.');
+      return false;
     }
     toast.success(`Cancelled order ${ticket.orderNumber}`);
     return true;
