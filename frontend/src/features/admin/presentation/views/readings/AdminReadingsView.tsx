@@ -146,7 +146,7 @@ export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOn
             className="h-12 min-h-[48px] px-3.5 rounded-xl bg-white border border-stone-200 flex-row items-center justify-center gap-2 active:bg-stone-100"
           >
             <RefreshCw size={17} color="#1A1617" className={isRefreshing ? 'animate-spin' : ''} />
-            <Text className="text-sm font-bold text-stone-800">
+            <Text className="text-base font-bold text-stone-800">
               {isRefreshing ? 'Refreshing...' : 'Refresh'}
             </Text>
           </Pressable>

@@ -33,7 +33,7 @@ export const ReadingThermalSheet: React.FC<ReadingThermalSheetProps> = ({
               <Pressable
                 key={w}
                 onPress={() => onPaperWidthChange(w)}
-                className={`px-3 py-1.5 rounded-lg min-h-[36px] items-center justify-center ${
+                className={`px-3 py-1.5 rounded-lg min-h-[48px] min-w-[48px] items-center justify-center ${
                   active ? 'bg-white shadow-xs' : ''
                 }`}
               >
@@ -216,6 +216,10 @@ export const ReadingThermalSheet: React.FC<ReadingThermalSheetProps> = ({
           <View className="flex-row justify-between">
             <Text className="text-xs font-mono">OPENING FLOAT</Text>
             <Text className="text-xs font-mono">{formatCurrency(reading.opening_float || 0)}</Text>
+          </View>
+          <View className="flex-row justify-between">
+            <Text className="text-xs font-mono">(+) CASH SALES</Text>
+            <Text className="text-xs font-mono">{formatCurrency(reading.tender_cash || 0)}</Text>
           </View>
           <View className="flex-row justify-between">
             <Text className="text-xs font-mono">(+) CASH IN</Text>

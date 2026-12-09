@@ -133,6 +133,21 @@ export const ReadingDocumentSheet: React.FC<ReadingDocumentSheetProps> = ({
                 <Text className="text-[11px] font-bold text-stone-500 uppercase tracking-wider mb-1.5">
                   Operating Mode Revenue Split
                 </Text>
+                {(() => {
+                  const cSales = reading.cafe_sales || 0;
+                  const eSales = reading.event_sales || 0;
+                  const mTot = Math.max(0.01, cSales + eSales);
+                  const cPct = cSales + eSales > 0 ? Math.round((cSales / mTot) * 100) : 100;
+                  const ePct = cSales + eSales > 0 ? Math.max(0, 100 - cPct) : 0;
+                  return (
+                    <View className="h-2 w-full rounded-full overflow-hidden flex-row bg-stone-200 mb-2">
+                      <View style={{ width: `${cPct}%` }} className="bg-stone-700 h-full" />
+                      {ePct > 0 && (
+                        <View style={{ width: `${ePct}%` }} className="bg-[#810021] h-full" />
+                      )}
+                    </View>
+                  );
+                })()}
                 <View className="space-y-1">
                   <View className="flex-row justify-between py-1">
                     <View className="flex-row items-center gap-1.5">

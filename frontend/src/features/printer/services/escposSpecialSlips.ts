@@ -403,12 +403,22 @@ export function buildReadingSlipBytes(
 
   builder.line(divider('-', cols));
   const sigUnderline = is57mm ? '____________________' : '______________________________';
-  builder
-    .feed(2)
-    .line(fit(`Staff Sig:  ${sigUnderline}`))
-    .feed(1)
-    .line(fit(`Mgr Sig:    ${sigUnderline}`))
-    .cut(true);
+  if (type === 'Y_READING') {
+    builder.bold(true).line(fit('STAFF SHIFT HANDOVER')).bold(false);
+    builder.line(fit(`Outgoing: ${staffName}`));
+    builder.line(fit(`Sig:      ${sigUnderline}`));
+    builder.feed(1);
+    builder.line(fit(`Incoming: ${reading.incoming_staff_name || 'Incoming Staff'}`));
+    builder.line(fit(`Sig:      ${sigUnderline}`));
+    builder.cut(true);
+  } else {
+    builder
+      .feed(2)
+      .line(fit(`Staff Sig:  ${sigUnderline}`))
+      .feed(1)
+      .line(fit(`Mgr Sig:    ${sigUnderline}`))
+      .cut(true);
+  }
 
   return builder.toBytes();
 }

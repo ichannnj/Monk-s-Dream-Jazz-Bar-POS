@@ -39,10 +39,10 @@ export const ReadingVisualBreakdownRow: React.FC<ReadingVisualBreakdownRowProps>
         {/* Payment Tender Mix Stacked Bar */}
         <View className="flex-1 bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs">
           <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-sm font-extrabold uppercase tracking-wider text-stone-800">
+            <Text className="text-base font-extrabold uppercase tracking-wider text-stone-800">
               Payment Tender Mix
             </Text>
-            <Text className="text-xs font-bold text-stone-500">
+            <Text className="text-base font-bold text-stone-500">
               {formatCurrency(reading.total_tender || 0)}
             </Text>
           </View>
@@ -65,26 +65,26 @@ export const ReadingVisualBreakdownRow: React.FC<ReadingVisualBreakdownRowProps>
           <View className="flex-row flex-wrap gap-x-4 gap-y-1.5">
             <View className="flex-row items-center gap-1.5">
               <View className="w-2.5 h-2.5 rounded-full bg-[#1A1617]" />
-              <Text className="text-xs font-semibold text-stone-700">
+              <Text className="text-base font-semibold text-stone-700">
                 Cash {formatCurrency(reading.tender_cash || 0)} ({cashPct}%)
               </Text>
             </View>
             <View className="flex-row items-center gap-1.5">
               <View className="w-2.5 h-2.5 rounded-full bg-[#810021]" />
-              <Text className="text-xs font-semibold text-stone-700">
+              <Text className="text-base font-semibold text-stone-700">
                 Card {formatCurrency(reading.tender_card || 0)} ({cardPct}%)
               </Text>
             </View>
             <View className="flex-row items-center gap-1.5">
               <View className="w-2.5 h-2.5 rounded-full bg-amber-600" />
-              <Text className="text-xs font-semibold text-stone-700">
+              <Text className="text-base font-semibold text-stone-700">
                 QR {formatCurrency(reading.tender_digital || 0)} ({digitalPct}%)
               </Text>
             </View>
             {(reading.tender_delivery || 0) > 0 && (
               <View className="flex-row items-center gap-1.5">
                 <View className="w-2.5 h-2.5 rounded-full bg-stone-400" />
-                <Text className="text-xs font-semibold text-stone-700">
+                <Text className="text-base font-semibold text-stone-700">
                   Delivery {formatCurrency(reading.tender_delivery || 0)} ({deliveryPct}%)
                 </Text>
               </View>
@@ -96,10 +96,10 @@ export const ReadingVisualBreakdownRow: React.FC<ReadingVisualBreakdownRowProps>
         <View className="flex-1 bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs justify-between">
           <View>
             <View className="flex-row items-center justify-between mb-3">
-              <Text className="text-sm font-extrabold uppercase tracking-wider text-stone-800">
+              <Text className="text-base font-extrabold uppercase tracking-wider text-stone-800">
                 Cafe vs. Event Mode
               </Text>
-              <Text className="text-xs font-bold text-stone-500">
+              <Text className="text-base font-bold text-stone-500">
                 {(reading.cafe_tx_count || 0) + (reading.event_tx_count || 0)} tabs
               </Text>
             </View>
@@ -112,10 +112,10 @@ export const ReadingVisualBreakdownRow: React.FC<ReadingVisualBreakdownRowProps>
             </View>
 
             <View className="flex-row justify-between mb-4">
-              <Text className="text-xs font-semibold text-stone-700">
+              <Text className="text-base font-semibold text-stone-700">
                 Cafe: {formatCurrency(cafeSales)} ({cafePct}%)
               </Text>
-              <Text className="text-xs font-semibold text-[#810021]">
+              <Text className="text-base font-semibold text-[#810021]">
                 Event: {formatCurrency(eventSales)} ({eventPct}%)
               </Text>
             </View>
@@ -123,22 +123,22 @@ export const ReadingVisualBreakdownRow: React.FC<ReadingVisualBreakdownRowProps>
 
           <View className="flex-row items-center justify-between pt-3 border-t border-stone-200 gap-2">
             <View>
-              <Text className="text-[11px] font-bold uppercase text-stone-500">Service Chg</Text>
-              <Text className="text-sm font-black text-stone-900">
+              <Text className="text-base font-bold uppercase text-stone-500">Service Chg</Text>
+              <Text className="text-base font-black text-stone-900">
                 {formatCurrency(reading.service_charge || 0)}
               </Text>
             </View>
             <View>
-              <Text className="text-[11px] font-bold uppercase text-stone-500">Corkage</Text>
-              <Text className="text-sm font-black text-stone-900">
+              <Text className="text-base font-bold uppercase text-stone-500">Corkage</Text>
+              <Text className="text-base font-black text-stone-900">
                 {formatCurrency(reading.corkage_total || 0)}
               </Text>
             </View>
             <View className="items-end">
-              <Text className="text-[11px] font-bold uppercase text-stone-500">
+              <Text className="text-base font-bold uppercase text-stone-500">
                 Voids ({reading.void_count || 0})
               </Text>
-              <Text className="text-sm font-black text-[#810021]">
+              <Text className="text-base font-black text-[#810021]">
                 {formatCurrency(reading.void_amount || 0)}
               </Text>
             </View>
@@ -149,7 +149,7 @@ export const ReadingVisualBreakdownRow: React.FC<ReadingVisualBreakdownRowProps>
       {/* Top Category Sales Bars */}
       {topCategories.length > 0 && (
         <View className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs">
-          <Text className="text-sm font-extrabold uppercase tracking-wider text-stone-800 mb-3">
+          <Text className="text-base font-extrabold uppercase tracking-wider text-stone-800 mb-3">
             Top Category Sales
           </Text>
           <View className="space-y-2.5">
@@ -161,13 +161,13 @@ export const ReadingVisualBreakdownRow: React.FC<ReadingVisualBreakdownRowProps>
               return (
                 <View key={`${cat.station}-${cat.category}`}>
                   <View className="flex-row justify-between items-center mb-1">
-                    <Text className="text-xs font-bold text-stone-800">
+                    <Text className="text-base font-bold text-stone-800">
                       {cat.category}{' '}
                       <Text className="text-stone-400 font-medium">
                         ({cat.station} • {cat.item_count} items)
                       </Text>
                     </Text>
-                    <Text className="text-xs font-black text-stone-900">
+                    <Text className="text-base font-black text-stone-900">
                       {formatCurrency(cat.gross_sales || 0)}
                     </Text>
                   </View>
