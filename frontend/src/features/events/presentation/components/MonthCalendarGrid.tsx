@@ -169,7 +169,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                     {/* Day number */}
                     <View className="z-10 flex-row items-center justify-between w-full">
                       <Text
-                        className={`text-[10px] sm:text-xs font-bold leading-tight ${
+                        className={`text-[10px] sm:text-base font-bold leading-tight ${
                           posterUrl
                             ? 'text-white drop-shadow-sm'
                             : isSelected
@@ -237,14 +237,14 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                 className="flex-row items-center gap-1.5 rounded-xl bg-[#810021] px-3 py-1.5 text-white active:bg-[#66001a]"
               >
                 <Plus size={14} color="#F7F5F2" aria-hidden={true} />
-                <Text className="text-xs font-bold text-white">Add</Text>
+                <Text className="text-base font-bold text-white">Add</Text>
               </Pressable>
             ) : null}
           </View>
 
           {selectedDateEvents.length === 0 ? (
             <View className="py-4 items-center justify-center">
-              <Text className="text-xs text-stone-400">
+              <Text className="text-base text-stone-400">
                 No performances scheduled on this date.
               </Text>
             </View>
@@ -279,7 +279,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
               idx === 0 || idx === 6 ? 'bg-stone-100/40' : ''
             }`}
           >
-            <Text className="text-[11px] sm:text-xs font-bold tracking-wider text-stone-600 uppercase">
+            <Text className="text-[11px] sm:text-base font-bold tracking-wider text-stone-600 uppercase">
               {day}
             </Text>
           </View>
@@ -305,7 +305,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
               {/* Day Number Header */}
               <View className="flex-row items-center justify-between mb-1.5">
                 <Text
-                  className={`text-xs font-semibold ${
+                  className={`text-base font-semibold ${
                     cell.isToday
                       ? 'h-6 w-6 rounded-full bg-[#810021] text-center font-bold text-white leading-6 text-[11px]'
                       : cell.isCurrentMonth

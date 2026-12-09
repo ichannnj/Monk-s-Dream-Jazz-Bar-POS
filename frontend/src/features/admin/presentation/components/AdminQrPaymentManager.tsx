@@ -203,10 +203,10 @@ export const AdminQrPaymentManager: React.FC = () => {
 
         <Pressable
           onPress={openAddModal}
-          className="min-h-[44px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:opacity-90 shadow-sm"
+          className="min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:opacity-90"
         >
           <Plus size={18} color="#F7F5F2" />
-          <Text className="ml-1.5 text-sm font-bold text-white">Add QR Channel</Text>
+          <Text className="ml-1.5 text-base font-bold text-white">Add QR Channel</Text>
         </Pressable>
       </View>
 
@@ -214,7 +214,7 @@ export const AdminQrPaymentManager: React.FC = () => {
       {isLoading ? (
         <View className="py-8 items-center justify-center">
           <ActivityIndicator size="small" color="#810021" />
-          <Text className="mt-2 text-sm text-stone-400">Loading payment channels...</Text>
+          <Text className="mt-2 text-base text-stone-400">Loading payment channels...</Text>
         </View>
       ) : channels.length === 0 ? (
         <View className="py-8 items-center justify-center rounded-xl border border-dashed border-stone-200 bg-stone-50/50 p-6">
@@ -222,16 +222,16 @@ export const AdminQrPaymentManager: React.FC = () => {
           <Text className="mt-2 text-base font-bold text-stone-700">
             No QR Payment Methods Configured
           </Text>
-          <Text className="mt-1 text-sm text-stone-500 text-center max-w-sm">
+          <Text className="mt-1 text-base text-stone-500 text-center max-w-sm">
             Add GCash, Maya, or Bank Transfer QR codes so floor staff can collect cashless payments
             on tablets.
           </Text>
           <Pressable
             onPress={openAddModal}
-            className="mt-4 min-h-[40px] flex-row items-center rounded-xl bg-[#810021] px-4 active:opacity-90"
+            className="mt-4 min-h-[48px] flex-row items-center rounded-xl bg-[#810021] px-4 active:opacity-90"
           >
             <Plus size={16} color="#F7F5F2" />
-            <Text className="ml-1 text-sm font-bold text-white">Add First QR Channel</Text>
+            <Text className="ml-1 text-base font-bold text-white">Add First QR Channel</Text>
           </Pressable>
         </View>
       ) : (
@@ -241,8 +241,8 @@ export const AdminQrPaymentManager: React.FC = () => {
               key={channel.id}
               className={`rounded-xl border p-4 transition-all ${
                 channel.is_active
-                  ? 'border-stone-200 bg-white shadow-xs'
-                  : 'border-stone-200/60 bg-stone-50/80 opacity-75'
+                  ? 'border-[#E2DED6] bg-white'
+                  : 'border-[#E2DED6]/60 bg-stone-50/80 opacity-75'
               }`}
             >
               <View className="flex-row items-start gap-3">
@@ -272,14 +272,14 @@ export const AdminQrPaymentManager: React.FC = () => {
                     {/* Active Toggle */}
                     <Pressable
                       onPress={() => handleToggleActive(channel)}
-                      className={`px-2 py-0.5 rounded-full text-xs font-bold border ${
+                      className={`min-h-[48px] px-3 justify-center rounded-full border ${
                         channel.is_active
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-stone-100 text-stone-500 border-stone-200'
+                          ? 'bg-emerald-50 border-emerald-200'
+                          : 'bg-stone-100 border-stone-200'
                       }`}
                     >
                       <Text
-                        className={`text-xs font-bold ${
+                        className={`text-base font-bold ${
                           channel.is_active ? 'text-emerald-700' : 'text-stone-500'
                         }`}
                       >
@@ -288,10 +288,10 @@ export const AdminQrPaymentManager: React.FC = () => {
                     </Pressable>
                   </View>
 
-                  <Text className="text-xs text-stone-500 mt-1 truncate" numberOfLines={1}>
+                  <Text className="text-base text-stone-500 mt-1 truncate" numberOfLines={1}>
                     {channel.account_name}
                   </Text>
-                  <Text className="text-sm font-extrabold text-[#810021] font-mono mt-0.5">
+                  <Text className="text-base font-extrabold text-[#810021] font-mono mt-0.5">
                     {channel.account_number}
                   </Text>
                 </View>
@@ -301,19 +301,19 @@ export const AdminQrPaymentManager: React.FC = () => {
               <View className="mt-3 pt-3 border-t border-stone-100 flex-row items-center justify-between">
                 <Pressable
                   onPress={() => setPreviewQrUrl(channel.qr_image_url)}
-                  className="flex-row items-center text-xs text-stone-600 hover:text-stone-900"
+                  className="min-h-[48px] flex-row items-center px-2"
                 >
-                  <ExternalLink size={13} color="#78716c" />
-                  <Text className="ml-1 text-xs font-semibold text-stone-600">Scan View</Text>
+                  <ExternalLink size={16} color="#78716c" />
+                  <Text className="ml-1.5 text-base font-semibold text-stone-600">Scan View</Text>
                 </Pressable>
 
                 <View className="flex-row items-center gap-2">
                   <Pressable
                     onPress={() => openEditModal(channel)}
-                    className="h-8 w-8 rounded-lg bg-stone-100 items-center justify-center hover:bg-stone-200 active:opacity-75"
+                    className="h-12 w-12 rounded-lg bg-stone-100 items-center justify-center hover:bg-stone-200 active:opacity-75"
                     accessibilityLabel="Edit channel"
                   >
-                    <Edit2 size={14} color="#44403c" />
+                    <Edit2 size={18} color="#44403c" />
                   </Pressable>
 
                   <Pressable
@@ -344,7 +344,7 @@ export const AdminQrPaymentManager: React.FC = () => {
               onPress={() => setIsAddModalOpen(false)}
               className="min-h-[44px] px-5 rounded-xl border border-stone-200 bg-white items-center justify-center active:bg-stone-50"
             >
-              <Text className="text-sm font-semibold text-stone-700">Cancel</Text>
+              <Text className="text-base font-semibold text-stone-700">Cancel</Text>
             </Pressable>
             <Pressable
               onPress={handleSaveChannel}
@@ -354,7 +354,7 @@ export const AdminQrPaymentManager: React.FC = () => {
               {isSaving ? (
                 <ActivityIndicator size="small" color="#F7F5F2" />
               ) : (
-                <Text className="text-sm font-bold text-white">
+                <Text className="text-base font-bold text-white">
                   {editingChannel ? 'Save Changes' : 'Create Channel'}
                 </Text>
               )}
@@ -386,7 +386,7 @@ export const AdminQrPaymentManager: React.FC = () => {
 
           {/* QR Code Upload Card */}
           <View className="space-y-2">
-            <Text className="text-sm font-bold text-stone-700">QR Code Photo *</Text>
+            <Text className="text-base font-bold text-stone-700">QR Code Photo *</Text>
 
             <View className="rounded-xl border border-dashed border-stone-300 bg-stone-50/50 p-4 items-center justify-center">
               {stagedImage || formDirectUrl ? (
@@ -403,7 +403,9 @@ export const AdminQrPaymentManager: React.FC = () => {
                     onPress={triggerFileBrowser}
                     className="min-h-[36px] px-3 rounded-lg bg-stone-200 items-center justify-center active:bg-stone-300"
                   >
-                    <Text className="text-xs font-bold text-stone-800">Choose Different Photo</Text>
+                    <Text className="text-base font-bold text-stone-800">
+                      Choose Different Photo
+                    </Text>
                   </Pressable>
                 </View>
               ) : (
@@ -414,8 +416,10 @@ export const AdminQrPaymentManager: React.FC = () => {
                   <View className="h-12 w-12 rounded-full bg-stone-100 items-center justify-center mb-2">
                     <UploadCloud size={24} color="#78716c" />
                   </View>
-                  <Text className="text-sm font-bold text-stone-800">Click to upload QR code</Text>
-                  <Text className="text-xs text-stone-500 mt-0.5">PNG, JPG, WebP up to 5MB</Text>
+                  <Text className="text-base font-bold text-stone-800">
+                    Click to upload QR code
+                  </Text>
+                  <Text className="text-base text-stone-500 mt-0.5">PNG, JPG, WebP up to 5MB</Text>
                 </Pressable>
               )}
             </View>
@@ -436,7 +440,7 @@ export const AdminQrPaymentManager: React.FC = () => {
               onPress={() => setPreviewQrUrl(null)}
               className="w-full min-h-[44px] rounded-xl bg-stone-900 items-center justify-center active:bg-stone-800"
             >
-              <Text className="text-sm font-bold text-white">Close Preview</Text>
+              <Text className="text-base font-bold text-white">Close Preview</Text>
             </Pressable>
           }
         >
@@ -466,7 +470,7 @@ export const AdminQrPaymentManager: React.FC = () => {
                 onPress={() => setDeletingId(null)}
                 className="min-h-[44px] px-5 rounded-xl border border-stone-200 bg-white items-center justify-center"
               >
-                <Text className="text-sm font-semibold text-stone-700">Cancel</Text>
+                <Text className="text-base font-semibold text-stone-700">Cancel</Text>
               </Pressable>
               <Pressable
                 onPress={() => {
@@ -475,13 +479,13 @@ export const AdminQrPaymentManager: React.FC = () => {
                 }}
                 className="min-h-[44px] px-6 rounded-xl bg-rose-600 items-center justify-center active:bg-rose-700"
               >
-                <Text className="text-sm font-bold text-white">Delete Channel</Text>
+                <Text className="text-base font-bold text-white">Delete Channel</Text>
               </Pressable>
             </View>
           }
         >
           <View className="py-2">
-            <Text className="text-sm text-stone-600">
+            <Text className="text-base text-stone-600">
               Are you sure you want to delete this payment channel? This action cannot be undone.
             </Text>
           </View>

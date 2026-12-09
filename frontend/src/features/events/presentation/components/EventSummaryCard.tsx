@@ -62,7 +62,7 @@ export const EventSummaryCard: React.FC<EventSummaryCardProps> = ({
           {showDate && (
             <View className="flex-row items-center gap-1">
               <Calendar size={12} color="#78716c" aria-hidden={true} />
-              <Text className="text-xs font-semibold text-stone-600">
+              <Text className="text-base font-semibold text-stone-600">
                 {formatShortDate(event.event_date)}
               </Text>
             </View>
@@ -117,7 +117,7 @@ export const EventSummaryCard: React.FC<EventSummaryCardProps> = ({
         </Text>
 
         {event.performer_name ? (
-          <Text numberOfLines={1} className="text-xs font-medium text-stone-600 mt-0.5">
+          <Text numberOfLines={1} className="text-base font-medium text-stone-600 mt-0.5">
             {event.performer_name}
           </Text>
         ) : null}
@@ -128,7 +128,7 @@ export const EventSummaryCard: React.FC<EventSummaryCardProps> = ({
         <View className="items-end justify-center flex-shrink-0 pl-1">
           <View className="flex-row items-center gap-1 bg-stone-50 border border-stone-200/80 px-2 py-1 rounded-md">
             <Clock size={11} color="#810021" aria-hidden={true} />
-            <Text className="text-xs font-bold text-stone-800" numberOfLines={1}>
+            <Text className="text-base font-bold text-stone-800" numberOfLines={1}>
               {showtime}
             </Text>
           </View>

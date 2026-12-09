@@ -193,7 +193,9 @@ export const ProfilePasswordCard: React.FC<ProfilePasswordCardProps> = ({
             />
           </View>
           {passwordMismatch && (
-            <Text className="mt-1 text-xs font-semibold text-rose-600">Passwords do not match</Text>
+            <Text className="mt-1 text-base font-semibold text-rose-600">
+              Passwords do not match
+            </Text>
           )}
         </View>
 

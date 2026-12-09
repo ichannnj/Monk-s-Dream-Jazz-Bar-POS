@@ -44,7 +44,7 @@ export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
             className="px-2.5 py-1 rounded-lg hover:bg-stone-100 active:bg-stone-200 transition-colors"
             style={Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined}
           >
-            <Text className="text-xs font-bold text-stone-700">Today</Text>
+            <Text className="text-base font-bold text-stone-700">Today</Text>
           </Pressable>
 
           <Pressable
@@ -57,7 +57,7 @@ export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
             <ChevronRight size={16} color="#44403c" aria-hidden={true} />
           </Pressable>
 
-          <Text className="px-2.5 text-xs sm:text-sm font-bold text-stone-900 whitespace-nowrap">
+          <Text className="px-2.5 text-base sm:text-base font-bold text-stone-900 whitespace-nowrap">
             {currentPeriodTitle}
           </Text>
         </View>
@@ -81,7 +81,7 @@ export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
               aria-hidden={true}
             />
             <Text
-              className={`text-xs font-bold ${viewMode === 'month' ? 'text-white' : 'text-stone-600'}`}
+              className={`text-base font-bold ${viewMode === 'month' ? 'text-white' : 'text-stone-600'}`}
             >
               Month
             </Text>
@@ -104,7 +104,7 @@ export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
               aria-hidden={true}
             />
             <Text
-              className={`text-xs font-bold ${viewMode === 'week' ? 'text-white' : 'text-stone-600'}`}
+              className={`text-base font-bold ${viewMode === 'week' ? 'text-white' : 'text-stone-600'}`}
             >
               Week
             </Text>
@@ -127,7 +127,7 @@ export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
               aria-hidden={true}
             />
             <Text
-              className={`text-xs font-bold ${viewMode === 'agenda' ? 'text-white' : 'text-stone-600'}`}
+              className={`text-base font-bold ${viewMode === 'agenda' ? 'text-white' : 'text-stone-600'}`}
             >
               Agenda
             </Text>

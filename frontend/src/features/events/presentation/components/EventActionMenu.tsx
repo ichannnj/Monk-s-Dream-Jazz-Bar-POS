@@ -103,7 +103,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             className="flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 hover:bg-stone-50 active:bg-stone-100 transition-colors shadow-xs"
           >
             <Printer size={14} color="#57534e" aria-hidden={true} />
-            <Text className="text-xs font-semibold text-stone-700">Print</Text>
+            <Text className="text-base font-semibold text-stone-700">Print</Text>
           </Pressable>
         )}
 
@@ -115,7 +115,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             className="flex-row items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 hover:bg-emerald-100 active:bg-emerald-200 transition-colors shadow-xs"
           >
             <FileSpreadsheet size={14} color="#047857" aria-hidden={true} />
-            <Text className="text-xs font-bold text-emerald-800">Excel</Text>
+            <Text className="text-base font-bold text-emerald-800">Excel</Text>
           </Pressable>
         )}
 
@@ -127,7 +127,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             className="flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 hover:bg-stone-50 active:bg-stone-100 transition-colors shadow-xs"
           >
             <Download size={14} color="#57534e" aria-hidden={true} />
-            <Text className="text-xs font-semibold text-stone-700">iCal</Text>
+            <Text className="text-base font-semibold text-stone-700">iCal</Text>
           </Pressable>
         )}
 
@@ -139,7 +139,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             className="flex-row items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/80 px-3 py-1.5 hover:bg-rose-100 active:bg-rose-200 transition-colors shadow-xs"
           >
             <Share2 size={14} color="#810021" aria-hidden={true} />
-            <Text className="text-xs font-bold text-[#810021]">Share</Text>
+            <Text className="text-base font-bold text-[#810021]">Share</Text>
           </Pressable>
         )}
       </View>
@@ -154,7 +154,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
           style={Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined}
         >
           <MoreVertical size={16} color="#44403c" aria-hidden={true} />
-          <Text className="text-xs font-semibold text-stone-700">Actions</Text>
+          <Text className="text-base font-semibold text-stone-700">Actions</Text>
         </Pressable>
 
         <Modal

@@ -182,68 +182,70 @@ export const AdminProfileView: React.FC = () => {
       className="flex-1 bg-[#EFECE6] p-4 sm:p-6 lg:p-8"
       showsVerticalScrollIndicator={false}
     >
-      {/* View Header */}
-      <View className="mb-5 flex-row items-center gap-2.5">
-        <View className="h-9 w-9 items-center justify-center rounded-xl bg-stone-100">
-          <Shield size={18} color="#810021" />
+      <View className="w-full max-w-[1440px] mx-auto">
+        {/* View Header */}
+        <View className="mb-5 flex-row items-center gap-2.5">
+          <View className="h-9 w-9 items-center justify-center rounded-xl bg-stone-100">
+            <Shield size={18} color="#810021" />
+          </View>
+          <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
+            Admin Profile &amp; Security
+          </Text>
         </View>
-        <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
-          Admin Profile &amp; Security
-        </Text>
-      </View>
 
-      {/* Responsive Grid: 2 Columns on Tablet/Desktop */}
-      <View className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-12">
-        <ProfileIdentityCard
-          displayName={displayName}
-          setDisplayName={setDisplayName}
-          username={username}
-          setUsername={setUsername}
-          jobTitle={jobTitle}
-          setJobTitle={setJobTitle}
-          email={email}
-          setEmail={setEmail}
-          phone={phone}
-          setPhone={setPhone}
-          staffInitials={staffInitials}
-          isUpdatingProfile={isUpdatingProfile}
-          onSaveProfile={handleSaveProfile}
-        />
+        {/* Responsive Grid: 2 Columns on Tablet/Desktop */}
+        <View className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-12">
+          <ProfileIdentityCard
+            displayName={displayName}
+            setDisplayName={setDisplayName}
+            username={username}
+            setUsername={setUsername}
+            jobTitle={jobTitle}
+            setJobTitle={setJobTitle}
+            email={email}
+            setEmail={setEmail}
+            phone={phone}
+            setPhone={setPhone}
+            staffInitials={staffInitials}
+            isUpdatingProfile={isUpdatingProfile}
+            onSaveProfile={handleSaveProfile}
+          />
 
-        <ProfilePasswordCard
-          currentPassword={currentPassword}
-          setCurrentPassword={setCurrentPassword}
-          newPassword={newPassword}
-          setNewPassword={setNewPassword}
-          confirmPassword={confirmPassword}
-          setConfirmPassword={setConfirmPassword}
-          showCurrentPassword={showCurrentPassword}
-          setShowCurrentPassword={setShowCurrentPassword}
-          showNewPassword={showNewPassword}
-          setShowNewPassword={setShowNewPassword}
-          isUpdatingPassword={isUpdatingPassword}
-          onChangePassword={handleChangePassword}
-        />
+          <ProfilePasswordCard
+            currentPassword={currentPassword}
+            setCurrentPassword={setCurrentPassword}
+            newPassword={newPassword}
+            setNewPassword={setNewPassword}
+            confirmPassword={confirmPassword}
+            setConfirmPassword={setConfirmPassword}
+            showCurrentPassword={showCurrentPassword}
+            setShowCurrentPassword={setShowCurrentPassword}
+            showNewPassword={showNewPassword}
+            setShowNewPassword={setShowNewPassword}
+            isUpdatingPassword={isUpdatingPassword}
+            onChangePassword={handleChangePassword}
+          />
 
-        <ProfileManagerPinCard
-          pinPasswordVerify={pinPasswordVerify}
-          setPinPasswordVerify={setPinPasswordVerify}
-          newOverridePin={newOverridePin}
-          setNewOverridePin={setNewOverridePin}
-          confirmOverridePin={confirmOverridePin}
-          setConfirmOverridePin={setConfirmOverridePin}
-          showPinPassword={showPinPassword}
-          setShowPinPassword={setShowPinPassword}
-          isUpdatingPin={isUpdatingPin}
-          onChangeOverridePin={handleChangeOverridePin}
-        />
+          <ProfileManagerPinCard
+            pinPasswordVerify={pinPasswordVerify}
+            setPinPasswordVerify={setPinPasswordVerify}
+            newOverridePin={newOverridePin}
+            setNewOverridePin={setNewOverridePin}
+            confirmOverridePin={confirmOverridePin}
+            setConfirmOverridePin={setConfirmOverridePin}
+            showPinPassword={showPinPassword}
+            setShowPinPassword={setShowPinPassword}
+            isUpdatingPin={isUpdatingPin}
+            onChangeOverridePin={handleChangeOverridePin}
+          />
 
-        <ProfileAuditSnapshotCard
-          lastLoginAt={currentUser?.lastLoginAt}
-          passwordUpdatedAt={currentUser?.passwordUpdatedAt}
-          pinUpdatedAt={currentUser?.pinUpdatedAt}
-          onLogout={logout}
-        />
+          <ProfileAuditSnapshotCard
+            lastLoginAt={currentUser?.lastLoginAt}
+            passwordUpdatedAt={currentUser?.passwordUpdatedAt}
+            pinUpdatedAt={currentUser?.pinUpdatedAt}
+            onLogout={logout}
+          />
+        </View>
       </View>
     </ScrollView>
   );

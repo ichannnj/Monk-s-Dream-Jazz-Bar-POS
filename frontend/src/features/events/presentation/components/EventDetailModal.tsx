@@ -28,6 +28,7 @@ import {
 import type { VenueEvent, EventDoorChargeSummary } from '../../domain/event.types';
 import { generateEventIcs, triggerIcsDownload } from '../../utils/eventIcsExport';
 import { toast } from '@/features/shared/toast/useToastStore';
+import { printHtmlElement } from '@/features/shared/utils/printHelpers';
 import { formatFullDate, formatShowtimeRange } from '../utils/eventFormatters';
 import { eventsApi } from '../../data/events.api';
 import { useEventStore } from '../../application/useEventStore';
@@ -90,9 +91,10 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   };
 
   const handlePrint = () => {
-    if (typeof window !== 'undefined') {
-      window.print();
-    }
+    printHtmlElement('event-detail-print-area', {
+      title: event.title,
+      pageSize: 'A4',
+    });
   };
 
   const handleDelete = async () => {
@@ -143,7 +145,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
               disabled={isDeleting || isReopeningPayout}
               accessibilityRole="button"
               accessibilityLabel="Close event details"
-              className={`h-9 w-9 items-center justify-center rounded-full bg-black/40 hover:bg-black/60 active:bg-black/70 backdrop-blur-sm ${
+              className={`h-12 w-12 items-center justify-center rounded-full bg-black/60 hover:bg-black/80 active:bg-black/90 ${
                 isDeleting || isReopeningPayout ? 'opacity-40' : ''
               }`}
             >
@@ -169,7 +171,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 </View>
 
                 {event.genre ? (
-                  <View className="bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-md">
+                  <View className="bg-white/95 px-2.5 py-1 rounded-md border border-[#E2DED6]">
                     <Text className="text-[11px] font-semibold text-stone-800">{event.genre}</Text>
                   </View>
                 ) : null}
@@ -182,11 +184,11 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                   <Music size={20} color="#810021" aria-hidden={true} />
                 </View>
                 <View>
-                  <Text className="text-xs font-bold text-[#810021] uppercase tracking-wider">
+                  <Text className="text-base font-bold text-[#810021] uppercase tracking-wider">
                     {event.status.replace('_', ' ')}
                   </Text>
                   {event.genre ? (
-                    <Text className="text-xs text-stone-500 font-medium">{event.genre}</Text>
+                    <Text className="text-base text-stone-500 font-medium">{event.genre}</Text>
                   ) : null}
                 </View>
               </View>
@@ -201,7 +203,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 {event.title}
               </Text>
               {event.performer_name ? (
-                <Text className="text-sm sm:text-base font-semibold text-[#810021] mt-0.5">
+                <Text className="text-base sm:text-base font-semibold text-[#810021] mt-0.5">
                   {event.performer_name}
                 </Text>
               ) : null}
@@ -211,7 +213,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
             <View className="flex-row flex-wrap items-center gap-2">
               <View className="flex-row items-center gap-1.5 bg-stone-50 border border-stone-200/80 px-3 py-1.5 rounded-xl">
                 <Calendar size={13} color="#78716c" aria-hidden={true} />
-                <Text className="text-xs font-bold text-stone-800">
+                <Text className="text-base font-bold text-stone-800">
                   {formatFullDate(event.event_date)}
                 </Text>
               </View>
@@ -219,7 +221,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
               {showtime ? (
                 <View className="flex-row items-center gap-1.5 bg-rose-50/70 border border-rose-200 px-3 py-1.5 rounded-xl">
                   <Clock size={13} color="#810021" aria-hidden={true} />
-                  <Text className="text-xs font-bold text-[#810021]">{showtime}</Text>
+                  <Text className="text-base font-bold text-[#810021]">{showtime}</Text>
                 </View>
               ) : null}
             </View>
@@ -227,7 +229,9 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
             {/* Description */}
             {event.description ? (
               <View className="pt-2">
-                <Text className="text-sm text-stone-700 leading-relaxed">{event.description}</Text>
+                <Text className="text-base text-stone-700 leading-relaxed">
+                  {event.description}
+                </Text>
               </View>
             ) : null}
 
@@ -240,7 +244,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                   accessibilityLabel="Toggle production details"
                   className="flex-row items-center justify-between py-2 text-stone-700 active:opacity-75"
                 >
-                  <Text className="text-xs font-bold text-stone-900 uppercase tracking-wider">
+                  <Text className="text-base font-bold text-stone-900 uppercase tracking-wider">
                     Production details
                   </Text>
                   {showLogistics ? (
@@ -254,8 +258,8 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                   <View className="space-y-2.5 pt-2 pl-1 bg-stone-50/80 p-3 rounded-xl border border-stone-200/60 mt-1">
                     {event.sound_check_time ? (
                       <View className="flex-row items-center justify-between">
-                        <Text className="text-xs font-medium text-stone-500">Sound check</Text>
-                        <Text className="text-xs font-bold text-stone-800">
+                        <Text className="text-base font-medium text-stone-500">Sound check</Text>
+                        <Text className="text-base font-bold text-stone-800">
                           {event.sound_check_time.slice(0, 5)}
                         </Text>
                       </View>
@@ -263,10 +267,10 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
 
                     {event.gear_requirements ? (
                       <View>
-                        <Text className="text-xs font-medium text-stone-500 mb-0.5">
+                        <Text className="text-base font-medium text-stone-500 mb-0.5">
                           Gear / Backline
                         </Text>
-                        <Text className="text-xs text-stone-800 leading-normal">
+                        <Text className="text-base text-stone-800 leading-normal">
                           {event.gear_requirements}
                         </Text>
                       </View>
@@ -274,10 +278,10 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
 
                     {event.reserved_tables ? (
                       <View>
-                        <Text className="text-xs font-medium text-stone-500 mb-0.5">
+                        <Text className="text-base font-medium text-stone-500 mb-0.5">
                           Reserved tables
                         </Text>
-                        <Text className="text-xs text-stone-800 leading-normal">
+                        <Text className="text-base text-stone-800 leading-normal">
                           {event.reserved_tables}
                         </Text>
                       </View>
@@ -285,10 +289,10 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
 
                     {event.special_requests ? (
                       <View>
-                        <Text className="text-xs font-medium text-stone-500 mb-0.5">
+                        <Text className="text-base font-medium text-stone-500 mb-0.5">
                           Special requests / Rider
                         </Text>
-                        <Text className="text-xs text-stone-800 leading-normal">
+                        <Text className="text-base text-stone-800 leading-normal">
                           {event.special_requests}
                         </Text>
                       </View>
@@ -304,7 +308,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 <View className="flex-row items-center justify-between">
                   <View className="flex-row items-center gap-1.5">
                     <Ticket size={15} color="#810021" />
-                    <Text className="text-xs font-extrabold text-stone-900 uppercase tracking-wider">
+                    <Text className="text-base font-extrabold text-stone-900 uppercase tracking-wider">
                       Door Charge & Artist Settlement
                     </Text>
                   </View>
@@ -327,15 +331,15 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
 
                 <View className="rounded-2xl border border-stone-200 bg-stone-50/80 p-3.5 space-y-3">
                   <View className="flex-row items-center justify-between">
-                    <Text className="text-xs text-stone-500 font-medium">Admission Price</Text>
-                    <Text className="text-sm font-bold text-stone-900">
+                    <Text className="text-base text-stone-500 font-medium">Admission Price</Text>
+                    <Text className="text-base font-bold text-stone-900">
                       ₱{Number(event.door_charge_amount || 0).toFixed(2)} / head
                     </Text>
                   </View>
 
                   <View className="flex-row items-center justify-between">
-                    <Text className="text-xs text-stone-500 font-medium">Agreement Split</Text>
-                    <Text className="text-xs font-bold text-stone-800">
+                    <Text className="text-base text-stone-500 font-medium">Agreement Split</Text>
+                    <Text className="text-base font-bold text-stone-800">
                       {event.split_type === 'percentage'
                         ? `${event.artist_split_value}% Artist · ${event.venue_split_value}% Monk's Dream`
                         : `₱${event.artist_split_value} Artist · ₱${event.venue_split_value} Monk's Dream`}
@@ -348,7 +352,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                       <Text className="text-[10px] uppercase font-bold text-stone-400">
                         Paid Tickets
                       </Text>
-                      <Text className="text-sm font-extrabold text-stone-900 mt-0.5">
+                      <Text className="text-base font-extrabold text-stone-900 mt-0.5">
                         {isLoadingSummary ? '…' : (summary?.tickets_sold ?? 0)}
                       </Text>
                     </View>
@@ -356,7 +360,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                       <Text className="text-[10px] uppercase font-bold text-stone-400">
                         Paid Gross
                       </Text>
-                      <Text className="text-sm font-extrabold text-stone-900 mt-0.5">
+                      <Text className="text-base font-extrabold text-stone-900 mt-0.5">
                         {isLoadingSummary
                           ? '…'
                           : `₱${Number(summary?.gross_sales || 0).toLocaleString()}`}
@@ -366,7 +370,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                       <Text className="text-[10px] uppercase font-bold text-[#810021]">
                         Band Share
                       </Text>
-                      <Text className="text-sm font-extrabold text-[#810021] mt-0.5">
+                      <Text className="text-base font-extrabold text-[#810021] mt-0.5">
                         {isLoadingSummary
                           ? '…'
                           : `₱${Number(summary?.artist_share || 0).toLocaleString()}`}
@@ -376,7 +380,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                       <Text className="text-[10px] uppercase font-bold text-stone-500">
                         Venue Share
                       </Text>
-                      <Text className="text-sm font-extrabold text-stone-900 mt-0.5">
+                      <Text className="text-base font-extrabold text-stone-900 mt-0.5">
                         {isLoadingSummary
                           ? '…'
                           : `₱${Number(summary?.venue_share || 0).toLocaleString()}`}
@@ -387,10 +391,10 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                   {/* Pending (Open Tabs) Row */}
                   {(summary?.pending_tickets ?? 0) > 0 && (
                     <View className="flex-row items-center justify-between px-3 py-2 rounded-xl bg-white border border-stone-200">
-                      <Text className="text-xs font-semibold text-stone-600">
+                      <Text className="text-base font-semibold text-stone-600">
                         Pending (Open Tabs): {summary?.pending_tickets} ticket(s)
                       </Text>
-                      <Text className="text-xs font-bold text-[#1A1617]">
+                      <Text className="text-base font-bold text-[#1A1617]">
                         ₱{Number(summary?.pending_gross_sales || 0).toLocaleString()} (Band ₱
                         {Number(summary?.pending_artist_share || 0).toLocaleString()})
                       </Text>
@@ -404,7 +408,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                         <View className="flex-row items-center gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
                           <CheckCircle2 size={16} color="#059669" />
                           <View className="flex-1">
-                            <Text className="text-xs font-bold text-emerald-900">
+                            <Text className="text-base font-bold text-emerald-900">
                               Payout Settled
                               {event.artist_payout_method
                                 ? ` (${
@@ -447,7 +451,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                           className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-[#810021] active:bg-[#66001a] items-center justify-center flex-row gap-1.5 shadow-xs"
                         >
                           <Ticket size={14} color="#F7F5F2" />
-                          <Text className="text-xs font-bold text-white">
+                          <Text className="text-base font-bold text-white">
                             Settle Band Payout (₱
                             {Number(summary?.artist_share || 0).toLocaleString()})
                           </Text>
@@ -509,7 +513,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                   className="flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 active:bg-stone-100"
                 >
                   <Download size={14} color="#57534e" aria-hidden={true} />
-                  <Text className="text-xs font-semibold text-stone-700">Add to calendar</Text>
+                  <Text className="text-base font-semibold text-stone-700">Add to calendar</Text>
                 </Pressable>
 
                 <Pressable
@@ -519,7 +523,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                   className="hidden sm:flex flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 active:bg-stone-100"
                 >
                   <Printer size={14} color="#57534e" aria-hidden={true} />
-                  <Text className="text-xs font-semibold text-stone-700">Print</Text>
+                  <Text className="text-base font-semibold text-stone-700">Print</Text>
                 </Pressable>
               </View>
 
@@ -545,7 +549,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                       className="flex-row items-center gap-1.5 rounded-xl bg-[#810021] px-4 py-2 text-white active:bg-[#66001a]"
                     >
                       <Edit2 size={14} color="#F7F5F2" aria-hidden={true} />
-                      <Text className="text-xs font-bold text-white">Edit event</Text>
+                      <Text className="text-base font-bold text-white">Edit event</Text>
                     </Pressable>
                   ) : null}
                 </View>
@@ -556,7 +560,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                   accessibilityLabel="Close event modal"
                   className="rounded-xl bg-stone-900 px-5 py-2 text-white active:bg-stone-800"
                 >
-                  <Text className="text-xs font-bold text-white">Close</Text>
+                  <Text className="text-base font-bold text-white">Close</Text>
                 </Pressable>
               )}
             </View>

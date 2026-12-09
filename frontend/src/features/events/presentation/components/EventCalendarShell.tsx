@@ -31,7 +31,10 @@ export const EventCalendarShell: React.FC<EventCalendarShellProps> = ({
       >
         {headerSlot}
 
-        <View className="w-full min-w-0 max-w-7xl mx-auto p-3 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 pb-16">
+        <View
+          nativeID="events-calendar-print-area"
+          className="w-full min-w-0 max-w-[1440px] mx-auto p-3 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 pb-16"
+        >
           {bannerSlot}
 
           {controlsSlot ? (
