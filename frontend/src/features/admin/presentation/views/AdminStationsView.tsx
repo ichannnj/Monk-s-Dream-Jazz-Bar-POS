@@ -188,256 +188,293 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
     : null;
 
   return (
-    <ScrollView
-      className="flex-1 bg-[#EFECE6] p-4 sm:p-6 lg:p-8"
-      showsVerticalScrollIndicator={false}
-    >
-      {/* 1. Header & Title (Single-line, Minimal) */}
-      <View className="mb-5 flex-row items-center justify-between gap-3">
-        <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
-          Live Stations
-        </Text>
+    <ScrollView className="flex-1 min-w-0 bg-[#EFECE6]" showsVerticalScrollIndicator={false}>
+      <View className="w-full min-w-0 max-w-[1440px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+        {/* 1. Header & Title */}
+        <View className="mb-5 flex-row flex-wrap items-center justify-between gap-3">
+          <Text className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
+            Live Stations
+          </Text>
 
-        <Pressable
-          onPress={() => setShowResetModal(true)}
-          className="flex-row items-center rounded-xl border border-stone-200 bg-white px-3 py-2 shadow-xs active:bg-stone-50"
-        >
-          <RotateCcw size={14} color="#810021" />
-          <Text className="ml-1.5 text-xs font-bold text-stone-800">Reset Shift</Text>
-        </Pressable>
-      </View>
+          <Pressable
+            onPress={() => setShowResetModal(true)}
+            className="min-h-[48px] flex-row items-center rounded-xl border border-[#E2DED6] bg-white px-4 active:opacity-85"
+          >
+            <RotateCcw size={16} color="#810021" />
+            <Text className="ml-2 text-base font-bold text-[#1A1617]">Reset Shift</Text>
+          </Pressable>
+        </View>
 
-      {/* 2. Filter Bar: Today, Yesterday, This Week, This Month */}
-      <View className="mb-5 flex-row flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200/80 bg-white p-2.5 shadow-xs">
-        <View className="flex-row items-center space-x-1 flex-wrap gap-1">
-          <View className="flex-row items-center mr-1.5 pl-1">
-            <Calendar size={14} color="#78716c" />
-            <Text className="ml-1 text-[11px] font-bold uppercase tracking-wider text-stone-500">
-              Period:
+        {/* 2. Filter Bar: Today, Yesterday, This Week, This Month */}
+        <View className="mb-5 flex-row flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2DED6] bg-white p-3">
+          <View className="flex-row items-center flex-wrap gap-2">
+            <View className="flex-row items-center mr-1 pl-1">
+              <Calendar size={16} color="#706864" />
+              <Text className="ml-1.5 text-base font-bold text-[#706864]">Period:</Text>
+            </View>
+            {TIMEFRAME_BUTTONS.map((tf) => {
+              const isActive = timeframe === tf.key;
+              return (
+                <Pressable
+                  key={tf.key}
+                  onPress={() => onChangeTimeframe?.(tf.key)}
+                  className={`min-h-[48px] items-center justify-center rounded-xl px-4 ${
+                    isActive
+                      ? 'bg-[#810021]'
+                      : 'bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85'
+                  }`}
+                >
+                  <Text
+                    className={`text-base font-bold ${isActive ? 'text-white' : 'text-[#1A1617]'}`}
+                  >
+                    {tf.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <View className="flex-row items-center gap-2 pr-1">
+            <View className="h-2.5 w-2.5 rounded-full bg-[#810021]" />
+            <Text className="text-base font-semibold text-[#706864]">
+              {timeframe === 'today' ? 'Live Sync' : telemetry?.timeframeLabel || 'Selected Period'}
             </Text>
           </View>
-          {TIMEFRAME_BUTTONS.map((tf) => {
-            const isActive = timeframe === tf.key;
-            return (
+        </View>
+
+        {/* 2b. Shift Baseline Active Notice (if reset was triggered) */}
+        {timeframe === 'today' && telemetry?.stationMetricsResetAt && (
+          <View className="mb-5 flex-col sm:flex-row sm:items-center justify-between rounded-2xl border border-[#E2DED6] bg-white p-4 gap-3">
+            <View className="flex-row items-center gap-2.5">
+              <Sparkles size={18} color="#810021" />
+              <Text className="text-base font-bold text-[#1A1617]">
+                Shift Baseline Active ({formattedResetTime})
+              </Text>
+            </View>
+            <View className="flex-row flex-wrap items-center gap-2">
               <Pressable
-                key={tf.key}
-                onPress={() => onChangeTimeframe?.(tf.key)}
-                className={`rounded-xl px-3 py-1.5 ${
-                  isActive ? 'bg-[#810021]' : 'bg-[#EFECE6] active:bg-stone-100'
-                }`}
+                onPress={onToggleIgnoreReset}
+                className="min-h-[48px] items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] px-4 active:opacity-85"
               >
-                <Text className={`text-xs font-bold ${isActive ? 'text-white' : 'text-stone-700'}`}>
-                  {tf.label}
+                <Text className="text-base font-bold text-[#1A1617]">
+                  {isShowingFullDay ? 'Active Shift' : 'Full Day'}
                 </Text>
               </Pressable>
+              <Pressable
+                onPress={handleClearBaseline}
+                disabled={isClearingReset}
+                className="min-h-[48px] items-center justify-center rounded-xl bg-[#EFECE6] border border-[#E2DED6] px-4 active:opacity-85"
+              >
+                <Text className="text-base font-semibold text-[#1A1617]">Clear</Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
+
+        {/* 3. Executive Overview Banner (Table Turnover & Aggregated SLA in 3-Color Scheme) */}
+        <View className="mb-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+          {/* Card 1: Avg Table Turnover Time */}
+          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+            <View className="flex-row items-center justify-between">
+              <Text className="text-base font-bold text-[#706864]">Avg Turnover</Text>
+              <Clock size={18} color="#706864" />
+            </View>
+            <Text
+              className="mt-2 text-xl font-black text-[#1A1617]"
+              style={{ fontVariant: ['tabular-nums'] }}
+            >
+              {telemetry?.tableTurnover?.avgFormatted || '0 min'}
+            </Text>
+            <Text
+              className="mt-1 text-base text-[#706864]"
+              style={{ fontVariant: ['tabular-nums'] }}
+            >
+              {telemetry?.tableTurnover?.totalTablesTurned || 0} turned
+            </Text>
+          </View>
+
+          {/* Card 2: Overall SLA Compliance % */}
+          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+            <View className="flex-row items-center justify-between">
+              <Text className="text-base font-bold text-[#706864]">On-Time SLA</Text>
+              <CheckCircle2 size={18} color="#810021" />
+            </View>
+            <Text
+              className="mt-2 text-xl font-black text-[#1A1617]"
+              style={{ fontVariant: ['tabular-nums'] }}
+            >
+              {telemetry?.stationsOverview?.overallSlaPercent ?? 100}%
+            </Text>
+            <Text className="mt-1 text-base text-[#706864]">Target SLA compliance</Text>
+          </View>
+
+          {/* Card 3: Total Completed Orders */}
+          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+            <View className="flex-row items-center justify-between">
+              <Text className="text-base font-bold text-[#706864]">Total Fulfilled</Text>
+              <PackageCheck size={18} color="#706864" />
+            </View>
+            <Text
+              className="mt-2 text-xl font-black text-[#1A1617]"
+              style={{ fontVariant: ['tabular-nums'] }}
+            >
+              {telemetry?.stationsOverview?.totalCompletedTickets || 0}
+            </Text>
+            <Text className="mt-1 text-base text-[#706864]">
+              Busiest: {telemetry?.stationsOverview?.busiestStation || 'Bar Counter'}
+            </Text>
+          </View>
+
+          {/* Card 4: Active In-Flight Tickets */}
+          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+            <View className="flex-row items-center justify-between">
+              <Text className="text-base font-bold text-[#706864]">Active Queue</Text>
+              <Activity size={18} color="#810021" />
+            </View>
+            <Text
+              className="mt-2 text-xl font-black text-[#810021]"
+              style={{ fontVariant: ['tabular-nums'] }}
+            >
+              {totalActiveTickets}
+            </Text>
+            <Text className="mt-1 text-base text-[#706864]">In-flight tickets</Text>
+          </View>
+        </View>
+
+        {/* 4. Station Cards */}
+        <View className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {stationData.map((st) => {
+            const IconComp = st.icon;
+            return (
+              <View key={st.id} className="rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5">
+                {/* Station Header */}
+                <View className="flex-row items-center justify-between mb-3 flex-wrap gap-2">
+                  <View className="flex-row items-center gap-3 min-w-0 flex-1">
+                    <View
+                      className={`h-11 w-11 items-center justify-center rounded-xl ${st.color}`}
+                    >
+                      <IconComp size={20} color="#F7F5F2" />
+                    </View>
+                    <View className="min-w-0 flex-1">
+                      <Text className="text-base font-bold text-[#1A1617]">{st.name}</Text>
+                      <Text className="text-base text-[#706864]">{st.role}</Text>
+                    </View>
+                  </View>
+
+                  {/* Online Heartbeat Indicator */}
+                  <View className="flex-row items-center rounded-full bg-[#F7F5F2] border border-[#E2DED6] px-3 py-1.5">
+                    <View
+                      className={`h-2.5 w-2.5 rounded-full mr-2 ${
+                        st.isOnline ? 'bg-[#1F7A4C]' : 'bg-[#706864]'
+                      }`}
+                    />
+                    <Text className="text-base font-semibold text-[#1A1617]">
+                      {st.isOnline ? 'Online' : 'Offline'}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Station Metrics Grid */}
+                <View className="grid grid-cols-2 sm:grid-cols-4 rounded-xl bg-[#F7F5F2] border border-[#E2DED6] p-3.5 mb-3 gap-3">
+                  <View>
+                    <Text className="text-base font-medium text-[#706864]">Active Queue</Text>
+                    <Text
+                      className="text-xl font-black text-[#1A1617]"
+                      style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                      {st.activeTickets}
+                    </Text>
+                    {st.activeTickets > 0 && (
+                      <Text
+                        className={`text-base font-semibold ${
+                          st.isOnline ? 'text-[#810021]' : 'text-[#706864]'
+                        }`}
+                        style={{ fontVariant: ['tabular-nums'] }}
+                      >
+                        {st.isOnline ? `Live: ${st.liveActiveTime}` : 'Queued'}
+                      </Text>
+                    )}
+                  </View>
+
+                  <View>
+                    <Text className="text-base font-medium text-[#706864]">Avg Time</Text>
+                    <Text
+                      className="text-xl font-black text-[#1A1617]"
+                      style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                      {st.avgTime}
+                    </Text>
+                    <Text
+                      className="text-base text-[#706864]"
+                      style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                      {st.completedCount > 0 ? `${st.completedCount} done` : 'No orders'}
+                    </Text>
+                  </View>
+
+                  <View>
+                    <Text className="text-base font-medium text-[#706864]">Target SLA</Text>
+                    <Text
+                      className="text-xl font-black text-[#1A1617]"
+                      style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                      {st.targetTime}
+                    </Text>
+                    <Text className="text-base text-[#706864]">Target</Text>
+                  </View>
+
+                  <View>
+                    <Text className="text-base font-medium text-[#706864]">Overdue</Text>
+                    <Text
+                      className={`text-xl font-black ${
+                        st.lateCount > 0 ? 'text-[#9F1239]' : 'text-[#1A1617]'
+                      }`}
+                      style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                      {st.lateCount}
+                    </Text>
+                    <Text
+                      className="text-base text-[#706864]"
+                      style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                      {st.onTimeRate}% on-time
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Stock Notice */}
+                {st.stockoutCount > 0 ? (
+                  <View className="flex-row items-center rounded-xl bg-[#F7F5F2] border border-[#9F1239]/40 px-3.5 py-2.5">
+                    <AlertTriangle size={16} color="#9F1239" />
+                    <Text
+                      className="ml-2 text-base font-semibold text-[#9F1239]"
+                      style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                      Out of stock: {st.stockoutCount} items
+                    </Text>
+                  </View>
+                ) : (
+                  <View className="flex-row items-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] px-3.5 py-2.5">
+                    <CheckCircle2 size={16} color="#1F7A4C" />
+                    <Text className="ml-2 text-base font-medium text-[#1A1617]">
+                      All items healthy
+                    </Text>
+                  </View>
+                )}
+              </View>
             );
           })}
         </View>
 
-        <View className="flex-row items-center space-x-2 pr-1">
-          <View className="h-1.5 w-1.5 rounded-full bg-[#810021]" />
-          <Text className="text-xs font-semibold text-stone-500">
-            {timeframe === 'today' ? 'Live Sync' : telemetry?.timeframeLabel || 'Selected Period'}
-          </Text>
-        </View>
+        {/* Reset Baseline Modal */}
+        <ResetStationBaselineModal
+          visible={showResetModal}
+          onClose={() => setShowResetModal(false)}
+          onSuccess={() => {
+            onRefresh?.();
+          }}
+        />
       </View>
-
-      {/* 2b. Shift Baseline Active Notice (if reset was triggered) */}
-      {timeframe === 'today' && telemetry?.stationMetricsResetAt && (
-        <View className="mb-5 flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-stone-200/80 bg-white p-3.5 gap-2">
-          <View className="flex-row items-center space-x-2">
-            <Sparkles size={16} color="#810021" />
-            <View className="ml-2">
-              <Text className="text-xs font-bold text-stone-900">
-                Shift Baseline Active ({formattedResetTime})
-              </Text>
-            </View>
-          </View>
-          <View className="flex-row items-center space-x-2">
-            <Pressable
-              onPress={onToggleIgnoreReset}
-              className="rounded-lg bg-[#EFECE6] border border-stone-200 px-3 py-1 active:bg-stone-100"
-            >
-              <Text className="text-xs font-bold text-stone-800">
-                {isShowingFullDay ? 'Active Shift' : 'Full Day'}
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={handleClearBaseline}
-              disabled={isClearingReset}
-              className="rounded-lg bg-stone-100 border border-stone-200 px-2.5 py-1 active:bg-stone-200"
-            >
-              <Text className="text-xs font-semibold text-stone-700">Clear</Text>
-            </Pressable>
-          </View>
-        </View>
-      )}
-
-      {/* 3. Executive Overview Banner (Table Turnover & Aggregated SLA in 3-Color Scheme) */}
-      <View className="mb-5 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-        {/* Card 1: Avg Table Turnover Time */}
-        <View className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-xs">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-xs font-bold uppercase tracking-wider text-stone-500">
-              Avg Turnover
-            </Text>
-            <Clock size={15} color="#78716c" />
-          </View>
-          <Text className="mt-2 text-xl font-black text-stone-900">
-            {telemetry?.tableTurnover?.avgFormatted || '0 min'}
-          </Text>
-          <Text className="mt-1 text-xs text-stone-500">
-            {telemetry?.tableTurnover?.totalTablesTurned || 0} turned
-          </Text>
-        </View>
-
-        {/* Card 2: Overall SLA Compliance % */}
-        <View className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-xs">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-xs font-bold uppercase tracking-wider text-stone-500">
-              On-Time SLA
-            </Text>
-            <CheckCircle2 size={15} color="#810021" />
-          </View>
-          <Text className="mt-2 text-xl font-black text-stone-900">
-            {telemetry?.stationsOverview?.overallSlaPercent ?? 100}%
-          </Text>
-          <Text className="mt-1 text-xs text-stone-500">Target SLA compliance</Text>
-        </View>
-
-        {/* Card 3: Total Completed Orders */}
-        <View className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-xs">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-xs font-bold uppercase tracking-wider text-stone-500">
-              Total Fulfilled
-            </Text>
-            <PackageCheck size={15} color="#78716c" />
-          </View>
-          <Text className="mt-2 text-xl font-black text-stone-900">
-            {telemetry?.stationsOverview?.totalCompletedTickets || 0}
-          </Text>
-          <Text className="mt-1 text-xs text-stone-500">
-            Busiest: {telemetry?.stationsOverview?.busiestStation || 'Bar Counter'}
-          </Text>
-        </View>
-
-        {/* Card 4: Active In-Flight Tickets */}
-        <View className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-xs">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-xs font-bold uppercase tracking-wider text-stone-500">
-              Active Queue
-            </Text>
-            <Activity size={15} color="#810021" />
-          </View>
-          <Text className="mt-2 text-xl font-black text-[#810021]">{totalActiveTickets}</Text>
-          <Text className="mt-1 text-xs text-stone-500">In-flight tickets</Text>
-        </View>
-      </View>
-
-      {/* 4. Station Cards */}
-      <View className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {stationData.map((st) => {
-          const IconComp = st.icon;
-          return (
-            <View
-              key={st.id}
-              className="rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-5 shadow-xs"
-            >
-              {/* Station Header */}
-              <View className="flex-row items-center justify-between mb-3 flex-wrap gap-2">
-                <View className="flex-row items-center space-x-2.5">
-                  <View className={`h-9 w-9 items-center justify-center rounded-xl ${st.color}`}>
-                    <IconComp size={18} color="#F7F5F2" />
-                  </View>
-                  <View className="ml-2.5">
-                    <Text className="text-base font-bold text-stone-900">{st.name}</Text>
-                    <Text className="text-xs text-stone-500">{st.role}</Text>
-                  </View>
-                </View>
-
-                {/* Online Heartbeat Indicator */}
-                <View className="flex-row items-center rounded-full bg-[#EFECE6] border border-stone-200 px-2.5 py-1">
-                  <View
-                    className={`h-2 w-2 rounded-full mr-1.5 ${
-                      st.isOnline ? 'bg-[#810021]' : 'bg-stone-400'
-                    }`}
-                  />
-                  <Text className="text-xs font-semibold text-stone-700">
-                    {st.isOnline ? 'Online' : 'Offline'}
-                  </Text>
-                </View>
-              </View>
-
-              {/* Station Metrics Grid */}
-              <View className="grid grid-cols-2 sm:grid-cols-4 rounded-xl bg-[#EFECE6] p-3 mb-3 gap-2.5">
-                <View>
-                  <Text className="text-[11px] font-medium text-stone-500">Active Queue</Text>
-                  <Text className="text-xl font-black text-stone-900">{st.activeTickets}</Text>
-                  {st.activeTickets > 0 && (
-                    <Text
-                      className={`text-[10px] font-semibold ${
-                        st.isOnline ? 'text-[#810021]' : 'text-stone-400'
-                      }`}
-                    >
-                      {st.isOnline ? `Live: ${st.liveActiveTime}` : 'Queued'}
-                    </Text>
-                  )}
-                </View>
-
-                <View>
-                  <Text className="text-[11px] font-medium text-stone-500">Avg Time</Text>
-                  <Text className="text-xl font-black text-stone-900">{st.avgTime}</Text>
-                  <Text className="text-[10px] text-stone-500">
-                    {st.completedCount > 0 ? `${st.completedCount} done` : 'No orders'}
-                  </Text>
-                </View>
-
-                <View>
-                  <Text className="text-[11px] font-medium text-stone-500">Target SLA</Text>
-                  <Text className="text-xl font-black text-stone-600">{st.targetTime}</Text>
-                  <Text className="text-[10px] text-stone-500">Target</Text>
-                </View>
-
-                <View>
-                  <Text className="text-[11px] font-medium text-stone-500">Overdue</Text>
-                  <Text
-                    className={`text-xl font-black ${
-                      st.lateCount > 0 ? 'text-[#810021]' : 'text-stone-900'
-                    }`}
-                  >
-                    {st.lateCount}
-                  </Text>
-                  <Text className="text-[10px] text-stone-500">{st.onTimeRate}% on-time</Text>
-                </View>
-              </View>
-
-              {/* Stock Notice */}
-              {st.stockoutCount > 0 ? (
-                <View className="flex-row items-center rounded-xl bg-[#EFECE6] border border-stone-200 px-3 py-2">
-                  <AlertTriangle size={14} color="#810021" />
-                  <Text className="ml-2 text-xs font-semibold text-[#810021]">
-                    Out of stock: {st.stockoutCount} items
-                  </Text>
-                </View>
-              ) : (
-                <View className="flex-row items-center rounded-xl bg-[#EFECE6] border border-stone-200 px-3 py-2">
-                  <CheckCircle2 size={14} color="#78716c" />
-                  <Text className="ml-2 text-xs font-medium text-stone-600">All items healthy</Text>
-                </View>
-              )}
-            </View>
-          );
-        })}
-      </View>
-
-      {/* Reset Baseline Modal */}
-      <ResetStationBaselineModal
-        visible={showResetModal}
-        onClose={() => setShowResetModal(false)}
-        onSuccess={() => {
-          onRefresh?.();
-        }}
-      />
     </ScrollView>
   );
 };

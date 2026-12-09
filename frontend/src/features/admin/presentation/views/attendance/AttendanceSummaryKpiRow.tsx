@@ -15,7 +15,7 @@ export const AttendanceSummaryKpiRow: React.FC<AttendanceSummaryKpiRowProps> = (
     {
       label: 'Present',
       value: periodTotals.presentCount,
-      tone: 'border-stone-200 bg-[#F7F5F2] text-[#1A1617]',
+      tone: 'border-[#E2DED6] bg-[#F7F5F2] text-[#1A1617]',
       valueTone: 'text-[#1A1617]',
     },
     {
@@ -23,14 +23,14 @@ export const AttendanceSummaryKpiRow: React.FC<AttendanceSummaryKpiRowProps> = (
       value: periodTotals.clockedInCount,
       tone:
         periodTotals.clockedInCount > 0
-          ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-          : 'border-stone-200 bg-[#F7F5F2] text-[#706864]',
-      valueTone: periodTotals.clockedInCount > 0 ? 'text-emerald-800' : 'text-[#706864]',
+          ? 'border-[#1F7A4C]/40 bg-[#F7F5F2] text-[#1F7A4C]'
+          : 'border-[#E2DED6] bg-[#F7F5F2] text-[#706864]',
+      valueTone: periodTotals.clockedInCount > 0 ? 'text-[#1F7A4C]' : 'text-[#706864]',
     },
     {
       label: 'Completed',
       value: periodTotals.completedCount,
-      tone: 'border-stone-200 bg-[#F7F5F2] text-[#1A1617]',
+      tone: 'border-[#E2DED6] bg-[#F7F5F2] text-[#1A1617]',
       valueTone: 'text-[#1A1617]',
     },
     {
@@ -38,14 +38,14 @@ export const AttendanceSummaryKpiRow: React.FC<AttendanceSummaryKpiRowProps> = (
       value: periodTotals.needsReviewCount,
       tone:
         periodTotals.needsReviewCount > 0
-          ? 'border-amber-300 bg-amber-50 text-amber-900'
-          : 'border-stone-200 bg-[#F7F5F2] text-[#706864]',
-      valueTone: periodTotals.needsReviewCount > 0 ? 'text-amber-800' : 'text-[#706864]',
+          ? 'border-[#B86B12]/40 bg-[#F7F5F2] text-[#B86B12]'
+          : 'border-[#E2DED6] bg-[#F7F5F2] text-[#706864]',
+      valueTone: periodTotals.needsReviewCount > 0 ? 'text-[#B86B12]' : 'text-[#706864]',
     },
     {
       label: 'Absent',
       value: periodTotals.absentCount,
-      tone: 'border-stone-200 bg-[#F7F5F2] text-[#706864]',
+      tone: 'border-[#E2DED6] bg-[#F7F5F2] text-[#706864]',
       valueTone: 'text-[#706864]',
     },
   ];
@@ -53,8 +53,8 @@ export const AttendanceSummaryKpiRow: React.FC<AttendanceSummaryKpiRowProps> = (
   return (
     <View className="space-y-3 mb-4">
       {/* 4-Metric DTR Summary Strip */}
-      <View className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <View className="flex-1 min-w-[150px] rounded-xl border border-stone-200/80 bg-white p-3.5 shadow-xs justify-between">
+      <View className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <View className="rounded-xl border border-[#E2DED6] bg-white p-4 justify-between">
           <Text className="text-base font-semibold text-[#706864]">Staff Present</Text>
           <Text
             className="mt-1 text-xl font-black text-[#1A1617]"
@@ -64,7 +64,7 @@ export const AttendanceSummaryKpiRow: React.FC<AttendanceSummaryKpiRowProps> = (
           </Text>
         </View>
 
-        <View className="flex-1 min-w-[150px] rounded-xl border border-stone-200/80 bg-white p-3.5 shadow-xs justify-between">
+        <View className="rounded-xl border border-[#E2DED6] bg-white p-4 justify-between">
           <Text className="text-base font-semibold text-[#706864]">Total DTR Hours</Text>
           <Text
             className="mt-1 text-xl font-black text-[#1A1617]"
@@ -74,7 +74,7 @@ export const AttendanceSummaryKpiRow: React.FC<AttendanceSummaryKpiRowProps> = (
           </Text>
         </View>
 
-        <View className="flex-1 min-w-[150px] rounded-xl border border-stone-200/80 bg-white p-3.5 shadow-xs justify-between">
+        <View className="rounded-xl border border-[#E2DED6] bg-white p-4 justify-between">
           <Text className="text-base font-semibold text-[#706864]">Regular Hours</Text>
           <Text
             className="mt-1 text-xl font-black text-[#1A1617]"
@@ -84,7 +84,7 @@ export const AttendanceSummaryKpiRow: React.FC<AttendanceSummaryKpiRowProps> = (
           </Text>
         </View>
 
-        <View className="flex-1 min-w-[150px] rounded-xl border border-[#810021]/25 bg-white p-3.5 shadow-xs justify-between">
+        <View className="rounded-xl border border-[#810021]/30 bg-white p-4 justify-between">
           <Text className="text-base font-bold text-[#810021]">Overtime Hours</Text>
           <Text
             className="mt-1 text-xl font-black text-[#810021]"
@@ -96,8 +96,8 @@ export const AttendanceSummaryKpiRow: React.FC<AttendanceSummaryKpiRowProps> = (
       </View>
 
       {/* Attendance Status Breakdown Strip */}
-      <View className="flex-row flex-wrap items-center gap-2 rounded-xl border border-stone-200/80 bg-white p-2.5 shadow-xs">
-        <Text className="text-base font-bold text-[#1A1617] px-1.5">Status Breakdown:</Text>
+      <View className="flex-row flex-wrap items-center gap-2 rounded-xl border border-[#E2DED6] bg-white p-3">
+        <Text className="text-base font-bold text-[#1A1617] px-1">Status Breakdown:</Text>
         {statusItems.map((s) => (
           <View
             key={s.label}

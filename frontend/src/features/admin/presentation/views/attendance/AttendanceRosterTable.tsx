@@ -18,21 +18,21 @@ const ProportionalHoursBar: React.FC<{
   const otPct = Math.min(100 - regPct, Math.max(0, (overtimeHours / safeMax) * 100));
 
   return (
-    <View className="w-32 sm:w-40">
-      <View className="h-2.5 w-full rounded-full bg-stone-200 overflow-hidden flex-row">
+    <View className="w-full sm:w-44">
+      <View className="h-2.5 w-full rounded-full bg-[#EFECE6] overflow-hidden flex-row">
         {regPct > 0 && <View className="h-full bg-[#1A1617]" style={{ width: `${regPct}%` }} />}
         {otPct > 0 && <View className="h-full bg-[#810021]" style={{ width: `${otPct}%` }} />}
       </View>
-      <View className="flex-row justify-between mt-1">
+      <View className="flex-row justify-between mt-1 gap-2">
         <Text
-          className="text-xs font-medium text-[#706864]"
+          className="text-base font-medium text-[#706864]"
           style={{ fontVariant: ['tabular-nums'] }}
         >
           Reg {regularHours.toFixed(1)}h
         </Text>
         {overtimeHours > 0 && (
           <Text
-            className="text-xs font-bold text-[#810021]"
+            className="text-base font-bold text-[#810021]"
             style={{ fontVariant: ['tabular-nums'] }}
           >
             +{overtimeHours.toFixed(1)}h OT
@@ -64,20 +64,20 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
     const maxSingleDayHours = Math.max(8, ...filteredSingleDayList.map((i) => i.hoursWorked || 0));
 
     return (
-      <View className="rounded-2xl border border-stone-200/80 bg-white p-3 sm:p-4 shadow-xs">
+      <View className="rounded-2xl border border-[#E2DED6] bg-white p-3 sm:p-5">
         {filteredSingleDayList.length === 0 ? (
           <View className="py-10 items-center justify-center">
-            <Users size={32} color="#a8a29e" />
-            <Text className="mt-2 text-base font-bold text-stone-700">No records found</Text>
+            <Users size={32} color="#706864" />
+            <Text className="mt-2 text-base font-bold text-[#1A1617]">No records found</Text>
           </View>
         ) : (
-          <View className="space-y-2">
+          <View className="space-y-3">
             {filteredSingleDayList.map((item) => {
               const isClockedIn = item.shiftStatus === 'CLOCKED_IN';
               const isCompleted = item.shiftStatus === 'COMPLETED';
               const roleDisplay = item.staff.is_workflow_staff
                 ? item.staff.job_title || item.staff.role
-                : item.staff.job_title || 'Support Staff';
+                : item.staff.job_title || 'Support Personnel';
 
               const initials =
                 (item.staff.display_name || '')
@@ -95,50 +95,52 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
               return (
                 <View
                   key={item.staff.id}
-                  className={`flex-col md:flex-row md:items-center justify-between rounded-xl border p-3 gap-2.5 ${
+                  className={`flex-col md:flex-row md:items-center justify-between rounded-xl border p-3.5 sm:p-4 gap-3 ${
                     isClockedIn
-                      ? 'border-[#810021]/30 bg-[#EFECE6]'
+                      ? 'border-[#810021]/40 bg-[#EFECE6]'
                       : isCompleted
-                        ? 'border-stone-200 bg-white'
-                        : 'border-stone-200 bg-stone-50/50'
+                        ? 'border-[#E2DED6] bg-white'
+                        : 'border-[#E2DED6] bg-[#F7F5F2]'
                   }`}
                 >
                   {/* Left: Staff Identity & Role */}
-                  <View className="flex-row items-center space-x-2.5 flex-1 min-w-[180px]">
+                  <View className="flex-row items-start sm:items-center gap-3 flex-1 min-w-0">
                     <View
-                      className={`h-9 w-9 items-center justify-center rounded-xl border ${
+                      className={`h-11 w-11 items-center justify-center rounded-xl border ${
                         isClockedIn
-                          ? 'bg-[#810021] border-[#810021] text-white'
-                          : 'bg-stone-100 border-stone-200 text-stone-700'
+                          ? 'bg-[#810021] border-[#810021]'
+                          : 'bg-[#F7F5F2] border-[#E2DED6]'
                       }`}
                     >
                       <Text
-                        className={`text-xs font-black ${isClockedIn ? 'text-white' : 'text-stone-700'}`}
+                        className={`text-base font-bold ${
+                          isClockedIn ? 'text-white' : 'text-[#1A1617]'
+                        }`}
                       >
                         {initials}
                       </Text>
                     </View>
 
-                    <View className="ml-2.5 flex-1 min-w-0">
-                      <View className="flex-row flex-wrap items-center gap-1.5">
-                        <Text className="text-sm font-bold text-stone-900 truncate">
+                    <View className="flex-1 min-w-0">
+                      <View className="flex-row flex-wrap items-center gap-2">
+                        <Text className="text-base font-bold text-[#1A1617]">
                           {item.staff.display_name}
                         </Text>
-                        <View className="rounded-full bg-white px-2 py-0.2 border border-stone-200">
-                          <Text className="text-[10px] font-bold text-stone-700 capitalize">
+                        <View className="rounded-full bg-white px-2.5 py-0.5 border border-[#E2DED6]">
+                          <Text className="text-base font-semibold text-[#1A1617] capitalize">
                             {roleDisplay}
                           </Text>
                         </View>
                         {item.needsReview && (
-                          <View className="rounded-full bg-amber-100 border border-amber-300 px-2 py-0.5">
-                            <Text className="text-[10px] font-bold text-amber-900">
+                          <View className="rounded-full bg-[#F7F5F2] border border-[#B86B12] px-2.5 py-0.5">
+                            <Text className="text-base font-bold text-[#B86B12]">
                               Needs Review · Missed Out
                             </Text>
                           </View>
                         )}
                         {item.editedAt && (
-                          <View className="rounded-full bg-stone-100 border border-stone-200 px-2 py-0.5">
-                            <Text className="text-[10px] font-semibold text-stone-600">
+                          <View className="rounded-full bg-[#F7F5F2] border border-[#E2DED6] px-2.5 py-0.5">
+                            <Text className="text-base font-semibold text-[#706864]">
                               Admin Edited
                             </Text>
                           </View>
@@ -146,11 +148,14 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                       </View>
 
                       {/* Punch & Shift Status Line */}
-                      <View className="mt-0.5 flex-row items-center flex-wrap gap-2">
+                      <View className="mt-1 flex-row items-center flex-wrap gap-2">
                         {isClockedIn && (
                           <View className="flex-row items-center">
-                            <View className="h-1.5 w-1.5 rounded-full bg-[#810021] mr-1.5" />
-                            <Text className="text-xs font-bold text-[#810021]">
+                            <View className="h-2 w-2 rounded-full bg-[#810021] mr-2" />
+                            <Text
+                              className="text-base font-bold text-[#810021]"
+                              style={{ fontVariant: ['tabular-nums'] }}
+                            >
                               In since {inTimeFormatted} ({item.hoursWorked}h)
                             </Text>
                           </View>
@@ -158,19 +163,27 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
 
                         {isCompleted && (
                           <View className="flex-row items-center">
-                            <View className="h-1.5 w-1.5 rounded-full bg-stone-400 mr-1.5" />
-                            <Text className="text-xs font-medium text-stone-700">
+                            <View className="h-2 w-2 rounded-full bg-[#706864] mr-2" />
+                            <Text
+                              className="text-base font-medium text-[#1A1617]"
+                              style={{ fontVariant: ['tabular-nums'] }}
+                            >
                               {inTimeFormatted} – {outTimeFormatted} ({item.hoursWorked}h)
                             </Text>
                           </View>
                         )}
 
                         {!item.isPresent && (
-                          <Text className="text-xs text-stone-400 font-medium">Not clocked in</Text>
+                          <Text className="text-base text-[#706864] font-medium">
+                            Not clocked in
+                          </Text>
                         )}
 
                         {item.splitPunches && item.splitPunches !== '—' && (
-                          <Text className="text-xs text-[#706864] font-medium">
+                          <Text
+                            className="text-base text-[#706864] font-medium"
+                            style={{ fontVariant: ['tabular-nums'] }}
+                          >
                             Punches: {item.splitPunches}
                           </Text>
                         )}
@@ -179,26 +192,30 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                   </View>
 
                   {/* Right: Proportional Hours Bar, Total & Actions */}
-                  <View className="flex-row items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t border-stone-100 md:border-t-0 flex-wrap">
-                    {item.isPresent && (
-                      <ProportionalHoursBar
-                        regularHours={item.regularHours}
-                        overtimeHours={item.overtimeHours}
-                        maxScaleHours={maxSingleDayHours}
-                      />
-                    )}
-                    <View className="items-start md:items-end mr-1 min-w-[54px]">
-                      <Text
-                        className="text-base font-black text-[#1A1617]"
-                        style={{ fontVariant: ['tabular-nums'] }}
-                      >
-                        {item.isPresent ? `${item.hoursWorked.toFixed(1)}h` : '—'}
-                      </Text>
+                  <View className="flex-col sm:flex-row sm:items-center justify-between md:justify-end gap-3 pt-3 md:pt-0 border-t border-[#E2DED6] md:border-t-0">
+                    <View className="flex-row items-center justify-between sm:justify-end gap-3 flex-1 sm:flex-initial">
+                      {item.isPresent && (
+                        <View className="flex-1 sm:flex-initial">
+                          <ProportionalHoursBar
+                            regularHours={item.regularHours}
+                            overtimeHours={item.overtimeHours}
+                            maxScaleHours={maxSingleDayHours}
+                          />
+                        </View>
+                      )}
+                      <View className="items-end min-w-[60px]">
+                        <Text
+                          className="text-lg font-black text-[#1A1617]"
+                          style={{ fontVariant: ['tabular-nums'] }}
+                        >
+                          {item.isPresent ? `${item.hoursWorked.toFixed(1)}h` : '—'}
+                        </Text>
+                      </View>
                     </View>
 
                     {/* Interactive Buttons (Hidden in Read-Only Audit Mode) */}
                     {!isReadOnly && (
-                      <View className="flex-row items-center gap-1.5 no-print">
+                      <View className="flex-row flex-wrap items-center justify-end gap-2 no-print">
                         {!item.isPresent ? (
                           <Pressable
                             onPress={async () => {
@@ -215,10 +232,10 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                                 toast.error(err?.message || 'Clock-in failed');
                               }
                             }}
-                            className="h-8 px-2.5 flex-row items-center justify-center rounded-lg bg-[#810021] active:bg-[#600018]"
+                            className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl bg-[#810021] active:opacity-90"
                           >
-                            <CheckCircle2 size={13} color="#F7F5F2" />
-                            <Text className="ml-1 text-xs font-bold text-white">Clock In</Text>
+                            <CheckCircle2 size={16} color="#F7F5F2" />
+                            <Text className="ml-1.5 text-base font-bold text-white">Clock In</Text>
                           </Pressable>
                         ) : isClockedIn ? (
                           <Pressable
@@ -236,10 +253,10 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                                 toast.error(err?.message || 'Clock-out failed');
                               }
                             }}
-                            className="h-8 px-2.5 flex-row items-center justify-center rounded-lg bg-[#810021] active:bg-[#600018]"
+                            className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl bg-[#810021] active:opacity-90"
                           >
-                            <Clock size={13} color="#F7F5F2" />
-                            <Text className="ml-1 text-xs font-bold text-white">Clock Out</Text>
+                            <Clock size={16} color="#F7F5F2" />
+                            <Text className="ml-1.5 text-base font-bold text-white">Clock Out</Text>
                           </Pressable>
                         ) : isCompleted ? (
                           <Pressable
@@ -257,10 +274,12 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                                 toast.error(err?.message || 'Resume failed');
                               }
                             }}
-                            className="h-8 px-2.5 flex-row items-center justify-center rounded-lg border border-stone-200 bg-white active:bg-stone-50"
+                            className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
                           >
-                            <CheckCircle2 size={13} color="#810021" />
-                            <Text className="ml-1 text-xs font-bold text-[#810021]">Resume</Text>
+                            <CheckCircle2 size={16} color="#810021" />
+                            <Text className="ml-1.5 text-base font-bold text-[#810021]">
+                              Resume
+                            </Text>
                           </Pressable>
                         ) : null}
 
@@ -282,14 +301,14 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                               needsReview: item.needsReview,
                             });
                           }}
-                          className={`h-8 px-2.5 flex-row items-center justify-center rounded-lg border ${
+                          className={`min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border ${
                             item.needsReview
-                              ? 'border-amber-300 bg-amber-50 active:bg-amber-100'
-                              : 'border-stone-200 bg-stone-50 active:bg-stone-100'
+                              ? 'border-[#B86B12] bg-[#F7F5F2] active:opacity-85'
+                              : 'border-[#E2DED6] bg-[#F7F5F2] active:opacity-85'
                           }`}
                         >
-                          <Edit3 size={13} color="#1A1617" />
-                          <Text className="ml-1 text-xs font-bold text-stone-800">
+                          <Edit3 size={16} color="#1A1617" />
+                          <Text className="ml-1.5 text-base font-bold text-[#1A1617]">
                             {item.needsReview ? 'Fix Times' : 'Adjust'}
                           </Text>
                         </Pressable>
@@ -305,18 +324,18 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
     );
   }
 
-  // Multi-day Summary Table
+  // Multi-day Summary Ledger
   const maxMultiDayHours = Math.max(8, ...multiDayAggregates.map((i) => i.hoursLogged || 0));
 
   return (
-    <View className="rounded-2xl border border-stone-200/80 bg-white p-3 sm:p-4 shadow-xs">
+    <View className="rounded-2xl border border-[#E2DED6] bg-white p-3 sm:p-5">
       {multiDayAggregates.length === 0 ? (
         <View className="py-10 items-center justify-center">
-          <FileText size={32} color="#a8a29e" />
-          <Text className="mt-2 text-base font-bold text-stone-700">No shift records found</Text>
+          <FileText size={32} color="#706864" />
+          <Text className="mt-2 text-base font-bold text-[#1A1617]">No shift records found</Text>
         </View>
       ) : (
-        <View className="space-y-2">
+        <View className="space-y-3">
           {multiDayAggregates.map((item) => {
             const initials =
               (item.staff.display_name || '')
@@ -329,41 +348,44 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                 .toUpperCase() || 'ST';
 
             return (
-              <View key={item.staff.id} className="border-b border-stone-100 py-3 gap-2">
-                <View className="flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <View className="flex-row items-center space-x-2.5">
-                    <View className="h-8 w-8 items-center justify-center rounded-lg bg-stone-100 border border-stone-200">
-                      <Text className="text-xs font-black text-stone-700">{initials}</Text>
+              <View
+                key={item.staff.id}
+                className="rounded-xl border border-[#E2DED6] bg-white p-3.5 sm:p-4 gap-3"
+              >
+                <View className="flex-col md:flex-row md:items-center justify-between gap-3">
+                  <View className="flex-row items-center gap-3 min-w-0">
+                    <View className="h-11 w-11 items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6]">
+                      <Text className="text-base font-bold text-[#1A1617]">{initials}</Text>
                     </View>
-                    <View className="ml-2">
-                      <Text className="text-sm font-bold text-stone-900">
+                    <View className="flex-1 min-w-0">
+                      <Text className="text-base font-bold text-[#1A1617]">
                         {item.staff.display_name}
                       </Text>
-                      <Text className="text-xs text-stone-500">
+                      <Text className="text-base text-[#706864] capitalize">
                         {item.staff.job_title || item.staff.role}
                       </Text>
                     </View>
                   </View>
 
-                  <View className="flex-row items-center justify-between sm:justify-end gap-4 flex-wrap">
-                    <View className="items-start sm:items-end">
-                      <Text
-                        className="text-xs font-bold text-stone-700"
-                        style={{ fontVariant: ['tabular-nums'] }}
-                      >
-                        {item.shiftsWorked} shifts
-                      </Text>
-                    </View>
+                  <View className="flex-col sm:flex-row sm:items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t border-[#E2DED6] md:border-t-0">
+                    <Text
+                      className="text-base font-bold text-[#1A1617]"
+                      style={{ fontVariant: ['tabular-nums'] }}
+                    >
+                      {item.shiftsWorked} shifts
+                    </Text>
 
-                    <ProportionalHoursBar
-                      regularHours={item.regularHoursSum}
-                      overtimeHours={item.overtimeHoursSum}
-                      maxScaleHours={maxMultiDayHours}
-                    />
+                    <View className="flex-1 sm:flex-initial">
+                      <ProportionalHoursBar
+                        regularHours={item.regularHoursSum}
+                        overtimeHours={item.overtimeHoursSum}
+                        maxScaleHours={maxMultiDayHours}
+                      />
+                    </View>
 
                     <View className="items-start sm:items-end min-w-[70px]">
                       <Text
-                        className="text-base font-black text-[#810021]"
+                        className="text-lg font-black text-[#810021]"
                         style={{ fontVariant: ['tabular-nums'] }}
                       >
                         {item.hoursLogged.toFixed(1)}h
@@ -373,29 +395,30 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                 </View>
 
                 {item.dailyBreakdown.length > 0 && (
-                  <View className="flex-row flex-wrap gap-1.5 pl-10">
+                  <View className="flex-row flex-wrap gap-2">
                     {item.dailyBreakdown.map((d) => (
                       <View
                         key={d.date}
-                        className={`rounded-lg border px-2 py-1 ${
+                        className={`rounded-xl border px-3 py-1.5 ${
                           d.isPresent
                             ? d.overtimeHours > 0
-                              ? 'border-[#810021]/30 bg-[#EFECE6]'
-                              : 'border-stone-200 bg-stone-50'
-                            : 'border-stone-100 bg-white opacity-60'
+                              ? 'border-[#810021]/40 bg-[#EFECE6]'
+                              : 'border-[#E2DED6] bg-[#F7F5F2]'
+                            : 'border-[#E2DED6] bg-white opacity-60'
                         }`}
                       >
-                        <Text className="text-[10px] font-semibold text-stone-500">
+                        <Text className="text-base font-semibold text-[#706864]">
                           {d.shortLabel}
                         </Text>
                         <Text
-                          className={`text-xs font-bold ${
+                          className={`text-base font-bold ${
                             d.isPresent
                               ? d.overtimeHours > 0
                                 ? 'text-[#810021]'
-                                : 'text-stone-900'
-                              : 'text-stone-400'
+                                : 'text-[#1A1617]'
+                              : 'text-[#706864]'
                           }`}
+                          style={{ fontVariant: ['tabular-nums'] }}
                         >
                           {d.isPresent ? `${d.hoursWorked.toFixed(1)}h` : '—'}
                         </Text>

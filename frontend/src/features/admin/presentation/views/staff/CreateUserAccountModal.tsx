@@ -194,13 +194,13 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
     >
       <View className="space-y-4">
         {/* Identity & Login Credentials Banner */}
-        <View className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
-          <Text className="text-sm font-bold text-emerald-900">
-            POS App User (Workflow Enabled)
+        <View className="rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-3.5">
+          <Text className="text-base font-bold text-[#1A1617]">
+            Operational Staff &amp; Back-Office Account
           </Text>
-          <Text className="mt-0.5 text-sm text-emerald-800">
-            This staff member will be able to sign into POS terminals using their Staff ID and
-            4-digit security PIN.
+          <Text className="mt-1 text-base text-[#706864]">
+            Operational Staff sign into POS terminals using their Staff ID and 4-digit Staff Login
+            PIN. Back-Office Accounts use a password.
           </Text>
         </View>
 
@@ -222,7 +222,7 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
               placeholder="e.g. dizzy_cashier"
               value={username}
               onChangeText={(val) => setUsername(val.toLowerCase().replace(/\s+/g, '_'))}
-              leftElement={<AtSign size={16} color="#78716c" />}
+              leftElement={<AtSign size={16} color="#706864" />}
               helperText="Lowercase letters, numbers, and underscores"
             />
           </View>
@@ -232,7 +232,9 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
           {role !== 'accountant' && (
             <View className="flex-1">
               <AdminInput
-                label={role === 'admin' ? '4-Digit Manager Override PIN' : '4-Digit Security PIN'}
+                label={
+                  role === 'admin' ? '4-Digit Manager Override PIN' : '4-Digit Staff Login PIN'
+                }
                 required
                 keyboardType="number-pad"
                 maxLength={4}
@@ -259,37 +261,39 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
         </View>
 
         {(role === 'admin' || role === 'accountant') && (
-          <View className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 space-y-2">
+          <View className="rounded-xl border border-[#810021]/30 bg-[#F7F5F2] p-3.5 space-y-2">
             <View className="flex-row items-center gap-2">
-              <Lock size={16} color="#b45309" />
-              <Text className="text-base font-bold text-amber-900">
+              <Lock size={16} color="#810021" />
+              <Text className="text-base font-bold text-[#1A1617]">
                 {role === 'accountant'
                   ? 'Initial Accountant Password'
                   : 'Initial Administrator Password'}{' '}
-                <Text className="text-rose-600 font-bold">*</Text>
+                <Text className="text-[#9F1239] font-bold">*</Text>
               </Text>
             </View>
-            <View className="flex-row items-center rounded-xl border border-amber-300 bg-white px-3.5 h-[50px]">
+            <View className="flex-row items-center rounded-xl border border-[#E2DED6] bg-white px-3.5 min-h-[48px]">
               <TextInput
                 value={adminPassword}
                 onChangeText={setAdminPassword}
                 placeholder="Minimum 8 characters (e.g. MonksDream9999!)"
-                placeholderTextColor="#a8a29e"
+                placeholderTextColor="#706864"
                 secureTextEntry={!showAdminPassword}
                 autoCapitalize="none"
                 style={{ fontSize: 16, flex: 1, color: '#1A1617' }}
               />
-              <Pressable onPress={() => setShowAdminPassword(!showAdminPassword)} className="p-2">
+              <Pressable
+                onPress={() => setShowAdminPassword(!showAdminPassword)}
+                className="min-h-[48px] min-w-[48px] items-center justify-center"
+              >
                 {showAdminPassword ? (
-                  <EyeOff size={18} color="#78716c" />
+                  <EyeOff size={18} color="#706864" />
                 ) : (
-                  <Eye size={18} color="#a8a29e" />
+                  <Eye size={18} color="#706864" />
                 )}
               </Pressable>
             </View>
-            <Text className="text-sm font-medium text-amber-800">
-              Required for signing in to the Administrator Back-Office console. Stored as Blowfish
-              bcrypt hash.
+            <Text className="text-base font-medium text-[#706864]">
+              Required for signing in to the Back-Office console. Stored as Blowfish bcrypt hash.
             </Text>
           </View>
         )}
@@ -297,9 +301,9 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
         {/* System Role Selector */}
         <View>
           <View className="mb-2 flex-row items-center">
-            <Shield size={16} color="#44403c" />
-            <Text className="ml-1.5 text-base font-semibold text-stone-800">
-              System Terminal Role <Text className="text-rose-600 font-bold">*</Text>
+            <Shield size={16} color="#1A1617" />
+            <Text className="ml-1.5 text-base font-semibold text-[#1A1617]">
+              System Terminal Role <Text className="text-[#9F1239] font-bold">*</Text>
             </Text>
           </View>
           <View className="flex-row flex-wrap gap-2.5">
@@ -309,29 +313,29 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
                 <Pressable
                   key={item.value}
                   onPress={() => setRole(item.value)}
-                  className={`min-w-[150px] flex-1 rounded-xl border p-3 ${
+                  className={`min-w-[150px] min-h-[48px] flex-1 rounded-xl border p-3.5 ${
                     isSelected
-                      ? 'border-[#810021] bg-[#810021]/5'
-                      : 'border-stone-200 bg-stone-50/60 active:bg-stone-100'
+                      ? 'border-[#810021] bg-[#F7F5F2]'
+                      : 'border-[#E2DED6] bg-white active:opacity-85'
                   }`}
                 >
                   <View className="flex-row items-center justify-between">
                     <Text
-                      className={`text-sm font-bold ${
-                        isSelected ? 'text-[#810021]' : 'text-stone-900'
+                      className={`text-base font-bold ${
+                        isSelected ? 'text-[#810021]' : 'text-[#1A1617]'
                       }`}
                     >
                       {item.label}
                     </Text>
                     <View
                       className={`h-4 w-4 rounded-full border items-center justify-center ${
-                        isSelected ? 'border-[#810021] bg-[#810021]' : 'border-stone-300 bg-white'
+                        isSelected ? 'border-[#810021] bg-[#810021]' : 'border-[#E2DED6] bg-white'
                       }`}
                     >
                       {isSelected && <View className="h-1.5 w-1.5 rounded-full bg-white" />}
                     </View>
                   </View>
-                  <Text className="mt-1 text-xs text-stone-500">{item.desc}</Text>
+                  <Text className="mt-1 text-base text-[#706864]">{item.desc}</Text>
                 </Pressable>
               );
             })}

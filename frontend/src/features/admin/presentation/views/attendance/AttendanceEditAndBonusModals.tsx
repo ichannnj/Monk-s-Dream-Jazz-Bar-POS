@@ -99,8 +99,8 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
       {editingRecord && (
         <View className="space-y-4">
           {editingRecord.needsReview && (
-            <View className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-              <Text className="text-xs font-bold text-amber-900">
+            <View className="rounded-xl border border-[#B86B12] bg-[#F7F5F2] p-3.5">
+              <Text className="text-base font-bold text-[#B86B12]">
                 Missed Clock-Out Flagged · Enter the actual Clock-Out time below to resolve.
               </Text>
             </View>
@@ -108,8 +108,8 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
 
           {/* Shift Status Selector */}
           <View>
-            <Text className="mb-2 text-sm font-bold text-stone-700">Shift Status</Text>
-            <View className="flex-row rounded-xl bg-stone-100 p-1">
+            <Text className="mb-2 text-base font-bold text-[#1A1617]">Shift Status</Text>
+            <View className="flex-row rounded-xl bg-[#EFECE6] border border-[#E2DED6] p-1 gap-1">
               {(
                 [
                   { key: 'CLOCKED_IN', label: 'Clocked In', present: true },
@@ -140,12 +140,12 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
                           : null
                       )
                     }
-                    className={`flex-1 min-h-[44px] items-center justify-center rounded-lg ${
-                      isSel ? 'bg-white shadow-xs' : 'active:bg-stone-200'
+                    className={`flex-1 min-h-[48px] items-center justify-center rounded-lg ${
+                      isSel ? 'bg-white border border-[#E2DED6]' : 'active:opacity-85'
                     }`}
                   >
                     <Text
-                      className={`text-sm font-bold ${isSel ? 'text-[#810021]' : 'text-stone-600'}`}
+                      className={`text-base font-bold ${isSel ? 'text-[#810021]' : 'text-[#706864]'}`}
                     >
                       {opt.label}
                     </Text>
@@ -158,15 +158,15 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
           {editingRecord.isPresent && (
             <>
               {/* Exact Clock-In / Clock-Out Time Editor */}
-              <View className="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 space-y-3">
-                <View className="flex-row items-center justify-between">
+              <View className="rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-3.5 space-y-3">
+                <View className="flex-row flex-wrap items-center justify-between gap-2">
                   <View className="flex-row items-center gap-1.5">
-                    <Clock size={14} color="#810021" />
-                    <Text className="text-sm font-bold text-stone-800">
+                    <Clock size={16} color="#810021" />
+                    <Text className="text-base font-bold text-[#1A1617]">
                       Shift Timestamps (Manila PHT)
                     </Text>
                   </View>
-                  <View className="flex-row gap-1.5">
+                  <View className="flex-row gap-2">
                     <Pressable
                       onPress={() =>
                         setEditingRecord((prev) =>
@@ -180,9 +180,9 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
                             : null
                         )
                       }
-                      className="rounded-lg border border-stone-200 bg-white px-2 py-1 active:bg-stone-100"
+                      className="min-h-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-white px-3.5 active:opacity-85"
                     >
-                      <Text className="text-[11px] font-bold text-stone-700">8h Preset</Text>
+                      <Text className="text-base font-bold text-[#1A1617]">8h Preset</Text>
                     </Pressable>
                     <Pressable
                       onPress={() =>
@@ -196,9 +196,9 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
                             : null
                         )
                       }
-                      className="rounded-lg border border-stone-200 bg-white px-2 py-1 active:bg-stone-100"
+                      className="min-h-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-white px-3.5 active:opacity-85"
                     >
-                      <Text className="text-[11px] font-bold text-[#810021]">Out = Now</Text>
+                      <Text className="text-base font-bold text-[#810021]">Out = Now</Text>
                     </Pressable>
                   </View>
                 </View>
@@ -230,8 +230,11 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
                   )}
                 </View>
 
-                <View className="flex-row items-center justify-between pt-1 border-t border-stone-200/70">
-                  <Text className="text-xs font-semibold text-stone-600">
+                <View className="flex-row items-center justify-between pt-2 border-t border-[#E2DED6]">
+                  <Text
+                    className="text-base font-semibold text-[#706864]"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                  >
                     Computed: {liveComputation.totalHours.toFixed(2)}h total (
                     {liveComputation.regularHours.toFixed(2)}h reg ·{' '}
                     {liveComputation.overtimeHours.toFixed(2)}h OT)
@@ -251,32 +254,34 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
           )}
 
           {!editingRecord.isPresent && (
-            <View className="rounded-xl border border-stone-200 bg-stone-50 p-4">
-              <Text className="text-base font-bold text-stone-700">Staff Marked Absent</Text>
-              <Text className="text-sm text-stone-500 mt-1">0.00 hours logged for this shift.</Text>
+            <View className="rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-4">
+              <Text className="text-base font-bold text-[#1A1617]">Staff Marked Absent</Text>
+              <Text className="text-base text-[#706864] mt-1">
+                0.00 hours logged for this shift.
+              </Text>
             </View>
           )}
 
           {punches.length > 0 && (
-            <View className="rounded-xl border border-stone-200 bg-stone-50 p-3">
+            <View className="rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-3.5">
               <Pressable
                 onPress={() => setShowPunches(!showPunches)}
-                className="flex-row items-center justify-between"
+                className="min-h-[48px] flex-row items-center justify-between"
               >
-                <View className="flex-row items-center gap-1.5">
-                  <History size={14} color="#57534e" />
-                  <Text className="text-xs font-bold text-stone-700">
+                <View className="flex-row items-center gap-2">
+                  <History size={16} color="#706864" />
+                  <Text className="text-base font-bold text-[#1A1617]">
                     Punch Audit Trail ({punches.length})
                   </Text>
                 </View>
-                <Text className="text-xs font-bold text-[#810021]">
+                <Text className="text-base font-bold text-[#810021]">
                   {showPunches ? 'Hide' : 'Show'}
                 </Text>
               </Pressable>
               {showPunches && (
-                <View className="mt-2 space-y-1.5 border-t border-stone-200 pt-2">
+                <View className="mt-2 space-y-1.5 border-t border-[#E2DED6] pt-2">
                   {punches.map((p) => (
-                    <Text key={p.id} className="text-xs text-stone-600">
+                    <Text key={p.id} className="text-base text-[#706864]">
                       • {p.punch_type} at {new Date(p.punched_at).toLocaleString()} ({p.source})
                       {p.notes ? ` — ${p.notes}` : ''}
                     </Text>
