@@ -17,6 +17,7 @@ import { posApi } from '@/features/shared/infrastructure/api';
 import { realtimeGateway } from '@/features/shared';
 import { PinCodeInput } from '../components/PinCodeInput';
 import { PunchResultBanner } from '../components/PunchResultBanner';
+import { StationPairingGate } from '../components/StationPairingGate';
 
 const JAZZ_HERO_IMAGE = require('../../../../../assets/images/jazz-club-stage.jpg');
 
@@ -25,7 +26,7 @@ interface TimeclockKioskScreenProps {
   onBackToLogin?: () => void;
 }
 
-export const TimeclockKioskScreen: React.FC<TimeclockKioskScreenProps> = ({
+const TimeclockKioskContent: React.FC<TimeclockKioskScreenProps> = ({
   isStandaloneTab = false,
   onBackToLogin,
 }) => {
@@ -458,4 +459,20 @@ export const TimeclockKioskScreen: React.FC<TimeclockKioskScreenProps> = ({
       </ScrollView>
     </KeyboardAvoidingView>
   );
+};
+
+export const TimeclockKioskScreen: React.FC<TimeclockKioskScreenProps> = (props) => {
+  const isStandalone =
+    props.isStandaloneTab ||
+    (typeof window !== 'undefined' && window.location?.search?.includes('mode=timeclock'));
+
+  if (isStandalone) {
+    return (
+      <StationPairingGate stationType="TIMECLOCK_KIOSK" stationLabel="Timeclock Kiosk">
+        <TimeclockKioskContent {...props} />
+      </StationPairingGate>
+    );
+  }
+
+  return <TimeclockKioskContent {...props} />;
 };

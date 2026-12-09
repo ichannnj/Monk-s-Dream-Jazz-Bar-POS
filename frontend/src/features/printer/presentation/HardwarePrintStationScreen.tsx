@@ -6,6 +6,7 @@ import { usePrinterStationStore } from '../application/usePrinterStationStore';
 import type { PrintJobItem } from '../data/printer.api';
 import { HardwareStationTelemetryCards } from './components/HardwareStationTelemetryCards';
 import { PrintJobRowCard } from './components/PrintJobRowCard';
+import { StationPairingGate } from '@/features/auth/presentation/components/StationPairingGate';
 
 type PrintJobFilter = 'ALL' | 'CUSTOMER_RECEIPT' | 'RUNNER_CHIT' | 'TAKEOUT_SLIP' | 'READINGS';
 
@@ -21,7 +22,7 @@ const filterOptions: PosDropdownOption<PrintJobFilter>[] = [
   { value: 'READINGS', label: 'Fiscal Readings', description: 'X, Y, and Z shift closing slips' },
 ];
 
-export const HardwarePrintStationScreen: React.FC = () => {
+const HardwarePrintStationContent: React.FC = () => {
   const {
     isSupported,
     connectionStatus,
@@ -334,3 +335,9 @@ export const HardwarePrintStationScreen: React.FC = () => {
     </View>
   );
 };
+
+export const HardwarePrintStationScreen: React.FC = () => (
+  <StationPairingGate stationType="PRINTER_STATION" stationLabel="Hardware Print Station">
+    <HardwarePrintStationContent />
+  </StationPairingGate>
+);
