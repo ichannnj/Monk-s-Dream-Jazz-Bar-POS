@@ -23,12 +23,18 @@ export function extractOvertimePolicy(settings?: Partial<VenueSettings> | null):
   };
 }
 
-export function computeHoursBetweenIso(startIso?: string | null, endIso?: string | null): number {
+export function computeHoursBetweenIso(
+  startIso?: string | null,
+  endIso?: string | null,
+  breakMinutes: number = 0
+): number {
   if (!startIso || !endIso) return 0;
   const startMs = new Date(startIso).getTime();
   const endMs = new Date(endIso).getTime();
   if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs <= startMs) return 0;
-  return Math.round(((endMs - startMs) / 3600000) * 100) / 100;
+  const rawHours = (endMs - startMs) / 3600000;
+  const netHours = Math.max(0, rawHours - Math.max(0, breakMinutes) / 60);
+  return Math.round(netHours * 100) / 100;
 }
 
 export function computeShiftOvertime(params: {
