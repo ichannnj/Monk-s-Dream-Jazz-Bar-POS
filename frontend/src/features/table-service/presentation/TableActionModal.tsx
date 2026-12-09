@@ -1,14 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useBackOverlay } from '@/features/shared';
-import {
-  View,
-  Text,
-  Pressable,
-  Modal,
-  StyleSheet,
-  ScrollView,
-  useWindowDimensions,
-} from 'react-native';
+import { View, Text, Pressable, ScrollView } from 'react-native';
 import {
   PlusCircle,
   Repeat,
@@ -23,7 +14,7 @@ import { formatCurrency } from '@monks/shared';
 import { useAuthStore } from '@/features/auth';
 import { useOrderStore } from '@/features/orders';
 import { toast } from '@/features/shared/toast/useToastStore';
-import { ConfirmationModal, useVenueStore, useDeviceSafeArea } from '@/features/shared';
+import { ConfirmationModal, ResponsiveModal, useVenueStore } from '@/features/shared';
 import { CustomerBillModal } from '@/features/checkout';
 import { printerApi, usePrinterStationStore } from '@/features/printer';
 import {
@@ -46,7 +37,7 @@ interface TableActionModalProps {
   onTransferTable: (table: TableItem) => void;
   onOpenOrderEntry: (table: TableItem, tabIndex: number, roundNumber?: number) => void;
   onOpenNewTab: (table: TableItem) => void;
-  onCheckout: (table: TableItem, tabIndex: number) => void;
+  onCheckout: (table: TableItem, tabIndex: number, multiTab?: boolean) => void;
 }
 
 export const TableActionModal: React.FC<TableActionModalProps> = ({
@@ -59,7 +50,6 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
   onOpenNewTab,
   onCheckout,
 }) => {
-  useBackOverlay(visible, onClose, { label: 'TableActionModal' });
   const { currentUser } = useAuthStore();
   const {
     voidOrderItem,
@@ -70,9 +60,6 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
   } = useOrderStore();
   const todayEvent = useEventStore((s) => s.getTodayActiveEvent());
 
-  const { height } = useWindowDimensions();
-  const isCompactHeight = height < 520;
-  const insets = useDeviceSafeArea();
   const { operatingMode, serviceChargeRate } = useVenueStore();
 
   const [selectedTabIndex, setSelectedTabIndex] = useState<number>(table?.activeTabs?.[0] || 1);
@@ -101,13 +88,11 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
     }
   }, [table, initialTabIndex, visible]);
 
-  // Active customer tab data (safe even when table is null so hooks remain unconditional)
   const currentTab = table
     ? (table.tabs || []).find((t) => t.tabIndex === selectedTabIndex)
     : undefined;
   const tabTotal = currentTab?.totalAmount ?? (table?.totalAmount || 0);
 
-  // Group active customer tab items by round
   const rounds: RoundGroup[] = useMemo(() => {
     if (!currentTab || !currentTab.items || currentTab.items.length === 0) {
       return [];
@@ -138,22 +123,22 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
         if (allCancelled) {
           statusText = 'VOIDED';
           statusBg = '#EFECE6';
-          statusColor = '#78716C';
+          statusColor = '#706864';
         } else if (allServed) {
           statusText = 'SERVED';
           statusBg = '#EFECE6';
-          statusColor = '#78716C';
+          statusColor = '#706864';
         } else if (allReady) {
           statusText = 'READY';
           statusBg = '#810021';
           statusColor = '#F7F5F2';
         } else if (hasReady) {
           statusText = 'PARTIAL READY';
-          statusBg = '#dcfce7';
-          statusColor = '#15803d';
+          statusBg = '#EBF5F0';
+          statusColor = '#1F7A4C';
         } else if (hasPrep) {
           statusText = 'PREPARING';
-          statusBg = '#EFECE6';
+          statusBg = '#F5EBEF';
           statusColor = '#810021';
         }
 
@@ -255,8 +240,9 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
       });
       setIsConfirmCloseEmptyOpen(false);
       onClose();
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to close empty tab.', {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to close empty tab.';
+      toast.error(message, {
         title: 'Tab Error',
       });
     }
@@ -264,7 +250,6 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
 
   const hasZeroItems = activeTabItems.length === 0;
 
-  // Door charge info for the current tab
   const currentDoorChargeItem = currentTab?.items.find(
     (i) =>
       i.status !== 'cancelled' &&
@@ -330,7 +315,7 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
       await printerApi.enqueueBillStatement(billData);
       usePrinterStationStore.getState().drainPendingJobsQueue();
       toast.success('Bill statement sent to printer', { title: 'Bill Printed' });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('[TableActionModal] Failed to print bill:', err);
       toast.error('Failed to print bill statement', { title: 'Print Error' });
     } finally {
@@ -340,187 +325,172 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
 
   return (
     <>
-      <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-        <View
-          className={`flex-1 bg-black/75 justify-center items-center ${isCompactHeight ? 'p-1.5' : 'p-2.5 sm:p-5'}`}
-          style={{
-            paddingTop: Math.max(isCompactHeight ? 6 : 12, insets.top + 4),
-            paddingBottom: Math.max(isCompactHeight ? 6 : 12, insets.bottom + 4),
-            paddingLeft: Math.max(isCompactHeight ? 6 : 12, insets.left + 4),
-            paddingRight: Math.max(isCompactHeight ? 6 : 12, insets.right + 4),
-          }}
-        >
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={onClose}
-            accessibilityLabel="Close modal"
-          />
-          <View
-            className={`w-full max-w-2xl bg-white rounded-3xl ${isCompactHeight ? 'p-3 max-h-[98%]' : 'p-4 sm:p-6 max-h-[94%]'} shadow-2xl flex-col`}
-          >
-            {/* 1. Header */}
-            <TableActionHeader table={table} onClose={onClose} />
+      <ResponsiveModal
+        visible={visible}
+        onClose={onClose}
+        size="lg"
+        phonePresentation="fullscreen"
+        scrollable={false}
+        contentClassName="flex-1 p-4 sm:p-5"
+      >
+        <TableActionHeader table={table} onClose={onClose} />
 
-            {/* 2. Tab Selector */}
-            {table.tabs && table.tabs.length > 0 ? (
-              <TableActionTabSelector
-                tabs={table.tabs}
-                selectedTabIndex={selectedTabIndex}
-                onSelectTab={setSelectedTabIndex}
-                onAddSplitTab={() => {
+        {table.tabs && table.tabs.length > 0 ? (
+          <TableActionTabSelector
+            tabs={table.tabs}
+            selectedTabIndex={selectedTabIndex}
+            onSelectTab={setSelectedTabIndex}
+            onAddSplitTab={() => {
+              onClose();
+              onOpenNewTab(table);
+            }}
+          />
+        ) : null}
+
+        <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+          <TableActionRoundList
+            currentTab={currentTab}
+            tabTotal={tabTotal}
+            selectedTabIndex={selectedTabIndex}
+            rounds={rounds}
+            onOpenVoidModal={handleOpenVoidModal}
+            onServeItem={(item) => {
+              if (item.status !== 'ready') return;
+              updateOrderItemStatus(item.id, 'served');
+              toast.success(`Served ${item.quantity}× ${item.productName}`);
+            }}
+            onServeRoundReady={(roundNum) => {
+              markRoundServed(table.id, selectedTabIndex, roundNum, undefined, true);
+              toast.success(`Served ready items in Round ${roundNum}`);
+            }}
+            onEditDoorCharge={() => setIsDoorChargeEditorOpen(true)}
+            onAddDoorCharge={() => setIsDoorChargeEditorOpen(true)}
+          />
+
+          {/* Natural Service Progression Actions */}
+          <View className="gap-2.5 pt-1 pb-2">
+            {/* 1. ORDERING: Start Order / Next Round */}
+            <Pressable
+              onPress={() => {
+                onClose();
+                onOpenOrderEntry(table, selectedTabIndex, nextRound);
+              }}
+              className="flex-row items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-velvet active:scale-[0.985] active:opacity-90 min-h-[48px]"
+              accessibilityRole="button"
+              accessibilityLabel={`Order Round ${nextRound}`}
+            >
+              <UtensilsCrossed size={18} color="#F7F5F2" strokeWidth={2.3} />
+              <Text className="text-pos-base font-extrabold text-ledger-surface">
+                + Order Round {nextRound}
+              </Text>
+            </Pressable>
+
+            {/* 2 & 3. TAB MANAGEMENT: Split Tab, Move Items & Transfer */}
+            <View className="flex-row flex-wrap gap-2">
+              <Pressable
+                onPress={() => {
                   onClose();
                   onOpenNewTab(table);
                 }}
-              />
+                className="flex-1 min-w-[110px] flex-row items-center justify-center gap-1.5 py-3 px-3 rounded-2xl border border-ledger-border bg-ledger-canvas active:scale-[0.985] min-h-[48px]"
+                accessibilityRole="button"
+                accessibilityLabel="Split Tab"
+              >
+                <PlusCircle size={16} color="#1A1617" strokeWidth={2.2} />
+                <Text className="text-pos-base font-bold text-ledger-ink">Split Tab</Text>
+              </Pressable>
+
+              {(currentTab?.items.length || 0) > 0 ? (
+                <Pressable
+                  onPress={() => setIsItemTransferModalOpen(true)}
+                  className="flex-1 min-w-[110px] flex-row items-center justify-center gap-1.5 py-3 px-3 rounded-2xl border border-ledger-border bg-ledger-canvas active:scale-[0.985] min-h-[48px]"
+                  accessibilityRole="button"
+                  accessibilityLabel="Move items"
+                >
+                  <ArrowRightLeft size={16} color="#1A1617" strokeWidth={2.2} />
+                  <Text className="text-pos-base font-bold text-ledger-ink">Move Items</Text>
+                </Pressable>
+              ) : null}
+
+              <Pressable
+                onPress={() => {
+                  onClose();
+                  onTransferTable(table);
+                }}
+                className="flex-1 min-w-[110px] flex-row items-center justify-center gap-1.5 py-3 px-3 rounded-2xl border border-ledger-border bg-ledger-canvas active:scale-[0.985] min-h-[48px]"
+                accessibilityRole="button"
+                accessibilityLabel="Transfer Table"
+              >
+                <Repeat size={16} color="#1A1617" strokeWidth={2.2} />
+                <Text className="text-pos-base font-bold text-ledger-ink">Transfer</Text>
+              </Pressable>
+            </View>
+
+            {/* 4. BILLING: View Bill & Settle Tab */}
+            <View className="flex-row flex-wrap items-center gap-2">
+              <Pressable
+                onPress={() => setIsCustomerBillOpen(true)}
+                className="flex-1 min-w-[125px] flex-row items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl border border-velvet bg-ledger-canvas active:scale-[0.985] min-h-[48px]"
+                accessibilityRole="button"
+                accessibilityLabel="View full customer bill statement"
+              >
+                <Receipt size={18} color="#810021" strokeWidth={2.4} />
+                <Text className="text-pos-base font-extrabold text-velvet">View Bill</Text>
+              </Pressable>
+
+              <Pressable
+                onPress={() => {
+                  onClose();
+                  onCheckout(table, selectedTabIndex);
+                }}
+                className="flex-[1.6] min-w-[170px] flex-row items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-velvet active:scale-[0.985] active:opacity-90 min-h-[48px]"
+                accessibilityRole="button"
+                accessibilityLabel={`Settle Tab for ${formatCurrency(billing.totalAmountDue)}`}
+              >
+                <CreditCard size={18} color="#F7F5F2" strokeWidth={2.3} />
+                <Text className="text-pos-base font-extrabold text-ledger-surface tabular-nums">
+                  Settle Tab · {formatCurrency(billing.totalAmountDue)}
+                </Text>
+              </Pressable>
+            </View>
+
+            {(table.tabs?.filter((t) => t.status === 'open').length || 0) >= 2 ? (
+              <Pressable
+                onPress={() => {
+                  onClose();
+                  onCheckout(table, selectedTabIndex, true);
+                }}
+                className="flex-row items-center justify-center gap-2 py-3 px-4 rounded-2xl border border-velvet bg-ledger-card active:scale-[0.985] min-h-[48px]"
+                accessibilityRole="button"
+                accessibilityLabel="Settle multiple tabs on this table"
+              >
+                <CreditCard size={16} color="#810021" strokeWidth={2.3} />
+                <Text className="text-pos-base font-extrabold text-velvet tabular-nums">
+                  Settle Multiple Tabs ({table.tabs?.filter((t) => t.status === 'open').length})
+                </Text>
+              </Pressable>
             ) : null}
 
-            {/* 3. Items on Tab Section - Segmented per Round */}
-            <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-              <TableActionRoundList
-                currentTab={currentTab}
-                tabTotal={tabTotal}
-                selectedTabIndex={selectedTabIndex}
-                rounds={rounds}
-                onOpenVoidModal={handleOpenVoidModal}
-                onServeItem={(item) => {
-                  if (item.status !== 'ready') return;
-                  updateOrderItemStatus(item.id, 'served');
-                  toast.success(`Served ${item.quantity}× ${item.productName}`);
-                }}
-                onServeRoundReady={(roundNum) => {
-                  markRoundServed(table.id, selectedTabIndex, roundNum, undefined, true);
-                  toast.success(`Served ready items in Round ${roundNum}`);
-                }}
-                onEditDoorCharge={() => setIsDoorChargeEditorOpen(true)}
-                onAddDoorCharge={() => setIsDoorChargeEditorOpen(true)}
-              />
-
-              {/* 4. Natural Service Progression Actions */}
-              <View className="gap-2.5 pt-2">
-                {/* 1. ORDERING: Start Order / Next Round */}
-                <Pressable
-                  onPress={() => {
-                    onClose();
-                    onOpenOrderEntry(table, selectedTabIndex, nextRound);
-                  }}
-                  className="flex-row items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-[#810021] active:opacity-90 min-h-[48px] shadow-xs"
-                  accessibilityRole="button"
-                  accessibilityLabel={`Order Round ${nextRound}`}
-                >
-                  <UtensilsCrossed size={18} color="#F7F5F2" strokeWidth={2.3} />
-                  <Text className="text-base font-extrabold text-white">
-                    + Order Round {nextRound}
-                  </Text>
-                </Pressable>
-
-                {/* 2 & 3. TAB MANAGEMENT: Split Tab, Move Items & Transfer */}
-                <View className="flex-row gap-2">
-                  <Pressable
-                    onPress={() => {
-                      onClose();
-                      onOpenNewTab(table);
-                    }}
-                    className="flex-1 flex-row items-center justify-center gap-1.5 py-3 px-2 rounded-2xl border border-stone-200 bg-[#EFECE6] active:bg-stone-100 min-h-[48px]"
-                    accessibilityRole="button"
-                    accessibilityLabel="Split Tab"
-                  >
-                    <PlusCircle size={16} color="#1A1617" strokeWidth={2.2} />
-                    <Text className="text-sm font-bold text-stone-900">Split Tab</Text>
-                  </Pressable>
-
-                  {(currentTab?.items.length || 0) > 0 && (
-                    <Pressable
-                      onPress={() => setIsItemTransferModalOpen(true)}
-                      className="flex-1 flex-row items-center justify-center gap-1.5 py-3 px-2 rounded-2xl border border-stone-200 bg-[#EFECE6] active:bg-stone-100 min-h-[48px]"
-                      accessibilityRole="button"
-                      accessibilityLabel="Move items"
-                    >
-                      <ArrowRightLeft size={16} color="#1A1617" strokeWidth={2.2} />
-                      <Text className="text-sm font-bold text-stone-900">Move Items</Text>
-                    </Pressable>
-                  )}
-
-                  <Pressable
-                    onPress={() => {
-                      onClose();
-                      onTransferTable(table);
-                    }}
-                    className="flex-1 flex-row items-center justify-center gap-1.5 py-3 px-2 rounded-2xl border border-stone-200 bg-[#EFECE6] active:bg-stone-100 min-h-[48px]"
-                    accessibilityRole="button"
-                    accessibilityLabel="Transfer Table"
-                  >
-                    <Repeat size={16} color="#1A1617" strokeWidth={2.2} />
-                    <Text className="text-sm font-bold text-stone-900">Transfer</Text>
-                  </Pressable>
-                </View>
-
-                {/* 4. BILLING: View Bill & Settle Tab */}
-                <View className="flex-row items-center gap-2">
-                  <Pressable
-                    onPress={() => setIsCustomerBillOpen(true)}
-                    className="flex-1 flex-row items-center justify-center gap-1.5 py-3.5 px-3 rounded-2xl border border-[#810021] bg-[#EFECE6] active:bg-stone-100 min-h-[48px]"
-                    accessibilityRole="button"
-                    accessibilityLabel="View full customer bill statement"
-                  >
-                    <Receipt size={18} color="#810021" strokeWidth={2.4} />
-                    <Text className="text-sm font-extrabold text-[#810021]">View Bill</Text>
-                  </Pressable>
-
-                  <Pressable
-                    onPress={() => {
-                      onClose();
-                      onCheckout(table, selectedTabIndex);
-                    }}
-                    className="flex-2 flex-row items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-[#810021] active:opacity-90 min-h-[48px] shadow-xs"
-                    accessibilityRole="button"
-                    accessibilityLabel={`Settle Tab for ${formatCurrency(billing.totalAmountDue)}`}
-                  >
-                    <CreditCard size={18} color="#F7F5F2" strokeWidth={2.3} />
-                    <Text className="text-base font-extrabold text-white">
-                      Settle Tab · {formatCurrency(billing.totalAmountDue)}
-                    </Text>
-                  </Pressable>
-                </View>
-
-                {(table.tabs?.filter((t) => t.status === 'open').length || 0) >= 2 ? (
-                  <Pressable
-                    onPress={() => {
-                      onClose();
-                      (onCheckout as any)(table, selectedTabIndex, true);
-                    }}
-                    className="flex-row items-center justify-center gap-2 py-3 px-4 rounded-2xl border border-[#810021] bg-white active:bg-stone-50 min-h-[48px]"
-                    accessibilityRole="button"
-                    accessibilityLabel="Settle multiple tabs on this table"
-                  >
-                    <CreditCard size={16} color="#810021" strokeWidth={2.3} />
-                    <Text className="text-sm font-extrabold text-[#810021]">
-                      Settle Multiple Tabs ({table.tabs?.filter((t) => t.status === 'open').length})
-                    </Text>
-                  </Pressable>
-                ) : null}
-
-                {/* 5. CLEANUP: Close Empty Tab */}
-                {hasZeroItems ? (
-                  <Pressable
-                    onPress={() => setIsConfirmCloseEmptyOpen(true)}
-                    className="flex-row items-center justify-center gap-2 py-3 px-4 rounded-2xl border border-stone-300 bg-[#EFECE6] active:bg-stone-100 min-h-[48px]"
-                    accessibilityRole="button"
-                    accessibilityLabel="Close empty tab"
-                  >
-                    <Trash2 size={16} color="#78716C" strokeWidth={2.2} />
-                    <Text className="text-base font-bold text-stone-800">
-                      Close Empty Tab #{selectedTabIndex}
-                    </Text>
-                  </Pressable>
-                ) : null}
-              </View>
-            </ScrollView>
+            {/* 5. CLEANUP: Close Empty Tab */}
+            {hasZeroItems ? (
+              <Pressable
+                onPress={() => setIsConfirmCloseEmptyOpen(true)}
+                className="flex-row items-center justify-center gap-2 py-3 px-4 rounded-2xl border border-ledger-border-strong bg-ledger-canvas active:scale-[0.985] min-h-[48px]"
+                accessibilityRole="button"
+                accessibilityLabel="Close empty tab"
+              >
+                <Trash2 size={16} color="#706864" strokeWidth={2.2} />
+                <Text className="text-pos-base font-bold text-ledger-ink">
+                  Close Empty Tab #{selectedTabIndex}
+                </Text>
+              </Pressable>
+            ) : null}
           </View>
-        </View>
-      </Modal>
+        </ScrollView>
+      </ResponsiveModal>
 
       {/* Fullscreen Customer Bill Modal */}
-      {isCustomerBillOpen && currentTab && (
+      {isCustomerBillOpen && currentTab ? (
         <CustomerBillModal
           visible={isCustomerBillOpen}
           onClose={() => setIsCustomerBillOpen(false)}
@@ -545,7 +515,7 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
             onCheckout(table, selectedTabIndex);
           }}
         />
-      )}
+      ) : null}
 
       {/* Void Modal */}
       {isVoidModalOpen && itemToVoid ? (
@@ -561,17 +531,17 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
       ) : null}
 
       {/* Item Transfer Modal */}
-      {isItemTransferModalOpen && (
+      {isItemTransferModalOpen ? (
         <TableItemTransferModal
           visible={isItemTransferModalOpen}
           table={table}
           sourceTabIndex={selectedTabIndex}
           onClose={() => setIsItemTransferModalOpen(false)}
         />
-      )}
+      ) : null}
 
       {/* Door Charge Editor Modal */}
-      {isDoorChargeEditorOpen && currentTab && (
+      {isDoorChargeEditorOpen && currentTab ? (
         <DoorChargeEditorModal
           visible={isDoorChargeEditorOpen}
           onClose={() => setIsDoorChargeEditorOpen(false)}
@@ -586,7 +556,7 @@ export const TableActionModal: React.FC<TableActionModalProps> = ({
           onSave={handleSaveDoorCharge}
           onVoid={handleVoidDoorCharge}
         />
-      )}
+      ) : null}
 
       {/* Confirmation Modal for closing empty tab */}
       <ConfirmationModal

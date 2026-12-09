@@ -22,26 +22,26 @@ export const TableActionHeader: React.FC<TableActionHeaderProps> = ({ table, onC
     table.totalAmount ?? openTabs.reduce((sum, t) => sum + (t.totalAmount || 0), 0);
 
   return (
-    <View className="flex-row justify-between items-center mb-3.5">
+    <View className="flex-row justify-between items-center pb-3 mb-3 border-b border-ledger-border">
       <View className="flex-row items-center gap-3 flex-1 min-w-0 pr-2">
-        <View className="px-3.5 h-12 rounded-2xl bg-[#810021] items-center justify-center shadow-xs">
-          <Text className="text-white text-lg font-black">{displayName}</Text>
+        <View className="px-3.5 min-h-[48px] rounded-2xl bg-velvet items-center justify-center">
+          <Text className="text-ledger-surface text-pos-md font-black">{displayName}</Text>
         </View>
         <View className="flex-1 min-w-0">
           <View className="flex-row items-center gap-2 flex-wrap">
             {tabCount > 1 ? (
-              <View className="px-2.5 py-1 rounded-lg bg-[#F5EBEF] border border-[#810021]/20">
-                <Text className="text-sm font-extrabold text-[#810021]">
+              <View className="px-2.5 py-1 rounded-lg bg-velvet-subtle border border-ledger-border">
+                <Text className="text-pos-base font-extrabold text-velvet tabular-nums">
                   {tabCount} Tabs · {formatCurrency(tableTotal)}
                 </Text>
               </View>
             ) : (
-              <Text className="text-base font-extrabold text-stone-900">
+              <Text className="text-pos-base font-extrabold text-ledger-ink" numberOfLines={1}>
                 {openTabs[0]?.guestName || 'Active Tab'}
               </Text>
             )}
           </View>
-          <Text className="text-xs text-stone-500 font-semibold mt-0.5">
+          <Text className="text-pos-base text-ledger-muted font-semibold mt-0.5" numberOfLines={1}>
             {formatFloorAreaLabel(table.area)}
           </Text>
         </View>
@@ -49,7 +49,7 @@ export const TableActionHeader: React.FC<TableActionHeaderProps> = ({ table, onC
 
       <Pressable
         onPress={onClose}
-        className="min-w-[48px] min-h-[48px] rounded-xl bg-[#EFECE6] border border-stone-200 items-center justify-center active:bg-stone-100"
+        className="min-w-[48px] min-h-[48px] rounded-xl bg-ledger-canvas border border-ledger-border items-center justify-center active:scale-[0.98]"
         accessibilityRole="button"
         accessibilityLabel="Close modal"
       >

@@ -1,27 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { useBackOverlay } from '@/features/shared';
-import {
-  View,
-  Text,
-  Pressable,
-  Modal,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  useWindowDimensions,
-} from 'react-native';
-import { useVirtualKeyboard, TouchTextInput, useDeviceSafeArea } from '@/features/shared';
-import {
-  X,
-  ArrowRightLeft,
-  Plus,
-  Check,
-  Minus,
-  Wine,
-  ChefHat,
-  UserCheck,
-} from 'lucide-react-native';
-import { TableItem, OrderLineItem, CustomerTab } from '@/types/floor';
+import { View, Text, Pressable } from 'react-native';
+import { ArrowRightLeft, Plus, Check, Minus, Wine, ChefHat } from 'lucide-react-native';
+import { ResponsiveModal, TouchTextInput } from '@/features/shared';
+import { TableItem, OrderLineItem } from '@/types/floor';
 import { formatCurrency } from '@monks/shared';
 import { useOrderStore } from '@/features/orders';
 import { toast } from '@/features/shared/toast/useToastStore';
@@ -41,9 +22,6 @@ export const TableItemTransferModal: React.FC<TableItemTransferModalProps> = ({
   onClose,
   onTransferSuccess,
 }) => {
-  useBackOverlay(visible, onClose, { label: 'TableItemTransferModal' });
-  const { height } = useWindowDimensions();
-  const isCompactHeight = height < 520;
   const { transferOrderItemsToTab } = useOrderStore();
 
   const sourceTab = useMemo(
@@ -56,29 +34,15 @@ export const TableItemTransferModal: React.FC<TableItemTransferModalProps> = ({
     [table, sourceTabIndex]
   );
 
-  // Selected quantities to move: { [orderItemId]: quantityToMove }
   const [selectedQuantities, setSelectedQuantities] = useState<Record<string, number>>({});
-
-  // Destination: either a tabIndex number or 'new'
   const [targetDestination, setTargetDestination] = useState<number | 'new'>(
     availableTargetTabs.length > 0 ? availableTargetTabs[0].tabIndex : 'new'
   );
-
   const [newTabCustomName, setNewTabCustomName] = useState<string>('Senior Citizen Tab');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { isKeyboardOpen, keyboardHeight, viewportHeight, dismissKeyboard } = useVirtualKeyboard();
-  const insets = useDeviceSafeArea();
-
-  const handleBackdropPress = () => {
-    if (isKeyboardOpen) {
-      dismissKeyboard();
-    }
-    onClose();
-  };
 
   const wasVisibleRef = React.useRef(false);
 
-  // Reset state ONLY when modal opens (not on 10-second background hydration polling)
   React.useEffect(() => {
     const justOpened = visible && !wasVisibleRef.current;
     wasVisibleRef.current = visible;
@@ -95,7 +59,6 @@ export const TableItemTransferModal: React.FC<TableItemTransferModalProps> = ({
   if (!visible || !table || !sourceTab) return null;
 
   const activeItems = (sourceTab.items || []).filter((i) => i.status !== 'cancelled');
-
   const totalSelectedItemsCount = Object.values(selectedQuantities).reduce(
     (acc, qty) => acc + (qty || 0),
     0
@@ -125,7 +88,7 @@ export const TableItemTransferModal: React.FC<TableItemTransferModalProps> = ({
     }
 
     const itemTransfers = Object.entries(selectedQuantities)
-      .filter(([_, qty]) => qty > 0)
+      .filter(([, qty]) => qty > 0)
       .map(([orderItemId, quantity]) => ({ orderItemId, quantity }));
 
     setIsSubmitting(true);
@@ -146,293 +109,250 @@ export const TableItemTransferModal: React.FC<TableItemTransferModalProps> = ({
         { title: 'Items Transferred' }
       );
 
-      if (onTransferSuccess) onTransferSuccess();
+      onTransferSuccess?.();
       onClose();
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to transfer items. Please try again.');
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to transfer items. Please try again.';
+      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View
-        className="flex-1 bg-black/75 items-center p-3 sm:p-5"
-        style={{
-          justifyContent: isKeyboardOpen ? 'flex-start' : 'center',
-          paddingTop: isKeyboardOpen ? Math.max(12, insets.top + 8) : Math.max(12, insets.top + 4),
-          paddingBottom: isKeyboardOpen
-            ? Math.min(keyboardHeight, 320) + Math.max(16, insets.bottom)
-            : Math.max(12, insets.bottom + 4),
-          paddingLeft: Math.max(12, insets.left + 4),
-          paddingRight: Math.max(12, insets.right + 4),
-        }}
+  const footer = (
+    <View className="flex-row items-center gap-3">
+      <Pressable
+        onPress={onClose}
+        disabled={isSubmitting}
+        className={`min-h-[48px] px-5 rounded-xl bg-ledger-card border border-ledger-border items-center justify-center active:scale-[0.985] active:opacity-90 ${
+          isSubmitting ? 'opacity-40' : ''
+        }`}
+        accessibilityRole="button"
+        accessibilityLabel="Cancel move items"
       >
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          onPress={handleBackdropPress}
-          accessibilityLabel="Close modal"
-        />
+        <Text className="text-pos-base font-bold text-ledger-ink">Cancel</Text>
+      </Pressable>
 
-        <View
-          className={`w-full max-w-xl bg-white rounded-3xl ${isCompactHeight ? 'p-3.5' : 'p-5 sm:p-6'} shadow-2xl flex-col`}
-          style={{
-            maxHeight: isKeyboardOpen
-              ? Math.max(260, viewportHeight - 24)
-              : isCompactHeight
-                ? '98%'
-                : '92%',
-          }}
-        >
-          {/* Header */}
-          <View className="flex-row justify-between items-center mb-4 pb-3 border-b border-stone-100">
-            <View className="flex-row items-center gap-3">
-              <View className="w-10 h-10 rounded-2xl bg-[#810021] items-center justify-center">
-                <ArrowRightLeft size={18} color="#F7F5F2" strokeWidth={2.5} />
-              </View>
-              <View>
-                <Text className="text-xl font-extrabold text-stone-900">Move Items</Text>
-                <Text className="text-sm font-semibold text-stone-500">
-                  Table {table.code} · Tab #{sourceTabIndex} ({sourceTab.guestName})
-                </Text>
-              </View>
-            </View>
+      <Pressable
+        onPress={handleConfirmTransfer}
+        disabled={totalSelectedItemsCount === 0 || isSubmitting}
+        className={`flex-1 min-h-[48px] px-5 rounded-xl flex-row items-center justify-center gap-2 active:scale-[0.985] active:opacity-90 ${
+          totalSelectedItemsCount === 0 || isSubmitting
+            ? 'bg-ledger-border-strong opacity-60'
+            : 'bg-velvet'
+        }`}
+        accessibilityRole="button"
+        accessibilityLabel="Confirm move items"
+      >
+        <ArrowRightLeft size={18} color="#F7F5F2" strokeWidth={2.3} />
+        <Text className="text-pos-base font-extrabold text-ledger-surface">
+          {isSubmitting
+            ? 'Moving...'
+            : totalSelectedItemsCount > 0
+              ? `Move ${totalSelectedItemsCount} Item(s)`
+              : 'Select Items to Move'}
+        </Text>
+      </Pressable>
+    </View>
+  );
 
-            <Pressable
-              onPress={onClose}
-              className="min-w-[48px] min-h-[48px] rounded-xl bg-[#EFECE6] border border-stone-200 items-center justify-center active:bg-stone-100"
-              accessibilityRole="button"
-              accessibilityLabel="Close move items modal"
-            >
-              <X size={20} color="#1A1617" />
-            </Pressable>
-          </View>
+  return (
+    <ResponsiveModal
+      visible={visible}
+      onClose={onClose}
+      title="Move Items"
+      subtitle={`Table ${table.code} · Tab #${sourceTabIndex} (${sourceTab.guestName})`}
+      headerIcon={
+        <View className="w-10 h-10 rounded-xl bg-velvet items-center justify-center">
+          <ArrowRightLeft size={18} color="#F7F5F2" strokeWidth={2.5} />
+        </View>
+      }
+      footer={footer}
+      size="lg"
+      closeDisabled={isSubmitting}
+    >
+      <View className="gap-4">
+        {/* 1. Destination Tab Section */}
+        <View className="bg-ledger-canvas border border-ledger-border rounded-2xl p-3.5 gap-3">
+          <Text className="text-pos-base font-bold text-ledger-ink">Move to Tab:</Text>
 
-          <ScrollView
-            className="flex-1"
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={isKeyboardOpen ? { paddingBottom: 48 } : undefined}
-          >
-            {/* 1. Destination Tab Section */}
-            <View className="mb-4 bg-[#EFECE6] border border-stone-200 rounded-2xl p-3.5">
-              <Text className="text-xs font-bold uppercase tracking-wider text-stone-600 mb-2">
-                Move to Tab:
-              </Text>
-
-              <View className="flex-row flex-wrap gap-2 mb-2.5">
-                {availableTargetTabs.map((tb) => {
-                  const isSelected = targetDestination === tb.tabIndex;
-                  return (
-                    <Pressable
-                      key={tb.tabIndex}
-                      onPress={() => setTargetDestination(tb.tabIndex)}
-                      className={`py-2 px-3.5 rounded-xl border flex-row items-center gap-2 min-h-[44px] ${
-                        isSelected
-                          ? 'bg-[#810021] border-[#810021]'
-                          : 'bg-white border-stone-200 active:bg-stone-50'
-                      }`}
-                    >
-                      <Text
-                        className={`text-sm font-bold ${
-                          isSelected ? 'text-white' : 'text-stone-800'
-                        }`}
-                      >
-                        Tab #{tb.tabIndex}: {tb.guestName}
-                      </Text>
-                      {isSelected && <Check size={16} color="#F7F5F2" strokeWidth={3} />}
-                    </Pressable>
-                  );
-                })}
-
+          <View className="flex-row flex-wrap gap-2">
+            {availableTargetTabs.map((tb) => {
+              const isSelected = targetDestination === tb.tabIndex;
+              return (
                 <Pressable
-                  onPress={() => setTargetDestination('new')}
-                  className={`py-2 px-3.5 rounded-xl border flex-row items-center gap-2 min-h-[44px] ${
-                    targetDestination === 'new'
-                      ? 'bg-[#810021] border-[#810021]'
-                      : 'bg-white border-dashed border-[#810021] active:bg-stone-50'
+                  key={tb.tabIndex}
+                  onPress={() => setTargetDestination(tb.tabIndex)}
+                  className={`min-h-[48px] py-2 px-3.5 rounded-xl border flex-row items-center gap-2 active:scale-[0.985] active:opacity-90 ${
+                    isSelected ? 'bg-velvet border-velvet' : 'bg-ledger-card border-ledger-border'
                   }`}
                 >
-                  <Plus
-                    size={16}
-                    color={targetDestination === 'new' ? '#F7F5F2' : '#810021'}
-                    strokeWidth={2.5}
-                  />
                   <Text
-                    className={`text-sm font-bold ${
-                      targetDestination === 'new' ? 'text-white' : 'text-[#810021]'
+                    className={`text-pos-base font-bold ${
+                      isSelected ? 'text-ledger-surface' : 'text-ledger-ink'
                     }`}
                   >
-                    + New Tab
+                    Tab #{tb.tabIndex}: {tb.guestName}
                   </Text>
-                  {targetDestination === 'new' && (
-                    <Check size={16} color="#F7F5F2" strokeWidth={3} />
-                  )}
+                  {isSelected ? <Check size={16} color="#F7F5F2" strokeWidth={3} /> : null}
                 </Pressable>
-              </View>
-
-              {/* Sub-tab Name Input when "New Sub-Tab" is selected */}
-              {targetDestination === 'new' && (
-                <View className="bg-white rounded-xl p-3 border border-stone-200">
-                  <Text className="text-xs font-bold text-stone-700 mb-1.5">New Tab Name:</Text>
-                  <TouchTextInput
-                    value={newTabCustomName}
-                    onChangeText={setNewTabCustomName}
-                    placeholder="e.g. Senior Citizen Tab"
-                    placeholderTextColor="#a8a29e"
-                    containerClassName="mb-2"
-                    className="font-semibold bg-[#EFECE6] text-base"
-                  />
-
-                  {/* Quick Preset Chips */}
-                  <View className="flex-row flex-wrap gap-1.5">
-                    {['Senior Tab', 'PWD Tab', 'Bar Tab', 'Separate Check'].map((preset) => (
-                      <Pressable
-                        key={preset}
-                        onPress={() => setNewTabCustomName(preset)}
-                        className="py-1 px-2.5 rounded-lg bg-[#EFECE6] active:bg-stone-100 border border-stone-200"
-                      >
-                        <Text className="text-xs font-bold text-stone-800">{preset}</Text>
-                      </Pressable>
-                    ))}
-                  </View>
-                </View>
-              )}
-            </View>
-
-            {/* 2. Items List */}
-            <View className="mb-4">
-              <View className="flex-row justify-between items-center mb-2">
-                <Text className="text-xs font-bold uppercase tracking-wider text-stone-600">
-                  Select Items ({activeItems.length})
-                </Text>
-              </View>
-
-              {activeItems.length === 0 ? (
-                <View className="p-8 items-center justify-center bg-gray-50 rounded-2xl">
-                  <Text className="text-gray-400 font-medium text-sm">
-                    No active items on this tab.
-                  </Text>
-                </View>
-              ) : (
-                <View className="gap-2">
-                  {activeItems.map((item) => {
-                    const selectedQty = selectedQuantities[item.id] || 0;
-                    const isSelected = selectedQty > 0;
-
-                    return (
-                      <View
-                        key={item.id}
-                        className={`p-3 rounded-2xl border transition-all ${
-                          isSelected
-                            ? 'bg-[#EFECE6] border-[#810021] shadow-xs'
-                            : 'bg-white border-stone-200'
-                        }`}
-                      >
-                        <View className="flex-row justify-between items-center">
-                          {/* Item Info */}
-                          <Pressable
-                            onPress={() => handleToggleSelectAll(item)}
-                            className="flex-1 flex-row items-center gap-2.5 mr-2"
-                          >
-                            <View
-                              className={`w-5 h-5 rounded-md border items-center justify-center ${
-                                isSelected
-                                  ? 'bg-[#810021] border-[#810021]'
-                                  : 'border-stone-300 bg-white'
-                              }`}
-                            >
-                              {isSelected && <Check size={14} color="#F7F5F2" strokeWidth={3} />}
-                            </View>
-
-                            <View className="flex-1">
-                              <View className="flex-row items-center gap-1.5">
-                                {item.stationTarget === 'bar' ? (
-                                  <Wine size={14} color="#810021" />
-                                ) : (
-                                  <ChefHat size={14} color="#1A1617" />
-                                )}
-                                <Text className="text-sm font-bold text-gray-900" numberOfLines={1}>
-                                  {item.productName}
-                                </Text>
-                              </View>
-                              <Text className="text-xs text-gray-500 font-medium">
-                                {formatCurrency(item.unitPrice)} each · Total on tab:{' '}
-                                {item.quantity}
-                              </Text>
-                            </View>
-                          </Pressable>
-
-                          {/* Quantity Counter */}
-                          <View className="flex-row items-center gap-2 bg-gray-100 rounded-xl p-1 border border-gray-200">
-                            <Pressable
-                              onPress={() => handleAdjustQuantity(item, -1)}
-                              disabled={selectedQty === 0}
-                              className={`w-7 h-7 rounded-lg items-center justify-center ${
-                                selectedQty === 0
-                                  ? 'opacity-30'
-                                  : 'bg-white active:bg-gray-200 shadow-sm'
-                              }`}
-                            >
-                              <Minus size={14} color="#374151" strokeWidth={2.5} />
-                            </Pressable>
-
-                            <Text className="text-sm font-extrabold text-gray-900 min-w-[20px] text-center">
-                              {selectedQty}
-                            </Text>
-
-                            <Pressable
-                              onPress={() => handleAdjustQuantity(item, 1)}
-                              disabled={selectedQty >= item.quantity}
-                              className={`w-7 h-7 rounded-lg items-center justify-center ${
-                                selectedQty >= item.quantity
-                                  ? 'opacity-30'
-                                  : 'bg-white active:bg-gray-200 shadow-sm'
-                              }`}
-                            >
-                              <Plus size={14} color="#374151" strokeWidth={2.5} />
-                            </Pressable>
-                          </View>
-                        </View>
-                      </View>
-                    );
-                  })}
-                </View>
-              )}
-            </View>
-          </ScrollView>
-
-          {/* Footer Action Bar */}
-          <View className="pt-3 border-t border-stone-200 flex-row items-center gap-3">
-            <Pressable
-              onPress={onClose}
-              disabled={isSubmitting}
-              className="py-3 px-5 rounded-2xl bg-[#EFECE6] border border-stone-200 active:bg-stone-100 min-h-[48px] items-center justify-center"
-            >
-              <Text className="text-sm font-bold text-stone-700">Cancel</Text>
-            </Pressable>
+              );
+            })}
 
             <Pressable
-              onPress={handleConfirmTransfer}
-              disabled={totalSelectedItemsCount === 0 || isSubmitting}
-              className={`flex-1 py-3 px-5 rounded-2xl flex-row items-center justify-center gap-2 min-h-[48px] ${
-                totalSelectedItemsCount === 0 || isSubmitting
-                  ? 'bg-stone-300 opacity-60'
-                  : 'bg-[#810021] active:opacity-90 shadow-xs'
+              onPress={() => setTargetDestination('new')}
+              className={`min-h-[48px] py-2 px-3.5 rounded-xl border flex-row items-center gap-2 active:scale-[0.985] active:opacity-90 ${
+                targetDestination === 'new'
+                  ? 'bg-velvet border-velvet'
+                  : 'bg-ledger-card border-dashed border-velvet'
               }`}
             >
-              <ArrowRightLeft size={18} color="#F7F5F2" strokeWidth={2.3} />
-              <Text className="text-base font-extrabold text-white">
-                {isSubmitting
-                  ? 'Moving...'
-                  : totalSelectedItemsCount > 0
-                    ? `Move ${totalSelectedItemsCount} Item(s)`
-                    : 'Select Items to Move'}
+              <Plus
+                size={16}
+                color={targetDestination === 'new' ? '#F7F5F2' : '#810021'}
+                strokeWidth={2.5}
+              />
+              <Text
+                className={`text-pos-base font-bold ${
+                  targetDestination === 'new' ? 'text-ledger-surface' : 'text-velvet'
+                }`}
+              >
+                New Tab
               </Text>
+              {targetDestination === 'new' ? (
+                <Check size={16} color="#F7F5F2" strokeWidth={3} />
+              ) : null}
             </Pressable>
           </View>
+
+          {targetDestination === 'new' ? (
+            <View className="bg-ledger-card rounded-xl p-3 border border-ledger-border gap-2.5">
+              <TouchTextInput
+                label="New Tab Name:"
+                value={newTabCustomName}
+                onChangeText={setNewTabCustomName}
+                placeholder="e.g. Senior Citizen Tab"
+              />
+
+              <View className="flex-row flex-wrap gap-2">
+                {['Senior Tab', 'PWD Tab', 'Bar Tab', 'Separate Check'].map((preset) => (
+                  <Pressable
+                    key={preset}
+                    onPress={() => setNewTabCustomName(preset)}
+                    className="min-h-[48px] px-3.5 rounded-xl bg-ledger-canvas border border-ledger-border items-center justify-center active:scale-[0.985]"
+                  >
+                    <Text className="text-pos-base font-bold text-ledger-ink">{preset}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ) : null}
+        </View>
+
+        {/* 2. Items List */}
+        <View>
+          <Text className="text-pos-base font-bold text-ledger-ink mb-2 tabular-nums">
+            Select Items ({activeItems.length})
+          </Text>
+
+          {activeItems.length === 0 ? (
+            <View className="p-8 items-center justify-center bg-ledger-card border border-ledger-border rounded-2xl">
+              <Text className="text-pos-base text-ledger-muted font-medium">
+                No active items on this tab.
+              </Text>
+            </View>
+          ) : (
+            <View className="gap-2.5">
+              {activeItems.map((item) => {
+                const selectedQty = selectedQuantities[item.id] || 0;
+                const isSelected = selectedQty > 0;
+
+                return (
+                  <View
+                    key={item.id}
+                    className={`p-3 rounded-2xl border ${
+                      isSelected
+                        ? 'bg-velvet-subtle border-velvet'
+                        : 'bg-ledger-card border-ledger-border'
+                    }`}
+                  >
+                    <View className="flex-row flex-wrap justify-between items-center gap-3">
+                      <Pressable
+                        onPress={() => handleToggleSelectAll(item)}
+                        className="flex-1 min-w-[180px] min-h-[48px] flex-row items-center gap-3"
+                      >
+                        <View
+                          className={`w-6 h-6 rounded-lg border-2 items-center justify-center ${
+                            isSelected
+                              ? 'bg-velvet border-velvet'
+                              : 'border-ledger-border-strong bg-ledger-card'
+                          }`}
+                        >
+                          {isSelected ? <Check size={14} color="#F7F5F2" strokeWidth={3} /> : null}
+                        </View>
+
+                        <View className="flex-1 min-w-0">
+                          <View className="flex-row items-center gap-1.5">
+                            {item.stationTarget === 'bar' ? (
+                              <Wine size={16} color="#810021" />
+                            ) : (
+                              <ChefHat size={16} color="#1A1617" />
+                            )}
+                            <Text
+                              className="text-pos-base font-bold text-ledger-ink flex-1"
+                              numberOfLines={1}
+                            >
+                              {item.productName}
+                            </Text>
+                          </View>
+                          <Text className="text-pos-base text-ledger-muted font-medium tabular-nums">
+                            {formatCurrency(item.unitPrice)} each · Qty: {item.quantity}
+                          </Text>
+                        </View>
+                      </Pressable>
+
+                      <View className="flex-row items-center gap-1.5 bg-ledger-canvas rounded-xl p-1 border border-ledger-border">
+                        <Pressable
+                          onPress={() => handleAdjustQuantity(item, -1)}
+                          disabled={selectedQty === 0}
+                          className={`min-w-[48px] min-h-[48px] rounded-lg items-center justify-center ${
+                            selectedQty === 0
+                              ? 'opacity-30'
+                              : 'bg-ledger-card border border-ledger-border active:scale-[0.97]'
+                          }`}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Decrease ${item.productName} quantity`}
+                        >
+                          <Minus size={16} color="#1A1617" strokeWidth={2.5} />
+                        </Pressable>
+
+                        <Text className="text-pos-base font-extrabold text-ledger-ink min-w-[28px] text-center tabular-nums">
+                          {selectedQty}
+                        </Text>
+
+                        <Pressable
+                          onPress={() => handleAdjustQuantity(item, 1)}
+                          disabled={selectedQty >= item.quantity}
+                          className={`min-w-[48px] min-h-[48px] rounded-lg items-center justify-center ${
+                            selectedQty >= item.quantity
+                              ? 'opacity-30'
+                              : 'bg-ledger-card border border-ledger-border active:scale-[0.97]'
+                          }`}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Increase ${item.productName} quantity`}
+                        >
+                          <Plus size={16} color="#1A1617" strokeWidth={2.5} />
+                        </Pressable>
+                      </View>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          )}
         </View>
       </View>
-    </Modal>
+    </ResponsiveModal>
   );
 };
