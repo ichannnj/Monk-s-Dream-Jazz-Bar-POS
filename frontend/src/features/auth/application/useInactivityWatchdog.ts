@@ -53,12 +53,16 @@ export function useInactivityWatchdog(enabled: boolean = true) {
     setStatus(checkInactivityStatus(Date.now(), Date.now()));
   }, [recordActivity, currentUser?.id]);
 
-  // Execute clean POS terminal auto-logout (strictly decoupled from Timeclock attendance)
+  // Execute clean POS terminal auto-logout & fair attendance auto-clock-out
   const handleAutoLogout = useCallback(async () => {
     if (isExecutingLogoutRef.current) return;
     isExecutingLogoutRef.current = true;
 
     try {
+      if (currentUser?.id) {
+        const lastActivityIso = new Date(lastActivityMsRef.current).toISOString();
+        await authApi.autoClockOutInactiveUser(currentUser.id, lastActivityIso).catch(() => {});
+      }
       logout();
       toast.info('POS terminal signed out due to inactivity.', {
         title: 'Auto Sign Out',
@@ -66,7 +70,7 @@ export function useInactivityWatchdog(enabled: boolean = true) {
     } finally {
       isExecutingLogoutRef.current = false;
     }
-  }, [logout]);
+  }, [currentUser?.id, logout]);
 
   // Manual sign out now from warning modal
   const signOutNow = useCallback(() => {
