@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from 'react';
-import { View, Text, TextInput, Pressable, StyleSheet, Platform } from 'react-native';
+import { View, Text, TextInput, Pressable } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -67,7 +67,7 @@ export const PinCodeInput: React.FC<PinCodeInputProps> = ({
   const cells = Array.from({ length }, (_, i) => i);
 
   return (
-    <Animated.View style={[styles.container, containerAnimatedStyle]}>
+    <Animated.View className="w-full relative items-center" style={containerAnimatedStyle}>
       {/* Invisible Native Input */}
       <TextInput
         ref={inputRef}
@@ -78,12 +78,15 @@ export const PinCodeInput: React.FC<PinCodeInputProps> = ({
         autoFocus={autoFocus}
         editable={!disabled}
         textContentType="oneTimeCode"
-        style={styles.hiddenInput}
+        className="absolute inset-0 text-base opacity-[0.01] z-[1] outline-none"
         caretHidden
       />
 
       {/* 6 Discrete Visual Cells */}
-      <Pressable onPress={handleCellPress} style={styles.cellsRow}>
+      <Pressable
+        onPress={handleCellPress}
+        className="w-full flex-row justify-between items-center gap-2.5"
+      >
         {cells.map((index) => {
           const isFilled = index < value.length;
           const isCurrent = index === value.length;
@@ -136,24 +139,14 @@ const PinCell: React.FC<PinCellProps> = React.memo(
 
     return (
       <View
-        style={[
-          styles.cell,
-          {
-            borderColor,
-            backgroundColor: isCurrent ? '#fdf8f9' : '#F7F5F2',
-            shadowColor: isCurrent ? '#641b2a' : 'transparent',
-            shadowOpacity: isCurrent ? 0.08 : 0,
-            shadowRadius: 4,
-            elevation: isCurrent ? 2 : 0,
-          },
-        ]}
+        className={`flex-1 h-14 rounded-[14px] border-[1.5px] items-center justify-center ${
+          isCurrent ? 'bg-[#FDF8F9]' : 'bg-[#F7F5F2]'
+        }`}
+        style={{ borderColor }}
       >
         <Animated.View
-          style={[
-            styles.dot,
-            { backgroundColor: isError ? '#e11d48' : '#220810' },
-            dotAnimatedStyle,
-          ]}
+          className={`w-3.5 h-3.5 rounded-full ${isError ? 'bg-[#9F1239]' : 'bg-[#1A1617]'}`}
+          style={dotAnimatedStyle}
         />
       </View>
     );
@@ -161,46 +154,3 @@ const PinCell: React.FC<PinCellProps> = React.memo(
 );
 
 PinCell.displayName = 'PinCell';
-
-const styles = StyleSheet.create({
-  container: {
-    width: '100%',
-    position: 'relative',
-    alignItems: 'center',
-  },
-  hiddenInput: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    fontSize: 16, // Invariant: Must be >= 16px to prevent iOS Safari auto-zoom
-    opacity: 0.01,
-    zIndex: 1,
-    ...Platform.select({
-      web: {
-        outlineStyle: 'none',
-      } as any,
-    }),
-  },
-  cellsRow: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 10,
-  },
-  cell: {
-    flex: 1,
-    height: 56,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dot: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-  },
-});

@@ -26,40 +26,37 @@ export const InactivityWarningModal: React.FC<InactivityWarningModalProps> = ({
 
   return (
     <Modal transparent animationType="fade" visible={visible} onRequestClose={onStaySignedIn}>
-      <View
-        className="flex-1 justify-center items-center px-4"
-        style={{ backgroundColor: 'rgba(15, 23, 42, 0.75)' }}
-      >
-        <View className="bg-slate-900 border border-amber-500/40 rounded-3xl p-6 w-full max-w-md shadow-2xl items-center">
-          {/* Pulsing Icon Badge */}
-          <View className="w-16 h-16 rounded-full bg-amber-500/20 border border-amber-500/50 justify-center items-center mb-4">
-            <Clock size={32} color="#f59e0b" />
+      <View className="flex-1 justify-center items-center px-4 bg-black/50">
+        <View className="bg-white border border-[#E2DED6] rounded-[20px] p-6 w-full max-w-md items-center">
+          {/* Icon Badge */}
+          <View className="w-16 h-16 rounded-full bg-[#F7F5F2] border border-[#E2DED6] justify-center items-center mb-4">
+            <Clock size={32} color="#810021" />
           </View>
 
           {/* Title */}
-          <Text className="text-xl font-bold text-white text-center mb-1">
+          <Text className="text-xl font-bold text-[#1A1617] text-center mb-1">
             Session Inactivity Warning
           </Text>
 
           {/* Subtitle */}
-          <Text className="text-sm text-slate-300 text-center mb-4">
+          <Text className="text-base text-[#706864] text-center mb-4">
             No activity detected for {thresholdLabel}.
           </Text>
 
           {/* Countdown Badge */}
-          <View className="bg-amber-950/60 border border-amber-500/40 rounded-2xl py-3 px-6 mb-4 items-center w-full">
-            <Text className="text-xs uppercase tracking-wider text-amber-300 font-semibold mb-1">
+          <View className="bg-[#F7F5F2] border border-[#E2DED6] rounded-[14px] py-3 px-6 mb-4 items-center w-full">
+            <Text className="text-base uppercase tracking-wider text-[#810021] font-semibold mb-1">
               Automatic Sign Out In
             </Text>
-            <Text className="text-4xl font-black text-amber-400 font-mono tracking-wider">
+            <Text className="text-4xl font-black text-[#1A1617] tabular-nums tracking-wider">
               {formatRemainingSeconds(remainingSeconds)}
             </Text>
           </View>
 
           {/* Fair Accounting Description */}
-          <View className="flex-row items-center bg-slate-800/80 rounded-xl p-3 mb-6 border border-slate-700/60">
-            <ShieldAlert size={20} color="#38bdf8" style={{ marginRight: 10, flexShrink: 0 }} />
-            <Text className="text-xs text-slate-300 flex-1 leading-4">
+          <View className="flex-row items-center bg-[#F7F5F2] rounded-[12px] p-3 mb-6 border border-[#E2DED6]">
+            <ShieldAlert size={20} color="#810021" style={{ marginRight: 10, flexShrink: 0 }} />
+            <Text className="text-base text-[#706864] flex-1">
               To ensure fair attendance tracking for both staff and venue, your shift will be
               completed up to your last active transaction.
             </Text>
@@ -69,21 +66,21 @@ export const InactivityWarningModal: React.FC<InactivityWarningModalProps> = ({
           <View className="w-full gap-3">
             <TouchableOpacity
               onPress={onStaySignedIn}
-              activeOpacity={0.8}
-              className="w-full bg-amber-500 hover:bg-amber-400 py-3.5 rounded-xl items-center justify-center shadow-lg shadow-amber-500/20"
+              activeOpacity={0.85}
+              className="w-full min-h-[48px] bg-[#810021] rounded-[12px] items-center justify-center px-4 py-3"
             >
-              <Text className="text-slate-950 font-bold text-base tracking-wide">
-                Stay Signed In
-              </Text>
+              <Text className="text-white font-bold text-base tracking-wide">Stay Signed In</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               onPress={onSignOutNow}
-              activeOpacity={0.7}
-              className="w-full bg-slate-800 border border-slate-700 py-3 rounded-xl flex-row items-center justify-center gap-2"
+              activeOpacity={0.75}
+              className="w-full min-h-[48px] bg-[#F7F5F2] border border-[#E2DED6] rounded-[12px] flex-row items-center justify-center gap-2 px-4 py-3"
             >
-              <LogOut size={16} color="#94a3b8" />
-              <Text className="text-slate-300 font-medium text-sm">Sign Out & Clock Out Now</Text>
+              <LogOut size={18} color="#706864" />
+              <Text className="text-[#1A1617] font-semibold text-base">
+                Sign Out & Clock Out Now
+              </Text>
             </TouchableOpacity>
           </View>
         </View>

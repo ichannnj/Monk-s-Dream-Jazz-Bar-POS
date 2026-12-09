@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -47,40 +47,19 @@ export const TrainingModeSwitch: React.FC<TrainingModeSwitchProps> = ({
     <Pressable
       onPress={() => !disabled && onValueChange(!value)}
       disabled={disabled}
-      style={styles.pressable}
+      className="py-1 px-0.5 items-center justify-center min-h-[48px] min-w-[48px]"
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
     >
-      <Animated.View style={[styles.track, trackAnimatedStyle]}>
-        <Animated.View style={[styles.knob, knobAnimatedStyle]} />
+      <Animated.View
+        className="w-[44px] h-[24px] rounded-full justify-center px-[3px]"
+        style={trackAnimatedStyle}
+      >
+        <Animated.View
+          className="w-[18px] h-[18px] rounded-full bg-[#F7F5F2] border border-[#E2DED6]"
+          style={knobAnimatedStyle}
+        />
       </Animated.View>
     </Pressable>
   );
 };
-
-const styles = StyleSheet.create({
-  pressable: {
-    paddingVertical: 4,
-    paddingHorizontal: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  track: {
-    width: TRACK_WIDTH,
-    height: TRACK_HEIGHT,
-    borderRadius: TRACK_HEIGHT / 2,
-    justifyContent: 'center',
-    paddingHorizontal: 3,
-  },
-  knob: {
-    width: KNOB_SIZE,
-    height: KNOB_SIZE,
-    borderRadius: KNOB_SIZE / 2,
-    backgroundColor: '#F7F5F2',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1.5 },
-    shadowOpacity: 0.18,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-});

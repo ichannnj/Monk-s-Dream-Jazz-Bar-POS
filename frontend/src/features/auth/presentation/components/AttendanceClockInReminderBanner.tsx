@@ -73,7 +73,7 @@ export const AttendanceClockInReminderBanner: React.FC = () => {
           <View className="h-7 w-7 rounded-lg bg-[#810021]/10 items-center justify-center">
             <Clock size={15} color="#810021" />
           </View>
-          <Text className="text-xs sm:text-sm font-semibold text-[#1A1617] flex-1">
+          <Text className="text-base font-semibold text-[#1A1617] flex-1">
             You haven&apos;t clocked in on the Timeclock Kiosk today.
           </Text>
         </View>
@@ -85,7 +85,7 @@ export const AttendanceClockInReminderBanner: React.FC = () => {
               className="min-h-[36px] px-3 flex-row items-center gap-1 rounded-lg bg-[#810021] active:opacity-90"
             >
               <ExternalLink size={13} color="#F7F5F2" />
-              <Text className="text-xs font-bold text-white">Clock In</Text>
+              <Text className="text-base font-bold text-white">Clock In</Text>
             </Pressable>
           )}
           <Pressable

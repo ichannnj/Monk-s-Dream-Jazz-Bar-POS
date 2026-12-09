@@ -26,12 +26,11 @@ import { LoginHeroPane } from '../components/LoginHeroPane';
 import { LoginHeader } from '../components/LoginHeader';
 import { TimeclockKioskScreen } from './TimeclockKioskScreen';
 import { AlertCircle, User } from 'lucide-react-native';
-import { styles } from './LoginScreen.styles';
 
 export const LoginScreen: React.FC = () => {
   const { setUser, setIsTrainingMode } = useAuthStore();
-  const { width: windowWidth } = useWindowDimensions();
-  const isTablet = windowWidth >= 768;
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const isTablet = windowWidth >= 768 && windowHeight >= 560;
 
   // Form State
   const authMode = useNavigationHistoryStore((s) => s.loginAuthMode);
@@ -252,26 +251,20 @@ export const LoginScreen: React.FC = () => {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={styles.keyboardContainer}
+      className="flex-1 bg-[#EFECE6]"
     >
-      {/* Decorative background shapes inspired by modern landing designs */}
-      <View style={styles.decorCircleTopLeft} />
-      <View style={styles.decorCircleBottomRight} />
-
       <ScrollView
-        contentContainerStyle={[styles.scrollContent, !isTablet && styles.scrollContentMobile]}
+        contentContainerClassName="flex-grow justify-center px-3 py-4 md:px-6 md:py-8"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.outerCanvas}>
-          <View style={[styles.cardContainer, isTablet ? styles.cardTablet : styles.cardMobile]}>
-            {/* LEFT PANE: Natural Stage Artwork (Desktop/Tablet & Mobile Top Banner) */}
-            <LoginHeroPane isTablet={isTablet} />
+        <View className="w-full max-w-[920px] mx-auto">
+          <View className="w-full bg-white border border-[#E2DED6] rounded-[20px] overflow-hidden flex-col md:flex-row">
+            {/* LEFT PANE: Brand Stage Artwork (only on tablet/desktop with sufficient height) */}
+            {isTablet ? <LoginHeroPane isTablet={isTablet} /> : null}
 
-            {/* RIGHT PANE: Minimal Form */}
-            <View
-              style={[styles.formPane, isTablet ? styles.formPaneTablet : styles.formPaneMobile]}
-            >
+            {/* RIGHT PANE: Velvet Ledger Sign-In Form */}
+            <View className="flex-1 bg-white p-5 md:p-8 justify-center">
               <LoginHeader
                 authMode={authMode}
                 setAuthMode={setAuthMode}
@@ -281,25 +274,25 @@ export const LoginScreen: React.FC = () => {
 
               {/* Error Banner */}
               {errorMessage ? (
-                <View style={styles.errorBanner} accessibilityLiveRegion="polite">
-                  <AlertCircle size={16} color="#be123c" style={{ marginRight: 6 }} />
-                  <Text style={styles.errorText}>{errorMessage}</Text>
+                <View
+                  className="flex-row items-center bg-[#FDF2F4] border border-[#9F1239]/30 rounded-[12px] px-3.5 py-2.5 mb-4"
+                  accessibilityLiveRegion="polite"
+                >
+                  <AlertCircle size={18} color="#9F1239" />
+                  <Text className="text-base font-medium text-[#9F1239] ml-2 flex-1">
+                    {errorMessage}
+                  </Text>
                 </View>
               ) : null}
 
-              <View style={styles.formBody}>
-                {/* Username / Staff ID Pill */}
-                <View style={[styles.inputGroup, !isTablet && styles.inputGroupMobile]}>
-                  <Text style={[styles.inputLabel, !isTablet && styles.inputLabelMobile]}>
+              <View className="gap-4">
+                {/* Username / Staff ID Field */}
+                <View className="gap-1.5">
+                  <Text className="text-base font-semibold text-[#1A1617]">
                     {authMode === 'admin' ? 'Username or Email' : 'Staff ID / Username'}
                   </Text>
-                  <View
-                    style={[
-                      styles.roundedInputWrapper,
-                      !isTablet && styles.roundedInputWrapperMobile,
-                    ]}
-                  >
-                    <User size={18} color="#a8a29e" style={styles.inputIcon} />
+                  <View className="flex-row items-center bg-[#F7F5F2] border border-[#E2DED6] rounded-[12px] px-3.5 min-h-[48px]">
+                    <User size={18} color="#706864" />
                     <TextInput
                       value={username}
                       onChangeText={(val) => {
@@ -309,13 +302,13 @@ export const LoginScreen: React.FC = () => {
                       placeholder={
                         authMode === 'admin' ? 'Enter username or email' : 'Enter staff ID'
                       }
-                      placeholderTextColor="#a8a29e"
+                      placeholderTextColor="#706864"
                       autoCapitalize="none"
                       autoCorrect={false}
                       spellCheck={false}
                       autoComplete={authMode === 'admin' ? 'username' : 'off'}
                       accessibilityLabel={authMode === 'admin' ? 'Username or Email' : 'Staff ID'}
-                      style={[styles.roundedTextInput, !isTablet && styles.roundedTextInputMobile]}
+                      className="flex-1 text-base text-[#1A1617] ml-2.5 py-2.5 outline-none"
                     />
                   </View>
                 </View>
@@ -342,38 +335,28 @@ export const LoginScreen: React.FC = () => {
                 )}
 
                 {/* Primary CTA Button */}
-                <Animated.View
-                  style={[
-                    styles.submitButtonWrapper,
-                    !isTablet && styles.submitButtonWrapperMobile,
-                    buttonAnimatedStyle,
-                  ]}
-                >
+                <Animated.View style={buttonAnimatedStyle} className="mt-1">
                   <Pressable
                     onPress={() => handleSignIn()}
                     onPressIn={handlePressIn}
                     onPressOut={handlePressOut}
                     disabled={isCtaDisabled}
-                    style={[
-                      styles.submitButton,
-                      !isTablet && styles.submitButtonMobile,
-                      isCtaDisabled && styles.submitButtonDisabled,
-                    ]}
+                    className={`min-h-[48px] rounded-[12px] items-center justify-center px-5 py-3 ${
+                      isCtaDisabled ? 'bg-[#810021]/45' : 'bg-[#810021] active:opacity-90'
+                    }`}
                     accessibilityRole="button"
                     accessibilityLabel={authMode === 'admin' ? 'Sign In Admin' : 'Sign In POS'}
                   >
-                    <Text
-                      style={[styles.submitButtonText, !isTablet && styles.submitButtonTextMobile]}
-                    >
+                    <Text className="text-base font-bold text-white tracking-wide">
                       {isSubmitting ? 'Signing in…' : 'Sign In'}
                     </Text>
                   </Pressable>
                 </Animated.View>
 
                 {/* Bottom Row Controls */}
-                <View style={[styles.controlsRow, !isTablet && styles.controlsRowMobile]}>
-                  <View style={styles.trainingModeGroup}>
-                    <Text style={styles.trainingModeLabel}>Training</Text>
+                <View className="flex-row items-center justify-between pt-2 border-t border-[#E2DED6]">
+                  <View className="flex-row items-center gap-2.5">
+                    <Text className="text-base font-medium text-[#706864]">Training</Text>
                     <TrainingModeSwitch
                       value={isTraining}
                       onValueChange={(val) => {
@@ -391,10 +374,10 @@ export const LoginScreen: React.FC = () => {
 
                   <Pressable
                     onPress={() => setIsForgotModalOpen(true)}
-                    style={styles.forgotPinPressable}
+                    className="min-h-[48px] px-3 items-center justify-center"
                     accessibilityRole="link"
                   >
-                    <Text style={styles.forgotPinText}>Need help?</Text>
+                    <Text className="text-base font-semibold text-[#810021]">Need help?</Text>
                   </Pressable>
                 </View>
               </View>

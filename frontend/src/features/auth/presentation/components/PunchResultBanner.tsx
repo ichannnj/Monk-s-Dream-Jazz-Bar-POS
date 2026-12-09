@@ -26,11 +26,11 @@ export const PunchResultBanner: React.FC<PunchResultBannerProps> = ({ punchResul
         </Text>
       </View>
 
-      <View className="mt-2 flex-row flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <Text className="text-sm font-semibold text-stone-700">
+      <View className="mt-2 flex-row flex-wrap items-center gap-x-4 gap-y-1">
+        <Text className="text-base font-semibold text-[#1A1617]">
           Role: {punchResult.user.jobTitle || punchResult.user.role}
         </Text>
-        <Text className="text-sm text-stone-500">
+        <Text className="text-base text-[#706864]">
           {isClockIn
             ? `Started: ${new Date(punchResult.clockInAt).toLocaleTimeString()}${punchResult.hoursWorked > 0 ? ` (Resumed · ${punchResult.hoursWorked}h prior)` : ''}`
             : `Finished: ${new Date(punchResult.clockOutAt).toLocaleTimeString()} (${punchResult.hoursWorked} hrs${Number(punchResult.overtimeHours || 0) > 0 ? ` · ${punchResult.overtimeHours}h OT` : ''})`}

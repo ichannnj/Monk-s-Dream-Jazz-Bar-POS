@@ -1,8 +1,7 @@
 import React from 'react';
-import { View, Text, Pressable, Platform } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
-import { Users, Shield, Clock, ExternalLink } from 'lucide-react-native';
-import { styles } from '../screens/LoginScreen.styles';
+import { Users, Shield, Clock } from 'lucide-react-native';
 
 const MONKS_DREAM_LOGO = require('../../../../../assets/monks-dream-logo-lockup.png');
 
@@ -19,22 +18,50 @@ export const LoginHeader: React.FC<LoginHeaderProps> = ({
   onClearErrors,
   isTablet = true,
 }) => {
+  const renderTab = (
+    mode: 'staff' | 'admin' | 'timeclock',
+    label: string,
+    a11yLabel: string,
+    Icon: React.ComponentType<{ size?: number; color?: string }>
+  ) => {
+    const active = authMode === mode;
+    return (
+      <Pressable
+        key={mode}
+        onPress={() => {
+          setAuthMode(mode);
+          onClearErrors();
+        }}
+        className={`flex-1 min-h-[48px] flex-row items-center justify-center gap-1.5 rounded-[10px] px-2 py-2 ${
+          active ? 'bg-white border border-[#E2DED6]' : ''
+        }`}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: active }}
+        accessibilityLabel={a11yLabel}
+      >
+        <Icon size={16} color={active ? '#810021' : '#706864'} />
+        <Text
+          className={`text-base font-semibold ${active ? 'text-[#810021]' : 'text-[#706864]'}`}
+          numberOfLines={1}
+        >
+          {label}
+        </Text>
+      </Pressable>
+    );
+  };
+
   return (
     <>
-      {/* On tablet, show header with logo. On mobile, the top hero banner already showcases the logo! */}
       {isTablet ? (
-        <View style={styles.formHeader}>
-          <Text style={styles.welcomeEyebrow}>WELCOME TO</Text>
-          <View style={styles.logoWrapper}>
-            <ExpoImage
-              source={MONKS_DREAM_LOGO}
-              style={styles.officialBarLogo}
-              contentFit="contain"
-              priority="high"
-              accessibilityLabel="Monk's Dream Jazz Bar logo"
-            />
-          </View>
-          <Text style={styles.headerSubtitle}>
+        <View className="items-center mb-5">
+          <ExpoImage
+            source={MONKS_DREAM_LOGO}
+            style={{ width: 180, height: 56 }}
+            contentFit="contain"
+            priority="high"
+            accessibilityLabel="Monk's Dream Jazz Bar logo"
+          />
+          <Text className="text-base text-[#706864] text-center mt-2">
             Sign in to access your station terminal and start your shift.
           </Text>
         </View>
@@ -42,86 +69,12 @@ export const LoginHeader: React.FC<LoginHeaderProps> = ({
 
       {/* Mode Toggle Pills */}
       <View
-        style={[styles.modeToggleContainer, !isTablet && styles.modeToggleContainerMobile]}
+        className="flex-row bg-[#F7F5F2] border border-[#E2DED6] rounded-[12px] p-1 mb-5 gap-1"
         accessibilityRole="tablist"
       >
-        <Pressable
-          onPress={() => {
-            setAuthMode('staff');
-            onClearErrors();
-          }}
-          style={[
-            styles.modeToggleTab,
-            !isTablet && styles.modeToggleTabMobile,
-            authMode === 'staff' && styles.modeToggleTabActive,
-          ]}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: authMode === 'staff' }}
-          accessibilityLabel="Floor POS Mode"
-        >
-          <Users size={14} color={authMode === 'staff' ? '#810021' : '#78716c'} />
-          <Text
-            style={[
-              styles.modeToggleText,
-              !isTablet && styles.modeToggleTextMobile,
-              authMode === 'staff' && styles.modeToggleTextActive,
-            ]}
-          >
-            Floor POS
-          </Text>
-        </Pressable>
-
-        <Pressable
-          onPress={() => {
-            setAuthMode('admin');
-            onClearErrors();
-          }}
-          style={[
-            styles.modeToggleTab,
-            !isTablet && styles.modeToggleTabMobile,
-            authMode === 'admin' && styles.modeToggleTabActive,
-          ]}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: authMode === 'admin' }}
-          accessibilityLabel="Back-Office Portal Mode"
-        >
-          <Shield size={14} color={authMode === 'admin' ? '#810021' : '#78716c'} />
-          <Text
-            style={[
-              styles.modeToggleText,
-              !isTablet && styles.modeToggleTextMobile,
-              authMode === 'admin' && styles.modeToggleTextActive,
-            ]}
-          >
-            Back-Office
-          </Text>
-        </Pressable>
-
-        <Pressable
-          onPress={() => {
-            setAuthMode('timeclock');
-            onClearErrors();
-          }}
-          style={[
-            styles.modeToggleTab,
-            !isTablet && styles.modeToggleTabMobile,
-            authMode === 'timeclock' && styles.modeToggleTabActive,
-          ]}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: authMode === 'timeclock' }}
-          accessibilityLabel="Timeclock Mode"
-        >
-          <Clock size={14} color={authMode === 'timeclock' ? '#810021' : '#78716c'} />
-          <Text
-            style={[
-              styles.modeToggleText,
-              !isTablet && styles.modeToggleTextMobile,
-              authMode === 'timeclock' && styles.modeToggleTextActive,
-            ]}
-          >
-            Clock In
-          </Text>
-        </Pressable>
+        {renderTab('staff', 'Floor POS', 'Floor POS Mode', Users)}
+        {renderTab('admin', 'Back-Office', 'Back-Office Portal Mode', Shield)}
+        {renderTab('timeclock', 'Clock In', 'Timeclock Mode', Clock)}
       </View>
     </>
   );
