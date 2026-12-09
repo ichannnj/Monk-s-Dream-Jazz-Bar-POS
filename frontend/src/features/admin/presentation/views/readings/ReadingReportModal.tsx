@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { useBackOverlay } from '@/features/shared';
 import { View, Text, Modal, Pressable, ScrollView, Platform } from 'react-native';
 import { X, Printer, Download, Receipt, FileText, FileSpreadsheet } from 'lucide-react-native';
+import { VENUE_BRAND } from '@monks/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { printHtmlElement, downloadTextFile } from '@/features/shared';
+import { usePrinterStationStore } from '@/features/printer/application/usePrinterStationStore';
 import { readingsApi, type ReadingData } from '../../../data/readings.api';
 import { exportSingleReadingToExcel } from '../../../utils/readingExcelExport';
 import { ReadingDocumentSheet } from './components/ReadingDocumentSheet';
@@ -23,6 +25,9 @@ export const ReadingReportModal: React.FC<ReadingReportModalProps> = ({
   useBackOverlay(visible, onClose, { label: 'ReadingReportModal' });
   const [viewMode, setViewMode] = useState<'document' | 'thermal'>('document');
   const [isSendingToThermal, setIsSendingToThermal] = useState(false);
+  const paperWidth = usePrinterStationStore((s) => s.paperWidth);
+  const setPaperWidth = usePrinterStationStore((s) => s.setPaperWidth);
+  const activeRollWidth: '57mm' | '80mm' = paperWidth === '80mm' ? '80mm' : '57mm';
 
   if (!reading) return null;
 
@@ -49,7 +54,7 @@ export const ReadingReportModal: React.FC<ReadingReportModalProps> = ({
       printHtmlElement(targetId, {
         title: `${title} - Monk's Dream POS`,
         isThermal,
-        pageSize: isThermal ? '57mm' : 'A4',
+        pageSize: isThermal ? activeRollWidth : 'A4',
       });
     } else {
       toast.info('Printing is supported in web desktop view.');
@@ -84,7 +89,7 @@ export const ReadingReportModal: React.FC<ReadingReportModalProps> = ({
     if (Platform.OS !== 'web' || typeof window === 'undefined') return;
 
     const reportText = `================================================
-MONK'S DREAM JAZZ BAR & BISTRO
+${VENUE_BRAND.venueNameUpper}
 ${title.toUpperCase()}
 ================================================
 Drawer Scope: ${drawerLabel}
@@ -169,7 +174,7 @@ ${reading.counted_cash !== undefined ? `COUNTED CASH:     ${reading.counted_cash
                       viewMode === 'thermal' ? 'text-stone-900' : 'text-stone-600'
                     }`}
                   >
-                    80mm Thermal
+                    {activeRollWidth} Thermal
                   </Text>
                 </Pressable>
               </View>
@@ -203,6 +208,8 @@ ${reading.counted_cash !== undefined ? `COUNTED CASH:     ${reading.counted_cash
                 title={title}
                 drawerLabel={drawerLabel}
                 isYReading={isYReading}
+                paperWidth={activeRollWidth}
+                onPaperWidthChange={setPaperWidth}
               />
             )}
           </ScrollView>
@@ -215,7 +222,9 @@ ${reading.counted_cash !== undefined ? `COUNTED CASH:     ${reading.counted_cash
                 className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 active:bg-stone-300 min-h-[48px]"
               >
                 <Printer size={18} color="#44403c" />
-                <Text className="text-base font-bold text-stone-800">Print A4</Text>
+                <Text className="text-base font-bold text-stone-800">
+                  {viewMode === 'thermal' ? `Print ${activeRollWidth} Slip` : 'Print A4'}
+                </Text>
               </Pressable>
 
               <Pressable
@@ -225,7 +234,7 @@ ${reading.counted_cash !== undefined ? `COUNTED CASH:     ${reading.counted_cash
               >
                 <Receipt size={18} color="#F7F5F2" />
                 <Text className="text-base font-bold text-white">
-                  {isSendingToThermal ? 'Sending...' : 'Thermal 80mm'}
+                  {isSendingToThermal ? 'Sending...' : `Thermal ${activeRollWidth}`}
                 </Text>
               </Pressable>
             </View>

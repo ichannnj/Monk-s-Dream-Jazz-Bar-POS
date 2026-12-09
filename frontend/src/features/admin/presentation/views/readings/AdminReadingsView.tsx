@@ -16,6 +16,7 @@ import { YCloseShiftModal } from './YCloseShiftModal';
 import { ZReadingsHistoryTable } from './ZReadingsHistoryTable';
 import { YReadingsHistoryTable } from './components/YReadingsHistoryTable';
 import { ReadingKpiCardsRow } from './components/ReadingKpiCardsRow';
+import { ReadingVisualBreakdownRow } from './components/ReadingVisualBreakdownRow';
 import { ReadingsArchiveFilterToolbar } from './components/ReadingsArchiveFilterToolbar';
 import { CashDrawerWaterfallCard } from '../analytics/CashDrawerWaterfallCard';
 import { ShiftVarianceTrendChart } from '../analytics/ShiftVarianceTrendChart';
@@ -137,6 +138,19 @@ export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOn
         />
 
         <View className="flex-row items-center gap-2 flex-wrap">
+          <Pressable
+            onPress={handleRefresh}
+            disabled={isRefreshing}
+            accessibilityRole="button"
+            accessibilityLabel="Refresh shift readings"
+            className="h-12 min-h-[48px] px-3.5 rounded-xl bg-white border border-stone-200 flex-row items-center justify-center gap-2 active:bg-stone-100"
+          >
+            <RefreshCw size={17} color="#1A1617" className={isRefreshing ? 'animate-spin' : ''} />
+            <Text className="text-sm font-bold text-stone-800">
+              {isRefreshing ? 'Refreshing...' : 'Refresh'}
+            </Text>
+          </Pressable>
+
           <PosDropdown
             mode="action"
             options={readingActions}
@@ -157,6 +171,9 @@ export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOn
 
       {/* Active Shift Financial Snapshot Cards */}
       <ReadingKpiCardsRow activeReading={activeReading} />
+
+      {/* Visual Breakdown: Tender Mix, Operating Mode, Corkage/SC/Voids & Top Categories */}
+      <ReadingVisualBreakdownRow reading={activeReading} />
 
       {/* Visual Analytics Suite: Cash Drawer Flow Waterfall */}
       <View className="mb-8">

@@ -7,6 +7,7 @@ import {
   type BillStatementPayload,
   type DeliveryTagPayload,
   type TakeoutSlipPayload,
+  type FiscalReadingSlipPayload,
 } from './index.js';
 
 test('UsbEscPosPrinter renders runner chit with checkboxes and notes', () => {
@@ -245,4 +246,82 @@ test('Pending print queue resolver skips stale past chits and prints only the mo
     'Past older jobs should be identified for dismissal'
   );
   assert.equal(staleJobs.length, 2, 'Should dismiss exactly 2 stale jobs');
+});
+
+test('UsbEscPosPrinter.renderReadingSlipBytes (57mm) renders bitonal logo, unified fields, and <= 32 cols per line', () => {
+  const printer57 = new UsbEscPosPrinter('/dev/null', 32);
+  const reading: FiscalReadingSlipPayload = {
+    reading_type: 'Z_READING',
+    z_number: 99,
+    drawer_target: 'consolidated',
+    opened_at: '2026-12-09T08:00:00Z',
+    closed_at: '2026-12-09T23:30:00Z',
+    outgoing_staff_name: 'Elena Vance',
+    incoming_staff_name: 'Marcus Cole',
+    first_receipt_no: 'MD-0100',
+    last_receipt_no: 'MD-0250',
+    transaction_count: 150,
+    gross_sales: 999999.99,
+    discount_total: 25000.0,
+    net_sales: 974999.99,
+    cafe_sales: 600000.0,
+    event_sales: 374999.99,
+    vatable_sales: 820000.0,
+    vat_amount: 98400.0,
+    vat_exempt_sales: 56599.99,
+    service_charge: 85000.0,
+    door_charge_gross: 20000.0,
+    door_charge_band_share: 14000.0,
+    door_charge_venue_share: 6000.0,
+    tender_cash: 400000.0,
+    tender_card: 300000.0,
+    tender_digital: 200000.0,
+    tender_delivery: 74999.99,
+    total_tender: 974999.99,
+    opening_float: 5000.0,
+    cash_in: 1000.0,
+    cash_out: 500.0,
+    safe_drops: 50000.0,
+    expected_cash: 355500.0,
+    counted_cash: 355500.0,
+    variance: 0,
+    void_count: 2,
+    void_amount: 880.0,
+    department_breakdown: [
+      { category: 'Signature Cocktails', station: 'BAR', item_count: 30, gross_sales: 12000.0 },
+    ],
+  };
+
+  const buffer = printer57.renderReadingSlipBytes(reading);
+  const gsV0Idx = buffer.indexOf(Buffer.from([0x1d, 0x76, 0x30]));
+  assert.ok(gsV0Idx >= 0, 'Should embed GS v 0 bitonal logo raster');
+
+  const xBytes = buffer[gsV0Idx + 4] + buffer[gsV0Idx + 5] * 256;
+  const yRows = buffer[gsV0Idx + 6] + buffer[gsV0Idx + 7] * 256;
+  const textBuffer = buffer.subarray(gsV0Idx + 8 + xBytes * yRows);
+  const printable: number[] = [];
+  for (let i = 0; i < textBuffer.length; i++) {
+    const b = textBuffer[i];
+    if (b === 0x1b || b === 0x1d) {
+      if (textBuffer[i + 1] !== 0x40) i += 2;
+      else i += 1;
+      continue;
+    }
+    if (b === 0x0a || (b >= 0x20 && b <= 0x7e)) {
+      printable.push(b);
+    }
+  }
+  const text = Buffer.from(printable).toString('utf-8');
+
+  assert.ok(text.includes('600,000.00'), 'Should include cafe_sales');
+  assert.ok(text.includes('374,999.99'), 'Should include event_sales');
+  assert.ok(text.includes('56,599.99'), 'Should include vat_exempt_sales');
+  assert.ok(text.includes('14,000.00'), 'Should include door_charge_band_share');
+  assert.ok(text.includes('6,000.00'), 'Should include door_charge_venue_share');
+  assert.ok(text.includes('Signature Cocktails'), 'Should include department_breakdown');
+  assert.ok(text.includes('880.00'), 'Should include void_amount');
+
+  for (const line of text.split('\n')) {
+    assert.ok(line.length <= 32, `Line exceeded 32 cols (${line.length}): "${line}"`);
+  }
 });
