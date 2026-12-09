@@ -37,7 +37,7 @@ export const IngredientPickerDialog: React.FC<IngredientPickerDialogProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Close ingredient picker"
         />
-        <View className="w-full max-w-lg max-h-[85%] rounded-2xl bg-white shadow-2xl overflow-hidden flex-col z-10">
+        <View className="w-full max-w-lg max-h-[85%] rounded-2xl border border-[#E2DED6] bg-white overflow-hidden flex-col z-10">
           <View className="flex-row items-center justify-between border-b border-stone-200 bg-stone-50 px-5 py-4">
             <Text className="text-lg font-bold text-stone-900">Select Raw Ingredient</Text>
             <Pressable
@@ -78,7 +78,7 @@ export const IngredientPickerDialog: React.FC<IngredientPickerDialogProps> = ({
                   >
                     <View className="flex-1 pr-3">
                       <Text className="text-base font-bold text-stone-900">{inv.name}</Text>
-                      <Text className="text-sm text-stone-500 mt-0.5">
+                      <Text className="text-base text-[#706864] mt-0.5">
                         {inv.inventory_category?.name || inv.category}
                         {inv.brand ? ` • ${inv.brand}` : ''} • Stock: {inv.current_stock} {inv.unit}
                       </Text>

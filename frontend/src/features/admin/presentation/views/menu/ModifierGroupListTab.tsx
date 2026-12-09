@@ -15,7 +15,7 @@ export const ModifierGroupListTab: React.FC<ModifierGroupListTabProps> = ({
   onDeleteGroup,
 }) => {
   return (
-    <View className="rounded-2xl border border-stone-200/80 bg-white p-3.5 sm:p-5 lg:p-6 shadow-xs">
+    <View className="rounded-2xl border border-[#E2DED6] bg-white p-3.5 sm:p-5 lg:p-6">
       <View className="space-y-3.5">
         {modifierGroups.length === 0 ? (
           <View className="py-12 items-center justify-center">
@@ -37,12 +37,12 @@ export const ModifierGroupListTab: React.FC<ModifierGroupListTabProps> = ({
                       {group.name}
                     </Text>
                     {group.is_required && (
-                      <View className="rounded-md bg-stone-100 border border-stone-300 px-2 py-0.5">
-                        <Text className="text-xs font-bold text-stone-700">Required</Text>
+                      <View className="rounded-md bg-[#F7F5F2] border border-[#E2DED6] px-2 py-0.5">
+                        <Text className="text-base font-bold text-[#1A1617]">Required</Text>
                       </View>
                     )}
                   </View>
-                  <Text className="text-xs text-stone-500 font-medium mt-0.5">
+                  <Text className="text-base text-[#706864] font-medium mt-0.5">
                     Select {group.min_selections}–{group.max_selections} choices
                   </Text>
                 </View>
@@ -50,14 +50,14 @@ export const ModifierGroupListTab: React.FC<ModifierGroupListTabProps> = ({
                 <View className="flex-row items-center gap-2 flex-shrink-0">
                   <Pressable
                     onPress={() => onEditGroup(group)}
-                    className="min-h-[44px] min-w-[44px] sm:min-h-[48px] sm:min-w-[48px] items-center justify-center rounded-xl bg-white border border-stone-200 active:bg-stone-50"
+                    className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-white border border-[#E2DED6] active:bg-[#F7F5F2]"
                     accessibilityLabel={`Edit ${group.name}`}
                   >
                     <Edit size={17} color="#1A1617" />
                   </Pressable>
                   <Pressable
                     onPress={() => onDeleteGroup(group)}
-                    className="min-h-[44px] min-w-[44px] sm:min-h-[48px] sm:min-w-[48px] items-center justify-center rounded-xl bg-white border border-stone-200 active:bg-stone-50"
+                    className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-white border border-[#E2DED6] active:bg-[#F7F5F2]"
                     accessibilityLabel={`Delete ${group.name}`}
                   >
                     <Trash2 size={17} color="#810021" />
@@ -74,7 +74,7 @@ export const ModifierGroupListTab: React.FC<ModifierGroupListTabProps> = ({
                         key={opt.id}
                         className="rounded-lg bg-white border border-stone-200 px-2.5 py-1"
                       >
-                        <Text className="text-xs text-stone-800 font-medium">
+                        <Text className="text-base text-[#1A1617] font-medium">
                           {opt.name}{' '}
                           <Text className="font-bold text-[#810021]">
                             {Number(opt.price_delta || 0) > 0
@@ -82,7 +82,7 @@ export const ModifierGroupListTab: React.FC<ModifierGroupListTabProps> = ({
                               : '(+₱0.00)'}
                           </Text>
                           {opt.inventory_item && (
-                            <Text className="text-stone-400">
+                            <Text className="text-[#706864]">
                               {' '}
                               · {opt.amount_delta} {opt.unit}
                             </Text>
@@ -91,7 +91,7 @@ export const ModifierGroupListTab: React.FC<ModifierGroupListTabProps> = ({
                       </View>
                     ))
                   ) : (
-                    <Text className="text-xs text-stone-400 font-medium">No options defined</Text>
+                    <Text className="text-base text-[#706864] font-medium">No options defined</Text>
                   )}
                 </View>
               </View>

@@ -46,7 +46,7 @@ export const RecipeBomLineCard: React.FC<RecipeBomLineCardProps> = ({
   const formattedUnitCost = rawCost > 0 && rawCost < 1 ? rawCost.toFixed(4) : rawCost.toFixed(2);
 
   return (
-    <View className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs space-y-3">
+    <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 space-y-3">
       {/* Header Row: Ingredient Selector & Remove */}
       <View className="flex-row items-center justify-between">
         <Pressable
@@ -87,7 +87,7 @@ export const RecipeBomLineCard: React.FC<RecipeBomLineCardProps> = ({
         </View>
 
         <View className="w-36">
-          <Text className="text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+          <Text className="text-base font-bold uppercase tracking-wider text-[#706864] mb-1.5">
             Unit
           </Text>
           <Pressable
@@ -107,8 +107,8 @@ export const RecipeBomLineCard: React.FC<RecipeBomLineCardProps> = ({
         >
           <View className="flex-1 items-center justify-center bg-black/50 p-6">
             <Pressable className="absolute inset-0" onPress={() => setUnitPickerOpen(false)} />
-            <View className="w-full max-w-xs rounded-2xl bg-white p-4 shadow-2xl z-10 space-y-2">
-              <Text className="text-base font-bold text-stone-900 mb-1">Select Unit</Text>
+            <View className="w-full max-w-xs rounded-2xl border border-[#E2DED6] bg-white p-4 z-10 space-y-2">
+              <Text className="text-base font-bold text-[#1A1617] mb-1">Select Unit</Text>
               {unitOptions.map((u) => {
                 const active = u === line.unit;
                 return (
@@ -118,8 +118,8 @@ export const RecipeBomLineCard: React.FC<RecipeBomLineCardProps> = ({
                       onChange(index, 'unit', u);
                       setUnitPickerOpen(false);
                     }}
-                    className={`min-h-[44px] flex-row items-center justify-between rounded-xl px-4 border ${
-                      active ? 'bg-[#810021]/10 border-[#810021]' : 'bg-white border-stone-200'
+                    className={`min-h-[48px] flex-row items-center justify-between rounded-xl px-4 border ${
+                      active ? 'bg-[#810021]/10 border-[#810021]' : 'bg-white border-[#E2DED6]'
                     }`}
                   >
                     <Text
@@ -139,8 +139,8 @@ export const RecipeBomLineCard: React.FC<RecipeBomLineCardProps> = ({
 
         {FEATURE_FLAGS.COSTING_ENABLED && (
           <View className="w-36 items-end justify-center pt-5">
-            <Text className="text-sm text-stone-500">Portion Cost</Text>
-            <Text className="text-base font-bold text-stone-900">₱{lineCost.toFixed(2)}</Text>
+            <Text className="text-base text-[#706864]">Portion Cost</Text>
+            <Text className="text-base font-bold text-[#1A1617]">₱{lineCost.toFixed(2)}</Text>
           </View>
         )}
       </View>

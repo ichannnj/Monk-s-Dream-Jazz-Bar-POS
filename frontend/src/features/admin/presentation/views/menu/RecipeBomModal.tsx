@@ -284,20 +284,20 @@ export const RecipeBomModal: React.FC<RecipeBomModalProps> = ({
           {/* Variant Scope Selector */}
           {product?.variants && product.variants.length > 0 && (
             <View className="mb-2">
-              <Text className="text-xs font-bold uppercase tracking-wider text-stone-600 mb-2">
+              <Text className="text-base font-bold uppercase tracking-wider text-stone-600 mb-2">
                 Recipe Target Scope:
               </Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row">
                 <Pressable
                   onPress={() => handleSelectScope(null)}
-                  className={`mr-2 px-3 py-1.5 rounded-lg border text-xs font-bold ${
+                  className={`mr-2 px-3 py-1.5 rounded-lg border text-base font-bold ${
                     selectedVariantId === null
                       ? 'bg-[#810021] border-[#810021]'
                       : 'bg-white border-stone-200'
                   }`}
                 >
                   <Text
-                    className={`text-xs font-bold ${
+                    className={`text-base font-bold ${
                       selectedVariantId === null ? 'text-white' : 'text-stone-700'
                     }`}
                   >
@@ -314,12 +314,12 @@ export const RecipeBomModal: React.FC<RecipeBomModalProps> = ({
                     <Pressable
                       key={v.id || `${v.temperature}-${v.size_label}`}
                       onPress={() => handleSelectScope(v.id || null)}
-                      className={`mr-2 px-3 py-1.5 rounded-lg border text-xs font-bold ${
+                      className={`mr-2 px-3 py-1.5 rounded-lg border text-base font-bold ${
                         isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-white border-stone-200'
                       }`}
                     >
                       <Text
-                        className={`text-xs font-bold ${
+                        className={`text-base font-bold ${
                           isSelected ? 'text-white' : 'text-stone-700'
                         }`}
                       >

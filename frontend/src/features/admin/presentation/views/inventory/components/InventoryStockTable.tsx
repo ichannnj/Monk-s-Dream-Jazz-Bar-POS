@@ -140,7 +140,7 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                         {FEATURE_FLAGS.COSTING_ENABLED &&
                           (item.grocery_note || '').includes('[ESTIMATED]') && (
                             <Text
-                              className="text-sm font-semibold text-[#810021]"
+                              className="text-base font-semibold text-[#810021]"
                               numberOfLines={1}
                             >
                               Est. Cost (Verify Invoice)

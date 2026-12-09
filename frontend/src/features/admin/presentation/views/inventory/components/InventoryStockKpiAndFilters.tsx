@@ -160,7 +160,7 @@ export const InventoryStockKpiAndFilters: React.FC<InventoryStockKpiAndFiltersPr
                     setDepartmentFilter(dept.key);
                     setCategoryFilter('ALL');
                   }}
-                  className={`min-h-[40px] px-3.5 rounded-xl border flex-row items-center justify-center ${
+                  className={`min-h-[48px] px-3.5 rounded-xl border flex-row items-center justify-center ${
                     isActive
                       ? 'bg-[#1A1617] border-[#1A1617]'
                       : 'bg-white border-[#E2DED6] active:bg-[#EFECE6]'

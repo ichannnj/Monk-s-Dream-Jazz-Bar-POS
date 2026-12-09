@@ -92,12 +92,12 @@ export const MenuItemModifiersSection: React.FC<MenuItemModifiersSectionProps> =
                 Product Modifiers & Add-Ons
               </Text>
               <View className="rounded-md bg-purple-100 border border-purple-200 px-2 py-0.5">
-                <Text className="text-xs font-bold text-purple-800">
+                <Text className="text-base font-bold text-purple-800">
                   {productModifiers.length} Selected
                 </Text>
               </View>
             </View>
-            <Text className="text-sm text-stone-500">
+            <Text className="text-base text-stone-500">
               Select available add-ons, extra shots, dairy, and custom toppings for this item
             </Text>
           </View>
@@ -106,7 +106,7 @@ export const MenuItemModifiersSection: React.FC<MenuItemModifiersSectionProps> =
 
       {/* Category Filter Pills */}
       <View className="space-y-1.5">
-        <Text className="text-xs font-bold uppercase tracking-wider text-stone-600">
+        <Text className="text-base font-bold uppercase tracking-wider text-stone-600">
           Filter Modifiers by Category
         </Text>
         <View className="flex-row flex-wrap gap-2">
@@ -123,13 +123,15 @@ export const MenuItemModifiersSection: React.FC<MenuItemModifiersSectionProps> =
               <Pressable
                 key={catPill.slug}
                 onPress={() => setModifierFilterCategory(catPill.slug)}
-                className={`min-h-[40px] px-3.5 py-1.5 rounded-xl border flex-row items-center space-x-1.5 ${
+                className={`min-h-[48px] px-3.5 py-1.5 rounded-xl border flex-row items-center space-x-1.5 ${
                   isActive
-                    ? 'bg-purple-900 border-purple-900 shadow-xs'
+                    ? 'bg-purple-900 border-purple-900'
                     : 'bg-white border-stone-200 active:bg-stone-100'
                 }`}
               >
-                <Text className={`text-xs font-bold ${isActive ? 'text-white' : 'text-stone-700'}`}>
+                <Text
+                  className={`text-base font-bold ${isActive ? 'text-white' : 'text-stone-700'}`}
+                >
                   {catPill.label}
                 </Text>
               </Pressable>
@@ -140,7 +142,7 @@ export const MenuItemModifiersSection: React.FC<MenuItemModifiersSectionProps> =
 
       {/* Bulk Select / Clear Actions */}
       <View className="flex-row items-center justify-between border-t border-stone-200 pt-2.5">
-        <Text className="text-xs font-semibold text-stone-500">
+        <Text className="text-base font-semibold text-stone-500">
           Showing options for{' '}
           {modifierFilterCategory === 'all' ? 'all categories' : modifierFilterCategory}
         </Text>
@@ -149,13 +151,13 @@ export const MenuItemModifiersSection: React.FC<MenuItemModifiersSectionProps> =
             onPress={() => onSelectAllCategoryModifiers(modifierFilterCategory)}
             className="px-2.5 py-1.5 rounded-lg bg-stone-200 active:bg-stone-300"
           >
-            <Text className="text-xs font-bold text-stone-700">+ Select All</Text>
+            <Text className="text-base font-bold text-stone-700">+ Select All</Text>
           </Pressable>
           <Pressable
             onPress={() => onClearCategoryModifiers(modifierFilterCategory)}
             className="px-2.5 py-1.5 rounded-lg bg-stone-200 active:bg-stone-300"
           >
-            <Text className="text-xs font-bold text-stone-700">Clear</Text>
+            <Text className="text-base font-bold text-stone-700">Clear</Text>
           </Pressable>
         </View>
       </View>
@@ -164,7 +166,7 @@ export const MenuItemModifiersSection: React.FC<MenuItemModifiersSectionProps> =
       <View className="rounded-xl border border-stone-200 bg-white overflow-hidden divide-y divide-stone-100">
         {allVisibleModifiers.length === 0 ? (
           <View className="p-4 items-center justify-center">
-            <Text className="text-xs text-stone-400">
+            <Text className="text-base text-stone-400">
               No modifiers found for this category. Use "+ Add Custom Modifier" below to add one.
             </Text>
           </View>
@@ -196,12 +198,12 @@ export const MenuItemModifiersSection: React.FC<MenuItemModifiersSectionProps> =
                   </View>
                   <View className="ml-2">
                     <Text
-                      className={`text-sm font-bold ${isSelected ? 'text-purple-950 font-black' : 'text-stone-800'}`}
+                      className={`text-base font-bold ${isSelected ? 'text-purple-950 font-black' : 'text-stone-800'}`}
                     >
                       {mod.name}
                     </Text>
                     {mod.inventory_item ? (
-                      <Text className="text-xs text-stone-400">
+                      <Text className="text-base text-stone-400">
                         Depletes: {mod.inventory_item.name} (-{mod.amount_delta} {mod.unit})
                       </Text>
                     ) : null}
@@ -209,7 +211,7 @@ export const MenuItemModifiersSection: React.FC<MenuItemModifiersSectionProps> =
                 </Pressable>
 
                 <View className="flex-row items-center space-x-2">
-                  <Text className="text-xs font-semibold text-stone-500 mr-1">+₱</Text>
+                  <Text className="text-base font-semibold text-stone-500 mr-1">+₱</Text>
                   <View className="w-24">
                     <AdminNumberInput
                       mode="currency"
@@ -237,7 +239,7 @@ export const MenuItemModifiersSection: React.FC<MenuItemModifiersSectionProps> =
 
       {/* Quick Custom Modifier Input Bar */}
       <View className="space-y-1.5 border-t border-stone-200 pt-3">
-        <Text className="text-xs font-bold uppercase tracking-wider text-stone-600">
+        <Text className="text-base font-bold uppercase tracking-wider text-stone-600">
           + Add Custom Modifier / Add-on
         </Text>
         <View className="flex-row items-center gap-2">
@@ -258,9 +260,9 @@ export const MenuItemModifiersSection: React.FC<MenuItemModifiersSectionProps> =
           </View>
           <Pressable
             onPress={onAddCustomModifier}
-            className="min-h-[44px] px-4 rounded-xl bg-purple-900 items-center justify-center active:bg-purple-950"
+            className="min-h-[48px] px-4 rounded-xl bg-purple-900 items-center justify-center active:bg-purple-950"
           >
-            <Text className="text-xs font-bold text-white">+ Add</Text>
+            <Text className="text-base font-bold text-white">+ Add</Text>
           </Pressable>
         </View>
       </View>
