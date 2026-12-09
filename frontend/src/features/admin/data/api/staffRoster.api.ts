@@ -8,12 +8,13 @@ import {
   type UpdateStaffMemberPayload,
 } from '../admin.types';
 
+const SAFE_USER_COLUMNS =
+  'id, username, display_name, role, job_title, is_workflow_staff, email, phone, avatar_url, is_active, created_at';
+
 export const staffRosterApi = {
   async getStaffRoster(): Promise<StaffMemberAdmin[]> {
     const { data, error } = await (supabase.from('users') as any)
-      .select(
-        'id, username, display_name, role, job_title, is_workflow_staff, email, phone, avatar_url, is_active, created_at'
-      )
+      .select(SAFE_USER_COLUMNS)
       .order('is_workflow_staff', { ascending: false })
       .order('display_name', { ascending: true });
 
@@ -70,7 +71,7 @@ export const staffRosterApi = {
       if (rpcRes && rpcRes.success) {
         const { data: createdUser, error: userErr } = await supabase
           .from('users')
-          .select('*')
+          .select(SAFE_USER_COLUMNS)
           .eq('id', rpcRes.userId)
           .single();
         if (userErr) throw userErr;
@@ -97,13 +98,16 @@ export const staffRosterApi = {
 
     const { data, error } = await (supabase.from('users') as any)
       .insert(insertRow)
-      .select()
+      .select(SAFE_USER_COLUMNS)
       .single();
 
     if (error) {
       if (error.message?.includes('job_title')) {
         delete insertRow.job_title;
-        const retry = await (supabase.from('users') as any).insert(insertRow).select().single();
+        const retry = await (supabase.from('users') as any)
+          .insert(insertRow)
+          .select(SAFE_USER_COLUMNS)
+          .single();
         if (retry.error) throw retry.error;
         realtimeGateway.broadcastPosSync('staff_user_created');
         return retry.data as StaffMemberAdmin;
@@ -143,7 +147,7 @@ export const staffRosterApi = {
 
     const { data, error } = await (supabase.from('users') as any)
       .insert(insertRow)
-      .select()
+      .select(SAFE_USER_COLUMNS)
       .single();
 
     if (error) {
@@ -154,7 +158,10 @@ export const staffRosterApi = {
       if (error.message?.includes('pin') || error.code === '23502') {
         fallbackRow.pin = '0000';
       }
-      const retry = await (supabase.from('users') as any).insert(fallbackRow).select().single();
+      const retry = await (supabase.from('users') as any)
+        .insert(fallbackRow)
+        .select(SAFE_USER_COLUMNS)
+        .single();
       if (retry.error) throw retry.error;
       realtimeGateway.broadcastPosSync('staff_member_created');
       return { ...retry.data, job_title: cleanTitle } as StaffMemberAdmin;
@@ -202,7 +209,7 @@ export const staffRosterApi = {
     const { data, error } = await (supabase.from('users') as any)
       .update(updateData)
       .eq('id', id)
-      .select()
+      .select(SAFE_USER_COLUMNS)
       .single();
 
     if (error) {
@@ -211,7 +218,7 @@ export const staffRosterApi = {
         const retry = await (supabase.from('users') as any)
           .update(updateData)
           .eq('id', id)
-          .select()
+          .select(SAFE_USER_COLUMNS)
           .single();
         if (retry.error) throw retry.error;
         realtimeGateway.broadcastPosSync('staff_member_updated');
