@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { X, ChevronLeft } from 'lucide-react-native';
-import { styles } from '../OrderEntryModal.styles';
+import { useResponsive } from '@/features/shared';
 
 export interface OrderEntryTopBarProps {
   title: string;
@@ -18,22 +18,29 @@ export const OrderEntryTopBar: React.FC<OrderEntryTopBarProps> = ({
   onBackToMenu,
   onClose,
 }) => {
+  const { isCompactHeight } = useResponsive();
+
   return (
-    <View style={[styles.topBar, isMobile && { paddingHorizontal: 14, paddingVertical: 10 }]}>
-      <View style={[styles.topBarLeft, { flex: 1 }]}>
+    <View
+      className={`flex-row items-center justify-between border-b border-ledger-border bg-ledger-card ${
+        isCompactHeight ? 'px-3.5 py-2' : 'px-4 py-3'
+      }`}
+    >
+      <View className="flex-row items-center flex-1 min-w-0 mr-3 gap-2.5">
         {isMobile && isMobileCartOpen ? (
           <Pressable
             onPress={onBackToMenu}
-            style={localStyles.backButton}
+            className="min-h-[48px] px-3.5 rounded-xl bg-ledger-canvas border border-ledger-border flex-row items-center gap-1.5 active:scale-[0.985] active:opacity-85 shrink-0"
             accessibilityRole="button"
             accessibilityLabel="Back to menu catalog"
           >
-            <ChevronLeft size={18} color="#1A1617" />
-            <Text style={localStyles.backButtonText}>Menu</Text>
+            <ChevronLeft size={18} color="#1A1617" strokeWidth={2.2} />
+            <Text className="text-base font-bold text-ledger-ink">Menu</Text>
           </Pressable>
         ) : null}
-        <View style={[styles.activeDestinationBadge, { flexShrink: 1 }]}>
-          <Text style={styles.activeDestinationText} numberOfLines={1}>
+
+        <View className="min-h-[48px] px-3.5 py-2 rounded-xl bg-velvet-subtle border border-velvet/20 justify-center flex-shrink min-w-0">
+          <Text className="text-base font-extrabold text-velvet" numberOfLines={1}>
             {title}
           </Text>
         </View>
@@ -41,31 +48,13 @@ export const OrderEntryTopBar: React.FC<OrderEntryTopBarProps> = ({
 
       <Pressable
         onPress={onClose}
-        style={styles.topCloseBtn}
+        hitSlop={8}
+        className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-ledger-canvas border border-ledger-border active:scale-[0.985] active:opacity-85 shrink-0"
         accessibilityRole="button"
         accessibilityLabel="Close order entry"
       >
-        <X size={22} color="#4b5563" />
+        <X size={20} color="#1A1617" strokeWidth={2.2} />
       </Pressable>
     </View>
   );
 };
-
-const localStyles = StyleSheet.create({
-  backButton: {
-    minHeight: 48,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    backgroundColor: '#f5f5f4',
-    borderWidth: 1,
-    borderColor: '#E2DED6',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  backButtonText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1A1617',
-  },
-});
