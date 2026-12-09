@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
 import { JazzLogo } from './JazzLogo';
 
 export interface ScreenLoadingFallbackProps {
@@ -9,73 +9,34 @@ export interface ScreenLoadingFallbackProps {
 
 /**
  * Monk's Dream Jazz Bar POS - Suspense Fallback
- * Provides a velvet-branded, flicker-free loading experience
- * while lazy modules (Admin Back-Office, Kiosks, Print Station) are fetched.
+ * Flat Velvet Ledger loading state while lazy modules are fetched.
  */
 export const ScreenLoadingFallback: React.FC<ScreenLoadingFallbackProps> = ({
   message = "Loading Monk's Dream POS...",
   subMessage = 'Preparing workstation environment',
 }) => {
   return (
-    <View style={styles.container} accessibilityRole="progressbar" aria-busy={true}>
-      <View style={styles.card}>
-        <View style={styles.logoWrapper}>
+    <View
+      className="flex-1 bg-ledger-canvas items-center justify-center p-6"
+      accessibilityRole="progressbar"
+      aria-busy={true}
+    >
+      <View className="items-center w-full max-w-[360px] py-8 px-6 rounded-2xl bg-ledger-surface border border-ledger-border">
+        <View className="mb-5 opacity-95">
           <JazzLogo size={68} color="#810021" />
         </View>
 
-        <View style={styles.spinnerWrapper}>
+        <View className="mb-4">
           <ActivityIndicator size="large" color="#810021" />
         </View>
 
-        <Text style={styles.title}>{message}</Text>
-        {subMessage ? <Text style={styles.subTitle}>{subMessage}</Text> : null}
+        <Text className="text-base font-bold text-ledger-ink text-center tracking-wide">
+          {message}
+        </Text>
+        {subMessage ? (
+          <Text className="text-base text-ledger-muted text-center mt-1.5">{subMessage}</Text>
+        ) : null}
       </View>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#EFECE6',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-  },
-  card: {
-    alignItems: 'center',
-    maxWidth: 360,
-    paddingVertical: 32,
-    paddingHorizontal: 24,
-    borderRadius: 16,
-    backgroundColor: '#F7F5F2',
-    borderWidth: 1,
-    borderColor: '#E2DED6',
-    shadowColor: '#1A1617',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    elevation: 2,
-  },
-  logoWrapper: {
-    marginBottom: 20,
-    opacity: 0.95,
-  },
-  spinnerWrapper: {
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1A1617',
-    textAlign: 'center',
-    letterSpacing: 0.3,
-  },
-  subTitle: {
-    fontSize: 16,
-    color: '#78716C',
-    textAlign: 'center',
-    marginTop: 6,
-    lineHeight: 22,
-  },
-});

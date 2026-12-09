@@ -1,5 +1,5 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, Pressable, ScrollView } from 'react-native';
 
 interface Props {
   children: ReactNode;
@@ -42,46 +42,50 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <View className="flex-1 items-center justify-center bg-stone-900 p-6">
-          <View className="w-full max-w-lg rounded-2xl border border-rose-500/30 bg-stone-950 p-6 shadow-2xl">
+        <View className="flex-1 items-center justify-center bg-ledger-canvas p-6">
+          <View className="w-full max-w-lg rounded-2xl border border-status-error/40 bg-ledger-surface p-6">
             <View className="mb-4 flex-row items-center gap-3">
-              <View className="h-10 w-10 items-center justify-center rounded-xl bg-rose-500/20 text-rose-400">
-                <Text className="text-xl font-bold text-rose-500">!</Text>
+              <View className="h-12 w-12 items-center justify-center rounded-xl bg-status-error-subtle border border-status-error/25">
+                <Text className="text-pos-lg font-extrabold text-status-error">!</Text>
               </View>
               <View className="flex-1">
-                <Text className="text-lg font-black text-white">Something went wrong</Text>
-                <Text className="text-xs font-medium text-stone-400">
-                  Monk's Dream POS encountered an unexpected view error.
+                <Text className="text-pos-lg font-extrabold text-ledger-ink">
+                  Something went wrong
+                </Text>
+                <Text className="text-base font-medium text-ledger-muted">
+                  Monk&apos;s Dream POS encountered an unexpected view error.
                 </Text>
               </View>
             </View>
 
-            <ScrollView className="max-h-48 rounded-xl bg-stone-900 p-3 mb-5 border border-stone-800">
-              <Text className="text-xs font-mono text-rose-400 select-text">
+            <ScrollView className="max-h-48 rounded-xl bg-ledger-card p-3.5 mb-5 border border-ledger-border">
+              <Text className="text-base font-mono text-status-error select-text">
                 {this.state.error?.message || 'Unknown runtime error'}
               </Text>
               {this.state.errorInfo?.componentStack && (
-                <Text className="mt-2 text-[10px] font-mono text-stone-500 select-text">
+                <Text className="mt-2 text-base font-mono text-ledger-muted select-text">
                   {this.state.errorInfo.componentStack}
                 </Text>
               )}
             </ScrollView>
 
             <View className="flex-row gap-3">
-              <TouchableOpacity
+              <Pressable
                 onPress={this.handleReset}
-                activeOpacity={0.8}
-                className="flex-1 items-center justify-center rounded-xl bg-amber-500 py-3 active:bg-amber-600"
+                className="flex-1 min-h-[48px] items-center justify-center rounded-xl bg-velvet px-4 active:bg-velvet-strong"
+                accessibilityRole="button"
+                accessibilityLabel="Reload Application"
               >
-                <Text className="text-sm font-bold text-stone-950">Reload Application</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
+                <Text className="text-base font-bold text-ledger-surface">Reload Application</Text>
+              </Pressable>
+              <Pressable
                 onPress={() => this.setState({ hasError: false, error: null, errorInfo: null })}
-                activeOpacity={0.8}
-                className="items-center justify-center rounded-xl border border-stone-700 px-4 py-3 active:bg-stone-800"
+                className="min-h-[48px] items-center justify-center rounded-xl border border-ledger-border bg-ledger-card px-5 active:bg-ledger-canvas"
+                accessibilityRole="button"
+                accessibilityLabel="Dismiss"
               >
-                <Text className="text-sm font-semibold text-stone-300">Dismiss</Text>
-              </TouchableOpacity>
+                <Text className="text-base font-semibold text-ledger-ink">Dismiss</Text>
+              </Pressable>
             </View>
           </View>
         </View>

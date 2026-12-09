@@ -31,8 +31,8 @@ Purpose-built for a dual-concept venue—a high-throughput daytime specialty caf
 
 ## Capabilities and Constraints
 
-- **Framework & Styling Mandate:** React Native + Expo (`react-native-web`) with NativeWind v4 (`className`) and Zustand stores (`frontend`). Web DOM tags (`<div>`, `<span>`, `<button>`, `<input>`) are forbidden by ESLint; use React Native primitives exclusively (`View`, `Text`, `Pressable`, `TextInput`, `ScrollView`). Role-based screen switching happens in `App.tsx` (no Expo Router).
-- **Zero Regression on Legacy Styles:** Never rewrite, convert, or delete existing `StyleSheet.create` declarations or `*.styles.ts` files. New views must be 100% NativeWind v4; modifications to legacy views must apply NativeWind strictly to newly added elements (Isolated Hybrid).
+- **Framework & Styling Mandate (ADR-0005, ADR-0006):** React Native + Expo (`react-native-web`) with pure NativeWind v4 (`className`) and Zustand stores (`frontend`). Web DOM tags (`<div>`, `<span>`, `<button>`, `<input>`) are forbidden by ESLint; use React Native primitives exclusively (`View`, `Text`, `Pressable`, `TextInput`, `ScrollView`). Role-based screen switching happens in `App.tsx` (no Expo Router).
+- **Unified Velvet Ledger Architecture:** All active screens, modals, and stations standardize on pure NativeWind v4 utility classes (`StyleSheet.create`, `*.styles.ts`, `vh` units, and drop shadows are retired) with Tailwind CSS Grid (`grid-cols-*`) and unified `320px`–`4K` breakpoints (`xs: 320px+`, `sm: 640px+`, `md: 768px+`, `lg: 1024px+`, `xl: 1280px+`, `2xl: 1536px+`).
 - **Tablet & Mobile Touch Ergonomics:** Minimum 48px touch targets (`min-h-[48px] min-w-[48px]`), strict 16px minimum font size across inputs and all new/modified text to prevent iOS/WebKit Safari auto-zoom, dynamic `visualViewport` keyboard clearance (`useVirtualKeyboard`, `TouchTextInput` with 1-tap clear), and viewport lock (`user-scalable=no`, `interactive-widget=resizes-content`).
 - **Philippine Statutory & Fiscal Compliance:** 12% VAT-inclusive extraction (`Gross / 1.12`), dine-in-only station-aware service charge, 2-step Senior Citizen & PWD 20% VAT-exempt discounts with mandatory OSCA/PWD ID and Cardholder Name, 57mm (default) / 80mm ESC/POS receipts, X/Y/Z fiscal readings, and 6:00 AM Asia/Manila business-day boundaries.
 - **Security & Fair Labor Accounting:** `pgcrypto` Blowfish bcrypt secrets (`$2a$10$`), Admin password portal + Floor Manager Override PIN, session inactivity watchdog (6h daytime / 3h late-night) with fair auto-clock-out at last recorded activity, and strict Admin Payroll Exemption (`base_daily_rate = 0.00`).
@@ -41,9 +41,9 @@ Purpose-built for a dual-concept venue—a high-throughput daytime specialty caf
 
 - **Venue Identity:** Monk's Dream Jazz Bar (`JAZZ BAR AND CAFE`, `+63 917 833 3445`).
 - **Brand Assets:** Official lockups in `frontend/assets/monks-dream-logo-lockup.png`, `frontend/assets/monks-dream-logo-lockup-white.png`, `frontend/assets/images/logo-white-bg.jpeg`, and the bitonal `JazzLogo` SVG emblem (`frontend/src/features/shared/components/JazzLogo.tsx`, piano keyboard + trumpet flare).
-- **Binding Visual Invariants (from `AGENTS.md` and `.agents/rules/nativewind-tablet-standards.md`):**
-  - 3-color minimalist floor and modal system: Monk's Dream Velvet Wine (`#810021`), Warm Sand / White surfaces (`#FAF8F5` / `#FFFFFF`), and Deep Charcoal typography (`#1C1917`), with Muted Stone (`#78716C`) for secondary metadata.
-  - Strict ≥ 16px typography floor on all new or modified views (never `text-xs`, `text-sm`, `text-pos-xs`, or `text-pos-sm`).
+- **Binding Visual Invariants (from `AGENTS.md`, `DESIGN.md`, and `.agents/rules/nativewind-tablet-standards.md`):**
+  - Flat 3-color "Velvet Ledger" system: Monk's Dream Velvet Wine (`#810021`), Cashmere Stone / Warm Alabaster / White surfaces (`#EFECE6` / `#F7F5F2` / `#FFFFFF`), `1px` borders (`#E2DED6`), Deep Espresso typography (`#1A1617`), and Muted Stone (`#706864`) for secondary metadata, with semantic Ready (`#1F7A4C`), Prep (`#B86B12`), and Error (`#9F1239`) reserved strictly for live status/alerts.
+  - Strict ≥ 16px typography floor on all on-screen views (never `text-xs`, `text-sm`, `text-pos-xs`, or `text-pos-sm`; sub-16px exempted solely inside A4/thermal print templates).
   - Strict ≥ 48px minimum touch targets on all interactive controls.
 
 ## Evidence on Hand
@@ -55,7 +55,7 @@ Purpose-built for a dual-concept venue—a high-throughput daytime specialty caf
 ## Product Principles
 
 1. **Arm's-Length Legibility & Tap Accuracy First:** Every new or updated control meets ≥ 48px touch sizing and ≥ 16px text so staff can operate reliably under dim jazz-bar lighting or fast cafe rushes.
-2. **Incremental Craft Without Regressions:** Preserve battle-tested legacy `StyleSheet.create` screens intact while building and extending UI cleanly with NativeWind v4.
+2. **Unified NativeWind Craft Without Style Drift:** Converge all active screens, modals, and stations onto pure NativeWind v4 with `1px` bordered Velvet Ledger surfaces, zero `StyleSheet.create`, and zero `vh` hacks.
 3. **One Codebase Across Floor, KDS, Print, and Admin:** Maintain clear visual and operational continuity across tablet browsers, mobile devices, and the Windows Electron shell.
 4. **Statutory & Operational Truth by Construction:** Revenue modes (`CAFE`/`EVENT`), VAT/SC/Senior calculations, receipt formatting, and attendance payroll remain auditable and invariant across UI changes.
 

@@ -55,3 +55,37 @@ _Avoid_: Payroll, Wage ledger, Attendance payroll
 **Fiscal Reading**:
 A structured point-of-sale revenue, tax, and cash-drawer accountability report—classified as an **X-Reading** (interim non-destructive snapshot), **Y-Reading** (cashier shift handover closeout), or **Z-Reading** (end-of-day fiscal closeout that resets daily accumulators).
 _Avoid_: Sales dump, Shift report, Register summary
+
+### Floor Operations & Venue Modes
+
+**Floor View**:
+The operational dining-room and counter order workspace displaying live seating zones, takeout tickets, and delivery orders.
+_Avoid_: Table board, Waiter screen, Floor grid
+
+**Cafe Area**:
+The daytime espresso, coffee, and pastry seating zone inside the venue.
+_Avoid_: Main floor, Coffee zone
+
+**Music Lounge**:
+The evening cocktail, wine, and live-jazz stage seating zone inside the venue.
+_Avoid_: Bar zone, Stage area
+
+**Cafe Mode**:
+Daytime venue operating mode for regular cafe and counter service, automatically restored at 6:00 AM Asia/Manila.
+_Avoid_: Day mode, Normal mode
+
+**Event Mode**:
+Evening live-jazz operating mode tagging orders for event analytics and door-charge tracking.
+_Avoid_: Night mode, Gig mode, Jazz mode
+
+**Expediter Pass (FOH)**:
+The front-of-house staging queue where prepared drinks and dishes await table delivery or courier handoff.
+_Avoid_: Runner screen, Ready queue, Pass counter
+
+**Customer Tab**:
+An open, itemized dine-in guest check attached to a table, supporting multi-tab splits and multi-round ordering prior to settlement.
+_Avoid_: Bill folder, Table order, Open invoice
+
+**Guest Check**:
+A pre-payment bill statement or settled itemized receipt for a dine-in, takeout, or delivery order.
+_Avoid_: Ticket stub, Slip, Sales invoice

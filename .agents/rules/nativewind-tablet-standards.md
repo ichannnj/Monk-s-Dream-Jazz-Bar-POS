@@ -1,39 +1,36 @@
-# NativeWind v4 & Tablet-First POS Standards
+# NativeWind v4 & Multi-Resolution POS Standards (Velvet Ledger)
 
-> **Scope:** Applies to all frontend components, screens, modals, cards, and UI additions or modifications in `@monks/frontend`.
-> **Primary Rule:** All future views and UI modifications must utilize **NativeWind v4** utility classes with a **Tablet-First, Responsive** approach and a **strict minimum font size of 16px**.
-
----
-
-## 1. 🛡️ Preservation of Existing Views (Zero Regressions)
-
-- **Do NOT convert existing files:** Never refactor, rewrite, or delete existing `StyleSheet.create` declarations or companion `*.styles.ts` files in already-built views. Existing layouts are production-critical and must remain intact.
-- **Isolated Hybrid Rule for Modifications:** When modifying or adding new UI elements inside an existing component that uses `StyleSheet.create`:
-  - Keep all existing styles, layouts, and style references untouched.
-  - Apply NativeWind utility classes (`className="..."`) only to the newly added JSX elements or newly introduced subcomponents.
-  - Never attempt a whole-file conversion from `StyleSheet` to NativeWind.
+> **Scope:** Applies to all frontend components, screens, modals, cards, and UI additions or modifications in `@monks/frontend` (ADR-0005, ADR-0006).
+> **Primary Rule:** All active UI must use **pure NativeWind v4** utility classes on React Native primitives (`react-native-web`) with **Velvet Ledger** tokens, **≥ 16px on-screen typography**, and **≥ 48px touch targets**.
 
 ---
 
-## 2. ⚡ New Views & Future Components
+## 1. Pure NativeWind v4 Mandate (ADR-0005 & ADR-0006)
 
-- **100% NativeWind v4:** All newly created views, modals, cards, drawers, and UI components must use NativeWind utility classes (`className="..."`).
-- **No New StyleSheets:** Do not create new `*.styles.ts` files or new `StyleSheet.create` calls for new views.
-- **Component Purity:** Strictly use React Native primitives (`View`, `Text`, `Pressable`, `TextInput`, `ScrollView`). Web DOM elements (`<div>`, `<span>`, `<button>`, `<input>`) are forbidden.
+- **100% NativeWind v4:** All active views, modals, cards, drawers, and shared UI primitives must use NativeWind utility classes (`className="..."`).
+- **No `StyleSheet.create` or `*.styles.ts`:** Never create new `StyleSheet.create` declarations or `*.styles.ts` files. Migrate remaining legacy `StyleSheet.create` files systematically per vertical-slice issue.
+- **No `vh` Hacks or Drop Shadows:** Never use viewport `vh` strings, fixed pixel modal heights, or drop shadows (`shadow-*`, `elevation-*`). Drive modal bounds dynamically via `useResponsive()`, `useDeviceSafeArea()`, and `useVirtualKeyboard()`, and declare surface elevation once via flat `1px` borders (`border border-admin-border`).
+- **React Native Primitives + CSS Grid:** Strictly use React Native primitives (`View`, `Text`, `Pressable`, `TextInput`, `ScrollView`). Web DOM elements (`<div>`, `<span>`, `<button>`, `<input>`) are forbidden. Tailwind CSS Grid (`grid-cols-*`) and `max-w-*` containers are permitted inside React Native primitives for multi-resolution layouts (`320px` to `4K`).
 
 ---
 
-## 3. 🔍 Strict Minimum Font Size Floor (≥ 16px)
+## 2. Velvet Ledger Palette
 
-POS tablets are operated at arm's length by cashiers, waitstaff, and bartenders under fast-paced ambient bar lighting. Readability is paramount.
+- **Surfaces:** Cashmere Stone canvas (`#EFECE6` / `bg-admin-canvas`), Warm Alabaster surface (`#F7F5F2` / `bg-admin-surface`), pure card (`#FFFFFF`), `1px` border (`#E2DED6` / `border-admin-border`).
+- **Typography:** Deep Espresso ink (`#1A1617` / `text-admin-text`), Muted Stone (`#706864` / `text-admin-text-muted`).
+- **Primary Emphasis:** Velvet Wine (`#810021` / `bg-admin-primary`, pressed `#630019` / `bg-admin-primary-strong`).
+- **Semantic Status (Strictly for Live Prep, Errors & Alerts):** Ready (`#1F7A4C`), Prep (`#B86B12`), Error (`#9F1239`).
+- **Legacy Dark-Neon Retired:** Never use `jazz-*`, `wine-*`, or `stage-*` classes.
 
-- **Universal 16px Floor:** **EVERY** text element—including body copy, button labels, input text, placeholder text, status badges, tags, chips, and timestamps—must be **at least 16px** (`text-base` or `text-pos-base`).
-- **Forbidden Classes:**
-  - ❌ `text-xs` (12px)
-  - ❌ `text-sm` (14px)
-  - ❌ `text-pos-xs` (14px)
-  - ❌ `text-pos-sm` (15px)
-  - ❌ Inline styles with `fontSize < 16`
+---
+
+## 3. Strict Minimum Font Size Floor (≥ 16px)
+
+POS terminals and handheld tablets are operated at arm's length under fast-paced ambient bar lighting.
+
+- **Universal 16px On-Screen Floor:** **EVERY** on-screen text element—including body copy, button labels, input text, placeholder text, status badges, tags, chips, and timestamps—must be **at least 16px** (`text-base` or `text-pos-base`). Sub-16px typography is exempted solely inside A4/thermal print templates.
+- **Tabular Numerals:** Apply `tabular-nums` on all timers, currency amounts (`₱`), counts, and numeric telemetry.
+- **Forbidden On-Screen Classes:** `text-xs`, `text-sm`, `text-pos-xs`, `text-pos-sm`, or inline `fontSize < 16`.
 - **Approved Typography Scale:**
   - `text-base` / `text-pos-base`: **16px** (Standard body, badges, timestamps, helper labels)
   - `text-pos-md`: **18px** (Subheadings, table numbers, card titles, secondary buttons)
@@ -44,36 +41,26 @@ POS tablets are operated at arm's length by cashiers, waitstaff, and bartenders 
 
 ---
 
-## 4. 📱 Tablet-First & Touch Targets (≥ 48px)
+## 4. Touch Targets (≥ 48px)
 
-- **Mandatory Touch Targets:** Every interactive element (`Pressable`, button, card, tab, keypad key, chip, icon button) must have a minimum touch dimension of **48px**:
-  - `min-h-[48px] min-w-[48px]` or `min-h-touch-md min-w-touch-md`
-  - Include generous hit slop where applicable (`hitSlop={8}`)
+- **Mandatory Touch Targets:** Every interactive element (`Pressable`, button, card, tab, keypad key, chip, icon button) must have a minimum touch dimension of **48px** (`min-h-[48px] min-w-[48px]` or `min-h-touch min-w-touch`) with `hitSlop={8}` where helpful.
 - **Spacious Layouts:** Use adequate spacing between interactive controls (`gap-3`, `gap-4`, `p-3`, `p-4`) to eliminate accidental miss-taps.
 
 ---
 
-## 5. 📐 Responsive Breakpoints
+## 5. Unified Multi-Resolution Breakpoints (`320px` – `4K`)
 
-The system is designed tablet-first (primary target: 1024x768 and 1180px POS stations) but must adapt gracefully to all screen sizes:
-
-- **Mobile (< 768px):** Single-column stacked layout, full-width inputs, bottom-sheet style dialogs.
-- **Tablet (≥ 768px / `tablet:`):** 2–3 column grids, touch-friendly split cards, comfortable modal dialogs.
-- **Large POS Displays (≥ 1024px / 1180px / `tablet-lg:` & `pos:`):** Split-pane master-detail views, persistent sidebars, fast-action command bars.
-
-Example:
-
-```tsx
-<View className="flex-col tablet:flex-row gap-4 w-full">
-  <View className="w-full tablet:w-1/2 p-4 min-h-[48px]">{/* Tablet-responsive content */}</View>
-</View>
-```
+- `xs:` (`320px+`) — Small phones: single-column stacked layout, full-width inputs, bottom-sheet or fullscreen modals (`< 640px`).
+- `sm:` (`640px+`) — Large phones / small portrait tablets: centered bounded dialogs, 2-column compact grids.
+- `md:` (`768px+`) — Tablets: 2–3 column grids, touch-friendly split cards.
+- `lg:` (`1024px+`) — Large tablets / POS counter terminals: persistent navigation rail/sidebar, split-pane master-detail views.
+- `xl:` (`1280px+`) — Desktop / wide POS monitors: 3–4 column grids, command bars.
+- `2xl:` (`1536px+` to `4K`) — High-resolution displays: `max-w-*` bounded containers to prevent over-stretched lines.
+- **Compact-Height Landscape (`height < 520px`):** Detected via `useResponsive().isCompactHeight` / `isCompactLandscape` to tighten modal padding and header density on short landscape terminals.
 
 ---
 
-## 6. 📝 Reference Implementation Patterns
-
-### Pattern A: Creating a Brand New View (Pure NativeWind)
+## 6. Reference Implementation Pattern (Pure NativeWind)
 
 ```tsx
 import React from 'react';
@@ -81,49 +68,24 @@ import { View, Text, Pressable } from 'react-native';
 
 export function OrderSummaryCard({ orderId, total, onAction }: Props) {
   return (
-    <View className="bg-jazz-900 border border-jazz-700 rounded-xl p-4 gap-3 w-full">
+    <View className="bg-admin-surface border border-admin-border rounded-xl p-4 gap-3 w-full">
       <View className="flex-row items-center justify-between">
-        <Text className="text-pos-lg font-bold text-jazz-gold">Order #{orderId}</Text>
-        <View className="bg-jazz-800 px-3 py-1.5 rounded-full min-h-[48px] justify-center items-center">
-          <Text className="text-base text-white font-medium">Pending</Text>
+        <Text className="text-pos-lg font-bold text-admin-text tabular-nums">Order #{orderId}</Text>
+        <View className="bg-admin-canvas border border-admin-border px-3 min-h-[48px] rounded-full justify-center items-center">
+          <Text className="text-base text-admin-text-muted font-semibold">Pending</Text>
         </View>
       </View>
 
-      <Text className="text-pos-xl font-bold text-white">₱{total.toFixed(2)}</Text>
+      <Text className="text-pos-xl font-bold text-admin-text tabular-nums">
+        ₱{total.toFixed(2)}
+      </Text>
 
       <Pressable
         onPress={onAction}
-        className="bg-jazz-gold min-h-[48px] rounded-lg justify-center items-center active:opacity-80"
+        className="bg-admin-primary active:bg-admin-primary-strong min-h-[48px] rounded-xl justify-center items-center active:scale-[0.985]"
       >
-        <Text className="text-pos-base font-semibold text-jazz-950">Confirm Order</Text>
+        <Text className="text-base font-bold text-admin-surface">Confirm Order</Text>
       </Pressable>
-    </View>
-  );
-}
-```
-
-### Pattern B: Adding a Feature to an Existing View (Isolated Hybrid)
-
-```tsx
-// Existing component has legacy styles intact
-import { styles } from './LegacyScreen.styles';
-
-export function LegacyScreen() {
-  return (
-    <View style={styles.container}>
-      {/* Existing legacy elements stay untouched */}
-      <Text style={styles.legacyHeader}>Original Title</Text>
-
-      {/* NEWLY ADDED ELEMENT: Styled cleanly with NativeWind */}
-      <View className="mt-4 p-4 bg-jazz-850 rounded-xl border border-jazz-700 gap-3">
-        <Text className="text-base font-semibold text-white">New Tablet Feature</Text>
-        <Pressable
-          onPress={() => {}}
-          className="bg-jazz-gold min-h-[48px] rounded-lg justify-center items-center"
-        >
-          <Text className="text-base font-bold text-jazz-950">Tablet Action</Text>
-        </Pressable>
-      </View>
     </View>
   );
 }

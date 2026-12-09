@@ -3,45 +3,38 @@ module.exports = {
   content: ['./App.{js,jsx,ts,tsx}', './src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
   theme: {
+    screens: {
+      xs: '320px',
+      sm: '640px',
+      md: '768px',
+      lg: '1024px',
+      xl: '1280px',
+      '2xl': '1536px',
+    },
     extend: {
       colors: {
-        white: '#F7F5F2',
-        jazz: {
-          950: '#07090e',
-          900: '#0d1117',
-          850: '#131822',
-          800: '#171d2b',
-          700: '#232b3e',
-          600: '#344059',
-          500: '#4e5d7d',
-          gold: '#f59e0b',
-          'gold-light': '#fbbf24',
-          'gold-dark': '#b45309',
-          accent: '#d97706',
-          brass: '#eab308',
-          velvet: '#831843',
-          neon: '#06b6d4',
-          emerald: '#10b981',
-          rose: '#f43f5e',
+        ledger: {
+          canvas: '#EFECE6',
+          surface: '#F7F5F2',
+          card: '#FFFFFF',
+          border: '#E2DED6',
+          'border-strong': '#D4CEC4',
+          ink: '#1A1617',
+          muted: '#706864',
+          subtle: '#8C857E',
         },
-        wine: {
-          950: '#120609',
-          900: '#210c14',
-          800: '#3d1420',
-          700: '#501521',
-          600: '#641b2a',
-          500: '#7e2235',
-          400: '#b93a52',
-          300: '#d87083',
-          200: '#f0b6c1',
-          100: '#f7e8eb',
-          50: '#fdf5f6',
+        velvet: {
+          DEFAULT: '#810021',
+          strong: '#630019',
+          subtle: '#F5EBEF',
         },
-        stage: {
-          dark: '#16080d',
-          card: '#faf8f8',
-          border: '#e2e4e8',
-          input: '#fdfcfc',
+        status: {
+          ready: '#1F7A4C',
+          'ready-subtle': '#EBF5F0',
+          prep: '#B86B12',
+          'prep-subtle': '#FAF3E8',
+          error: '#9F1239',
+          'error-subtle': '#FBEBED',
         },
         admin: {
           canvas: '#EFECE6',
@@ -66,12 +59,6 @@ module.exports = {
           'danger-subtle': '#FBEBED',
           focus: '#810021',
         },
-      },
-      screens: {
-        mobile: '360px',
-        tablet: '768px',
-        'tablet-lg': '1024px',
-        pos: '1180px',
       },
       fontFamily: {
         brand: [
@@ -102,8 +89,6 @@ module.exports = {
         mono: ['JetBrains Mono', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       fontSize: {
-        'pos-xs': ['0.875rem', { lineHeight: '1.25rem', letterSpacing: '0.01em' }], // 14px
-        'pos-sm': ['0.9375rem', { lineHeight: '1.375rem', letterSpacing: '0.005em' }], // 15px
         'pos-base': ['1rem', { lineHeight: '1.5rem', letterSpacing: '0em' }], // 16px (1rem)
         'pos-md': ['1.125rem', { lineHeight: '1.625rem', letterSpacing: '-0.01em' }], // 18px
         'pos-lg': ['1.25rem', { lineHeight: '1.75rem', letterSpacing: '-0.015em' }], // 20px
@@ -114,14 +99,12 @@ module.exports = {
         'brand-title': ['1.375rem', { lineHeight: '1.75rem', letterSpacing: '0.02em' }], // 22px
       },
       minHeight: {
-        'touch-sm': '40px',
-        touch: '44px',
+        touch: '48px',
         'touch-md': '48px',
         'touch-lg': '56px',
       },
       minWidth: {
-        'touch-sm': '40px',
-        touch: '44px',
+        touch: '48px',
         'touch-md': '48px',
         'touch-lg': '56px',
       },

@@ -338,9 +338,8 @@ const AppRootShell: React.FC<AppRootShellProps> = ({
 
   return (
     <View
+      className="flex-1 bg-ledger-canvas"
       style={{
-        flex: 1,
-        backgroundColor: '#f6f0ed',
         paddingTop: insets.top,
         paddingRight: insets.right,
         paddingBottom: insets.bottom,
@@ -348,7 +347,7 @@ const AppRootShell: React.FC<AppRootShellProps> = ({
       }}
     >
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
-      <View style={{ flex: 1, backgroundColor: '#f6f0ed' }}>
+      <View className="flex-1 bg-ledger-canvas">
         <Suspense fallback={<ScreenLoadingFallback />}>{renderScreen()}</Suspense>
         <ToastContainer />
         <InactivityWarningModal

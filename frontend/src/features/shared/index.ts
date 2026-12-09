@@ -1,6 +1,6 @@
 export * from './ui/ConfirmationModal';
+export * from './ui/ResponsiveModal';
 export * from './ui/PosActionButton';
-export * from './ui/Header';
 export * from './ui/FloorSectionHeader';
 export * from './ui/PosDropdown';
 export * from './ui/PosMultiSelectDropdown';
@@ -28,7 +28,6 @@ export * from './components/ScreenLoadingFallback';
 export * from './components/AnimatedFadeTransition';
 export * from './components/AnimatedNumber';
 export * from './components/AnimatedProgressBar';
-export * from './components/DashboardMotionCard';
 export * from './utils/realtimeSubscriptionScope';
 export * from './utils/printHelpers';
 export * from './utils/downloadHelpers';
