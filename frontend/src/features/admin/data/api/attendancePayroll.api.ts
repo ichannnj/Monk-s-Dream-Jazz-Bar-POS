@@ -49,6 +49,21 @@ export const attendancePayrollApi = {
     return (data || []) as AttendancePunchLog[];
   },
 
+  async getAttendancePunchesForRange(
+    startDate: string,
+    endDate?: string
+  ): Promise<AttendancePunchLog[]> {
+    let query = (supabase.from as any)('attendance_punches').select('*');
+    if (endDate && endDate !== startDate) {
+      query = query.gte('business_date', startDate).lte('business_date', endDate);
+    } else {
+      query = query.eq('business_date', startDate);
+    }
+    const { data, error } = await query.order('punched_at', { ascending: true });
+    if (error) return [];
+    return (data || []) as AttendancePunchLog[];
+  },
+
   async adminUpsertAttendance(params: {
     userId: string;
     date: string;

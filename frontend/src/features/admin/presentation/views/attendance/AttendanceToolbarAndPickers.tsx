@@ -36,6 +36,8 @@ interface AttendanceToolbarProps {
   setIsDatePickerModalOpen: (open: boolean) => void;
   onOpenOtPolicy?: () => void;
   onNavigateToRoster?: () => void;
+  includeAdmins?: boolean;
+  setIncludeAdmins?: (val: boolean) => void;
   isReadOnly?: boolean;
 }
 
@@ -57,6 +59,8 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
   setIsDatePickerModalOpen,
   onOpenOtPolicy,
   onNavigateToRoster,
+  includeAdmins = true,
+  setIncludeAdmins,
   isReadOnly = false,
 }) => {
   const periodOptions: PosDropdownOption<PeriodFilter>[] = [
@@ -86,12 +90,12 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
     <>
       {/* Sleek Top Header Bar */}
       <View className="mb-5 flex-col md:flex-row md:items-center justify-between gap-3">
-        <View className="flex-row items-center gap-2.5">
-          <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
-            Staff Attendance
+        <View className="flex-row items-center gap-2.5 flex-wrap">
+          <Text className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
+            Daily Time Record (DTR)
           </Text>
-          <View className="rounded-full bg-white border border-stone-200 px-2.5 py-0.5">
-            <Text className="text-xs font-bold text-[#810021]">{dateRange.label}</Text>
+          <View className="rounded-full bg-[#F7F5F2] border border-stone-200 px-3 py-1">
+            <Text className="text-base font-bold text-[#810021]">{dateRange.label}</Text>
           </View>
         </View>
 
@@ -102,21 +106,21 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
               {/* Print A4 Report Button */}
               <Pressable
                 onPress={handleOpenPrintModal}
-                className="h-10 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50 shadow-xs"
-                accessibilityLabel="Print Attendance Timesheet"
+                className="min-h-[48px] px-3.5 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50 shadow-xs"
+                accessibilityLabel="Print Daily Time Record"
               >
-                <Printer size={15} color="#1A1617" />
-                <Text className="ml-1.5 text-xs font-bold text-stone-800">Print</Text>
+                <Printer size={16} color="#1A1617" />
+                <Text className="ml-1.5 text-base font-bold text-[#1A1617]">Print</Text>
               </Pressable>
 
               {/* Excel Spreadsheet Export Button */}
               <Pressable
                 onPress={handleExportExcel}
-                className="h-10 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50 shadow-xs"
-                accessibilityLabel="Export Attendance to Excel Spreadsheet"
+                className="min-h-[48px] px-3.5 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50 shadow-xs"
+                accessibilityLabel="Export Daily Time Record to Excel Spreadsheet"
               >
-                <FileSpreadsheet size={15} color="#810021" />
-                <Text className="ml-1.5 text-xs font-bold text-stone-800">Excel</Text>
+                <FileSpreadsheet size={16} color="#810021" />
+                <Text className="ml-1.5 text-base font-bold text-[#1A1617]">Excel</Text>
               </Pressable>
 
               {!isReadOnly && (
@@ -251,6 +255,25 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
           sheetTitle="Filter Records"
           className="w-full sm:w-56"
         />
+
+        {setIncludeAdmins && (
+          <Pressable
+            onPress={() => setIncludeAdmins(!includeAdmins)}
+            className={`min-h-[48px] px-3.5 flex-row items-center justify-center rounded-xl border ${
+              includeAdmins ? 'border-[#810021]/30 bg-[#EFECE6]' : 'border-stone-200 bg-stone-50'
+            }`}
+            accessibilityLabel="Toggle Admin inclusion in DTR"
+          >
+            <Users size={16} color={includeAdmins ? '#810021' : '#706864'} />
+            <Text
+              className={`ml-1.5 text-base font-bold ${
+                includeAdmins ? 'text-[#810021]' : 'text-[#706864]'
+              }`}
+            >
+              {includeAdmins ? 'Admins: Included' : 'Admins: Excluded'}
+            </Text>
+          </Pressable>
+        )}
 
         <View className="flex-1">
           <AdminInput

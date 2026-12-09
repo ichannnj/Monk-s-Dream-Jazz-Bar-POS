@@ -1,3 +1,4 @@
+import type { AttendanceDailyLogEntry } from '../../presentation/views/attendance/attendance.types';
 import { VENUE_BRAND } from '@monks/shared';
 import {
   EXCEL_NUM_FORMATS,
@@ -44,8 +45,9 @@ export async function exportDailyTimeRecordToExcel(params: {
   isSingleDay: boolean;
   items: AttendanceExportItem[];
   totals: AttendanceExportTotals;
+  dailyLogs?: AttendanceDailyLogEntry[];
 }): Promise<Uint8Array> {
-  const { dateRangeLabel, isSingleDay, items, totals } = params;
+  const { dateRangeLabel, isSingleDay, items, totals, dailyLogs } = params;
   const dateCols = !isSingleDay && items[0]?.dailyHours ? items[0].dailyHours : [];
   const wb = createBrandedWorkbook();
   const subtitle = `Period: ${dateRangeLabel} • Generated on ${new Date().toLocaleString()} • Present Staff: ${totals.presentCount}`;
@@ -146,57 +148,139 @@ export async function exportDailyTimeRecordToExcel(params: {
   // =========================================================================
   // SHEET 2: Daily Punch Logs
   // =========================================================================
-  const punchHeaders = [
-    'Staff Name',
-    'Username',
-    'Role / Job Title',
-    'Shift Status',
-    'Clock In',
-    'Clock Out',
-    'Total (h)',
-    'Notes',
-  ];
-  const pCols = punchHeaders.length; // 8
-  const punchSheet = addBrandedSheet(wb, 'Daily Punch Logs', {
-    freezeRow: 4,
-    autoFilter: { from: { row: 4, column: 1 }, to: { row: 4, column: pCols } },
-  });
-  setColumnWidths(punchSheet, [22, 16, 20, 16, 15, 15, 14, 26]);
-  addBrandBanner(punchSheet, `${VENUE_BRAND.venueNameUpper} — DAILY PUNCH LOGS`, subtitle, pCols);
-
-  const pHeaderRow = punchSheet.getRow(4);
-  pHeaderRow.values = punchHeaders;
-  styleTableHeaderRow(pHeaderRow, pCols);
-
-  const pStartRow = 5;
-  let pRowIdx = pStartRow;
-  items.forEach((item, idx) => {
-    const r = punchSheet.getRow(pRowIdx++);
-    r.values = [
-      sanitizeExcelText(item.name),
-      sanitizeExcelText(`@${item.username}`),
-      sanitizeExcelText(item.role),
-      sanitizeExcelText(item.status),
-      item.clockIn ? sanitizeExcelText(item.clockIn) : '—',
-      item.clockOut ? sanitizeExcelText(item.clockOut) : '—',
-      Number(item.hoursWorked || 0),
-      sanitizeExcelText(item.notes || '—'),
+  if (dailyLogs !== undefined) {
+    const punchHeaders = [
+      'Date',
+      'Staff Name',
+      'Username',
+      'Role / Job Title',
+      'Shift Status',
+      'First In',
+      'Last Out',
+      'Split Punches',
+      'Regular (h)',
+      'Overtime (h)',
+      'Total (h)',
+      'Notes',
     ];
-    styleDataRow(r, pCols, idx % 2 === 1);
-    r.getCell(7).numFmt = EXCEL_NUM_FORMATS.HOURS;
-  });
+    const pCols = punchHeaders.length; // 12
+    const punchSheet = addBrandedSheet(wb, 'Daily Punch Logs', {
+      freezeRow: 4,
+      autoFilter: { from: { row: 4, column: 1 }, to: { row: 4, column: pCols } },
+    });
+    setColumnWidths(punchSheet, [13, 22, 16, 18, 14, 12, 12, 28, 13, 13, 13, 26]);
+    addBrandBanner(punchSheet, `${VENUE_BRAND.venueNameUpper} — DAILY PUNCH LOGS`, subtitle, pCols);
 
-  if (items.length > 0) {
-    const pEndRow = pRowIdx - 1;
-    const pTotalRow = punchSheet.getRow(pRowIdx);
-    pTotalRow.getCell(1).value = `TOTAL LOGGED HOURS (${items.length} Staff)`;
-    styleTotalRow(pTotalRow, pCols);
-    setFormulaCell(
-      pTotalRow.getCell(7),
-      `SUM(G${pStartRow}:G${pEndRow})`,
-      Number(totals.totalHoursLogged || 0),
-      EXCEL_NUM_FORMATS.HOURS
-    );
+    const pHeaderRow = punchSheet.getRow(4);
+    pHeaderRow.values = punchHeaders;
+    styleTableHeaderRow(pHeaderRow, pCols);
+
+    const pStartRow = 5;
+    let pRowIdx = pStartRow;
+    dailyLogs.forEach((log, idx) => {
+      const r = punchSheet.getRow(pRowIdx++);
+      r.values = [
+        sanitizeExcelText(log.date),
+        sanitizeExcelText(log.name),
+        sanitizeExcelText(`@${log.username}`),
+        sanitizeExcelText(log.role),
+        sanitizeExcelText(log.status),
+        log.firstIn ? sanitizeExcelText(log.firstIn) : '—',
+        log.lastOut ? sanitizeExcelText(log.lastOut) : '—',
+        sanitizeExcelText(log.splitPunches || '—'),
+        Number(log.regularHours || 0),
+        Number(log.overtimeHours || 0),
+        0,
+        sanitizeExcelText(log.notes || '—'),
+      ];
+      styleDataRow(r, pCols, idx % 2 === 1);
+      r.getCell(9).numFmt = EXCEL_NUM_FORMATS.HOURS;
+      r.getCell(10).numFmt = EXCEL_NUM_FORMATS.HOURS;
+      setFormulaCell(
+        r.getCell(11),
+        `SUM(I${pRowIdx - 1}:J${pRowIdx - 1})`,
+        Number(log.hoursWorked || 0),
+        EXCEL_NUM_FORMATS.HOURS
+      );
+    });
+
+    if (dailyLogs.length > 0) {
+      const pEndRow = pRowIdx - 1;
+      const pTotalRow = punchSheet.getRow(pRowIdx);
+      pTotalRow.getCell(1).value = `TOTAL LOGGED HOURS (${dailyLogs.length} Records)`;
+      styleTotalRow(pTotalRow, pCols);
+      setFormulaCell(
+        pTotalRow.getCell(9),
+        `SUM(I${pStartRow}:I${pEndRow})`,
+        Number(totals.regularHoursTotal || 0),
+        EXCEL_NUM_FORMATS.HOURS
+      );
+      setFormulaCell(
+        pTotalRow.getCell(10),
+        `SUM(J${pStartRow}:J${pEndRow})`,
+        Number(totals.overtimeHoursTotal || 0),
+        EXCEL_NUM_FORMATS.HOURS
+      );
+      setFormulaCell(
+        pTotalRow.getCell(11),
+        `SUM(K${pStartRow}:K${pEndRow})`,
+        Number(totals.totalHoursLogged || 0),
+        EXCEL_NUM_FORMATS.HOURS
+      );
+    }
+  } else {
+    const punchHeaders = [
+      'Staff Name',
+      'Username',
+      'Role / Job Title',
+      'Shift Status',
+      'Clock In',
+      'Clock Out',
+      'Total (h)',
+      'Notes',
+    ];
+    const pCols = punchHeaders.length; // 8
+    const punchSheet = addBrandedSheet(wb, 'Daily Punch Logs', {
+      freezeRow: 4,
+      autoFilter: { from: { row: 4, column: 1 }, to: { row: 4, column: pCols } },
+    });
+    setColumnWidths(punchSheet, [22, 16, 20, 16, 15, 15, 14, 26]);
+    addBrandBanner(punchSheet, `${VENUE_BRAND.venueNameUpper} — DAILY PUNCH LOGS`, subtitle, pCols);
+
+    const pHeaderRow = punchSheet.getRow(4);
+    pHeaderRow.values = punchHeaders;
+    styleTableHeaderRow(pHeaderRow, pCols);
+
+    const pStartRow = 5;
+    let pRowIdx = pStartRow;
+    items.forEach((item, idx) => {
+      const r = punchSheet.getRow(pRowIdx++);
+      r.values = [
+        sanitizeExcelText(item.name),
+        sanitizeExcelText(`@${item.username}`),
+        sanitizeExcelText(item.role),
+        sanitizeExcelText(item.status),
+        item.clockIn ? sanitizeExcelText(item.clockIn) : '—',
+        item.clockOut ? sanitizeExcelText(item.clockOut) : '—',
+        Number(item.hoursWorked || 0),
+        sanitizeExcelText(item.notes || '—'),
+      ];
+      styleDataRow(r, pCols, idx % 2 === 1);
+      r.getCell(7).numFmt = EXCEL_NUM_FORMATS.HOURS;
+    });
+
+    if (items.length > 0) {
+      const pEndRow = pRowIdx - 1;
+      const pTotalRow = punchSheet.getRow(pRowIdx);
+      pTotalRow.getCell(1).value = `TOTAL LOGGED HOURS (${items.length} Staff)`;
+      styleTotalRow(pTotalRow, pCols);
+      setFormulaCell(
+        pTotalRow.getCell(7),
+        `SUM(G${pStartRow}:G${pEndRow})`,
+        Number(totals.totalHoursLogged || 0),
+        EXCEL_NUM_FORMATS.HOURS
+      );
+    }
   }
 
   // =========================================================================

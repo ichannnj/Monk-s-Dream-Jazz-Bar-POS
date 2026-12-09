@@ -38,6 +38,8 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
     calendarMonth,
     setCalendarMonth,
     staffRoster,
+    includeAdmins,
+    setIncludeAdmins,
     isLoading,
     editingRecord,
     setEditingRecord,
@@ -58,6 +60,7 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
     handleSelectMonth,
     handleSaveRecord,
     exportItems,
+    dailyLogs,
     handleExportExcel,
   } = useAttendancePayrollController(onRefresh);
 
@@ -84,15 +87,12 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
         setIsDatePickerModalOpen={setIsDatePickerModalOpen}
         onOpenOtPolicy={isReadOnly ? undefined : () => setIsOtPolicyModalOpen(true)}
         onNavigateToRoster={isReadOnly ? undefined : onNavigateToRoster}
+        includeAdmins={includeAdmins}
+        setIncludeAdmins={setIncludeAdmins}
         isReadOnly={isReadOnly}
       />
 
-      {/* PRINT TARGET CONTAINER */}
-      <View
-        nativeID="monks-attendance-payroll-print-area"
-        {...({ id: 'monks-attendance-payroll-print-area' } as any)}
-        className="space-y-4"
-      >
+      <View className="space-y-4">
         <AttendanceSummaryKpiRow periodTotals={periodTotals} dateRange={dateRange} />
 
         <AttendanceRosterTable
@@ -149,6 +149,7 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
         dateRangeLabel={dateRange.label}
         isSingleDay={dateRange.isSingleDay}
         items={exportItems}
+        dailyLogs={dailyLogs}
         totals={periodTotals}
       />
     </ScrollView>
