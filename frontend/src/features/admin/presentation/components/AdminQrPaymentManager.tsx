@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, Pressable, Image, ActivityIndicator, Platform } from 'react-native';
+import { View, Text, Pressable, ActivityIndicator, Platform } from 'react-native';
+import { Image } from 'expo-image';
 import {
   QrCode,
   Plus,
@@ -255,7 +256,7 @@ export const AdminQrPaymentManager: React.FC = () => {
                   <Image
                     source={{ uri: channel.qr_image_url }}
                     style={{ width: '100%', height: '100%' }}
-                    resizeMode="contain"
+                    contentFit="contain"
                   />
                   <View className="absolute inset-0 bg-black/20 rounded-lg items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
                     <Eye size={16} color="#F7F5F2" />
@@ -395,7 +396,7 @@ export const AdminQrPaymentManager: React.FC = () => {
                     <Image
                       source={{ uri: stagedImage ? stagedImage.previewUri : formDirectUrl }}
                       style={{ width: '100%', height: '100%' }}
-                      resizeMode="contain"
+                      contentFit="contain"
                     />
                   </View>
 

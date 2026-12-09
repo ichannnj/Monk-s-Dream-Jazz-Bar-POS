@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Pressable, Image, Platform } from 'react-native';
+import { View, Text, Pressable, Platform } from 'react-native';
+import { Image } from 'expo-image';
 import { Clock, Music, Calendar } from 'lucide-react-native';
 import type { VenueEvent } from '../../domain/event.types';
 import { formatFullDate, formatShowtimeRange } from '../utils/eventFormatters';
@@ -73,8 +74,8 @@ export const AgendaListView: React.FC<AgendaListViewProps> = ({ events, onSelect
                     {ev.poster_url ? (
                       <Image
                         source={{ uri: ev.poster_url }}
-                        className="w-full h-full object-cover"
-                        resizeMode="cover"
+                        style={{ width: '100%', height: '100%' }}
+                        contentFit="cover"
                         accessibilityLabel={`${ev.title} poster`}
                       />
                     ) : (

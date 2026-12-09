@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { Image } from 'expo-image';
 import { useBackOverlay } from '@/features/shared';
 import {
   View,
   Text,
   Pressable,
-  Image,
   ScrollView,
   Modal,
   Platform,
@@ -158,8 +158,8 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
             <View className="relative h-44 sm:h-56 w-full overflow-hidden bg-stone-100 flex-shrink-0">
               <Image
                 source={{ uri: event.poster_url }}
-                className="h-full w-full object-cover"
-                resizeMode="cover"
+                style={{ width: '100%', height: '100%' }}
+                contentFit="cover"
                 accessibilityLabel={`${event.title} poster`}
               />
               <View className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />

@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { Image } from 'expo-image';
 import { useBackOverlay } from '@/features/shared';
 import {
   View,
   Text,
   TextInput,
   Pressable,
-  Image,
   ScrollView,
   Modal,
   ActivityIndicator,
@@ -546,8 +546,8 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                     <View className="h-48 w-full rounded-2xl overflow-hidden border border-stone-200 bg-stone-100">
                       <Image
                         source={{ uri: posterUrl }}
-                        className="h-full w-full object-cover"
-                        resizeMode="cover"
+                        style={{ width: '100%', height: '100%' }}
+                        contentFit="cover"
                         accessibilityLabel="Current poster preview"
                       />
                     </View>

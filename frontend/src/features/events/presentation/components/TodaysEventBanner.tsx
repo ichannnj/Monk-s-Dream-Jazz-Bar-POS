@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Pressable, Image, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, Platform, ActivityIndicator } from 'react-native';
+import { Image } from 'expo-image';
 import { Clock, Music, Calendar, ChevronRight } from 'lucide-react-native';
 import { useEventStore } from '../../application/useEventStore';
 import type { VenueEvent } from '../../domain/event.types';
@@ -77,8 +78,8 @@ export const TodaysEventBanner: React.FC<TodaysEventBannerProps> = ({
         {firstEvent.poster_url ? (
           <Image
             source={{ uri: firstEvent.poster_url }}
-            className="h-6 w-6 rounded-md object-cover"
-            resizeMode="cover"
+            style={{ width: 24, height: 24, borderRadius: 6 }}
+            contentFit="cover"
             accessibilityLabel={`${firstEvent.title} thumbnail`}
           />
         ) : (
@@ -118,8 +119,8 @@ export const TodaysEventBanner: React.FC<TodaysEventBannerProps> = ({
             <View className="h-14 w-14 sm:h-16 sm:w-16 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 flex-shrink-0 shadow-xs">
               <Image
                 source={{ uri: firstEvent.poster_url }}
-                className="h-full w-full object-cover"
-                resizeMode="cover"
+                style={{ width: '100%', height: '100%' }}
+                contentFit="cover"
                 accessibilityLabel={`${firstEvent.title} poster`}
               />
             </View>

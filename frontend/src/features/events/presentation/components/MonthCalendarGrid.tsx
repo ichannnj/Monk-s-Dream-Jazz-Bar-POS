@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, Pressable, Image, Platform } from 'react-native';
+import { View, Text, Pressable, Platform } from 'react-native';
+import { Image } from 'expo-image';
 import { Plus, Clock, Music } from 'lucide-react-native';
 import type { VenueEvent, CalendarDayCell } from '../../domain/event.types';
 import { useResponsive } from '@/features/shared';
@@ -158,8 +159,8 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                       <View className="absolute inset-0 z-0">
                         <Image
                           source={{ uri: posterUrl }}
-                          className="h-full w-full object-cover"
-                          resizeMode="cover"
+                          style={{ width: '100%', height: '100%' }}
+                          contentFit="cover"
                           accessibilityLabel="Event poster preview"
                         />
                         <View className="absolute inset-0 bg-black/45" />
@@ -349,8 +350,8 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                         <View className="relative h-10 sm:h-12 w-full overflow-hidden bg-stone-100">
                           <Image
                             source={{ uri: ev.poster_url }}
-                            className="h-full w-full object-cover"
-                            resizeMode="cover"
+                            style={{ width: '100%', height: '100%' }}
+                            contentFit="cover"
                             accessibilityLabel={`${ev.title} poster`}
                           />
                           <View className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
