@@ -110,7 +110,7 @@ export const WaiterCashierScreen: React.FC<WaiterCashierScreenProps> = ({ onSwit
       ) : null}
 
       {/* 2. Main Viewport */}
-      <View className="w-full md:flex-1 min-w-0 px-3 pt-2.5 md:px-0 md:pt-0">
+      <View className="w-full flex-1 min-h-0 min-w-0 px-3 pt-2.5 md:px-0 md:pt-0">
         <AttendanceClockInReminderBanner />
         <AnimatedFadeTransition transitionKey={activeNavTab}>
           {activeNavTab === 'tables' ? (

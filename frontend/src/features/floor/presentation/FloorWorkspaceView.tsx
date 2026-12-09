@@ -68,9 +68,9 @@ export const FloorWorkspaceView: React.FC<FloorWorkspaceViewProps> = ({
   );
 
   return (
-    <View className="flex-1">
+    <View className="flex-1 min-h-0">
       <ScrollView
-        className="flex-1"
+        className="flex-1 min-h-0"
         contentContainerStyle={{ paddingBottom: 28 }}
         showsVerticalScrollIndicator={false}
       >

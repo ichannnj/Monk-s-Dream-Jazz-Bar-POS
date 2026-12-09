@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, Pressable, TextInput, ScrollView } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, Pressable, TextInput, ScrollView, Platform } from 'react-native';
 import {
   Sparkles,
   Coffee,
@@ -11,11 +11,13 @@ import {
   Search,
   X,
   Layers,
+  Printer,
 } from 'lucide-react-native';
 import { ChannelCategory, TableStatus } from '../../../types/floor';
 import { PosDropdown, PosDropdownOption, useResponsive } from '@/features/shared';
 import { TodaysEventBanner } from '@/features/events';
 import { useOrderStore } from '@/features/orders';
+import { HardwareStationToggleModal, useDeviceHardwareStation } from '@/features/printer';
 
 export type StatusFilter = 'all' | TableStatus;
 
@@ -70,6 +72,8 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
   onToggleOperatingMode,
 }) => {
   const { isMobile } = useResponsive();
+  const isHardwareStation = useDeviceHardwareStation((s) => s.isHardwareStation);
+  const [stationModalVisible, setStationModalVisible] = useState(false);
   const offlineQueueCount = useOrderStore((s) => s.offlineQueue?.length || 0);
 
   const channelOptions: PosDropdownOption<ChannelCategory>[] = [
@@ -331,7 +335,34 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
             </>
           )}
         </Pressable>
+
+        {Platform.OS === 'web' ? (
+          <Pressable
+            onPress={() => setStationModalVisible(true)}
+            className={`min-h-[48px] min-w-[48px] px-3.5 rounded-xl border flex-row items-center gap-2 active:opacity-80 ${
+              isHardwareStation
+                ? 'bg-emerald-50 border-emerald-300'
+                : 'bg-[#EAE6DA] border-[#E2DED6]'
+            }`}
+            accessibilityRole="button"
+            accessibilityLabel="Configure Hardware Print Station"
+          >
+            <Printer size={16} color={isHardwareStation ? '#065F46' : '#1A1617'} />
+            <Text
+              className={`text-base font-bold ${
+                isHardwareStation ? 'text-emerald-900' : 'text-[#1A1617]'
+              }`}
+            >
+              Configure Station
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
+
+      <HardwareStationToggleModal
+        visible={stationModalVisible}
+        onClose={() => setStationModalVisible(false)}
+      />
     </View>
   );
 };

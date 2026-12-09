@@ -105,7 +105,7 @@ export const readingsApi = {
     enqueueThermal?: boolean;
     overrideToken?: string | null;
   }): Promise<ZReadingRecord> {
-    const { data, error } = await (supabase.rpc as any)('close_shift_and_generate_z_reading', {
+    let { data, error } = await (supabase.rpc as any)('close_shift_and_generate_z_reading', {
       p_drawer: params.drawer,
       p_counted_cash: params.countedCash,
       p_performed_by: params.performedBy || null,
@@ -113,6 +113,17 @@ export const readingsApi = {
       p_enqueue_thermal: params.enqueueThermal ?? true,
       p_override_token: params.overrideToken ?? null,
     });
+
+    if (error?.code === 'PGRST202') {
+      const retry = await (supabase.rpc as any)('close_shift_and_generate_z_reading', {
+        p_drawer: params.drawer,
+        p_counted_cash: params.countedCash,
+        p_performed_by: params.performedBy || null,
+        p_notes: params.notes || null,
+      });
+      data = retry.data;
+      error = retry.error;
+    }
 
     if (error) {
       console.error('[readingsApi] closeShiftAndGenerateZReading error:', error);
@@ -134,7 +145,7 @@ export const readingsApi = {
     enqueueThermal?: boolean;
     overrideToken?: string | null;
   }): Promise<YReadingRecord> {
-    const { data, error } = await (supabase.rpc as any)('close_shift_and_generate_y_reading', {
+    let { data, error } = await (supabase.rpc as any)('close_shift_and_generate_y_reading', {
       p_drawer: params.drawer,
       p_counted_cash: params.countedCash,
       p_outgoing_staff_id: params.outgoingStaffId || null,
@@ -143,6 +154,18 @@ export const readingsApi = {
       p_enqueue_thermal: params.enqueueThermal ?? true,
       p_override_token: params.overrideToken ?? null,
     });
+
+    if (error?.code === 'PGRST202') {
+      const retry = await (supabase.rpc as any)('close_shift_and_generate_y_reading', {
+        p_drawer: params.drawer,
+        p_counted_cash: params.countedCash,
+        p_outgoing_staff_id: params.outgoingStaffId || null,
+        p_incoming_staff_name: params.incomingStaffName || 'Incoming Staff',
+        p_notes: params.notes || null,
+      });
+      data = retry.data;
+      error = retry.error;
+    }
 
     if (error) {
       console.error('[readingsApi] closeShiftAndGenerateYReading error:', error);
