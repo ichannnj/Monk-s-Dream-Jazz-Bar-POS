@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, Text, Image, Pressable } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
+import { Image } from 'expo-image';
 import { TableItem, CustomerTab, TakeoutOrder } from '@/types/floor';
 import { formatCurrency } from '@monks/shared';
 import { DiscountType } from '../../../utils/taxAndDiscountCalculator';
@@ -126,8 +127,8 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
         <View className="items-center mb-1.5">
           <Image
             source={MONKS_DREAM_LOGO}
-            className={is57mm ? 'w-[165px] h-[55px] mb-1' : 'w-[200px] h-[67px] mb-1'}
-            resizeMode="contain"
+            style={{ width: is57mm ? 165 : 200, height: is57mm ? 55 : 67, marginBottom: 4 }}
+            contentFit="contain"
           />
           <Text className="font-mono text-[12px] font-bold text-ledger-ink tracking-wide">
             Jazz Cafe and Bar

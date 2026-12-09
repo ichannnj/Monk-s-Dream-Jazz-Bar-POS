@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, Modal, Pressable, ScrollView, Image, useWindowDimensions } from 'react-native';
+import { View, Text, Modal, Pressable, ScrollView, useWindowDimensions } from 'react-native';
+import { Image } from 'expo-image';
 import { X, Printer, CreditCard, QrCode } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import { useBackOverlay, useDeviceSafeArea } from '@/features/shared';
@@ -160,8 +161,8 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
                 <View className="bg-ledger-surface rounded-2xl border border-ledger-border p-3.5 items-center">
                   <Image
                     source={MONKS_DREAM_LOGO}
-                    className="w-24 h-12 mb-1.5"
-                    resizeMode="contain"
+                    style={{ width: 96, height: 48, marginBottom: 6 }}
+                    contentFit="contain"
                   />
                   <Text className="font-brand text-pos-lg font-extrabold text-ledger-ink tracking-wide">
                     MONK&apos;S DREAM
@@ -190,8 +191,9 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
                     </View>
                     <Image
                       source={{ uri: activeChannel.qr_image_url }}
-                      className="w-32 h-32 rounded-xl bg-ledger-card mb-2"
-                      resizeMode="contain"
+                      style={{ width: 128, height: 128, borderRadius: 12, marginBottom: 8 }}
+                      className="bg-ledger-card"
+                      contentFit="contain"
                     />
                     <Text className="text-pos-base font-extrabold text-ledger-ink">
                       {activeChannel.name}
