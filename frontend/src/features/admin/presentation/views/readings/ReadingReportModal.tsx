@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { useBackOverlay } from '@/features/shared';
-import { View, Text, Modal, Pressable, ScrollView, Platform } from 'react-native';
-import { X, Printer, Download, Receipt, FileText, FileSpreadsheet } from 'lucide-react-native';
+import { View, Text, Pressable, Platform } from 'react-native';
+import { Printer, Download, Receipt, FileText, FileSpreadsheet } from 'lucide-react-native';
 import { VENUE_BRAND } from '@monks/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { printHtmlElement, downloadTextFile } from '@/features/shared';
 import { usePrinterStationStore } from '@/features/printer/application/usePrinterStationStore';
+import { AdminModal } from '../../components';
 import { readingsApi, type ReadingData } from '../../../data/readings.api';
 import { exportSingleReadingToExcel } from '../../../utils/readingExcelExport';
 import { ReadingDocumentSheet } from './components/ReadingDocumentSheet';
@@ -22,7 +22,6 @@ export const ReadingReportModal: React.FC<ReadingReportModalProps> = ({
   reading,
   onClose,
 }) => {
-  useBackOverlay(visible, onClose, { label: 'ReadingReportModal' });
   const [viewMode, setViewMode] = useState<'document' | 'thermal'>('document');
   const [isSendingToThermal, setIsSendingToThermal] = useState(false);
   const paperWidth = usePrinterStationStore((s) => s.paperWidth);
@@ -121,151 +120,118 @@ ${reading.counted_cash !== undefined ? `COUNTED CASH:     ${reading.counted_cash
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View className="flex-1 bg-black/75 justify-center items-center p-2 sm:p-4">
-        <Pressable className="absolute inset-0" onPress={onClose} />
+    <AdminModal
+      visible={visible}
+      onClose={onClose}
+      title={title}
+      subtitle={`${drawerLabel} • Non-resettable Fiscal Audit`}
+      icon={
+        isZReading ? <Receipt size={22} color="#810021" /> : <FileText size={22} color="#810021" />
+      }
+      size="full"
+      contentClassName="bg-[#EFECE6]"
+      footer={
+        <View className="flex-col md:flex-row items-stretch md:items-center justify-between w-full gap-3">
+          <View className="flex-row items-center gap-2 flex-wrap">
+            <Pressable
+              onPress={handleBrowserPrint}
+              className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85 min-h-[48px]"
+            >
+              <Printer size={18} color="#1A1617" />
+              <Text className="text-base font-bold text-[#1A1617]">
+                {viewMode === 'thermal' ? `Print ${activeRollWidth} Slip` : 'Print A4'}
+              </Text>
+            </Pressable>
 
-        <View
-          onStartShouldSetResponder={() => true}
-          className="bg-white rounded-3xl w-full max-w-4xl max-h-[94vh] shadow-2xl overflow-hidden flex-col border border-stone-200"
-        >
-          {/* Header */}
-          <View className="flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-stone-200 bg-stone-50">
-            <View className="flex-row items-center gap-3">
-              <View className="w-11 h-11 rounded-xl bg-[#810021] items-center justify-center">
-                {isZReading ? (
-                  <Receipt size={22} color="#F7F5F2" />
-                ) : (
-                  <FileText size={22} color="#F7F5F2" />
-                )}
-              </View>
-              <View>
-                <Text className="text-xl font-extrabold text-stone-900">{title}</Text>
-                <Text className="text-base text-stone-500 font-medium">
-                  {drawerLabel} • Non-resettable Fiscal Audit
-                </Text>
-              </View>
-            </View>
-
-            <View className="flex-row items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-              <View className="flex-row bg-stone-200/80 p-1 rounded-xl">
-                <Pressable
-                  onPress={() => setViewMode('document')}
-                  className={`px-3.5 py-1.5 rounded-lg min-h-[48px] flex-row items-center ${
-                    viewMode === 'document' ? 'bg-white shadow-xs' : ''
-                  }`}
-                >
-                  <Text
-                    className={`text-base font-bold ${
-                      viewMode === 'document' ? 'text-stone-900' : 'text-stone-600'
-                    }`}
-                  >
-                    A4 Report
-                  </Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => setViewMode('thermal')}
-                  className={`px-3.5 py-1.5 rounded-lg min-h-[48px] flex-row items-center ${
-                    viewMode === 'thermal' ? 'bg-white shadow-xs' : ''
-                  }`}
-                >
-                  <Text
-                    className={`text-base font-bold ${
-                      viewMode === 'thermal' ? 'text-stone-900' : 'text-stone-600'
-                    }`}
-                  >
-                    {activeRollWidth} Thermal
-                  </Text>
-                </Pressable>
-              </View>
-
-              <Pressable
-                onPress={onClose}
-                className="w-12 h-12 min-h-[48px] min-w-[48px] rounded-xl bg-stone-200/60 items-center justify-center active:bg-stone-300"
-                accessibilityRole="button"
-                accessibilityLabel="Close report modal"
-              >
-                <X size={22} color="#57534e" />
-              </Pressable>
-            </View>
+            <Pressable
+              onPress={handleSendToThermal}
+              disabled={isSendingToThermal}
+              className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 rounded-xl bg-[#810021] active:opacity-90 min-h-[48px]"
+            >
+              <Receipt size={18} color="#F7F5F2" />
+              <Text className="text-base font-bold text-white">
+                {isSendingToThermal ? 'Sending...' : `Thermal ${activeRollWidth}`}
+              </Text>
+            </Pressable>
           </View>
 
-          {/* Report Body */}
-          <ScrollView
-            className="flex-1 p-3 sm:p-6 bg-[#EFECE6]"
-            showsVerticalScrollIndicator={false}
-          >
-            {viewMode === 'document' ? (
-              <ReadingDocumentSheet
-                reading={reading}
-                title={title}
-                drawerLabel={drawerLabel}
-                isYReading={isYReading}
-              />
-            ) : (
-              <ReadingThermalSheet
-                reading={reading}
-                title={title}
-                drawerLabel={drawerLabel}
-                isYReading={isYReading}
-                paperWidth={activeRollWidth}
-                onPaperWidthChange={setPaperWidth}
-              />
-            )}
-          </ScrollView>
+          <View className="flex-row items-center gap-2 flex-wrap">
+            <Pressable
+              onPress={handleExportExcel}
+              className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 rounded-xl bg-white border border-[#E2DED6] active:bg-[#F7F5F2] min-h-[48px]"
+            >
+              <FileSpreadsheet size={18} color="#810021" />
+              <Text className="text-base font-bold text-[#1A1617]">Excel (.xlsx)</Text>
+            </Pressable>
 
-          {/* Action Footer */}
-          <View className="flex-col md:flex-row items-stretch md:items-center justify-between px-4 sm:px-6 py-4 border-t border-stone-200 bg-white gap-3">
-            <View className="flex-row items-center gap-2 flex-wrap">
-              <Pressable
-                onPress={handleBrowserPrint}
-                className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 active:bg-stone-300 min-h-[48px]"
-              >
-                <Printer size={18} color="#44403c" />
-                <Text className="text-base font-bold text-stone-800">
-                  {viewMode === 'thermal' ? `Print ${activeRollWidth} Slip` : 'Print A4'}
-                </Text>
-              </Pressable>
+            <Pressable
+              onPress={handleDownloadText}
+              className="flex-row items-center justify-center gap-2 px-4 rounded-xl bg-white border border-[#E2DED6] active:bg-[#F7F5F2] min-h-[48px]"
+            >
+              <Download size={18} color="#1A1617" />
+              <Text className="text-base font-bold text-[#1A1617]">Text</Text>
+            </Pressable>
 
-              <Pressable
-                onPress={handleSendToThermal}
-                disabled={isSendingToThermal}
-                className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#810021] active:bg-[#600018] min-h-[48px]"
-              >
-                <Receipt size={18} color="#F7F5F2" />
-                <Text className="text-base font-bold text-white">
-                  {isSendingToThermal ? 'Sending...' : `Thermal ${activeRollWidth}`}
-                </Text>
-              </Pressable>
-            </View>
-
-            <View className="flex-row items-center gap-2 flex-wrap">
-              <Pressable
-                onPress={handleExportExcel}
-                className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 active:bg-emerald-100 min-h-[48px]"
-              >
-                <FileSpreadsheet size={18} color="#047857" />
-                <Text className="text-base font-bold text-emerald-800">Excel (.xlsx)</Text>
-              </Pressable>
-
-              <Pressable
-                onPress={handleDownloadText}
-                className="flex-row items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-stone-300 active:bg-stone-50 min-h-[48px]"
-              >
-                <Download size={18} color="#44403c" />
-                <Text className="text-base font-bold text-stone-700">Text</Text>
-              </Pressable>
-
-              <Pressable
-                onPress={onClose}
-                className="px-5 py-2.5 rounded-xl bg-stone-900 active:bg-black min-h-[48px] items-center justify-center"
-              >
-                <Text className="text-base font-bold text-white">Close</Text>
-              </Pressable>
-            </View>
+            <Pressable
+              onPress={onClose}
+              className="px-5 rounded-xl bg-[#1A1617] active:opacity-90 min-h-[48px] items-center justify-center"
+            >
+              <Text className="text-base font-bold text-white">Close</Text>
+            </Pressable>
           </View>
         </View>
+      }
+    >
+      {/* Format Switcher */}
+      <View className="flex-row bg-[#E2DED6]/60 p-1 rounded-xl self-start mb-4">
+        <Pressable
+          onPress={() => setViewMode('document')}
+          className={`px-4 rounded-lg min-h-[48px] flex-row items-center ${
+            viewMode === 'document' ? 'bg-white border border-[#E2DED6]' : ''
+          }`}
+        >
+          <Text
+            className={`text-base font-bold ${
+              viewMode === 'document' ? 'text-[#1A1617]' : 'text-[#706864]'
+            }`}
+          >
+            A4 Report
+          </Text>
+        </Pressable>
+        <Pressable
+          onPress={() => setViewMode('thermal')}
+          className={`px-4 rounded-lg min-h-[48px] flex-row items-center ${
+            viewMode === 'thermal' ? 'bg-white border border-[#E2DED6]' : ''
+          }`}
+        >
+          <Text
+            className={`text-base font-bold ${
+              viewMode === 'thermal' ? 'text-[#1A1617]' : 'text-[#706864]'
+            }`}
+          >
+            {activeRollWidth} Thermal
+          </Text>
+        </Pressable>
       </View>
-    </Modal>
+
+      {/* Report Body (A4/thermal <= 14px print sizing scoped strictly inside sheet components) */}
+      {viewMode === 'document' ? (
+        <ReadingDocumentSheet
+          reading={reading}
+          title={title}
+          drawerLabel={drawerLabel}
+          isYReading={isYReading}
+        />
+      ) : (
+        <ReadingThermalSheet
+          reading={reading}
+          title={title}
+          drawerLabel={drawerLabel}
+          isYReading={isYReading}
+          paperWidth={activeRollWidth}
+          onPaperWidthChange={setPaperWidth}
+        />
+      )}
+    </AdminModal>
   );
 };

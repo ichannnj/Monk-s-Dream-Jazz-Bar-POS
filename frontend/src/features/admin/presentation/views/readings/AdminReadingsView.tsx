@@ -62,7 +62,7 @@ export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOn
     return (
       <View className="flex-1 items-center justify-center bg-[#EFECE6] p-8">
         <ActivityIndicator size="large" color="#810021" />
-        <Text className="text-sm font-bold text-stone-600 mt-3">Loading POS Shift Data...</Text>
+        <Text className="text-base font-bold text-[#706864] mt-3">Loading POS Shift Data...</Text>
       </View>
     );
   }
@@ -122,139 +122,138 @@ export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOn
   ];
 
   return (
-    <ScrollView
-      className="flex-1 bg-[#EFECE6] p-4 sm:p-6 lg:p-8"
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Top Controls: Till Scope Dropdown & Reading Actions Dropdown */}
-      <View className="flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-5">
-        <PosDropdown
-          options={scopeOptions}
-          value={drawerScope}
-          onChange={setDrawerScope}
-          prefixLabel="Scope:"
-          sheetTitle="Select Till Scope"
-          className="w-full sm:w-64"
-        />
-
-        <View className="flex-row items-center gap-2 flex-wrap">
-          <Pressable
-            onPress={handleRefresh}
-            disabled={isRefreshing}
-            accessibilityRole="button"
-            accessibilityLabel="Refresh shift readings"
-            className="h-12 min-h-[48px] px-3.5 rounded-xl bg-white border border-stone-200 flex-row items-center justify-center gap-2 active:bg-stone-100"
-          >
-            <RefreshCw size={17} color="#1A1617" className={isRefreshing ? 'animate-spin' : ''} />
-            <Text className="text-base font-bold text-stone-800">
-              {isRefreshing ? 'Refreshing...' : 'Refresh'}
-            </Text>
-          </Pressable>
-
+    <ScrollView className="flex-1 bg-[#EFECE6]" showsVerticalScrollIndicator={false}>
+      <View className="w-full max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8">
+        {/* Top Controls: Till Scope Dropdown & Reading Actions Dropdown */}
+        <View className="flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-5">
           <PosDropdown
-            mode="action"
-            options={readingActions}
-            onChange={(act) => {
-              if (act === 'x_reading') handleOpenXReading();
-              else if (act === 'y_reading') handleOpenYClose();
-              else if (act === 'z_reading') handleOpenZClose();
-              else if (act === 'export_xls') handleExportExcel();
-            }}
-            triggerLabel="Reading Actions"
-            triggerIcon={FileText}
-            variant="wine"
-            sheetTitle="Fiscal Reading Actions"
-            className="flex-1 sm:flex-initial min-w-[170px]"
+            options={scopeOptions}
+            value={drawerScope}
+            onChange={setDrawerScope}
+            prefixLabel="Scope:"
+            sheetTitle="Select Till Scope"
+            className="w-full sm:w-64"
+          />
+
+          <View className="flex-row items-center gap-2 flex-wrap">
+            <Pressable
+              onPress={handleRefresh}
+              disabled={isRefreshing}
+              accessibilityRole="button"
+              accessibilityLabel="Refresh shift readings"
+              className="h-12 min-h-[48px] px-3.5 rounded-xl bg-white border border-stone-200 flex-row items-center justify-center gap-2 active:bg-stone-100"
+            >
+              <RefreshCw size={17} color="#1A1617" className={isRefreshing ? 'animate-spin' : ''} />
+              <Text className="text-base font-bold text-stone-800">
+                {isRefreshing ? 'Refreshing...' : 'Refresh'}
+              </Text>
+            </Pressable>
+
+            <PosDropdown
+              mode="action"
+              options={readingActions}
+              onChange={(act) => {
+                if (act === 'x_reading') handleOpenXReading();
+                else if (act === 'y_reading') handleOpenYClose();
+                else if (act === 'z_reading') handleOpenZClose();
+                else if (act === 'export_xls') handleExportExcel();
+              }}
+              triggerLabel="Reading Actions"
+              triggerIcon={FileText}
+              variant="wine"
+              sheetTitle="Fiscal Reading Actions"
+              className="flex-1 sm:flex-initial min-w-[170px]"
+            />
+          </View>
+        </View>
+
+        {/* Active Shift Financial Snapshot Cards */}
+        <ReadingKpiCardsRow activeReading={activeReading} />
+
+        {/* Visual Breakdown: Tender Mix, Operating Mode, Corkage/SC/Voids & Top Categories */}
+        <ReadingVisualBreakdownRow reading={activeReading} />
+
+        {/* Visual Analytics Suite: Cash Drawer Flow Waterfall */}
+        <View className="mb-8">
+          <CashDrawerWaterfallCard
+            openingFloat={activeReading?.opening_float || 0}
+            cashSales={activeReading?.tender_cash || 0}
+            cashIn={activeReading?.cash_in || 0}
+            cashOut={activeReading?.cash_out || 0}
+            safeDrops={activeReading?.safe_drops || 0}
+            expectedCash={activeReading?.expected_cash || 0}
+            drawerLabel={drawerLabel}
           />
         </View>
-      </View>
 
-      {/* Active Shift Financial Snapshot Cards */}
-      <ReadingKpiCardsRow activeReading={activeReading} />
+        {/* Shift Variance Trend Graph */}
+        <View className="mb-8">
+          <ShiftVarianceTrendChart data={varianceTrend} />
+        </View>
 
-      {/* Visual Breakdown: Tender Mix, Operating Mode, Corkage/SC/Voids & Top Categories */}
-      <ReadingVisualBreakdownRow reading={activeReading} />
-
-      {/* Visual Analytics Suite: Cash Drawer Flow Waterfall */}
-      <View className="mb-8">
-        <CashDrawerWaterfallCard
-          openingFloat={activeReading?.opening_float || 0}
-          cashSales={activeReading?.tender_cash || 0}
-          cashIn={activeReading?.cash_in || 0}
-          cashOut={activeReading?.cash_out || 0}
-          safeDrops={activeReading?.safe_drops || 0}
-          expectedCash={activeReading?.expected_cash || 0}
-          drawerLabel={drawerLabel}
+        {/* Historical Readings Archive Switcher & Filter Toolbar */}
+        <ReadingsArchiveFilterToolbar
+          historyTab={historyTab}
+          onHistoryTabChange={setHistoryTab}
+          zCount={filteredZHistory.length}
+          yCount={filteredYHistory.length}
+          archiveDrawer={archiveDrawer}
+          onArchiveDrawerChange={setArchiveDrawer}
+          archiveSearch={archiveSearch}
+          onArchiveSearchChange={setArchiveSearch}
+          onExportArchive={handleExportArchive}
         />
-      </View>
 
-      {/* Shift Variance Trend Graph */}
-      <View className="mb-8">
-        <ShiftVarianceTrendChart data={varianceTrend} />
-      </View>
+        {/* History Table */}
+        {historyTab === 'z_readings' ? (
+          <ZReadingsHistoryTable
+            history={filteredZHistory}
+            onViewRecord={(record) => {
+              setSelectedReport(record);
+              setReportModalVisible(true);
+            }}
+          />
+        ) : (
+          <YReadingsHistoryTable
+            history={filteredYHistory}
+            onViewRecord={(record) => {
+              setSelectedReport(record);
+              setReportModalVisible(true);
+            }}
+          />
+        )}
 
-      {/* Historical Readings Archive Switcher & Filter Toolbar */}
-      <ReadingsArchiveFilterToolbar
-        historyTab={historyTab}
-        onHistoryTabChange={setHistoryTab}
-        zCount={filteredZHistory.length}
-        yCount={filteredYHistory.length}
-        archiveDrawer={archiveDrawer}
-        onArchiveDrawerChange={setArchiveDrawer}
-        archiveSearch={archiveSearch}
-        onArchiveSearchChange={setArchiveSearch}
-        onExportArchive={handleExportArchive}
-      />
-
-      {/* History Table */}
-      {historyTab === 'z_readings' ? (
-        <ZReadingsHistoryTable
-          history={filteredZHistory}
-          onViewRecord={(record) => {
-            setSelectedReport(record);
-            setReportModalVisible(true);
+        {/* Reading Preview & Print Modal */}
+        <ReadingReportModal
+          visible={reportModalVisible}
+          reading={selectedReport}
+          onClose={() => {
+            setReportModalVisible(false);
+            setSelectedReport(null);
           }}
         />
-      ) : (
-        <YReadingsHistoryTable
-          history={filteredYHistory}
-          onViewRecord={(record) => {
-            setSelectedReport(record);
-            setReportModalVisible(true);
-          }}
-        />
-      )}
 
-      {/* Reading Preview & Print Modal */}
-      <ReadingReportModal
-        visible={reportModalVisible}
-        reading={selectedReport}
-        onClose={() => {
-          setReportModalVisible(false);
-          setSelectedReport(null);
-        }}
-      />
+        {/* Y-Close & Z-Close Shift Modals (Hidden in Read-Only Audit Mode) */}
+        {!isReadOnly && (
+          <>
+            <YCloseShiftModal
+              visible={yCloseModalVisible}
+              activeReading={yShiftReading || activeReading}
+              drawerScope={drawerScope}
+              onClose={() => setYCloseModalVisible(false)}
+              onYReadingSuccess={handleYSuccess}
+            />
 
-      {/* Y-Close & Z-Close Shift Modals (Hidden in Read-Only Audit Mode) */}
-      {!isReadOnly && (
-        <>
-          <YCloseShiftModal
-            visible={yCloseModalVisible}
-            activeReading={yShiftReading || activeReading}
-            drawerScope={drawerScope}
-            onClose={() => setYCloseModalVisible(false)}
-            onYReadingSuccess={handleYSuccess}
-          />
-
-          <ZCloseShiftModal
-            visible={zCloseModalVisible}
-            activeReading={activeReading}
-            drawerScope={drawerScope}
-            onClose={() => setZCloseModalVisible(false)}
-            onZReadingSuccess={handleZSuccess}
-          />
-        </>
-      )}
+            <ZCloseShiftModal
+              visible={zCloseModalVisible}
+              activeReading={activeReading}
+              drawerScope={drawerScope}
+              onClose={() => setZCloseModalVisible(false)}
+              onZReadingSuccess={handleZSuccess}
+            />
+          </>
+        )}
+      </View>
     </ScrollView>
   );
 };

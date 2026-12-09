@@ -19,37 +19,43 @@ export interface CashlessKpiCardsRowProps {
 
 export const CashlessKpiCardsRow: React.FC<CashlessKpiCardsRowProps> = ({ metrics }) => {
   return (
-    <View className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 mb-4">
-      <View className="rounded-xl border border-stone-200/90 bg-white p-3 sm:p-3.5 shadow-xs">
-        <Text className="text-xs font-bold text-stone-500">Total Cashless</Text>
-        <Text className="mt-1 text-lg sm:text-xl font-black text-[#810021]">
+    <View className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+      <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+        <Text className="text-base font-bold text-[#706864]">Total Cashless</Text>
+        <Text className="mt-1 text-xl font-black text-[#810021] tabular-nums">
           {formatCurrency(metrics.totalCashless)}
         </Text>
-        <Text className="mt-0.5 text-xs text-stone-400">{metrics.count} payments</Text>
+        <Text className="mt-0.5 text-base text-[#706864] tabular-nums">
+          {metrics.count} payments
+        </Text>
       </View>
 
-      <View className="rounded-xl border border-stone-200/90 bg-[#EFECE6] p-3 sm:p-3.5 shadow-xs">
-        <Text className="text-xs font-bold text-stone-600">GCash QR</Text>
-        <Text className="mt-1 text-lg sm:text-xl font-black text-stone-900">
+      <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+        <Text className="text-base font-bold text-[#706864]">GCash QR</Text>
+        <Text className="mt-1 text-xl font-black text-[#1A1617] tabular-nums">
           {formatCurrency(metrics.gcashTotal)}
         </Text>
-        <Text className="mt-0.5 text-xs text-stone-400">{metrics.gcashCount} checks</Text>
+        <Text className="mt-0.5 text-base text-[#706864] tabular-nums">
+          {metrics.gcashCount} checks
+        </Text>
       </View>
 
-      <View className="rounded-xl border border-stone-200/90 bg-[#EFECE6] p-3 sm:p-3.5 shadow-xs">
-        <Text className="text-xs font-bold text-stone-600">Maya QR</Text>
-        <Text className="mt-1 text-lg sm:text-xl font-black text-stone-900">
+      <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+        <Text className="text-base font-bold text-[#706864]">Maya QR</Text>
+        <Text className="mt-1 text-xl font-black text-[#1A1617] tabular-nums">
           {formatCurrency(metrics.mayaTotal)}
         </Text>
-        <Text className="mt-0.5 text-xs text-stone-400">{metrics.mayaCount} checks</Text>
+        <Text className="mt-0.5 text-base text-[#706864] tabular-nums">
+          {metrics.mayaCount} checks
+        </Text>
       </View>
 
-      <View className="rounded-xl border border-stone-200/90 bg-[#EFECE6] p-3 sm:p-3.5 shadow-xs">
-        <Text className="text-xs font-bold text-stone-600">QRPH &amp; Card</Text>
-        <Text className="mt-1 text-lg sm:text-xl font-black text-stone-900">
+      <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+        <Text className="text-base font-bold text-[#706864]">QRPH &amp; Card</Text>
+        <Text className="mt-1 text-xl font-black text-[#1A1617] tabular-nums">
           {formatCurrency(metrics.qrphTotal + metrics.cardTotal)}
         </Text>
-        <Text className="mt-0.5 text-xs text-stone-400">
+        <Text className="mt-0.5 text-base text-[#706864] tabular-nums">
           {metrics.qrphCount + metrics.cardCount} checks
         </Text>
       </View>

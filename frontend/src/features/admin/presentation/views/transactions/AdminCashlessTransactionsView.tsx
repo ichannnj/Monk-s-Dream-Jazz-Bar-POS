@@ -126,99 +126,103 @@ export const AdminCashlessTransactionsView: React.FC<AdminCashlessTransactionsVi
   const metrics = useMemo(() => computeCashlessMetrics(transactions), [transactions]);
 
   return (
-    <View className="flex-1 bg-[#EFECE6] p-4 sm:p-6 lg:p-8">
-      {/* 1. Header & Actions */}
-      <View className="mb-5 flex-row items-center justify-between gap-3 flex-wrap">
-        <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
-          Cashless Payments
-        </Text>
+    <View className="flex-1 bg-[#EFECE6]">
+      <View className="flex-1 w-full max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8">
+        {/* 1. Header & Actions */}
+        <View className="mb-5 flex-row items-center justify-between gap-3 flex-wrap">
+          <Text className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
+            Cashless Payments
+          </Text>
 
-        <Pressable
-          onPress={() => void exportCashlessRegisterToExcel(filteredTransactions, timeframeLabel)}
-          className="h-10 px-3 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50 shadow-xs"
-        >
-          <FileSpreadsheet size={15} color="#810021" />
-          <Text className="ml-1.5 text-xs font-bold text-stone-800">Export</Text>
-        </Pressable>
-      </View>
+          <Pressable
+            onPress={() => void exportCashlessRegisterToExcel(filteredTransactions, timeframeLabel)}
+            className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:bg-[#F7F5F2]"
+          >
+            <FileSpreadsheet size={18} color="#810021" />
+            <Text className="ml-2 text-base font-bold text-[#1A1617]">Export</Text>
+          </Pressable>
+        </View>
 
-      {/* 2. KPI Cards Row */}
-      <CashlessKpiCardsRow metrics={metrics} />
+        {/* 2. KPI Cards Row */}
+        <CashlessKpiCardsRow metrics={metrics} />
 
-      {/* 3. Filter & Search Toolbar */}
-      <View className="rounded-2xl border border-stone-200/90 bg-white p-4 shadow-xs mb-6">
-        <View className="flex-col md:flex-row md:items-center justify-between gap-3">
-          <View className="flex-1 relative">
-            <View className="flex-row items-center rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5">
-              <Search size={18} color="#78716c" />
-              <TextInput
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                placeholder="Search reference # (e.g. 1234), check #, customer, or table..."
-                placeholderTextColor="#a8a29e"
-                className="ml-2.5 flex-1 text-sm font-semibold text-stone-900 outline-none"
+        {/* 3. Filter & Search Toolbar */}
+        <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 mb-6">
+          <View className="flex-col md:flex-row md:items-center justify-between gap-3">
+            <View className="flex-1 relative">
+              <View className="flex-row items-center rounded-xl border border-[#E2DED6] bg-[#F7F5F2] px-3.5 min-h-[48px]">
+                <Search size={18} color="#706864" />
+                <TextInput
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  placeholder="Search reference # (e.g. 1234), check #, customer, or table..."
+                  placeholderTextColor="#706864"
+                  className="ml-2.5 flex-1 text-base font-semibold text-[#1A1617] outline-none"
+                />
+                {searchQuery ? (
+                  <Pressable
+                    onPress={() => setSearchQuery('')}
+                    className="min-h-[48px] min-w-[48px] items-center justify-center -mr-2"
+                  >
+                    <X size={18} color="#706864" />
+                  </Pressable>
+                ) : null}
+              </View>
+            </View>
+
+            <View className="w-full md:w-64">
+              <PosDropdown
+                options={channelOptions}
+                value={selectedChannel}
+                onChange={setSelectedChannel}
+                sheetTitle="Filter by Channel"
               />
-              {searchQuery ? (
-                <Pressable onPress={() => setSearchQuery('')} className="p-1">
-                  <X size={16} color="#78716c" />
-                </Pressable>
-              ) : null}
             </View>
           </View>
-
-          <View className="w-full md:w-64">
-            <PosDropdown
-              options={channelOptions}
-              value={selectedChannel}
-              onChange={setSelectedChannel}
-              sheetTitle="Filter by Channel"
-              className="h-[44px]"
-            />
-          </View>
         </View>
-      </View>
 
-      {/* 4. Transactions List */}
-      <View className="flex-1">
-        {isLoading ? (
-          <View className="flex-1 items-center justify-center p-12">
-            <ActivityIndicator size="large" color="#810021" />
-            <Text className="mt-3 text-sm font-bold text-stone-600">
-              Loading cashless transactions...
-            </Text>
-          </View>
-        ) : filteredTransactions.length === 0 ? (
-          <View className="flex-1 items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-white p-12">
-            <QrCode size={48} color="#a8a29e" />
-            <Text className="mt-4 text-lg font-bold text-stone-700">
-              No Cashless Transactions Found
-            </Text>
-            <Text className="mt-1 text-center text-sm text-stone-500 max-w-md">
-              {searchQuery
-                ? `No results matched "${searchQuery}". Try searching a different 4-digit reference number or clearing your filter.`
-                : 'Settled GCash, Maya, and QRPH payments will appear here with their 4-digit tracking numbers.'}
-            </Text>
-          </View>
-        ) : (
-          <FlatList
-            data={filteredTransactions}
-            keyExtractor={(item) => item.id}
-            contentContainerStyle={{ paddingBottom: 32 }}
-            renderItem={({ item }) => (
-              <CashlessTransactionCard
-                item={item}
-                isExpanded={expandedCheckId === item.id}
-                copiedRef={copiedRef}
-                reprintingId={reprintingId}
-                onToggleExpand={() =>
-                  setExpandedCheckId(expandedCheckId === item.id ? null : item.id)
-                }
-                onCopyRef={handleCopyRef}
-                onReprint={handleReprint}
-              />
-            )}
-          />
-        )}
+        {/* 4. Transactions List */}
+        <View className="flex-1">
+          {isLoading ? (
+            <View className="flex-1 items-center justify-center p-12">
+              <ActivityIndicator size="large" color="#810021" />
+              <Text className="mt-3 text-base font-bold text-[#706864]">
+                Loading cashless transactions...
+              </Text>
+            </View>
+          ) : filteredTransactions.length === 0 ? (
+            <View className="flex-1 items-center justify-center rounded-2xl border border-dashed border-[#E2DED6] bg-white p-12">
+              <QrCode size={48} color="#706864" />
+              <Text className="mt-4 text-lg font-bold text-[#1A1617]">
+                No Cashless Transactions Found
+              </Text>
+              <Text className="mt-1 text-center text-base text-[#706864] max-w-md">
+                {searchQuery
+                  ? `No results matched "${searchQuery}". Try searching a different 4-digit reference number or clearing your filter.`
+                  : 'Settled GCash, Maya, and QRPH payments will appear here with their 4-digit tracking numbers.'}
+              </Text>
+            </View>
+          ) : (
+            <FlatList
+              data={filteredTransactions}
+              keyExtractor={(item) => item.id}
+              contentContainerStyle={{ paddingBottom: 32 }}
+              renderItem={({ item }) => (
+                <CashlessTransactionCard
+                  item={item}
+                  isExpanded={expandedCheckId === item.id}
+                  copiedRef={copiedRef}
+                  reprintingId={reprintingId}
+                  onToggleExpand={() =>
+                    setExpandedCheckId(expandedCheckId === item.id ? null : item.id)
+                  }
+                  onCopyRef={handleCopyRef}
+                  onReprint={handleReprint}
+                />
+              )}
+            />
+          )}
+        </View>
       </View>
     </View>
   );

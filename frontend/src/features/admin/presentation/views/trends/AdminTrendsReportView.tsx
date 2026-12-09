@@ -111,10 +111,10 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
     return (
       <View className="flex-1 items-center justify-center p-12">
         <ActivityIndicator size="large" color="#810021" />
-        <Text className="mt-4 text-base font-bold text-stone-700">
+        <Text className="mt-4 text-base font-bold text-[#1A1617]">
           Analyzing sales trends &amp; product demand...
         </Text>
-        <Text className="text-sm text-stone-400 mt-1">
+        <Text className="text-base text-[#706864] mt-1">
           Aggregating day-of-week velocity and best seller rankings
         </Text>
       </View>
@@ -140,18 +140,19 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
   };
 
   return (
-    <ScrollView className="flex-1 p-4 sm:p-6 lg:p-8" showsVerticalScrollIndicator={false}>
-      {/* Printable Container */}
-      <View {...({ id: 'monks-trends-report-printable' } as any)} className="flex-1">
+    <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+      {/* Printable & Bounded Container */}
+      <View
+        {...({ id: 'monks-trends-report-printable' } as any)}
+        className="w-full max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8"
+      >
         {/* Header Toolbar (print-hidden) */}
-        <View className="rounded-2xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs mb-5 print-hidden">
+        <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 mb-5 print-hidden">
           <View className="flex-col sm:flex-row sm:items-center justify-between gap-3">
             {/* Left: Title */}
-            <View className="flex-row items-center gap-2">
-              <View className="w-8 h-8 rounded-lg bg-stone-100 items-center justify-center">
-                <TrendingUp size={16} color="#810021" />
-              </View>
-              <Text className="text-base sm:text-lg font-bold text-stone-900 tracking-tight">
+            <View className="flex-row items-center gap-2.5">
+              <TrendingUp size={20} color="#810021" />
+              <Text className="text-lg font-bold text-[#1A1617] tracking-tight">
                 Sales &amp; Product Trends
               </Text>
             </View>
@@ -160,18 +161,18 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
             <View className="flex-row items-center gap-2 shrink-0 flex-wrap">
               <Pressable
                 onPress={handleExportExcel}
-                className="h-9 px-3 rounded-xl bg-white border border-stone-200 active:bg-stone-50 flex-row items-center gap-1.5 shadow-xs cursor-pointer"
+                className="min-h-[48px] px-4 rounded-xl bg-white border border-[#E2DED6] active:bg-[#F7F5F2] flex-row items-center gap-2 cursor-pointer"
               >
-                <FileSpreadsheet size={14} color="#810021" />
-                <Text className="text-xs font-bold text-stone-800">Export</Text>
+                <FileSpreadsheet size={18} color="#810021" />
+                <Text className="text-base font-bold text-[#1A1617]">Export</Text>
               </Pressable>
 
               <Pressable
                 onPress={handlePrintReport}
-                className="h-9 px-3.5 rounded-xl bg-[#810021] active:bg-[#600018] flex-row items-center justify-center shadow-xs cursor-pointer"
+                className="min-h-[48px] px-4 rounded-xl bg-[#810021] active:opacity-90 flex-row items-center justify-center gap-2 cursor-pointer"
               >
-                <Printer size={14} color="#F7F5F2" />
-                <Text className="ml-1.5 text-xs font-bold text-white">Print</Text>
+                <Printer size={18} color="#F7F5F2" />
+                <Text className="text-base font-bold text-white">Print</Text>
               </Pressable>
             </View>
           </View>
@@ -206,132 +207,124 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
           </View>
         </View>
 
-        {/* Executive KPI Trend Highlights Grid */}
+        {/* Executive KPI Trend Highlights Grid (Monotone Velvet Ledger) */}
         <View className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {/* Card 1: Best Day of the Week */}
-          <View className="rounded-2xl border border-amber-200/90 bg-amber-50/40 p-4 sm:p-5 shadow-xs justify-between">
+          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5 justify-between min-w-0">
             <View>
-              <View className="flex-row items-center justify-between mb-2">
-                <Text className="text-xs font-bold tracking-wider text-amber-900 uppercase">
+              <View className="flex-row items-center justify-between mb-2 gap-2">
+                <Text className="text-base font-bold text-[#706864] flex-1" numberOfLines={1}>
                   Best Day of Week
                 </Text>
-                <View className="w-8 h-8 rounded-lg bg-amber-100 border border-amber-300 items-center justify-center">
-                  <Crown size={16} color="#b45309" />
-                </View>
+                <Crown size={18} color="#810021" className="shrink-0" />
               </View>
-              <Text className="text-2xl font-black text-amber-950">
+              <Text className="text-2xl font-black text-[#1A1617]" numberOfLines={1}>
                 {effectiveTrends.bestDayOfWeek ? effectiveTrends.bestDayOfWeek.dayName : 'N/A'}
               </Text>
-              <Text className="text-lg font-black text-[#810021] mt-1">
+              <Text className="text-lg font-black text-[#810021] mt-1 tabular-nums">
                 {effectiveTrends.bestDayOfWeek
                   ? formatCurrency(effectiveTrends.bestDayOfWeek.totalSales)
                   : '₱0.00'}
               </Text>
             </View>
-            <View className="mt-3 pt-2.5 border-t border-amber-200/80 flex-row items-center justify-between">
-              <Text className="text-xs font-semibold text-amber-800">
+            <View className="mt-3 pt-2.5 border-t border-[#E2DED6] flex-row items-center justify-between gap-2">
+              <Text className="text-base font-medium text-[#706864] tabular-nums">
                 {effectiveTrends.bestDayOfWeek
-                  ? `${effectiveTrends.bestDayOfWeek.percentage}% of weekly sales`
+                  ? `${effectiveTrends.bestDayOfWeek.percentage}% of weekly`
                   : 'No sales'}
               </Text>
-              <Text className="text-xs text-amber-700">
+              <Text className="text-base font-semibold text-[#1A1617] tabular-nums">
                 {effectiveTrends.bestDayOfWeek?.orderCount || 0} checks
               </Text>
             </View>
           </View>
 
           {/* Card 2: Best Selling Date (Peak Day) */}
-          <View className="rounded-2xl border border-stone-200/90 bg-white p-4 sm:p-5 shadow-xs justify-between">
+          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5 justify-between min-w-0">
             <View>
-              <View className="flex-row items-center justify-between mb-2">
-                <Text className="text-xs font-bold tracking-wider text-stone-500 uppercase">
+              <View className="flex-row items-center justify-between mb-2 gap-2">
+                <Text className="text-base font-bold text-[#706864] flex-1" numberOfLines={1}>
                   Best-Selling Date
                 </Text>
-                <View className="w-8 h-8 rounded-lg bg-purple-50 border border-purple-200 items-center justify-center">
-                  <Calendar size={16} color="#7c3aed" />
-                </View>
+                <Calendar size={18} color="#1A1617" className="shrink-0" />
               </View>
               <Text
-                className="text-xl font-black text-stone-900 no-truncate-print"
+                className="text-xl font-black text-[#1A1617] no-truncate-print"
                 numberOfLines={1}
               >
                 {effectiveTrends.bestDate ? effectiveTrends.bestDate.formattedDate : 'N/A'}
               </Text>
-              <Text className="text-lg font-black text-stone-900 mt-1">
+              <Text className="text-lg font-black text-[#1A1617] mt-1 tabular-nums">
                 {effectiveTrends.bestDate
                   ? formatCurrency(effectiveTrends.bestDate.sales)
                   : '₱0.00'}
               </Text>
             </View>
-            <View className="mt-3 pt-2.5 border-t border-stone-100 flex-row items-center justify-between">
-              <Text className="text-xs text-stone-500">Highest daily revenue</Text>
-              <Text className="text-xs font-bold text-stone-700">
+            <View className="mt-3 pt-2.5 border-t border-[#E2DED6] flex-row items-center justify-between gap-2">
+              <Text className="text-base text-[#706864]">Highest daily</Text>
+              <Text className="text-base font-semibold text-[#1A1617] tabular-nums">
                 {effectiveTrends.bestDate?.orderCount || 0} orders
               </Text>
             </View>
           </View>
 
           {/* Card 3: Best Selling Week */}
-          <View className="rounded-2xl border border-stone-200/90 bg-white p-4 sm:p-5 shadow-xs justify-between">
+          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5 justify-between min-w-0">
             <View>
-              <View className="flex-row items-center justify-between mb-2">
-                <Text className="text-xs font-bold tracking-wider text-stone-500 uppercase">
+              <View className="flex-row items-center justify-between mb-2 gap-2">
+                <Text className="text-base font-bold text-[#706864] flex-1" numberOfLines={1}>
                   Best-Selling Week
                 </Text>
-                <View className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 items-center justify-center">
-                  <TrendingUp size={16} color="#2563eb" />
-                </View>
+                <TrendingUp size={18} color="#1A1617" className="shrink-0" />
               </View>
               <Text
-                className="text-lg font-black text-stone-900 no-truncate-print"
+                className="text-xl font-black text-[#1A1617] no-truncate-print"
                 numberOfLines={1}
               >
                 {effectiveTrends.bestWeek ? effectiveTrends.bestWeek.weekLabel : 'N/A'}
               </Text>
-              <Text className="text-lg font-black text-stone-900 mt-1">
+              <Text className="text-lg font-black text-[#1A1617] mt-1 tabular-nums">
                 {effectiveTrends.bestWeek
                   ? formatCurrency(effectiveTrends.bestWeek.sales)
                   : '₱0.00'}
               </Text>
             </View>
-            <View className="mt-3 pt-2.5 border-t border-stone-100 flex-row items-center justify-between">
-              <Text className="text-xs text-stone-500">Highest earning week</Text>
-              <Text className="text-xs font-bold text-stone-700">
+            <View className="mt-3 pt-2.5 border-t border-[#E2DED6] flex-row items-center justify-between gap-2">
+              <Text className="text-base text-[#706864]">Highest week</Text>
+              <Text className="text-base font-semibold text-[#1A1617] tabular-nums">
                 {effectiveTrends.bestWeek?.orderCount || 0} checks
               </Text>
             </View>
           </View>
 
           {/* Card 4: Top Earning Menu Item */}
-          <View className="rounded-2xl border border-rose-200/90 bg-rose-50/30 p-4 sm:p-5 shadow-xs justify-between">
+          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5 justify-between min-w-0">
             <View>
-              <View className="flex-row items-center justify-between mb-2">
-                <Text className="text-xs font-bold tracking-wider text-rose-900 uppercase">
+              <View className="flex-row items-center justify-between mb-2 gap-2">
+                <Text className="text-base font-bold text-[#706864] flex-1" numberOfLines={1}>
                   #1 Best Seller Item
                 </Text>
-                <View className="w-8 h-8 rounded-lg bg-rose-100 border border-rose-300 items-center justify-center">
-                  <Flame size={16} color="#e11d48" />
-                </View>
+                <Flame size={18} color="#810021" className="shrink-0" />
               </View>
               <Text
-                className="text-lg font-black text-stone-900 no-truncate-print"
+                className="text-xl font-black text-[#1A1617] no-truncate-print"
                 numberOfLines={1}
               >
                 {effectiveTrends.topSellingProduct ? effectiveTrends.topSellingProduct.name : 'N/A'}
               </Text>
-              <Text className="text-lg font-black text-[#810021] mt-1">
+              <Text className="text-lg font-black text-[#810021] mt-1 tabular-nums">
                 {effectiveTrends.topSellingProduct
                   ? formatCurrency(effectiveTrends.topSellingProduct.salesAmount)
                   : '₱0.00'}
               </Text>
             </View>
-            <View className="mt-3 pt-2.5 border-t border-rose-200/80 flex-row items-center justify-between">
-              <Text className="text-xs font-semibold text-rose-800">
+            <View className="mt-3 pt-2.5 border-t border-[#E2DED6] flex-row items-center justify-between gap-2">
+              <Text className="text-base font-medium text-[#706864] tabular-nums">
                 {effectiveTrends.topSellingProduct
-                  ? `${effectiveTrends.topSellingProduct.soldCount} units sold`
+                  ? `${effectiveTrends.topSellingProduct.soldCount} units`
                   : '0 units'}
               </Text>
-              <Text className="text-xs font-bold text-rose-900">
+              <Text className="text-base font-bold text-[#810021] tabular-nums">
                 {effectiveTrends.topSellingProduct
                   ? `${effectiveTrends.topSellingProduct.revenueSharePercent}% share`
                   : ''}

@@ -59,7 +59,7 @@ export const ReadingsArchiveFilterToolbar: React.FC<ReadingsArchiveFilterToolbar
   ];
 
   return (
-    <View className="flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 mb-4 bg-white p-3.5 rounded-2xl border border-stone-200/80 shadow-xs">
+    <View className="flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 mb-4 bg-white p-4 rounded-2xl border border-[#E2DED6]">
       <View className="flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
         <PosDropdown
           options={historyTabOptions}
@@ -79,18 +79,21 @@ export const ReadingsArchiveFilterToolbar: React.FC<ReadingsArchiveFilterToolbar
           className="w-full sm:w-48"
         />
 
-        <View className="flex-row items-center bg-stone-100 border border-stone-300 rounded-xl px-3 py-2 flex-1 min-h-[48px]">
-          <Search size={16} color="#78716c" />
+        <View className="flex-row items-center bg-[#F7F5F2] border border-[#E2DED6] rounded-xl px-3.5 flex-1 min-h-[48px]">
+          <Search size={18} color="#706864" />
           <TextInput
-            className="flex-1 ml-2 text-base text-stone-900"
+            className="flex-1 ml-2.5 text-base text-[#1A1617]"
             placeholder="Search reading #, staff, notes..."
-            placeholderTextColor="#a8a29e"
+            placeholderTextColor="#706864"
             value={archiveSearch}
             onChangeText={onArchiveSearchChange}
           />
           {archiveSearch.length > 0 && (
-            <Pressable onPress={() => onArchiveSearchChange('')} className="p-1">
-              <X size={16} color="#78716c" />
+            <Pressable
+              onPress={() => onArchiveSearchChange('')}
+              className="min-h-[48px] min-w-[48px] items-center justify-center -mr-2"
+            >
+              <X size={18} color="#706864" />
             </Pressable>
           )}
         </View>
@@ -98,10 +101,10 @@ export const ReadingsArchiveFilterToolbar: React.FC<ReadingsArchiveFilterToolbar
 
       <Pressable
         onPress={onExportArchive}
-        className="flex-row items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 active:bg-emerald-100 shadow-xs min-h-[48px] justify-center"
+        className="flex-row items-center gap-2 px-4 rounded-xl bg-white border border-[#E2DED6] active:bg-[#F7F5F2] min-h-[48px] justify-center"
       >
-        <FileSpreadsheet size={16} color="#047857" />
-        <Text className="text-base font-bold text-emerald-800">Export Archive (.xlsx)</Text>
+        <FileSpreadsheet size={18} color="#810021" />
+        <Text className="text-base font-bold text-[#1A1617]">Export Archive (.xlsx)</Text>
       </Pressable>
     </View>
   );
