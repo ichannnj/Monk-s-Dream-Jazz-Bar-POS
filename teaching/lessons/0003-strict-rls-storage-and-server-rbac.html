@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lesson 0003 — Strict PostgreSQL RLS, Storage Lockdown &amp; Server RBAC</title>
+    <link rel="stylesheet" href="../assets/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <nav class="breadcrumb">
+        <a href="./0002-paired-station-credentials.html">&larr; Lesson 0002: Paired Station Credentials</a>
+        <span>|</span>
+        <a href="../reference/override-tokens-cheatsheet.html">Reference: Override Tokens</a>
+      </nav>
+
+      <header>
+        <p class="eyebrow">Lesson 0003 &middot; Issue #56</p>
+        <h1>Strict PostgreSQL RLS, Storage Lockdown &amp; Server RBAC</h1>
+        <p class="subtitle">
+          Authentication proves <em>who</em> you are; Row-Level Security (RLS) enforces <em>what</em> you can touch—even if a client is modified.
+        </p>
+      </header>
+
+      <section>
+        <h2>1. Why Client Checks Aren't Enough</h2>
+        <p>
+          Hiding a button in React or blocking a route in <code>App.tsx</code> only stops honest users. Anyone with your Supabase anon key can call PostgREST or Storage directly from <code>curl</code>.
+        </p>
+        <p>
+          In <code>20261209000004_strict_rls_storage_and_server_rbac.sql</code>, we dropped every legacy <code>USING (true)</code> policy and replaced them with JWT-backed helper functions reading <code>auth.jwt() -&gt; 'app_metadata' -&gt;&gt; 'pos_role'</code>.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. The RBAC Matrix in PostgreSQL</h2>
+        <ul>
+          <li><strong><code>admin</code></strong>: Full read/write across all tables, Storage buckets, and privileged RPCs.</li>
+          <li><strong><code>accountant</code></strong>: Strictly read-only on Back-Office, financial, attendance/payroll, and reading tables.</li>
+          <li><strong><code>cashier</code> / <code>waiter</code></strong>: Floor POS operations (<code>tables</code>, <code>tabs</code>, <code>orders</code>, <code>payments</code>, <code>cash_drawer_transactions</code>, <code>print_jobs</code>).</li>
+          <li><strong><code>station_bar</code> / <code>station_cafe</code></strong>: Bar KDS + bar floor POS + bar cash drawer.</li>
+          <li><strong><code>station_food</code></strong>: Read-only checks + <code>UPDATE</code> on <code>orders</code>/<code>order_items</code> for KDS prep + chat. Zero cash drawer or floor writes.</li>
+          <li><strong><code>PRINTER_STATION</code></strong>: Scoped to <code>print_jobs</code>, <code>station_status</code>, <code>cash_drawer_transactions</code>, and <code>venue_settings</code> read.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>3. Storage, RPCs &amp; Column Hygiene</h2>
+        <p>
+          Three more leaks were closed in the same change:
+        </p>
+        <ul>
+          <li><strong>Storage Buckets</strong>: <code>payment-qr-codes</code>, <code>menu-images</code>, <code>inventory-images</code>, and <code>event-posters</code> now require <code>authenticated</code> to read and <code>is_pos_admin()</code> to write.</li>
+          <li><strong>Privileged RPCs</strong>: <code>REVOKE ALL ON FUNCTION ... FROM anon, PUBLIC</code> on <code>admin_reset_user_password</code>, <code>create_staff_account_with_secrets</code>, <code>close_shift_and_generate_z_reading</code>, etc.</li>
+          <li><strong>No <code>select('*')</code> on <code>users</code></strong>: <code>staffRoster.api.ts</code> now uses <code>SAFE_USER_COLUMNS</code> so <code>pin_hash</code> and <code>password_hash</code> are never requested over PostgREST.</li>
+        </ul>
+      </section>
+
+      <section class="quiz">
+        <h2>4. Quick Retrieval Check</h2>
+
+        <div class="question" data-answer="b">
+          <p><strong>Q1:</strong> Where does PostgreSQL RLS read the caller's POS role from?</p>
+          <button type="button" data-choice="a">The client request header</button>
+          <button type="button" data-choice="b">The signed JWT metadata</button>
+          <button type="button" data-choice="c">The local browser storage</button>
+          <p class="feedback"></p>
+        </div>
+
+        <div class="question" data-answer="c">
+          <p><strong>Q2:</strong> What can <code>station_food</code> mutate in PostgreSQL?</p>
+          <button type="button" data-choice="a">Cash drawer and tabs</button>
+          <button type="button" data-choice="b">Staff users and roles</button>
+          <button type="button" data-choice="c">Order prep status only</button>
+          <p class="feedback"></p>
+        </div>
+
+        <div class="question" data-answer="a">
+          <p><strong>Q3:</strong> Why did we replace <code>select('*')</code> on <code>users</code> in <code>staffRoster.api.ts</code>?</p>
+          <button type="button" data-choice="a">To exclude secret hashes</button>
+          <button type="button" data-choice="b">To speed up CSS</button>
+          <button type="button" data-choice="c">To bypass table RLS</button>
+          <p class="feedback"></p>
+        </div>
+      </section>
+
+      <section class="resources">
+        <h2>Primary Source</h2>
+        <p>
+          Read <a href="https://supabase.com/docs/guides/database/postgres/row-level-security" target="_blank" rel="noopener noreferrer">Supabase Row Level Security Guide</a> for how <code>auth.jwt()</code> and <code>SECURITY DEFINER</code> helpers work in PostgreSQL.
+        </p>
+        <p class="note">
+          Questions? Ask me anything about this lesson—I'm here to help!
+        </p>
+      </section>
+    </main>
+
+    <script>
+      document.querySelectorAll('.question').forEach((q) => {
+        const answer = q.dataset.answer;
+        const feedback = q.querySelector('.feedback');
+        q.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.choice === answer) {
+              feedback.textContent = 'Correct!';
+              feedback.style.color = '#15803d';
+            } else {
+              feedback.textContent = 'Not quite—try another option.';
+              feedback.style.color = '#b91c1c';
+            }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

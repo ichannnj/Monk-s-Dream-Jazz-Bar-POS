@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reference: Atomic Override Approval Tokens (Issue #54)</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <nav class="lesson-nav">
+    <a href="../lessons/0001-atomic-override-approval-tokens.html">&larr; Back to Lesson 0001</a>
+    <span>Reference Sheet</span>
+  </nav>
+
+  <h1>Atomic Override Approval Tokens</h1>
+  <p class="subtitle">Quick-reference architecture for Issue #54 in Monk's Dream Jazz Bar POS.</p>
+
+  <h2>1. Token Lifecycle</h2>
+  <pre>1. Floor Modal (ManagerModeSwitchModal / TableActionVoidModal)
+   └─ Staff selects approving Admin + enters 4-digit PIN
+2. Edge Function: auth-gateway (action: 'override-verify')
+   ├─ Calls verify_manager_override_pin(p_pin, p_manager_id)
+   ├─ On fail: 5-in-10m rate limit + security.audit_logs
+   └─ On pass: mints 32-byte random token, stores SHA-256 hash in
+      security.override_approval_tokens (TTL = 60s, consumed_at = NULL)
+3. Restricted PostgreSQL RPC (set_operating_mode / cancel_order_item_with_restoral)
+   └─ Calls security.consume_override_approval_token(p_token, p_expected_action, p_staff_user_id)
+      ├─ Atomically sets consumed_at = now()
+      ├─ Rejects if missing, expired (&gt; 60s), already consumed, or wrong action/staff
+      └─ Logs approving manager_id to security.audit_logs</pre>
+
+  <h2>2. Key Database Objects</h2>
+  <ul>
+    <li><code>security.override_approval_tokens</code> — Stores <code>token_hash</code>, <code>manager_id</code>, <code>staff_user_id</code>, <code>action</code>, <code>expires_at</code>, <code>consumed_at</code>.</li>
+    <li><code>security.consume_override_approval_token(...)</code> — Single-use atomic <code>UPDATE ... RETURNING</code>.</li>
+    <li><code>public.set_operating_mode(p_mode, p_staff_id, p_override_token)</code> — Requires Admin JWT/role or valid <code>operating_mode_switch</code> token.</li>
+    <li><code>public.cancel_order_item_with_restoral(p_order_item_id, p_reason, p_staff_id, p_override_token)</code> — Requires valid <code>post_prep_void</code> token when item is <code>PREPARING</code>, <code>READY</code>, or <code>SERVED</code>.</li>
+  </ul>
+</body>
+</html>

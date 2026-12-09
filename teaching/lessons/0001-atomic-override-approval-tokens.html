@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson 0001: Atomic Manager Override Approval Tokens</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <nav class="lesson-nav">
+    <span>Lesson 0001</span>
+    <a href="../reference/override-tokens-cheatsheet.html">Reference Cheatsheet &rarr;</a>
+  </nav>
+
+  <h1>Atomic Manager Override Approval Tokens</h1>
+  <p class="subtitle">How Issue #54 closes client-side authorization bypasses in Monk's Dream POS.</p>
+
+  <h2>The Problem: The "Two-Step Boolean" Trap</h2>
+  <p>
+    Previously, when a waiter wanted to void a post-prep dish or switch the venue to Event Mode,
+    the UI did two separate things:
+  </p>
+  <ol>
+    <li>Call <code>auth-gateway</code> (<code>override-verify</code>) with a 4-digit PIN &rarr; get back <code>{ verified: true }</code>.</li>
+    <li>Call the database RPC (<code>cancel_order_item_with_restoral</code>) or update <code>venue_settings</code> directly.</li>
+  </ol>
+  <div class="callout">
+    <strong>Why this is broken:</strong> Step 2 never checked whether Step 1 actually happened!
+    Anyone with browser DevTools could skip Step 1 and call Step 2 directly. Worse, matching a PIN
+    without selecting an Admin made it ambiguous <em>which</em> manager approved the action.
+  </div>
+
+  <h2>The Fix: 60-Second, Single-Use, Bound Tokens</h2>
+  <p>Issue #54 replaces the boolean check with a cryptographic proof-of-approval:</p>
+  <ul>
+    <li><strong>Explicit Attribution:</strong> The modal lists active Admins so staff select who is approving alongside their PIN.</li>
+    <li><strong>Minting:</strong> <code>auth-gateway</code> verifies the PIN, generates a random 32-byte token, and stores its <strong>SHA-256 hash</strong> in <code>security.override_approval_tokens</code> with a 60-second expiry, bound to <code>manager_id</code>, <code>staff_user_id</code>, and <code>action</code>.</li>
+    <li><strong>Atomic Consumption:</strong> The restricted PostgreSQL RPC (<code>set_operating_mode</code> or <code>cancel_order_item_with_restoral</code>) calls <code>security.consume_override_approval_token()</code>, which runs a single atomic <code>UPDATE ... WHERE consumed_at IS NULL AND expires_at &gt; now()</code>.</li>
+  </ul>
+
+  <h2>Check Your Understanding</h2>
+  <div class="quiz-card" id="q1">
+    <p><strong>1. Why does PostgreSQL store a SHA-256 hash of the override token instead of the raw token?</strong></p>
+    <button class="quiz-option" onclick="check('q1', false, 'Not quite — the 60-second expiry is enforced by the expires_at timestamp column.')">To make the token expire automatically after sixty seconds</button>
+    <button class="quiz-option" onclick="check('q1', true, 'Correct! Even if someone reads the table, they cannot replay a hashed token.')">To prevent token replay if database rows are ever exposed</button>
+    <button class="quiz-option" onclick="check('q1', false, 'Not quite — SHA-256 is a one-way hash, not a compression format.')">To compress the random bytes into a shorter text string</button>
+    <div class="quiz-feedback" id="q1-fb"></div>
+  </div>
+
+  <div class="quiz-card" id="q2">
+    <p><strong>2. What happens if a client tries to reuse the same Override Approval Token twice within 60 seconds?</strong></p>
+    <button class="quiz-option" onclick="check('q2', false, 'Not quite — the token is single-use, not reusable within its 60s window.')">PostgreSQL allows it as long as 60 seconds have not passed</button>
+    <button class="quiz-option" onclick="check('q2', false, 'Not quite — it does not silently succeed; it raises an authorization exception.')">PostgreSQL silently ignores the second call without raising an error</button>
+    <button class="quiz-option" onclick="check('q2', true, 'Correct! consumed_at is set atomically on the first call, so the second call fails.')">PostgreSQL rejects it because consumed_at is no longer null</button>
+    <div class="quiz-feedback" id="q2-fb"></div>
+  </div>
+
+  <h2>Primary Source</h2>
+  <p>
+    Read the project's Architecture Decision Record:
+    <code>docs/adr/0002-shadow-auth-users-and-override-tokens.md</code>, or review the
+    <a href="../reference/override-tokens-cheatsheet.html">Override Tokens Reference Cheatsheet</a>.
+  </p>
+  <p><em>Have a question about any part of this flow? Ask me right here in chat!</em></p>
+
+  <script>
+    function check(id, isCorrect, msg) {
+      const fb = document.getElementById(id + '-fb');
+      fb.textContent = msg;
+      fb.className = 'quiz-feedback ' + (isCorrect ? 'ok' : 'err');
+    }
+  </script>
+</body>
+</html>
