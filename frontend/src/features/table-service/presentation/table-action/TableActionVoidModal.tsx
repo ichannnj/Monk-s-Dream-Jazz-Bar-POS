@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useBackOverlay } from '@/features/shared';
 import {
   View,
@@ -16,13 +16,14 @@ import { OrderLineItem } from '../../../../types/floor';
 import { formatCurrency } from '@monks/shared';
 import { toast } from '../../../shared/toast/useToastStore';
 import { posApi } from '../../../shared/infrastructure/api';
+import { useAuthStore } from '@/features/auth';
 import { useAsyncAction } from '../../../shared';
 
 interface TableActionVoidModalProps {
   visible: boolean;
   item: OrderLineItem;
   onClose: () => void;
-  onConfirmVoid: (reason: string, pin?: string) => void | Promise<void>;
+  onConfirmVoid: (reason: string, overrideToken?: string) => void | Promise<void>;
 }
 
 export const TableActionVoidModal: React.FC<TableActionVoidModalProps> = ({
@@ -31,7 +32,12 @@ export const TableActionVoidModal: React.FC<TableActionVoidModalProps> = ({
   onClose,
   onConfirmVoid,
 }) => {
+  const currentUser = useAuthStore((s) => s.currentUser);
   const [voidReason, setVoidReason] = useState<string>('Customer Changed Mind');
+  const [admins, setAdmins] = useState<
+    Array<{ id: string; displayName: string; username: string }>
+  >([]);
+  const [selectedManagerId, setSelectedManagerId] = useState<string>('');
   const [managerPin, setManagerPin] = useState<string>('');
   const [pinError, setPinError] = useState<string>('');
 
@@ -45,9 +51,31 @@ export const TableActionVoidModal: React.FC<TableActionVoidModalProps> = ({
     !isDoorCharge &&
     (item.status === 'preparing' || item.status === 'ready' || item.status === 'served');
 
+  useEffect(() => {
+    if (visible && isPostPrep) {
+      posApi.listActiveAdmins().then((list) => {
+        setAdmins(list);
+        if (list.length > 0) {
+          setSelectedManagerId((prev) =>
+            prev && list.some((a) => a.id === prev) ? prev : list[0].id
+          );
+        }
+      });
+    }
+  }, [visible, isPostPrep]);
+
   const { execute: executeVoid, isLoading: isSubmitting } = useAsyncAction(async () => {
+    let overrideToken: string | undefined;
     if (isPostPrep) {
-      const pinResult = await posApi.verifyManagerPin(managerPin);
+      if (!selectedManagerId) {
+        setPinError('Please select an approving Admin.');
+        return;
+      }
+      const pinResult = await posApi.verifyManagerPin(managerPin, {
+        managerId: selectedManagerId,
+        staffUserId: currentUser?.id,
+        targetAction: 'post_prep_void',
+      });
       if (!pinResult.success) {
         setPinError(pinResult.error || 'Invalid Manager PIN. Contact Supervisor.');
         toast.error(pinResult.error || 'Invalid Manager PIN. Action denied.', {
@@ -55,8 +83,9 @@ export const TableActionVoidModal: React.FC<TableActionVoidModalProps> = ({
         });
         return;
       }
+      overrideToken = pinResult.overrideToken;
     }
-    await onConfirmVoid(voidReason, managerPin);
+    await onConfirmVoid(voidReason, overrideToken);
   });
 
   const handleClose = () => {
@@ -169,7 +198,38 @@ export const TableActionVoidModal: React.FC<TableActionVoidModalProps> = ({
             {/* Manager PIN */}
             {isPostPrep ? (
               <View className="mb-4">
-                <Text className="text-sm font-bold text-stone-800 mb-1.5">Manager PIN:</Text>
+                <Text className="text-sm font-bold text-stone-800 mb-1.5">
+                  Approving Admin & PIN:
+                </Text>
+                {admins.length > 0 && (
+                  <View className="flex-row flex-wrap gap-2 mb-2.5">
+                    {admins.map((admin) => {
+                      const isSelected = selectedManagerId === admin.id;
+                      return (
+                        <Pressable
+                          key={admin.id}
+                          onPress={() => {
+                            setSelectedManagerId(admin.id);
+                            setPinError('');
+                          }}
+                          className={`px-3 py-1.5 rounded-xl border min-h-[36px] justify-center ${
+                            isSelected
+                              ? 'bg-[#810021] border-[#810021]'
+                              : 'bg-stone-50 border-stone-300'
+                          }`}
+                        >
+                          <Text
+                            className={`text-xs font-bold ${
+                              isSelected ? 'text-white' : 'text-stone-800'
+                            }`}
+                          >
+                            {admin.displayName}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                )}
                 <TextInput
                   value={managerPin}
                   onChangeText={(txt) => {

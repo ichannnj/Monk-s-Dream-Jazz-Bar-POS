@@ -285,7 +285,8 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
     staffId: string,
     reason: string,
     tableId?: string,
-    tabIndex?: number
+    tabIndex?: number,
+    overrideToken?: string
   ): Promise<boolean> => {
     let cancelledItemName = 'Item';
 
@@ -402,7 +403,7 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
     });
 
     try {
-      await ordersApi.cancelOrderItem(itemId, staffId, reason);
+      await ordersApi.cancelOrderItem(itemId, staffId, reason, overrideToken);
       realtimeGateway.broadcastPosSync('item_voided');
       return true;
     } catch (err) {

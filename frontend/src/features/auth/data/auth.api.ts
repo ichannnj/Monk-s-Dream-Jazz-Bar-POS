@@ -159,12 +159,46 @@ export class AuthApi {
   }
 
   /**
+   * List active Admin accounts for explicit Manager Override attribution.
+   */
+  async listActiveAdmins(): Promise<Array<{ id: string; displayName: string; username: string }>> {
+    const { data, error } = await supabase
+      .from('users')
+      .select('id, display_name, username')
+      .eq('role', 'admin')
+      .eq('is_active', true)
+      .order('display_name', { ascending: true });
+
+    if (error || !data) {
+      return [];
+    }
+
+    return data.map((row: any) => ({
+      id: row.id,
+      displayName: row.display_name || row.username || 'Admin',
+      username: row.username || '',
+    }));
+  }
+
+  /**
    * Verify quick Floor POS Manager Override PIN (4-digit numeric code).
-   * Calls PostgreSQL stored procedure `verify_manager_override_pin`.
+   * Mints a 60s single-use Override Approval Token via `auth-gateway`.
    */
   async verifyManagerPin(
-    pin: string
-  ): Promise<{ success: boolean; managerName?: string; error?: string }> {
+    pin: string,
+    options?: {
+      managerId?: string;
+      staffUserId?: string;
+      targetAction?: 'post_prep_void' | 'operating_mode_switch';
+    }
+  ): Promise<{
+    success: boolean;
+    managerId?: string;
+    managerName?: string;
+    overrideToken?: string;
+    expiresAt?: string;
+    error?: string;
+  }> {
     const cleanPin = pin.trim();
     if (!cleanPin || cleanPin.length !== 4) {
       return { success: false, error: '4-digit Manager PIN is required.' };
@@ -175,11 +209,20 @@ export class AuthApi {
         body: {
           action: 'override-verify',
           pin: cleanPin,
+          managerId: options?.managerId,
+          staffUserId: options?.staffUserId,
+          targetAction: options?.targetAction || 'post_prep_void',
         },
       });
 
-      if (!error && data && (data as any).success) {
-        return { success: true, managerName: (data as any).managerName };
+      if (!error && data && ((data as any).success || (data as any).verified)) {
+        return {
+          success: true,
+          managerId: (data as any).managerId,
+          managerName: (data as any).managerName,
+          overrideToken: (data as any).overrideToken,
+          expiresAt: (data as any).expiresAt,
+        };
       }
 
       if (data && ((data as any).error || !(data as any).success)) {

@@ -216,7 +216,8 @@ export interface OrderState {
     staffId: string,
     reason: string,
     tableId?: string,
-    tabIndex?: number
+    tabIndex?: number,
+    overrideToken?: string
   ) => Promise<boolean>;
   hydrateFromSupabase: () => Promise<void>;
   drainOfflineQueue: () => Promise<void>;

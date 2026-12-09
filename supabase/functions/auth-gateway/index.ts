@@ -393,19 +393,72 @@ Deno.serve(async (req: Request) => {
 
     if (action === 'override-verify') {
       const pin = String(payload.pin || '').trim();
+      const managerId = payload.managerId ? String(payload.managerId).trim() : null;
+      const staffUserId = payload.staffUserId ? String(payload.staffUserId).trim() : null;
+      const targetAction = String(payload.targetAction || 'post_prep_void').trim();
+
       if (!isValidPinFormat(pin)) {
         return jsonResponse({ error: '4-digit Manager Override PIN is required' }, 400);
       }
-      const { data, error } = await adminClient.rpc('verify_manager_override_pin', { p_pin: pin });
-      const manager = Array.isArray(data) ? data[0] : data;
-      if (error || !manager) {
-        await recordFailure();
-        await writeAuditLog({ eventType: 'override-verify:failed', actorUsername: identifier, success: false, reason: 'Invalid override PIN' });
-        return jsonResponse({ error: 'Invalid Manager Override PIN' }, 401);
+      if (targetAction !== 'post_prep_void' && targetAction !== 'operating_mode_switch') {
+        return jsonResponse({ error: 'Invalid override targetAction' }, 400);
       }
+
+      const { data, error } = await adminClient.rpc('verify_manager_override_pin', {
+        p_pin: pin,
+        p_manager_id: managerId,
+      });
+      const result = Array.isArray(data) ? data[0] : data;
+      if (error || !result || !result.success) {
+        await recordFailure();
+        await writeAuditLog({
+          eventType: 'override-verify:failed',
+          actorUserId: managerId || undefined,
+          actorUsername: identifier,
+          success: false,
+          reason: result?.error || 'Invalid override PIN',
+        });
+        return jsonResponse({ error: result?.error || 'Invalid Manager Override PIN' }, 401);
+      }
+
+      const tokenBytes = new Uint8Array(32);
+      crypto.getRandomValues(tokenBytes);
+      const rawToken = Array.from(tokenBytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      const digestBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(rawToken));
+      const tokenHash = Array.from(new Uint8Array(digestBuf), (b) => b.toString(16).padStart(2, '0')).join('');
+      const expiresAt = new Date(Date.now() + 60_000).toISOString();
+
+      const { error: tokenInsertErr } = await adminClient
+        .schema('security')
+        .from('override_approval_tokens')
+        .insert({
+          token_hash: tokenHash,
+          manager_id: result.managerId,
+          staff_user_id: staffUserId,
+          action: targetAction,
+          expires_at: expiresAt,
+        });
+
+      if (tokenInsertErr) {
+        return jsonResponse({ error: 'Failed to mint Override Approval Token' }, 500);
+      }
+
       await clearAccountRateLimit();
-      await writeAuditLog({ eventType: 'override-verify:success', actorUserId: manager.id, actorUsername: manager.username, success: true });
-      return jsonResponse({ verified: true, manager });
+      await writeAuditLog({
+        eventType: 'override-verify:success',
+        actorUserId: result.managerId,
+        actorUsername: result.managerUsername,
+        success: true,
+      });
+      return jsonResponse({
+        success: true,
+        verified: true,
+        overrideToken: rawToken,
+        expiresAt,
+        managerId: result.managerId,
+        managerName: result.managerName,
+        managerUsername: result.managerUsername,
+      });
     }
 
     if (action === 'unlock-account') {

@@ -94,13 +94,16 @@ export const venueSettingsApi = {
     return settings;
   },
 
-  async setOperatingMode(mode: OperatingMode): Promise<void> {
-    const targetId = '00000000-0000-0000-0000-000000000001';
-    const nowIso = new Date().toISOString();
-
-    const { error } = await (supabase.from as any)('venue_settings')
-      .update({ operating_mode: mode, updated_at: nowIso })
-      .eq('id', targetId);
+  async setOperatingMode(
+    mode: OperatingMode,
+    overrideToken?: string,
+    staffId?: string
+  ): Promise<void> {
+    const { error } = await (supabase.rpc as any)('set_operating_mode', {
+      p_mode: mode,
+      p_staff_id: staffId ?? null,
+      p_override_token: overrideToken ?? null,
+    });
 
     if (error) {
       console.error('[venueSettingsApi.setOperatingMode] Failed:', error);

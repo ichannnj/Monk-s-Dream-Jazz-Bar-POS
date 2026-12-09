@@ -15,7 +15,11 @@ interface VenueState {
   showVatOnReceipt: boolean;
   nonVatCostingEnabled: boolean;
   isInitialized: boolean;
-  setOperatingMode: (mode: OperatingMode) => Promise<void>;
+  setOperatingMode: (
+    mode: OperatingMode,
+    overrideToken?: string,
+    staffId?: string
+  ) => Promise<void>;
   fetchVenueSettings: () => Promise<void>;
   initRealtimeSubscription: () => () => void;
 }
@@ -32,12 +36,12 @@ export const useVenueStore = create<VenueState>((set, get) => ({
   nonVatCostingEnabled: false,
   isInitialized: false,
 
-  setOperatingMode: async (mode: OperatingMode) => {
+  setOperatingMode: async (mode: OperatingMode, overrideToken?: string, staffId?: string) => {
     const nowIso = new Date().toISOString();
     // Optimistic state update
     set({ operatingMode: mode, modeSwitchedAt: nowIso });
     try {
-      await adminApi.setOperatingMode(mode);
+      await adminApi.setOperatingMode(mode, overrideToken, staffId);
     } catch (err) {
       console.error('[useVenueStore.setOperatingMode] Error saving mode:', err);
       // Revert if failed
