@@ -1,5 +1,5 @@
 @import url('https://fonts.cdnfonts.com/css/raconteur-nf');
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 @font-face {
   font-family: 'Raconteur NF';
@@ -30,6 +30,7 @@ html {
 }
 
 body {
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 1rem; /* 16px */
   line-height: 1.5;
   color: #1A1617;
@@ -81,7 +82,7 @@ textarea:-webkit-autofill,
 textarea:-webkit-autofill:hover,
 textarea:-webkit-autofill:focus {
   -webkit-text-fill-color: #1A1617;
-  -webkit-box-shadow: 0 0 0px 1000px #F7F5F2 inset !important;
+  -webkit-box-shadow: 0 0 0px 1000px #F5F3EB inset !important;
   transition: background-color 5000s ease-in-out 0s;
 }
 
