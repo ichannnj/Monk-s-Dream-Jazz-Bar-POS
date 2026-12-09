@@ -34,14 +34,8 @@ const PAYOUT_SOURCES: {
   },
   {
     id: 'CASH_MAIN',
-    label: 'Cash — Main Drawer',
-    subtitle: 'Auto-logs a Cash Out on Main Drawer for till reconciliation',
-    isCash: true,
-  },
-  {
-    id: 'CASH_BAR',
-    label: 'Cash — Bar Drawer',
-    subtitle: 'Auto-logs a Cash Out on Bar Drawer for till reconciliation',
+    label: 'Cash — Store Till',
+    subtitle: 'Auto-logs a Cash Out on Store Till for reconciliation',
     isCash: true,
   },
 ];

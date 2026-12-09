@@ -9,6 +9,7 @@ export interface VenueSettings {
   operating_mode: OperatingMode;
   venue_name: string;
   daily_overhead_cost: number;
+  opening_cash_float?: number;
   vat_rate?: number;
   vat_inclusive?: boolean;
   service_charge_rate?: number;

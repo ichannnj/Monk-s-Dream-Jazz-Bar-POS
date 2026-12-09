@@ -67,30 +67,7 @@ export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOn
     );
   }
 
-  const drawerLabel =
-    drawerScope === 'bar'
-      ? 'Bar Station Till'
-      : drawerScope === 'main'
-        ? 'Main Floor Till'
-        : 'Consolidated Venue';
-
-  const scopeOptions: PosDropdownOption<'consolidated' | 'main' | 'bar'>[] = [
-    {
-      value: 'consolidated',
-      label: 'Consolidated',
-      icon: Layers,
-    },
-    {
-      value: 'main',
-      label: 'Main Floor Till',
-      icon: Coins,
-    },
-    {
-      value: 'bar',
-      label: 'Bar Station Till',
-      icon: Receipt,
-    },
-  ];
+  const drawerLabel = 'Store Till';
 
   const readingActions: PosDropdownOption<
     'x_reading' | 'y_reading' | 'z_reading' | 'export_xls'
@@ -124,17 +101,8 @@ export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOn
   return (
     <ScrollView className="flex-1 bg-[#EAE6DA]" showsVerticalScrollIndicator={false}>
       <View className="w-full max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8">
-        {/* Top Controls: Till Scope Dropdown & Reading Actions Dropdown */}
-        <View className="flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-5">
-          <PosDropdown
-            options={scopeOptions}
-            value={drawerScope}
-            onChange={setDrawerScope}
-            prefixLabel="Scope:"
-            sheetTitle="Select Till Scope"
-            className="w-full sm:w-64"
-          />
-
+        {/* Top Controls: Reading Actions */}
+        <View className="flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 mb-5">
           <View className="flex-row items-center gap-2 flex-wrap">
             <Pressable
               onPress={handleRefresh}

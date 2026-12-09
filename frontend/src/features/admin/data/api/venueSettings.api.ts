@@ -58,6 +58,7 @@ export const venueSettingsApi = {
         operating_mode: 'CAFE',
         venue_name: "Monk's Dream Jazz Bar",
         daily_overhead_cost: 150,
+        opening_cash_float: 200,
         vat_rate: 12,
         vat_inclusive: true,
         service_charge_rate: 10,

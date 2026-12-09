@@ -8,18 +8,11 @@ import type {
 import { deriveTableStatus } from '../../orders/application/order.helpers';
 
 export function determineDrawerTarget(
-  effectiveCashierName: string,
-  tableArea?: string,
-  currentUserRole?: string
-): 'main' | 'bar' {
-  const isBar =
-    tableArea === 'bar' ||
-    currentUserRole === 'station_bar' ||
-    currentUserRole === 'station_cafe' ||
-    effectiveCashierName.toLowerCase().includes('bar') ||
-    effectiveCashierName.toLowerCase().includes('thelonious') ||
-    effectiveCashierName.toLowerCase().includes('bill');
-  return isBar ? 'bar' : 'main';
+  _effectiveCashierName?: string,
+  _tableArea?: string,
+  _currentUserRole?: string
+): 'main' {
+  return 'main';
 }
 
 export function createCashDrawerEntry(
