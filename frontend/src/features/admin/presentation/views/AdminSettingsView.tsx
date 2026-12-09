@@ -14,6 +14,7 @@ import {
 import { toast } from '@/features/shared/toast/useToastStore';
 import { realtimeGateway, useWindowVisibilitySync, isTabletApkRuntime } from '@/features/shared';
 import { adminApi, type VenueSettings } from '../../data/admin.api';
+import { PairedTerminalsPanel } from '../components/PairedTerminalsPanel';
 import { AdminInput } from '../components/AdminInput';
 import { AdminNumberInput } from '../components/AdminNumberInput';
 import { FEATURE_FLAGS } from '@/features/shared';
@@ -464,6 +465,8 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
               </Pressable>
             </View>
           ) : null}
+
+          <PairedTerminalsPanel />
 
           <View className="flex-col md:flex-row gap-4">
             <View className="flex-1">

@@ -73,7 +73,11 @@ export const useEventStore = create<EventState>((set, get) => ({
     return dedupeInFlight('events:load', async () => {
       set({ isLoading: true });
       try {
-        const data = await eventsApi.getEvents();
+        const isPublicEventsMode =
+          typeof window !== 'undefined' && window.location?.search?.includes('mode=events');
+        const data = isPublicEventsMode
+          ? await eventsApi.getPublicEvents()
+          : await eventsApi.getEvents();
         set({ events: data, isLoading: false, hasLoadedOnce: true });
       } catch (err: any) {
         console.error('[useEventStore.loadEvents] Error:', err);

@@ -39,9 +39,8 @@ function getManilaDateKey(): string {
 
 export const GroceryRunScreen: React.FC = () => {
   const currentUser = useAuthStore((s) => s.currentUser);
-  const [verifiedStaffName, setVerifiedStaffName] = useState<string | null>(
-    currentUser?.displayName || null
-  );
+  const [verifiedStaffName, setVerifiedStaffName] = useState<string | null>(null);
+  const [hasAuthSession, setHasAuthSession] = useState(false);
 
   const [username, setUsername] = useState('');
   const [pin, setPin] = useState('');
@@ -66,9 +65,22 @@ export const GroceryRunScreen: React.FC = () => {
   });
 
   useEffect(() => {
-    if (currentUser?.displayName) {
-      setVerifiedStaffName(currentUser.displayName);
-    }
+    let active = true;
+    const syncSession = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!active) return;
+      const validSession = Boolean(data?.session?.access_token);
+      setHasAuthSession(validSession);
+      if (validSession && currentUser?.displayName) {
+        setVerifiedStaffName(currentUser.displayName);
+      } else if (!validSession) {
+        setVerifiedStaffName(null);
+      }
+    };
+    syncSession();
+    return () => {
+      active = false;
+    };
   }, [currentUser]);
 
   const toggleBasket = (itemId: string) => {
@@ -106,7 +118,7 @@ export const GroceryRunScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!verifiedStaffName) return;
+    if (!verifiedStaffName || !hasAuthSession) return;
     loadLowStockItems();
 
     const channel = supabase
@@ -119,7 +131,7 @@ export const GroceryRunScreen: React.FC = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [verifiedStaffName, loadLowStockItems]);
+  }, [verifiedStaffName, hasAuthSession, loadLowStockItems]);
 
   const handlePinUnlock = async () => {
     if (!username.trim() || pin.trim().length < 4) {
@@ -135,6 +147,12 @@ export const GroceryRunScreen: React.FC = () => {
         setAuthError(res.error || 'Invalid Staff Username or PIN.');
         return;
       }
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData?.session?.access_token) {
+        setAuthError('A valid staff Auth Session is required to access inventory.');
+        return;
+      }
+      setHasAuthSession(true);
       setVerifiedStaffName(res.user.displayName);
       setPin('');
     } catch (err: any) {

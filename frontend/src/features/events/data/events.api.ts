@@ -158,6 +158,22 @@ export const eventsApi = {
   },
 
   /**
+   * Fetch stripped public events calendar projection (?mode=events)
+   * Excludes backstage logistics, artist splits, and door-charge revenue totals.
+   */
+  async getPublicEvents(startDate?: string, endDate?: string): Promise<VenueEvent[]> {
+    const { data, error } = await (supabase as any).rpc('get_public_events_calendar', {
+      p_start_date: startDate ?? null,
+      p_end_date: endDate ?? null,
+    });
+    if (error) {
+      console.error('[eventsApi.getPublicEvents] Error:', error);
+      throw error;
+    }
+    return (data || []) as VenueEvent[];
+  },
+
+  /**
    * Create a new event record
    */
   async createEvent(input: CreateEventInput): Promise<VenueEvent> {
