@@ -70,50 +70,44 @@ export const BestSellersRankingTable: React.FC<BestSellersRankingTableProps> = (
   const getRankBadge = (rank: number) => {
     if (rank === 1) {
       return (
-        <View className="w-7 h-7 rounded-full bg-stone-100 border border-stone-200 items-center justify-center">
-          <Crown size={14} color="#810021" />
+        <View className="w-8 h-8 rounded-full bg-[#F7F5F2] border border-[#810021] items-center justify-center shrink-0">
+          <Crown size={16} color="#810021" />
         </View>
       );
     }
     return (
-      <View className="w-7 h-7 rounded-full bg-stone-100 border border-stone-200 items-center justify-center">
-        <Text className="text-xs font-bold text-stone-700">{rank}</Text>
+      <View className="w-8 h-8 rounded-full bg-[#F7F5F2] border border-[#E2DED6] items-center justify-center shrink-0">
+        <Text className="text-base font-bold text-[#1A1617] tabular-nums">{rank}</Text>
       </View>
     );
   };
 
   return (
-    <View className="w-full min-w-0 rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-5 shadow-xs overflow-hidden">
+    <View className="w-full min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-6 overflow-hidden">
       {/* Header */}
-      <View className="flex-row items-center justify-between mb-3.5 flex-wrap gap-2.5">
-        <View className="flex-row items-center gap-2.5 flex-1 min-w-[180px]">
-          <View className="w-8 h-8 shrink-0 rounded-lg bg-stone-100 border border-stone-200 items-center justify-center">
-            <Flame size={16} color="#810021" />
-          </View>
+      <View className="flex-row items-center justify-between mb-4 flex-wrap gap-3">
+        <View className="flex-row items-center gap-2.5 flex-1 min-w-[200px]">
+          <Flame size={20} color="#810021" className="shrink-0" />
           <View className="flex-1 min-w-0">
-            <Text className="text-base sm:text-lg font-bold text-stone-900 leading-snug">
-              Best Sellers
-            </Text>
-            <Text className="text-xs text-stone-500 font-medium mt-0.5">
+            <Text className="text-lg font-bold text-[#1A1617] leading-snug">Best Sellers</Text>
+            <Text className="text-base text-[#706864] mt-0.5">
               Ranked items by revenue and units sold
             </Text>
           </View>
         </View>
 
         {/* Dual Metric Toggle Buttons */}
-        <View className="flex-row items-center bg-[#EFECE6] p-1 rounded-xl border border-stone-200 shrink-0">
+        <View className="flex-row items-center bg-[#EFECE6] p-1 rounded-xl border border-[#E2DED6] shrink-0">
           <Pressable
             onPress={() => setMetric('revenue')}
-            className={`min-h-[36px] px-3 rounded-lg flex-row items-center gap-1.5 ${
-              metric === 'revenue'
-                ? 'bg-white shadow-2xs border border-stone-200'
-                : 'active:bg-stone-200/50'
+            className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center gap-1.5 ${
+              metric === 'revenue' ? 'bg-white border border-[#E2DED6]' : 'active:opacity-80'
             }`}
           >
-            <DollarSign size={13} color={metric === 'revenue' ? '#810021' : '#78716c'} />
+            <DollarSign size={16} color={metric === 'revenue' ? '#810021' : '#706864'} />
             <Text
-              className={`text-xs font-bold ${
-                metric === 'revenue' ? 'text-stone-900' : 'text-stone-600'
+              className={`text-base font-bold ${
+                metric === 'revenue' ? 'text-[#1A1617]' : 'text-[#706864]'
               }`}
             >
               By Revenue (₱)
@@ -122,16 +116,14 @@ export const BestSellersRankingTable: React.FC<BestSellersRankingTableProps> = (
 
           <Pressable
             onPress={() => setMetric('quantity')}
-            className={`min-h-[36px] px-3 rounded-lg flex-row items-center gap-1.5 ${
-              metric === 'quantity'
-                ? 'bg-white shadow-2xs border border-stone-200'
-                : 'active:bg-stone-200/50'
+            className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center gap-1.5 ${
+              metric === 'quantity' ? 'bg-white border border-[#E2DED6]' : 'active:opacity-80'
             }`}
           >
-            <ShoppingBag size={13} color={metric === 'quantity' ? '#810021' : '#78716c'} />
+            <ShoppingBag size={16} color={metric === 'quantity' ? '#810021' : '#706864'} />
             <Text
-              className={`text-xs font-bold ${
-                metric === 'quantity' ? 'text-stone-900' : 'text-stone-600'
+              className={`text-base font-bold ${
+                metric === 'quantity' ? 'text-[#1A1617]' : 'text-[#706864]'
               }`}
             >
               By Units Sold
@@ -141,7 +133,7 @@ export const BestSellersRankingTable: React.FC<BestSellersRankingTableProps> = (
       </View>
 
       {/* Filter Row: Category & Limit Dropdowns */}
-      <View className="flex-col sm:flex-row sm:items-center justify-between border-b border-stone-100 pb-3 mb-3 gap-2.5 print-hidden">
+      <View className="flex-col sm:flex-row sm:items-center justify-between border-b border-[#E2DED6] pb-3.5 mb-2 gap-2.5 print-hidden">
         <PosDropdown
           options={categoryOptions}
           value={selectedCategory}
@@ -157,19 +149,19 @@ export const BestSellersRankingTable: React.FC<BestSellersRankingTableProps> = (
           onChange={setLimit}
           prefixLabel="Display:"
           sheetTitle="Select Best Sellers Limit"
-          className="w-full sm:w-44"
+          className="w-full sm:w-52"
         />
       </View>
 
-      {/* Items List */}
+      {/* Flat Items List (No nested cards) */}
       {processedItems.length === 0 ? (
-        <View className="py-10 items-center justify-center border border-dashed border-stone-200 rounded-xl">
-          <Text className="text-sm text-stone-500 font-medium">
+        <View className="py-10 items-center justify-center border border-dashed border-[#E2DED6] rounded-xl mt-2">
+          <Text className="text-base text-[#706864] font-medium">
             No items recorded for "{selectedCategory}" in this timeframe.
           </Text>
         </View>
       ) : (
-        <View className="space-y-2">
+        <View className="divide-y divide-[#E2DED6]">
           {processedItems.map((item, idx) => {
             const rank = idx + 1;
             const currentVal = metric === 'revenue' ? item.salesAmount : item.soldCount;
@@ -179,45 +171,42 @@ export const BestSellersRankingTable: React.FC<BestSellersRankingTableProps> = (
                 : 8;
 
             return (
-              <View key={item.id} className="p-3 rounded-xl border border-stone-100 bg-[#EFECE6]">
-                <View className="flex-row items-center justify-between gap-2.5 flex-wrap">
+              <View key={item.id} className="py-3.5">
+                <View className="flex-row items-center justify-between gap-3 flex-wrap">
                   {/* Left: Rank, Item Name, Category, Price */}
-                  <View className="flex-row items-center gap-2.5 flex-1 min-w-[180px]">
+                  <View className="flex-row items-center gap-3 flex-1 min-w-[200px]">
                     {getRankBadge(rank)}
                     <View className="flex-1 min-w-0">
-                      <View className="flex-row items-center gap-1.5 flex-wrap">
+                      <View className="flex-row items-center gap-2 flex-wrap">
                         <Text
-                          className="text-sm font-bold text-stone-900 no-truncate-print"
+                          className="text-base font-bold text-[#1A1617] no-truncate-print"
                           numberOfLines={1}
                         >
                           {item.name}
                         </Text>
-                        <View className="px-1.5 py-0.2 rounded bg-white border border-stone-200">
-                          <Text className="text-[11px] font-semibold text-stone-600">
-                            {item.category}
-                          </Text>
-                        </View>
+                        <Text className="text-base font-medium text-[#706864]">
+                          · {item.category}
+                        </Text>
                       </View>
-                      <Text className="text-xs text-stone-500 mt-0.5">
-                        Price: {formatCurrency(item.unitPrice)}
+                      <Text className="text-base text-[#706864] mt-0.5 tabular-nums">
+                        Unit: {formatCurrency(item.unitPrice)}
                       </Text>
                     </View>
                   </View>
 
                   {/* Right: Quantity & Gross Sales */}
-                  <View className="flex-row items-center gap-3 sm:gap-5 shrink-0">
+                  <View className="flex-row items-center gap-4 sm:gap-6 shrink-0">
                     <View className="items-end">
-                      <Text className="text-xs sm:text-sm font-bold text-stone-800">
+                      <Text className="text-base font-bold text-[#1A1617] tabular-nums">
                         {item.soldCount} {item.soldCount === 1 ? 'unit' : 'units'}
                       </Text>
-                      <Text className="text-[11px] text-stone-400">volume</Text>
                     </View>
 
-                    <View className="items-end min-w-[80px]">
-                      <Text className="text-sm sm:text-base font-black text-stone-900">
+                    <View className="items-end min-w-[100px]">
+                      <Text className="text-base font-black text-[#1A1617] tabular-nums">
                         {formatCurrency(item.salesAmount)}
                       </Text>
-                      <Text className="text-xs font-bold text-[#810021]">
+                      <Text className="text-base font-bold text-[#810021] tabular-nums">
                         {item.revenueSharePercent}% share
                       </Text>
                     </View>
@@ -225,7 +214,7 @@ export const BestSellersRankingTable: React.FC<BestSellersRankingTableProps> = (
                 </View>
 
                 {/* Progress Bar */}
-                <View className="mt-2 h-1.5 w-full rounded-full bg-stone-200/80 overflow-hidden">
+                <View className="mt-2.5 h-1.5 w-full rounded-full bg-[#EFECE6] overflow-hidden">
                   <View
                     style={{ width: `${progress}%` }}
                     className="h-full rounded-full bg-[#810021]"
@@ -238,14 +227,12 @@ export const BestSellersRankingTable: React.FC<BestSellersRankingTableProps> = (
       )}
 
       {/* Footer Info */}
-      <View className="mt-3.5 pt-2.5 border-t border-stone-100 flex-row items-center justify-between flex-wrap gap-2">
-        <Text className="text-xs text-stone-500">
+      <View className="mt-2 pt-3 border-t border-[#E2DED6] flex-row items-center justify-between flex-wrap gap-2">
+        <Text className="text-base text-[#706864] tabular-nums">
           Showing {processedItems.length} ranked item{processedItems.length === 1 ? '' : 's'} ·
           Sorted by {metric === 'revenue' ? 'Gross Revenue' : 'Units Sold'}
         </Text>
-        <Text className="text-xs font-medium text-stone-400">
-          Calculated from fulfilled order items
-        </Text>
+        <Text className="text-base text-[#706864]">Calculated from fulfilled order items</Text>
       </View>
     </View>
   );

@@ -42,87 +42,72 @@ export const FinancialOverviewToolbar: React.FC<FinancialOverviewToolbarProps> =
   handlePrintReport,
 }) => {
   return (
-    <View className="rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs mb-5 print-hidden">
+    <View className="rounded-2xl border border-[#E2DED6] bg-white p-3.5 sm:p-4 mb-5 print-hidden">
       <View className="flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Left: Filter Selectors */}
         <View className="flex-row items-stretch sm:items-center gap-2 flex-wrap flex-1">
           {/* Period Dropdown Button */}
           <Pressable
             onPress={() => setIsTimeframeModalOpen(true)}
-            className="flex-1 min-w-[46%] sm:flex-none min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-xl border border-stone-200 bg-[#EFECE6] active:bg-stone-100 flex-row items-center justify-between"
+            className="flex-1 min-w-[46%] sm:flex-none min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2DED6] bg-[#F7F5F2] active:opacity-90 flex-row items-center justify-between"
           >
-            <View className="flex-row items-center gap-2">
-              <Calendar size={16} color="#810021" />
-              <View>
-                <Text className="text-[10px] text-stone-500 font-semibold leading-tight uppercase">
-                  Timeframe
-                </Text>
-                <Text className="text-xs sm:text-sm font-bold text-stone-900 leading-tight">
-                  {activeTimeframeOption.label}
-                </Text>
-              </View>
+            <View className="flex-row items-center gap-2 min-w-0">
+              <Calendar size={18} color="#810021" />
+              <Text className="text-base font-bold text-[#1A1617] truncate">
+                {activeTimeframeOption.label}
+              </Text>
             </View>
-            <ChevronDown size={15} color="#78716c" className="ml-2" />
+            <ChevronDown size={16} color="#706864" className="ml-2 shrink-0" />
           </Pressable>
 
           {/* Pick Specific Day / Week / Month Button */}
           <Pressable
             onPress={() => setIsDatePickerModalOpen(true)}
-            className={`flex-1 min-w-[46%] sm:flex-none min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-xl border flex-row items-center justify-between ${
+            className={`flex-1 min-w-[46%] sm:flex-none min-h-[48px] px-3.5 py-2 rounded-xl border flex-row items-center justify-between active:opacity-90 ${
               selectedPeriod === 'custom' ||
               selectedPeriod === 'select_week' ||
               selectedPeriod === 'select_month'
                 ? 'border-[#810021] bg-white'
-                : 'border-stone-200 bg-[#EFECE6] active:bg-stone-100'
+                : 'border-[#E2DED6] bg-[#F7F5F2]'
             }`}
           >
-            <View className="flex-row items-center gap-2">
+            <View className="flex-row items-center gap-2 min-w-0">
               <Calendar
-                size={16}
+                size={18}
                 color={
                   selectedPeriod === 'custom' ||
                   selectedPeriod === 'select_week' ||
                   selectedPeriod === 'select_month'
                     ? '#810021'
-                    : '#78716c'
+                    : '#706864'
                 }
               />
-              <View>
-                <Text className="text-[10px] text-stone-500 font-semibold leading-tight uppercase">
-                  Range
-                </Text>
-                <Text
-                  className={`text-xs sm:text-sm font-bold leading-tight ${
-                    selectedPeriod === 'custom' ||
-                    selectedPeriod === 'select_week' ||
-                    selectedPeriod === 'select_month'
-                      ? 'text-[#810021]'
-                      : 'text-stone-800'
-                  }`}
-                >
-                  {timeframeDisplayLabel}
-                </Text>
-              </View>
+              <Text
+                className={`text-base font-bold truncate ${
+                  selectedPeriod === 'custom' ||
+                  selectedPeriod === 'select_week' ||
+                  selectedPeriod === 'select_month'
+                    ? 'text-[#810021]'
+                    : 'text-[#1A1617]'
+                }`}
+              >
+                {timeframeDisplayLabel}
+              </Text>
             </View>
           </Pressable>
 
           {/* Station Dropdown Trigger */}
           <Pressable
             onPress={() => setIsStationModalOpen(true)}
-            className="flex-1 min-w-[46%] sm:flex-none min-h-[44px] px-3 sm:px-3.5 py-1.5 rounded-xl border border-stone-200 bg-[#EFECE6] active:bg-stone-100 flex-row items-center justify-between"
+            className="flex-1 min-w-[46%] sm:flex-none min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2DED6] bg-[#F7F5F2] active:opacity-90 flex-row items-center justify-between"
           >
-            <View className="flex-row items-center gap-2">
-              <Filter size={16} color="#810021" />
-              <View>
-                <Text className="text-[10px] text-stone-500 font-semibold leading-tight uppercase">
-                  Station
-                </Text>
-                <Text className="text-xs sm:text-sm font-bold text-stone-900 leading-tight">
-                  {activeStationOption.label}
-                </Text>
-              </View>
+            <View className="flex-row items-center gap-2 min-w-0">
+              <Filter size={18} color="#810021" />
+              <Text className="text-base font-bold text-[#1A1617] truncate">
+                {activeStationOption.label}
+              </Text>
             </View>
-            <ChevronDown size={15} color="#78716c" className="ml-2" />
+            <ChevronDown size={16} color="#706864" className="ml-2 shrink-0" />
           </Pressable>
 
           {/* Operating Mode Dropdown */}
@@ -132,28 +117,28 @@ export const FinancialOverviewToolbar: React.FC<FinancialOverviewToolbarProps> =
             onChange={setSelectedMode}
             prefixLabel="Mode:"
             sheetTitle="Filter by Operating Mode"
-            className="flex-1 min-w-[46%] sm:flex-none sm:min-w-[145px]"
+            className="flex-1 min-w-[46%] sm:flex-none sm:min-w-[160px]"
           />
         </View>
 
         {/* Right: Export & Print Buttons */}
-        <View className="flex-row items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-stone-100">
+        <View className="flex-row items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-[#E2DED6]">
           <Pressable
             onPress={handleExportFinancialExcel}
-            className="flex-1 md:flex-none min-h-[44px] px-3.5 rounded-xl bg-white border border-stone-200 active:bg-stone-50 flex-row items-center justify-center gap-1.5 shadow-2xs"
+            className="flex-1 md:flex-none min-h-[48px] px-4 rounded-xl bg-white border border-[#E2DED6] active:bg-[#F7F5F2] flex-row items-center justify-center gap-2"
             accessibilityLabel="Export Financial Report to Excel"
           >
-            <FileSpreadsheet size={15} color="#810021" />
-            <Text className="text-xs font-bold text-stone-800">Export</Text>
+            <FileSpreadsheet size={18} color="#810021" />
+            <Text className="text-base font-bold text-[#1A1617]">Export</Text>
           </Pressable>
 
           <Pressable
             onPress={handlePrintReport}
-            className="flex-1 md:flex-none min-h-[44px] px-4 rounded-xl bg-[#810021] active:bg-[#600018] flex-row items-center justify-center shadow-2xs"
+            className="flex-1 md:flex-none min-h-[48px] px-4 rounded-xl bg-[#810021] active:opacity-90 flex-row items-center justify-center gap-2"
             accessibilityLabel="Print Financial Report"
           >
-            <Printer size={15} color="#F7F5F2" />
-            <Text className="ml-1.5 text-xs font-bold text-white">Print</Text>
+            <Printer size={18} color="#F7F5F2" />
+            <Text className="text-base font-bold text-white">Print</Text>
           </Pressable>
         </View>
       </View>

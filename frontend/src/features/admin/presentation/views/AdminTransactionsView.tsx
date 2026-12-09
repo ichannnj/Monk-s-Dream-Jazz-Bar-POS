@@ -97,43 +97,45 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
 
   return (
     <View className="flex-1 bg-[#EFECE6]">
-      <View className="border-b border-stone-200/80 bg-white px-4 sm:px-8 pt-3 pb-2.5 flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-        <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
-          Reports &amp; Fiscal Hub
-        </Text>
-        <View className="flex-row flex-wrap items-center gap-1.5">
-          {subTabOptions.map((tab) => {
-            const isActive = subTab === tab.value;
-            const IconComp = tab.icon;
-            return (
-              <Pressable
-                key={tab.value}
-                onPress={() => setSubTab(tab.value)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isActive }}
-                className={`min-h-[42px] px-3 sm:px-3.5 py-2 rounded-xl flex-row items-center gap-1.5 sm:gap-2 border transition-all active:scale-[0.98] ${
-                  isActive
-                    ? 'bg-[#810021] border-[#810021] shadow-xs'
-                    : 'bg-stone-50 border-stone-200/90 hover:bg-stone-100'
-                }`}
-              >
-                {IconComp && <IconComp size={15} color={isActive ? '#F7F5F2' : '#706864'} />}
-                <Text
-                  numberOfLines={1}
-                  className={`text-xs sm:text-sm font-bold whitespace-nowrap ${
-                    isActive ? 'text-white' : 'text-stone-700'
+      <View className="border-b border-[#E2DED6] bg-white px-4 sm:px-6 lg:px-8 py-3">
+        <View className="w-full max-w-[1440px] mx-auto flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <Text className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
+            Reports &amp; Fiscal Hub
+          </Text>
+          <View className="flex-row flex-wrap items-center gap-2">
+            {subTabOptions.map((tab) => {
+              const isActive = subTab === tab.value;
+              const IconComp = tab.icon;
+              return (
+                <Pressable
+                  key={tab.value}
+                  onPress={() => setSubTab(tab.value)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isActive }}
+                  className={`min-h-[48px] px-4 py-2.5 rounded-xl flex-row items-center gap-2 border transition-all active:scale-[0.985] ${
+                    isActive
+                      ? 'bg-[#810021] border-[#810021]'
+                      : 'bg-[#F7F5F2] border-[#E2DED6] hover:bg-[#EFECE6]'
                   }`}
                 >
-                  {tab.label}
-                </Text>
-              </Pressable>
-            );
-          })}
+                  {IconComp && <IconComp size={18} color={isActive ? '#F7F5F2' : '#706864'} />}
+                  <Text
+                    numberOfLines={1}
+                    className={`text-base font-bold whitespace-nowrap ${
+                      isActive ? 'text-white' : 'text-[#1A1617]'
+                    }`}
+                  >
+                    {tab.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
       </View>
 
       {subTab === 'checks' ? (
-        <View className="flex-1">
+        <View className="flex-1 w-full max-w-[1440px] mx-auto">
           <ChecksHistoryView showInternalAuditBreakdown />
         </View>
       ) : subTab === 'trends' ? (
@@ -160,33 +162,35 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
           />
         </View>
       ) : (
-        <ScrollView className="flex-1 p-4 sm:p-6 lg:p-8" showsVerticalScrollIndicator={false}>
-          <FinancialOverviewSubTab
-            effectiveAnalytics={effectiveAnalytics}
-            grossSales={grossSales}
-            orderCount={orderCount}
-            averageTicket={averageTicket}
-            totalCogs={totalCogs}
-            cogsMargin={cogsMargin}
-            estimatedNetProfit={estimatedNetProfit}
-            profitMargin={profitMargin}
-            channelEntries={channelEntries}
-            isFetchingAnalytics={isFetchingAnalytics}
-            timeframeDisplayLabel={timeframeDisplayLabel}
-            activeTimeframeOption={activeTimeframeOption}
-            activeStationOption={activeStationOption}
-            selectedPeriod={selectedPeriod}
-            selectedMode={selectedMode}
-            setSelectedMode={setSelectedMode}
-            modeFilterOptions={modeFilterOptions}
-            setIsTimeframeModalOpen={setIsTimeframeModalOpen}
-            setIsDatePickerModalOpen={setIsDatePickerModalOpen}
-            setDatePickerMode={setDatePickerMode}
-            setIsStationModalOpen={setIsStationModalOpen}
-            handleExportFinancialExcel={handleExportFinancialExcel}
-            handlePrintReport={handlePrintReport}
-            fetchAnalyticsData={fetchAnalyticsData}
-          />
+        <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+          <View className="w-full max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8">
+            <FinancialOverviewSubTab
+              effectiveAnalytics={effectiveAnalytics}
+              grossSales={grossSales}
+              orderCount={orderCount}
+              averageTicket={averageTicket}
+              totalCogs={totalCogs}
+              cogsMargin={cogsMargin}
+              estimatedNetProfit={estimatedNetProfit}
+              profitMargin={profitMargin}
+              channelEntries={channelEntries}
+              isFetchingAnalytics={isFetchingAnalytics}
+              timeframeDisplayLabel={timeframeDisplayLabel}
+              activeTimeframeOption={activeTimeframeOption}
+              activeStationOption={activeStationOption}
+              selectedPeriod={selectedPeriod}
+              selectedMode={selectedMode}
+              setSelectedMode={setSelectedMode}
+              modeFilterOptions={modeFilterOptions}
+              setIsTimeframeModalOpen={setIsTimeframeModalOpen}
+              setIsDatePickerModalOpen={setIsDatePickerModalOpen}
+              setDatePickerMode={setDatePickerMode}
+              setIsStationModalOpen={setIsStationModalOpen}
+              handleExportFinancialExcel={handleExportFinancialExcel}
+              handlePrintReport={handlePrintReport}
+              fetchAnalyticsData={fetchAnalyticsData}
+            />
+          </View>
         </ScrollView>
       )}
 

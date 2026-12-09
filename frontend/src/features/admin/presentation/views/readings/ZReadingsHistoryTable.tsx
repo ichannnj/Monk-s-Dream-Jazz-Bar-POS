@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, Text, Pressable, ScrollView } from 'react-native';
-import { Receipt, Eye, Printer, Calendar, User, ArrowRight } from 'lucide-react-native';
+import { View, Text, Pressable } from 'react-native';
+import { Receipt, Eye } from 'lucide-react-native';
 import { ACCOUNTING_LABELS, formatCurrency } from '@monks/shared';
 import {
   zRecordToReadingData,
@@ -19,10 +19,10 @@ export const ZReadingsHistoryTable: React.FC<ZReadingsHistoryTableProps> = ({
 }) => {
   if (history.length === 0) {
     return (
-      <View className="rounded-2xl border border-stone-200/80 bg-white p-8 items-center justify-center my-4">
-        <Receipt size={36} color="#a8a29e" />
-        <Text className="text-lg font-bold text-stone-700 mt-2">No Past Z-Readings Recorded</Text>
-        <Text className="text-base text-stone-500 mt-1 text-center">
+      <View className="rounded-2xl border border-[#E2DED6] bg-white p-8 items-center justify-center my-4">
+        <Receipt size={36} color="#706864" />
+        <Text className="text-lg font-bold text-[#1A1617] mt-2">No Past Z-Readings Recorded</Text>
+        <Text className="text-base text-[#706864] mt-1 text-center">
           When shifts are officially closed, permanent Z-Reading records will appear here for audit
           and reprint.
         </Text>
@@ -35,136 +35,226 @@ export const ZReadingsHistoryTable: React.FC<ZReadingsHistoryTableProps> = ({
   };
 
   return (
-    <View className="rounded-2xl border border-stone-200/80 bg-white overflow-hidden shadow-xs">
-      <View className="px-6 py-4 border-b border-stone-200 flex-row items-center justify-between bg-stone-50/50">
-        <View>
-          <Text className="text-lg font-extrabold text-stone-900">Historical Shift Z-Readings</Text>
-          <Text className="text-base text-stone-500 font-medium">
+    <View className="rounded-2xl border border-[#E2DED6] bg-white overflow-hidden">
+      <View className="px-4 sm:px-6 py-4 border-b border-[#E2DED6] flex-row flex-wrap items-center justify-between gap-2 bg-[#F7F5F2]">
+        <View className="flex-1 min-w-[200px]">
+          <Text className="text-lg font-extrabold text-[#1A1617]">Historical Shift Z-Readings</Text>
+          <Text className="text-base text-[#706864] mt-0.5">
             Permanent archive of closed shifts, cash reconciliations, and tax summaries
           </Text>
         </View>
-        <Text className="text-base font-bold text-stone-600">{history.length} Saved Records</Text>
+        <Text className="text-base font-bold text-[#706864] tabular-nums">
+          {history.length} Saved Records
+        </Text>
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        <View className="min-w-[800px] divide-y divide-stone-100">
-          {/* Header Row */}
-          <View className="flex-row items-center px-6 py-3 bg-stone-100/70">
-            <Text className="w-24 text-base font-bold text-stone-700">Z-Number</Text>
-            <Text className="w-44 text-base font-bold text-stone-700">Date & Time</Text>
-            <Text className="w-36 text-base font-bold text-stone-700">Till Scope</Text>
-            <Text className="w-36 text-base font-bold text-stone-700">Closed By</Text>
-            <Text className="w-32 text-base font-bold text-stone-700 text-right">
-              {ACCOUNTING_LABELS.totalSalesVatIncShort}
-            </Text>
-            <Text className="w-32 text-base font-bold text-stone-700 text-right">Counted Cash</Text>
-            <Text className="w-36 text-base font-bold text-stone-700 text-center">Variance</Text>
-            <Text className="w-28 text-base font-bold text-stone-700 text-right">Actions</Text>
-          </View>
+      {/* Mobile (< 768px): Stacked Ledger Cards (Zero horizontal scroll) */}
+      <View className="md:hidden divide-y divide-[#E2DED6]">
+        {history.map((record) => {
+          const dateStr = new Date(record.closed_at).toLocaleDateString([], {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+          });
+          const timeStr = new Date(record.closed_at).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+          const scopeLabel =
+            record.drawer_target === 'bar'
+              ? 'Bar Till'
+              : record.drawer_target === 'main'
+                ? 'Main Floor'
+                : 'Consolidated';
 
-          {/* Data Rows */}
-          {history.map((record) => {
-            const dateStr = new Date(record.closed_at).toLocaleDateString([], {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-            });
-            const timeStr = new Date(record.closed_at).toLocaleTimeString([], {
-              hour: '2-digit',
-              minute: '2-digit',
-            });
-
-            const scopeLabel =
-              record.drawer_target === 'bar'
-                ? 'Bar Till'
-                : record.drawer_target === 'main'
-                  ? 'Main Floor'
-                  : 'Consolidated';
-
-            return (
-              <View
-                key={record.id}
-                className="flex-row items-center px-6 py-3.5 hover:bg-stone-50/70"
-              >
-                <View className="w-24 flex-row items-center gap-1.5">
-                  <View className="w-2 h-2 rounded-full bg-[#810021]" />
-                  <Text className="text-base font-black text-stone-900">
+          return (
+            <View key={record.id} className="p-4 space-y-3">
+              <View className="flex-row items-center justify-between gap-2">
+                <View className="flex-row items-center gap-2">
+                  <View className="w-2.5 h-2.5 rounded-full bg-[#810021]" />
+                  <Text className="text-lg font-black text-[#1A1617] tabular-nums">
                     Z-{String(record.z_number).padStart(4, '0')}
                   </Text>
+                  <Text className="text-base font-semibold text-[#706864]">· {scopeLabel}</Text>
                 </View>
-
-                <View className="w-44">
-                  <Text className="text-base font-bold text-stone-900">{dateStr}</Text>
-                  <Text className="text-sm text-stone-500">{timeStr}</Text>
-                </View>
-
-                <View className="w-36">
-                  <View className="self-start px-2.5 py-1 rounded-md bg-stone-100">
-                    <Text className="text-base font-semibold text-stone-700">{scopeLabel}</Text>
-                  </View>
-                </View>
-
-                <View className="w-36">
-                  <Text className="text-base font-medium text-stone-800">
-                    {record.performed_by_name}
-                  </Text>
-                </View>
-
-                <View className="w-32 items-end">
-                  <Text className="text-base font-black text-stone-900">
-                    {formatCurrency(record.net_sales)}
-                  </Text>
-                  <Text className="text-xs text-stone-400">
-                    Gross: {formatCurrency(record.gross_sales)}
-                  </Text>
-                </View>
-
-                <View className="w-32 items-end">
-                  <Text className="text-base font-bold text-stone-900">
-                    {formatCurrency(record.counted_cash)}
-                  </Text>
-                </View>
-
-                <View className="w-36 items-center">
-                  <View
-                    className={`px-3 py-1 rounded-lg ${
+                <View
+                  className={`px-3 py-1 rounded-lg border ${
+                    record.variance === 0
+                      ? 'bg-[#F7F5F2] border-[#E2DED6]'
+                      : record.variance > 0
+                        ? 'bg-[#F7F5F2] border-[#B86B12]/40'
+                        : 'bg-[#F7F5F2] border-[#9F1239]/40'
+                  }`}
+                >
+                  <Text
+                    className={`text-base font-extrabold tabular-nums ${
                       record.variance === 0
-                        ? 'bg-emerald-50 border border-emerald-200'
+                        ? 'text-[#1F7A4C]'
                         : record.variance > 0
-                          ? 'bg-amber-50 border border-amber-200'
-                          : 'bg-red-50 border border-red-200'
+                          ? 'text-[#B86B12]'
+                          : 'text-[#9F1239]'
                     }`}
                   >
-                    <Text
-                      className={`text-base font-extrabold ${
-                        record.variance === 0
-                          ? 'text-emerald-700'
-                          : record.variance > 0
-                            ? 'text-amber-700'
-                            : 'text-red-700'
-                      }`}
-                    >
-                      {record.variance === 0
-                        ? 'Balanced'
-                        : `${record.variance > 0 ? '+' : ''}${formatCurrency(record.variance)}`}
-                    </Text>
-                  </View>
-                </View>
-
-                <View className="w-28 items-end">
-                  <Pressable
-                    onPress={() => handleSelectRecord(record)}
-                    className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 active:bg-stone-300 min-h-[40px]"
-                  >
-                    <Eye size={16} color="#44403c" />
-                    <Text className="text-base font-bold text-stone-800">Reprint</Text>
-                  </Pressable>
+                    {record.variance === 0
+                      ? 'Balanced'
+                      : `${record.variance > 0 ? '+' : ''}${formatCurrency(record.variance)}`}
+                  </Text>
                 </View>
               </View>
-            );
-          })}
+
+              <View className="space-y-1">
+                <Text className="text-base text-[#706864] tabular-nums">
+                  {dateStr} · {timeStr}
+                </Text>
+                <Text className="text-base text-[#1A1617]">
+                  Closed by: <Text className="font-bold">{record.performed_by_name}</Text>
+                </Text>
+                <Text className="text-base text-[#706864] tabular-nums">
+                  Counted Cash:{' '}
+                  <Text className="font-bold text-[#1A1617]">
+                    {formatCurrency(record.counted_cash)}
+                  </Text>
+                </Text>
+              </View>
+
+              <View className="flex-row items-center justify-between pt-2 border-t border-[#E2DED6] gap-3">
+                <View>
+                  <Text className="text-base text-[#706864]">
+                    {ACCOUNTING_LABELS.totalSalesVatIncShort}
+                  </Text>
+                  <Text className="text-lg font-black text-[#1A1617] tabular-nums">
+                    {formatCurrency(record.net_sales)}
+                  </Text>
+                </View>
+
+                <Pressable
+                  onPress={() => handleSelectRecord(record)}
+                  className="min-h-[48px] px-4 rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85 flex-row items-center gap-2"
+                >
+                  <Eye size={18} color="#810021" />
+                  <Text className="text-base font-bold text-[#1A1617]">Reprint</Text>
+                </Pressable>
+              </View>
+            </View>
+          );
+        })}
+      </View>
+
+      {/* Desktop (>= 768px): Responsive Ledger Table */}
+      <View className="hidden md:block divide-y divide-[#E2DED6]">
+        {/* Header Row */}
+        <View className="flex-row items-center px-6 py-3 bg-[#F7F5F2] gap-3">
+          <Text className="w-24 text-base font-bold text-[#706864]">Z-Number</Text>
+          <Text className="flex-1 min-w-[140px] text-base font-bold text-[#706864]">
+            Date &amp; Time
+          </Text>
+          <Text className="w-32 text-base font-bold text-[#706864]">Till Scope</Text>
+          <Text className="flex-1 min-w-[120px] text-base font-bold text-[#706864]">Closed By</Text>
+          <Text className="w-32 text-base font-bold text-[#706864] text-right">
+            {ACCOUNTING_LABELS.totalSalesVatIncShort}
+          </Text>
+          <Text className="w-32 text-base font-bold text-[#706864] text-right">Counted Cash</Text>
+          <Text className="w-32 text-base font-bold text-[#706864] text-center">Variance</Text>
+          <Text className="w-28 text-base font-bold text-[#706864] text-right">Actions</Text>
         </View>
-      </ScrollView>
+
+        {/* Data Rows */}
+        {history.map((record) => {
+          const dateStr = new Date(record.closed_at).toLocaleDateString([], {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+          });
+          const timeStr = new Date(record.closed_at).toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+
+          const scopeLabel =
+            record.drawer_target === 'bar'
+              ? 'Bar Till'
+              : record.drawer_target === 'main'
+                ? 'Main Floor'
+                : 'Consolidated';
+
+          return (
+            <View key={record.id} className="flex-row items-center px-6 py-3.5 gap-3">
+              <View className="w-24 flex-row items-center gap-1.5">
+                <View className="w-2 h-2 rounded-full bg-[#810021]" />
+                <Text className="text-base font-black text-[#1A1617] tabular-nums">
+                  Z-{String(record.z_number).padStart(4, '0')}
+                </Text>
+              </View>
+
+              <View className="flex-1 min-w-[140px]">
+                <Text className="text-base font-bold text-[#1A1617] tabular-nums">{dateStr}</Text>
+                <Text className="text-base text-[#706864] tabular-nums">{timeStr}</Text>
+              </View>
+
+              <View className="w-32">
+                <Text className="text-base font-semibold text-[#1A1617]">{scopeLabel}</Text>
+              </View>
+
+              <View className="flex-1 min-w-[120px]">
+                <Text className="text-base font-medium text-[#1A1617]" numberOfLines={1}>
+                  {record.performed_by_name}
+                </Text>
+              </View>
+
+              <View className="w-32 items-end">
+                <Text className="text-base font-black text-[#1A1617] tabular-nums">
+                  {formatCurrency(record.net_sales)}
+                </Text>
+                <Text className="text-base text-[#706864] tabular-nums">
+                  Gross {formatCurrency(record.gross_sales)}
+                </Text>
+              </View>
+
+              <View className="w-32 items-end">
+                <Text className="text-base font-bold text-[#1A1617] tabular-nums">
+                  {formatCurrency(record.counted_cash)}
+                </Text>
+              </View>
+
+              <View className="w-32 items-center">
+                <View
+                  className={`px-3 py-1 rounded-lg border ${
+                    record.variance === 0
+                      ? 'bg-[#F7F5F2] border-[#E2DED6]'
+                      : record.variance > 0
+                        ? 'bg-[#F7F5F2] border-[#B86B12]/40'
+                        : 'bg-[#F7F5F2] border-[#9F1239]/40'
+                  }`}
+                >
+                  <Text
+                    className={`text-base font-extrabold tabular-nums ${
+                      record.variance === 0
+                        ? 'text-[#1F7A4C]'
+                        : record.variance > 0
+                          ? 'text-[#B86B12]'
+                          : 'text-[#9F1239]'
+                    }`}
+                  >
+                    {record.variance === 0
+                      ? 'Balanced'
+                      : `${record.variance > 0 ? '+' : ''}${formatCurrency(record.variance)}`}
+                  </Text>
+                </View>
+              </View>
+
+              <View className="w-28 items-end">
+                <Pressable
+                  onPress={() => handleSelectRecord(record)}
+                  className="flex-row items-center gap-1.5 px-3 rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85 min-h-[48px]"
+                >
+                  <Eye size={16} color="#810021" />
+                  <Text className="text-base font-bold text-[#1A1617]">Reprint</Text>
+                </Pressable>
+              </View>
+            </View>
+          );
+        })}
+      </View>
     </View>
   );
 };

@@ -61,74 +61,74 @@ export const CashlessTransactionCard: React.FC<CashlessTransactionCardProps> = (
     }
 
     return (
-      <View className="flex-row items-center rounded-lg bg-stone-100 border border-stone-200 px-2 py-0.5">
+      <View className="flex-row items-center rounded-lg bg-[#F7F5F2] border border-[#E2DED6] px-2.5 py-1">
         {icon}
-        <Text className="ml-1 text-xs font-bold text-stone-800">{text}</Text>
+        <Text className="ml-1.5 text-base font-bold text-[#1A1617]">{text}</Text>
       </View>
     );
   };
 
   return (
-    <View className="mb-2.5 rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-xs">
+    <View className="mb-3 rounded-2xl border border-[#E2DED6] bg-white p-4">
       {/* Top Row: Ref #, Channel, Amount, Mode */}
       <View className="flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <View className="flex-row flex-wrap items-center gap-2">
           {hasRef ? (
             <Pressable
               onPress={() => onCopyRef(item.referenceNumber!)}
-              className="flex-row items-center rounded-lg bg-[#EFECE6] border border-stone-300 px-2.5 py-1 active:bg-stone-100"
+              className="min-h-[48px] flex-row items-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] px-3 active:opacity-85"
               accessibilityLabel={`Reference Number ${item.referenceNumber}. Tap to copy.`}
             >
-              <Text className="text-xs font-bold text-stone-900 tracking-wider font-mono">
+              <Text className="text-base font-bold text-[#1A1617] tracking-wider font-mono tabular-nums">
                 REF #{item.referenceNumber}
               </Text>
               {copiedRef === item.referenceNumber ? (
-                <Check size={12} color="#810021" className="ml-1.5" />
+                <Check size={16} color="#810021" className="ml-2" />
               ) : (
-                <Copy size={12} color="#78716c" className="ml-1.5" />
+                <Copy size={16} color="#706864" className="ml-2" />
               )}
             </Pressable>
           ) : (
-            <View className="rounded-lg bg-stone-100 border border-stone-200 px-2.5 py-1">
-              <Text className="text-xs font-bold text-stone-500">NO REF #</Text>
+            <View className="rounded-lg bg-[#F7F5F2] border border-[#E2DED6] px-2.5 py-1">
+              <Text className="text-base font-bold text-[#706864]">NO REF #</Text>
             </View>
           )}
 
           {getChannelBadge(item.paymentChannel, item.paymentMethod)}
 
-          <View className="rounded-lg px-2 py-0.5 flex-row items-center border border-stone-200 bg-[#EFECE6]">
+          <View className="rounded-lg px-2.5 py-1 flex-row items-center border border-[#E2DED6] bg-[#F7F5F2]">
             {isEvent ? (
-              <Sparkles size={11} color="#810021" />
+              <Sparkles size={14} color="#810021" />
             ) : (
-              <Coffee size={11} color="#1A1617" />
+              <Coffee size={14} color="#1A1617" />
             )}
-            <Text className="ml-1 text-xs font-bold text-stone-700">
+            <Text className="ml-1.5 text-base font-bold text-[#1A1617]">
               {isEvent ? 'Event' : 'Cafe'}
             </Text>
           </View>
         </View>
 
-        <Text className="text-lg sm:text-xl font-black text-stone-900">
+        <Text className="text-xl font-black text-[#1A1617] tabular-nums">
           {formatCurrency(item.total)}
         </Text>
       </View>
 
       {/* Middle Row: Check Metadata */}
-      <View className="mt-2.5 flex-row flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-600 border-t border-stone-100 pt-2">
-        <Text className="text-xs font-bold text-stone-800">{item.checkNumber}</Text>
-        <Text className="text-xs text-stone-300">•</Text>
-        <Text className="text-xs font-semibold text-stone-700">{item.guestName}</Text>
-        <Text className="text-xs text-stone-300">•</Text>
-        <Text className="text-xs text-stone-600">{item.tableOrRef}</Text>
-        <Text className="text-xs text-stone-300">•</Text>
+      <View className="mt-3 flex-row flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#E2DED6] pt-2.5">
+        <Text className="text-base font-bold text-[#1A1617]">{item.checkNumber}</Text>
+        <Text className="text-base text-[#706864]">•</Text>
+        <Text className="text-base font-semibold text-[#1A1617]">{item.guestName}</Text>
+        <Text className="text-base text-[#706864]">•</Text>
+        <Text className="text-base text-[#706864]">{item.tableOrRef}</Text>
+        <Text className="text-base text-[#706864]">•</Text>
         <View className="flex-row items-center">
-          <User size={12} color="#78716c" />
-          <Text className="ml-1 text-xs text-stone-600">{item.cashierName}</Text>
+          <User size={16} color="#706864" />
+          <Text className="ml-1.5 text-base text-[#706864]">{item.cashierName}</Text>
         </View>
-        <Text className="text-xs text-stone-300">•</Text>
+        <Text className="text-base text-[#706864]">•</Text>
         <View className="flex-row items-center">
-          <Clock size={12} color="#78716c" />
-          <Text className="ml-1 text-xs text-stone-500">
+          <Clock size={16} color="#706864" />
+          <Text className="ml-1.5 text-base text-[#706864] tabular-nums">
             {new Date(item.settledAt).toLocaleDateString([], {
               month: 'short',
               day: 'numeric',
@@ -138,18 +138,18 @@ export const CashlessTransactionCard: React.FC<CashlessTransactionCardProps> = (
         </View>
       </View>
 
-      {/* Expandable Line Items Preview */}
+      {/* Expandable Line Items Preview (Flat, no nested card) */}
       {isExpanded && item.items && item.items.length > 0 && (
-        <View className="mt-2.5 rounded-lg bg-[#EFECE6] p-2.5 border border-stone-200/80">
-          <Text className="text-xs font-bold text-stone-500 uppercase tracking-wider mb-1.5">
-            Ordered Line Items ({item.items.length}):
+        <View className="mt-3 pt-3 border-t border-[#E2DED6]">
+          <Text className="text-base font-bold text-[#706864] uppercase tracking-wider mb-1.5">
+            Ordered Line Items ({item.items.length})
           </Text>
           {item.items.map((it, idx) => (
-            <View key={idx} className="flex-row items-center justify-between py-0.5">
-              <Text className="text-xs font-medium text-stone-800">
+            <View key={idx} className="flex-row items-center justify-between py-1">
+              <Text className="text-base font-medium text-[#1A1617] flex-1 pr-2">
                 {it.quantity}x {it.name} {it.notes ? `(${it.notes})` : ''}
               </Text>
-              <Text className="text-xs font-bold text-stone-900">
+              <Text className="text-base font-bold text-[#1A1617] tabular-nums">
                 {formatCurrency(it.subtotal)}
               </Text>
             </View>
@@ -158,34 +158,34 @@ export const CashlessTransactionCard: React.FC<CashlessTransactionCardProps> = (
       )}
 
       {/* Bottom Action Bar */}
-      <View className="mt-2.5 flex-row items-center justify-between border-t border-stone-100/80 pt-2">
+      <View className="mt-3 flex-row items-center justify-between border-t border-[#E2DED6] pt-2.5">
         <Pressable
           onPress={onToggleExpand}
-          className="flex-row items-center py-1 text-stone-500 active:opacity-70"
+          className="min-h-[48px] flex-row items-center px-2 active:opacity-70"
         >
-          <Text className="text-xs font-bold text-stone-600">
+          <Text className="text-base font-bold text-[#706864]">
             {isExpanded
               ? 'Hide items'
               : `View items (${item.items?.length || item.itemsCount || 0})`}
           </Text>
           {isExpanded ? (
-            <ChevronUp size={13} color="#78716c" className="ml-1" />
+            <ChevronUp size={18} color="#706864" className="ml-1.5" />
           ) : (
-            <ChevronDown size={13} color="#78716c" className="ml-1" />
+            <ChevronDown size={18} color="#706864" className="ml-1.5" />
           )}
         </Pressable>
 
         <Pressable
           onPress={() => onReprint(item)}
           disabled={reprintingId === item.id}
-          className="min-h-[44px] flex-row items-center rounded-xl bg-white border border-stone-200 px-3 active:bg-stone-50"
+          className="min-h-[48px] flex-row items-center rounded-xl bg-white border border-[#E2DED6] px-4 active:bg-[#F7F5F2]"
         >
           {reprintingId === item.id ? (
             <ActivityIndicator size="small" color="#810021" />
           ) : (
-            <RotateCw size={13} color="#810021" />
+            <RotateCw size={16} color="#810021" />
           )}
-          <Text className="ml-1.5 text-xs font-bold text-stone-800">Reprint Receipt</Text>
+          <Text className="ml-2 text-base font-bold text-[#1A1617]">Reprint Receipt</Text>
         </Pressable>
       </View>
     </View>

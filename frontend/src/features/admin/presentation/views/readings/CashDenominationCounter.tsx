@@ -72,11 +72,11 @@ export const CashDenominationCounter: React.FC<CashDenominationCounterProps> = (
           <View
             key={item.label}
             className={`p-2.5 rounded-xl border items-center justify-between ${
-              item.count > 0 ? 'bg-amber-50/80 border-amber-300' : 'bg-white border-stone-200'
+              item.count > 0 ? 'bg-[#F7F5F2] border-[#810021]' : 'bg-white border-[#E2DED6]'
             }`}
           >
-            <Text className="text-base font-black text-stone-800">{item.label}</Text>
-            <Text className="text-sm text-stone-500 font-medium">
+            <Text className="text-base font-black text-[#1A1617] tabular-nums">{item.label}</Text>
+            <Text className="text-base text-[#706864] font-medium tabular-nums">
               = {formatCurrency(item.value * item.count)}
             </Text>
 
@@ -84,20 +84,20 @@ export const CashDenominationCounter: React.FC<CashDenominationCounterProps> = (
               <Pressable
                 onPress={() => handleIncrement(idx, -1)}
                 disabled={item.count <= 0}
-                className="w-10 h-10 rounded-lg bg-stone-100 items-center justify-center active:bg-stone-200 disabled:opacity-30"
+                className="min-w-[48px] min-h-[48px] rounded-lg bg-[#EFECE6] items-center justify-center active:opacity-80 disabled:opacity-30"
               >
-                <Minus size={16} color="#57534e" />
+                <Minus size={18} color="#1A1617" />
               </Pressable>
 
-              <Text className="text-base font-black text-stone-900 min-w-[24px] text-center">
+              <Text className="text-base font-black text-[#1A1617] min-w-[24px] text-center tabular-nums">
                 {item.count}
               </Text>
 
               <Pressable
                 onPress={() => handleIncrement(idx, 1)}
-                className="w-10 h-10 rounded-lg bg-stone-900 items-center justify-center active:bg-black"
+                className="min-w-[48px] min-h-[48px] rounded-lg bg-[#1A1617] items-center justify-center active:opacity-85"
               >
-                <Plus size={16} color="#F7F5F2" />
+                <Plus size={18} color="#F7F5F2" />
               </Pressable>
             </View>
           </View>
@@ -105,10 +105,10 @@ export const CashDenominationCounter: React.FC<CashDenominationCounterProps> = (
       </View>
 
       {/* Footer Total & Apply */}
-      <View className="flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mt-4 pt-3 border-t border-stone-200">
+      <View className="flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mt-4 pt-3 border-t border-[#E2DED6]">
         <View>
-          <Text className="text-sm font-bold text-stone-500 uppercase">Calculated Total:</Text>
-          <Text className="text-xl font-black text-stone-900">
+          <Text className="text-base font-bold text-[#706864] uppercase">Calculated Total:</Text>
+          <Text className="text-xl font-black text-[#1A1617] tabular-nums">
             {formatCurrency(totalCalculated)}
           </Text>
         </View>

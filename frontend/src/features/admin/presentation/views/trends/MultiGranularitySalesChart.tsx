@@ -57,40 +57,36 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
   const peakBadgeText = getPeakAccoladeLabel();
 
   return (
-    <View className="w-full min-w-0 rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-6 shadow-xs overflow-hidden">
+    <View className="w-full min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-6 overflow-hidden">
       {/* Header & Granularity Toggle */}
       <View className="flex-row items-center justify-between mb-4 flex-wrap gap-3">
         <View className="flex-row items-center gap-3 flex-1 min-w-[200px]">
-          <View className="w-10 h-10 shrink-0 rounded-xl bg-purple-50 border border-purple-200 items-center justify-center">
-            <TrendingUp size={20} color="#7c3aed" />
-          </View>
+          <TrendingUp size={20} color="#810021" className="shrink-0" />
           <View className="flex-1 min-w-0">
-            <Text className="text-lg font-extrabold text-stone-900 leading-snug">
+            <Text className="text-lg font-extrabold text-[#1A1617] leading-snug">
               Timeline Sales Velocity &amp; Peak Period
             </Text>
-            <Text className="text-base text-stone-500 font-medium mt-0.5">
+            <Text className="text-base text-[#706864] mt-0.5">
               Compare sales across Days in Month, Weekly intervals, or Monthly trends
             </Text>
           </View>
         </View>
 
         {/* Granularity Switcher Pills */}
-        <View className="flex-row items-center bg-stone-100 p-1 rounded-xl border border-stone-200/80 shrink-0">
+        <View className="flex-row items-center bg-[#EFECE6] p-1 rounded-xl border border-[#E2DED6] shrink-0">
           <Pressable
             onPress={() => {
               setMode('day');
               setSelectedPoint(null);
             }}
-            className={`px-3 py-1.5 rounded-lg flex-row items-center gap-1.5 ${
-              mode === 'day'
-                ? 'bg-white shadow-xs border border-stone-200/60'
-                : 'active:bg-stone-200'
+            className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center gap-1.5 ${
+              mode === 'day' ? 'bg-white border border-[#E2DED6]' : 'active:opacity-80'
             }`}
           >
-            <Calendar size={14} color={mode === 'day' ? '#810021' : '#78716c'} />
+            <Calendar size={16} color={mode === 'day' ? '#810021' : '#706864'} />
             <Text
-              className={`text-xs sm:text-base font-bold ${
-                mode === 'day' ? 'text-stone-900' : 'text-stone-600'
+              className={`text-base font-bold ${
+                mode === 'day' ? 'text-[#1A1617]' : 'text-[#706864]'
               }`}
             >
               Daily
@@ -102,16 +98,14 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
               setMode('week');
               setSelectedPoint(null);
             }}
-            className={`px-3 py-1.5 rounded-lg flex-row items-center gap-1.5 ${
-              mode === 'week'
-                ? 'bg-white shadow-xs border border-stone-200/60'
-                : 'active:bg-stone-200'
+            className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center gap-1.5 ${
+              mode === 'week' ? 'bg-white border border-[#E2DED6]' : 'active:opacity-80'
             }`}
           >
-            <BarChart2 size={14} color={mode === 'week' ? '#810021' : '#78716c'} />
+            <BarChart2 size={16} color={mode === 'week' ? '#810021' : '#706864'} />
             <Text
-              className={`text-xs sm:text-base font-bold ${
-                mode === 'week' ? 'text-stone-900' : 'text-stone-600'
+              className={`text-base font-bold ${
+                mode === 'week' ? 'text-[#1A1617]' : 'text-[#706864]'
               }`}
             >
               Weekly
@@ -123,16 +117,14 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
               setMode('month');
               setSelectedPoint(null);
             }}
-            className={`px-3 py-1.5 rounded-lg flex-row items-center gap-1.5 ${
-              mode === 'month'
-                ? 'bg-white shadow-xs border border-stone-200/60'
-                : 'active:bg-stone-200'
+            className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center gap-1.5 ${
+              mode === 'month' ? 'bg-white border border-[#E2DED6]' : 'active:opacity-80'
             }`}
           >
-            <Layers size={14} color={mode === 'month' ? '#810021' : '#78716c'} />
+            <Layers size={16} color={mode === 'month' ? '#810021' : '#706864'} />
             <Text
-              className={`text-xs sm:text-base font-bold ${
-                mode === 'month' ? 'text-stone-900' : 'text-stone-600'
+              className={`text-base font-bold ${
+                mode === 'month' ? 'text-[#1A1617]' : 'text-[#706864]'
               }`}
             >
               Monthly
@@ -143,12 +135,12 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
 
       {/* Peak Badge Banner */}
       {peakBadgeText && (
-        <View className="mb-4 flex-row items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200">
+        <View className="mb-4 flex-row flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#F7F5F2] border border-[#E2DED6]">
           <View className="flex-row items-center gap-2">
-            <Crown size={16} color="#b45309" />
-            <Text className="text-base font-bold text-amber-900">{peakBadgeText}</Text>
+            <Crown size={18} color="#810021" />
+            <Text className="text-base font-bold text-[#810021] tabular-nums">{peakBadgeText}</Text>
           </View>
-          <Text className="text-xs text-amber-700 font-medium">
+          <Text className="text-base text-[#706864] font-medium">
             {mode === 'day'
               ? 'Peak Day in Selected Timeframe'
               : mode === 'week'
@@ -160,33 +152,25 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
 
       {/* Selected Point Insight Banner */}
       {selectedPoint && (
-        <View className="bg-stone-50 rounded-xl p-3.5 mb-4 border border-stone-200 flex-row flex-wrap justify-between items-center gap-2">
+        <View className="bg-[#F7F5F2] rounded-xl p-3.5 mb-4 border border-[#E2DED6] flex-row flex-wrap justify-between items-center gap-2">
           <View className="flex-row items-center gap-2.5">
-            <View
-              className={`w-7 h-7 rounded-lg items-center justify-center ${
-                selectedPoint.isPeak
-                  ? 'bg-amber-100 text-amber-900'
-                  : 'bg-purple-100 text-purple-900'
-              }`}
-            >
-              {selectedPoint.isPeak ? (
-                <Crown size={15} color="#b45309" />
-              ) : (
-                <TrendingUp size={15} color="#7c3aed" />
-              )}
-            </View>
-            <Text className="text-base font-bold text-stone-900">{selectedPoint.label}:</Text>
-            <Text className="text-base font-black text-[#810021]">
+            {selectedPoint.isPeak ? (
+              <Crown size={18} color="#810021" />
+            ) : (
+              <TrendingUp size={18} color="#1A1617" />
+            )}
+            <Text className="text-base font-bold text-[#1A1617]">{selectedPoint.label}:</Text>
+            <Text className="text-base font-black text-[#810021] tabular-nums">
               {formatCurrency(selectedPoint.sales)}
             </Text>
           </View>
 
-          <View className="flex-row items-center gap-3">
-            <Text className="text-base text-stone-600 font-medium">
+          <View className="flex-row items-center gap-3 flex-wrap">
+            <Text className="text-base text-[#706864] font-medium tabular-nums">
               {selectedPoint.orderCount} orders
             </Text>
-            <Text className="text-base text-stone-400">·</Text>
-            <Text className="text-base text-stone-600 font-medium">
+            <Text className="text-base text-[#706864]">·</Text>
+            <Text className="text-base text-[#706864] font-medium tabular-nums">
               Avg Ticket: {formatCurrency(selectedPoint.averageTicket)}
             </Text>
           </View>
@@ -195,16 +179,16 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
 
       {/* Bar Chart Area (Scrollable if many data points) */}
       {activeData.length === 0 ? (
-        <View className="py-12 items-center justify-center border border-dashed border-stone-200 rounded-xl">
-          <Text className="text-base text-stone-500 font-medium">
+        <View className="py-12 items-center justify-center border border-dashed border-[#E2DED6] rounded-xl">
+          <Text className="text-base text-[#706864] font-medium">
             No sales recorded for the selected timeline period.
           </Text>
         </View>
       ) : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="w-full">
           <View
-            className="h-48 pt-6 pb-2 border-b border-stone-100 flex-row items-end gap-1.5 sm:gap-2"
-            style={{ minWidth: activeData.length > 14 ? activeData.length * 36 : '100%' }}
+            className="h-48 pt-6 pb-2 border-b border-[#E2DED6] flex-row items-end gap-1.5 sm:gap-2"
+            style={{ minWidth: activeData.length > 14 ? activeData.length * 44 : '100%' }}
           >
             {activeData.map((pt) => {
               const heightPercent = maxSales > 0 ? Math.max((pt.sales / maxSales) * 100, 4) : 4;
@@ -215,20 +199,20 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
                 <Pressable
                   key={pt.key}
                   onPress={() => setSelectedPoint(isSelected ? null : pt)}
-                  className="flex-1 min-w-[28px] max-w-[64px] items-center h-full justify-end group cursor-pointer"
+                  className="flex-1 min-w-[36px] max-w-[72px] items-center h-full justify-end group cursor-pointer"
                 >
                   {/* Top value */}
                   <View className="mb-1 items-center">
-                    {isPeak && <Crown size={12} color="#d97706" className="mb-0.5" />}
+                    {isPeak && <Crown size={14} color="#810021" className="mb-0.5" />}
                     <Text
-                      className={`text-[10px] font-bold text-center leading-tight ${
+                      className={`text-base font-bold text-center leading-tight tabular-nums ${
                         isPeak
-                          ? 'text-amber-800'
+                          ? 'text-[#810021]'
                           : isSelected
-                            ? 'text-stone-900'
+                            ? 'text-[#1A1617]'
                             : pt.sales > 0
-                              ? 'text-stone-500'
-                              : 'text-stone-300'
+                              ? 'text-[#706864]'
+                              : 'text-[#706864]/50'
                       }`}
                       numberOfLines={1}
                     >
@@ -243,12 +227,12 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
                     style={{ height: `${heightPercent}%` }}
                     className={`w-full rounded-t-md transition-all ${
                       isSelected
-                        ? 'bg-stone-900 shadow-md ring-2 ring-stone-900'
+                        ? 'bg-[#1A1617]'
                         : isPeak
-                          ? 'bg-[#810021] shadow-sm'
+                          ? 'bg-[#810021]'
                           : pt.sales > 0
                             ? 'bg-[#810021]/75 hover:bg-[#810021]'
-                            : 'bg-stone-200/60'
+                            : 'bg-[#E2DED6]'
                     }`}
                   />
                 </Pressable>
@@ -263,7 +247,7 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="w-full">
           <View
             className="flex-row justify-between pt-2"
-            style={{ minWidth: activeData.length > 14 ? activeData.length * 36 : '100%' }}
+            style={{ minWidth: activeData.length > 14 ? activeData.length * 44 : '100%' }}
           >
             {activeData.map((pt, idx) => {
               const isPeak = pt.isPeak && pt.sales > 0;
@@ -273,14 +257,14 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
                 activeData.length <= 14 || idx % Math.ceil(activeData.length / 12) === 0 || isPeak;
 
               return (
-                <View key={pt.key} className="flex-1 min-w-[28px] max-w-[64px] items-center">
+                <View key={pt.key} className="flex-1 min-w-[36px] max-w-[72px] items-center">
                   <Text
-                    className={`text-[11px] font-bold ${
+                    className={`text-base font-bold ${
                       isPeak
-                        ? 'text-amber-800 font-black'
+                        ? 'text-[#810021] font-black'
                         : isSelected
-                          ? 'text-stone-900'
-                          : 'text-stone-500'
+                          ? 'text-[#1A1617]'
+                          : 'text-[#706864]'
                     }`}
                     numberOfLines={1}
                   >
@@ -294,15 +278,15 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
       )}
 
       {/* Footer Helper */}
-      <View className="mt-3 pt-2.5 border-t border-stone-100 flex-row items-center justify-between text-xs text-stone-400">
-        <Text className="text-xs text-stone-500">
+      <View className="mt-3 pt-2.5 border-t border-[#E2DED6] flex-row items-center justify-between flex-wrap gap-2">
+        <Text className="text-base text-[#706864] tabular-nums">
           Showing {activeData.length}{' '}
           {mode === 'day' ? 'days' : mode === 'week' ? 'weeks' : 'months'} · Total revenue:{' '}
-          <Text className="font-bold text-stone-800">
+          <Text className="font-bold text-[#1A1617]">
             {formatCurrency(activeData.reduce((sum, d) => sum + d.sales, 0))}
           </Text>
         </Text>
-        <Text className="text-xs text-stone-400">
+        <Text className="text-base text-[#706864]">
           Tap any bar for sales &amp; average ticket details
         </Text>
       </View>

@@ -172,7 +172,7 @@ export const YCloseShiftModal: React.FC<YCloseShiftModalProps> = ({
             className={`flex-1 py-3 rounded-xl items-center justify-center min-h-[48px] ${
               isSubmitting || !hasEnteredCash
                 ? 'bg-stone-300 opacity-60'
-                : 'bg-amber-600 active:bg-amber-700'
+                : 'bg-[#810021] active:opacity-90'
             }`}
           >
             <Text className="text-base font-extrabold text-white">

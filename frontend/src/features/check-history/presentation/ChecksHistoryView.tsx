@@ -303,7 +303,7 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
                                 </View>
                                 <Text
                                   numberOfLines={1}
-                                  className="text-sm sm:text-base text-stone-500 font-medium mt-0.5"
+                                  className="text-base text-[#706864] font-medium mt-0.5 tabular-nums"
                                 >
                                   {chk.tableOrRef} · {new Date(chk.settledAt).toLocaleDateString()}
                                 </Text>
@@ -351,6 +351,7 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
                     reprintSuccess={reprintSuccess}
                     onBrowserPrint={handleBrowserPrintReceipt}
                     onReprintThermal={handleReprintThermal}
+                    showInternalAuditBreakdown={showInternalAuditBreakdown}
                   />
                 ) : (
                   <View className="flex-1 items-center justify-center p-8">

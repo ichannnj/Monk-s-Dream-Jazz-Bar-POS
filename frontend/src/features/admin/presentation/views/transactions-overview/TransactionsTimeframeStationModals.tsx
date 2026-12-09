@@ -73,8 +73,8 @@ export const TransactionsTimeframeStationModals: React.FC<
               >
                 <Text
                   numberOfLines={1}
-                  className={`text-sm font-bold flex-1 ${
-                    isSelected ? 'text-white' : 'text-stone-900'
+                  className={`text-base font-bold flex-1 ${
+                    isSelected ? 'text-white' : 'text-[#1A1617]'
                   }`}
                 >
                   {opt.label}
@@ -111,7 +111,7 @@ export const TransactionsTimeframeStationModals: React.FC<
                 }`}
               >
                 <Text
-                  className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-stone-900'}`}
+                  className={`text-base font-bold ${isSelected ? 'text-white' : 'text-[#1A1617]'}`}
                 >
                   {opt.label}
                 </Text>

@@ -35,85 +35,68 @@ export const TrendsFilterToolbar: React.FC<TrendsFilterToolbarProps> = ({
   setIsDatePickerModalOpen,
 }) => {
   return (
-    <View className="border-b border-stone-200/80 bg-white px-3.5 sm:px-6 py-2.5 print-hidden">
-      <View className="flex-row items-center gap-2 flex-wrap">
+    <View className="border-b border-[#E2DED6] bg-white px-4 sm:px-6 lg:px-8 py-3 print-hidden">
+      <View className="w-full max-w-[1440px] mx-auto flex-row items-center gap-2 flex-wrap">
         {/* Period Dropdown Button */}
         <Pressable
           onPress={() => setIsTimeframeModalOpen(true)}
-          className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-stone-200 bg-[#EFECE6] active:bg-stone-100 flex-row items-center justify-between"
+          className="min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2DED6] bg-[#F7F5F2] active:opacity-90 flex-row items-center justify-between"
         >
           <View className="flex-row items-center gap-2">
-            <Calendar size={16} color="#810021" />
-            <View>
-              <Text className="text-[10px] text-stone-500 font-semibold leading-tight uppercase">
-                Timeframe
-              </Text>
-              <Text className="text-xs sm:text-sm font-bold text-stone-900 leading-tight">
-                {activeTimeframeOption.label}
-              </Text>
-            </View>
+            <Calendar size={18} color="#810021" />
+            <Text className="text-base font-bold text-[#1A1617]">
+              {activeTimeframeOption.label}
+            </Text>
           </View>
-          <ChevronDown size={15} color="#78716c" className="ml-2" />
+          <ChevronDown size={16} color="#706864" className="ml-2" />
         </Pressable>
 
         {/* Pick Specific Day / Week / Month Button */}
         <Pressable
           onPress={() => setIsDatePickerModalOpen(true)}
-          className={`min-h-[44px] px-3.5 py-1.5 rounded-xl border flex-row items-center justify-between ${
+          className={`min-h-[48px] px-3.5 py-2 rounded-xl border flex-row items-center justify-between active:opacity-90 ${
             selectedPeriod === 'custom' ||
             selectedPeriod === 'select_week' ||
             selectedPeriod === 'select_month'
               ? 'border-[#810021] bg-white'
-              : 'border-stone-200 bg-[#EFECE6] active:bg-stone-100'
+              : 'border-[#E2DED6] bg-[#F7F5F2]'
           }`}
         >
           <View className="flex-row items-center gap-2">
             <Calendar
-              size={16}
+              size={18}
               color={
                 selectedPeriod === 'custom' ||
                 selectedPeriod === 'select_week' ||
                 selectedPeriod === 'select_month'
                   ? '#810021'
-                  : '#78716c'
+                  : '#706864'
               }
             />
-            <View>
-              <Text className="text-[10px] text-stone-500 font-semibold leading-tight uppercase">
-                Range
-              </Text>
-              <Text
-                className={`text-xs sm:text-sm font-bold leading-tight ${
-                  selectedPeriod === 'custom' ||
-                  selectedPeriod === 'select_week' ||
-                  selectedPeriod === 'select_month'
-                    ? 'text-[#810021]'
-                    : 'text-stone-800'
-                }`}
-              >
-                {timeframeDisplayLabel}
-              </Text>
-            </View>
+            <Text
+              className={`text-base font-bold ${
+                selectedPeriod === 'custom' ||
+                selectedPeriod === 'select_week' ||
+                selectedPeriod === 'select_month'
+                  ? 'text-[#810021]'
+                  : 'text-[#1A1617]'
+              }`}
+            >
+              {timeframeDisplayLabel}
+            </Text>
           </View>
         </Pressable>
 
         {/* Station Dropdown Trigger */}
         <Pressable
           onPress={() => setIsStationModalOpen(true)}
-          className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-stone-200 bg-[#EFECE6] active:bg-stone-100 flex-row items-center justify-between"
+          className="min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2DED6] bg-[#F7F5F2] active:opacity-90 flex-row items-center justify-between"
         >
           <View className="flex-row items-center gap-2">
-            <Filter size={16} color="#810021" />
-            <View>
-              <Text className="text-[10px] text-stone-500 font-semibold leading-tight uppercase">
-                Station
-              </Text>
-              <Text className="text-xs sm:text-sm font-bold text-stone-900 leading-tight">
-                {activeStationOption.label}
-              </Text>
-            </View>
+            <Filter size={18} color="#810021" />
+            <Text className="text-base font-bold text-[#1A1617]">{activeStationOption.label}</Text>
           </View>
-          <ChevronDown size={15} color="#78716c" className="ml-2" />
+          <ChevronDown size={16} color="#706864" className="ml-2" />
         </Pressable>
 
         {/* Operating Mode Dropdown */}
@@ -123,7 +106,7 @@ export const TrendsFilterToolbar: React.FC<TrendsFilterToolbarProps> = ({
           onChange={setSelectedMode}
           prefixLabel="Mode:"
           sheetTitle="Filter by Operating Mode"
-          className="min-w-[145px]"
+          className="min-w-[160px]"
         />
       </View>
     </View>
