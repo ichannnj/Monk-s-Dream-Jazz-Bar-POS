@@ -6,6 +6,42 @@ import { toast } from '@/features/shared/toast/useToastStore';
 import { SingleDayStaffItem, MultiDayAggregateItem, EditingRecordState } from './attendance.types';
 import { DateRangeResult } from './attendanceDateUtils';
 import { toManilaDateTimeLocal } from './attendanceOvertimeUtils';
+import { formatManilaPunchTime } from './attendanceRosterComputations';
+
+const ProportionalHoursBar: React.FC<{
+  regularHours: number;
+  overtimeHours: number;
+  maxScaleHours: number;
+}> = ({ regularHours, overtimeHours, maxScaleHours }) => {
+  const safeMax = Math.max(maxScaleHours, 1);
+  const regPct = Math.min(100, Math.max(0, (regularHours / safeMax) * 100));
+  const otPct = Math.min(100 - regPct, Math.max(0, (overtimeHours / safeMax) * 100));
+
+  return (
+    <View className="w-32 sm:w-40">
+      <View className="h-2.5 w-full rounded-full bg-stone-200 overflow-hidden flex-row">
+        {regPct > 0 && <View className="h-full bg-[#1A1617]" style={{ width: `${regPct}%` }} />}
+        {otPct > 0 && <View className="h-full bg-[#810021]" style={{ width: `${otPct}%` }} />}
+      </View>
+      <View className="flex-row justify-between mt-1">
+        <Text
+          className="text-xs font-medium text-[#706864]"
+          style={{ fontVariant: ['tabular-nums'] }}
+        >
+          Reg {regularHours.toFixed(1)}h
+        </Text>
+        {overtimeHours > 0 && (
+          <Text
+            className="text-xs font-bold text-[#810021]"
+            style={{ fontVariant: ['tabular-nums'] }}
+          >
+            +{overtimeHours.toFixed(1)}h OT
+          </Text>
+        )}
+      </View>
+    </View>
+  );
+};
 
 interface AttendanceRosterTableProps {
   dateRange: DateRangeResult;
@@ -25,12 +61,14 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
   isReadOnly = false,
 }) => {
   if (dateRange.isSingleDay) {
+    const maxSingleDayHours = Math.max(8, ...filteredSingleDayList.map((i) => i.hoursWorked || 0));
+
     return (
       <View className="rounded-2xl border border-stone-200/80 bg-white p-3 sm:p-4 shadow-xs">
         {filteredSingleDayList.length === 0 ? (
           <View className="py-10 items-center justify-center">
             <Users size={32} color="#a8a29e" />
-            <Text className="mt-2 text-xs font-bold text-stone-700">No records found</Text>
+            <Text className="mt-2 text-base font-bold text-stone-700">No records found</Text>
           </View>
         ) : (
           <View className="space-y-2">
@@ -51,19 +89,8 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                   .join('')
                   .toUpperCase() || 'ST';
 
-              const inTimeFormatted = item.clockInAt
-                ? new Date(item.clockInAt).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })
-                : null;
-
-              const outTimeFormatted = item.clockOutAt
-                ? new Date(item.clockOutAt).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })
-                : null;
+              const inTimeFormatted = formatManilaPunchTime(item.firstClockInAt || item.clockInAt);
+              const outTimeFormatted = formatManilaPunchTime(item.clockOutAt);
 
               return (
                 <View
@@ -141,21 +168,32 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                         {!item.isPresent && (
                           <Text className="text-xs text-stone-400 font-medium">Not clocked in</Text>
                         )}
+
+                        {item.splitPunches && item.splitPunches !== '—' && (
+                          <Text className="text-xs text-[#706864] font-medium">
+                            Punches: {item.splitPunches}
+                          </Text>
+                        )}
                       </View>
                     </View>
                   </View>
 
-                  {/* Right: Hours Logged & Actions */}
-                  <View className="flex-row items-center justify-between md:justify-end gap-2.5 pt-2 md:pt-0 border-t border-stone-100 md:border-t-0">
-                    <View className="items-start md:items-end mr-1">
-                      <Text className="text-sm font-black text-stone-900">
+                  {/* Right: Proportional Hours Bar, Total & Actions */}
+                  <View className="flex-row items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t border-stone-100 md:border-t-0 flex-wrap">
+                    {item.isPresent && (
+                      <ProportionalHoursBar
+                        regularHours={item.regularHours}
+                        overtimeHours={item.overtimeHours}
+                        maxScaleHours={maxSingleDayHours}
+                      />
+                    )}
+                    <View className="items-start md:items-end mr-1 min-w-[54px]">
+                      <Text
+                        className="text-base font-black text-[#1A1617]"
+                        style={{ fontVariant: ['tabular-nums'] }}
+                      >
                         {item.isPresent ? `${item.hoursWorked.toFixed(1)}h` : '—'}
                       </Text>
-                      {item.isPresent && item.overtimeHours > 0 && (
-                        <Text className="text-xs font-bold text-[#810021]">
-                          +{item.overtimeHours.toFixed(1)}h OT
-                        </Text>
-                      )}
                     </View>
 
                     {/* Interactive Buttons (Hidden in Read-Only Audit Mode) */}
@@ -268,12 +306,14 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
   }
 
   // Multi-day Summary Table
+  const maxMultiDayHours = Math.max(8, ...multiDayAggregates.map((i) => i.hoursLogged || 0));
+
   return (
     <View className="rounded-2xl border border-stone-200/80 bg-white p-3 sm:p-4 shadow-xs">
       {multiDayAggregates.length === 0 ? (
         <View className="py-10 items-center justify-center">
           <FileText size={32} color="#a8a29e" />
-          <Text className="mt-2 text-xs font-bold text-stone-700">No shift records found</Text>
+          <Text className="mt-2 text-base font-bold text-stone-700">No shift records found</Text>
         </View>
       ) : (
         <View className="space-y-2">
@@ -307,22 +347,25 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
 
                   <View className="flex-row items-center justify-between sm:justify-end gap-4 flex-wrap">
                     <View className="items-start sm:items-end">
-                      <Text className="text-xs font-bold text-stone-700">
+                      <Text
+                        className="text-xs font-bold text-stone-700"
+                        style={{ fontVariant: ['tabular-nums'] }}
+                      >
                         {item.shiftsWorked} shifts
                       </Text>
                     </View>
 
-                    <View className="items-start sm:items-end">
-                      <Text className="text-xs text-stone-500">
-                        Reg: {item.regularHoursSum.toFixed(1)}h
-                        {item.overtimeHoursSum > 0
-                          ? ` · OT: ${item.overtimeHoursSum.toFixed(1)}h`
-                          : ''}
-                      </Text>
-                    </View>
+                    <ProportionalHoursBar
+                      regularHours={item.regularHoursSum}
+                      overtimeHours={item.overtimeHoursSum}
+                      maxScaleHours={maxMultiDayHours}
+                    />
 
                     <View className="items-start sm:items-end min-w-[70px]">
-                      <Text className="text-base font-black text-[#810021]">
+                      <Text
+                        className="text-base font-black text-[#810021]"
+                        style={{ fontVariant: ['tabular-nums'] }}
+                      >
                         {item.hoursLogged.toFixed(1)}h
                       </Text>
                     </View>

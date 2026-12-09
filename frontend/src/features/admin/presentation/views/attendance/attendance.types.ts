@@ -38,6 +38,7 @@ export interface SingleDayStaffItem {
   firstClockInAt: string | null;
   clockInAt: string | null;
   clockOutAt: string | null;
+  splitPunches?: string;
   hoursWorked: number;
   regularHours: number;
   overtimeHours: number;
@@ -46,6 +47,24 @@ export interface SingleDayStaffItem {
   editedAt: string | null;
   editReason: string | null;
   notes: string;
+}
+
+export interface AttendanceDailyLogEntry {
+  userId: string;
+  name: string;
+  username: string;
+  role: string;
+  isPosUser: boolean;
+  date: string;
+  status: string;
+  firstIn: string | null;
+  lastOut: string | null;
+  splitPunches: string;
+  regularHours: number;
+  overtimeHours: number;
+  hoursWorked: number;
+  needsReview?: boolean;
+  notes?: string | null;
 }
 
 export interface DailyHoursEntry {
@@ -85,6 +104,7 @@ export interface AttendancePeriodTotals {
   clockedInCount: number;
   completedCount: number;
   needsReviewCount: number;
+  absentCount: number;
   totalHoursLogged: number;
   regularHoursTotal: number;
   overtimeHoursTotal: number;

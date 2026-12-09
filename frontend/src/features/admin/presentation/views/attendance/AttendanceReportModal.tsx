@@ -1,14 +1,16 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { useBackOverlay } from '@/features/shared';
 import { View, Text, Modal, Pressable, ScrollView, Platform } from 'react-native';
-import { X, Printer, FileSpreadsheet } from 'lucide-react-native';
+import { X, Printer, FileSpreadsheet, Users, User } from 'lucide-react-native';
+import { VENUE_BRAND } from '@monks/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { printHtmlElement } from '@/features/shared/utils/printHelpers';
 import {
-  exportAttendancePayrollToExcel,
+  exportDailyTimeRecordToExcel,
   type AttendanceExportItem,
   type AttendanceExportTotals,
 } from '../../../utils/readingExcelExport';
+import type { AttendanceDailyLogEntry } from './attendance.types';
 
 export interface AttendanceReportModalProps {
   visible: boolean;
@@ -16,8 +18,27 @@ export interface AttendanceReportModalProps {
   dateRangeLabel: string;
   isSingleDay: boolean;
   items: AttendanceExportItem[];
+  dailyLogs?: AttendanceDailyLogEntry[];
   totals: AttendanceExportTotals;
 }
+
+type DtrReportMode = 'consolidated' | 'per_employee';
+
+const createHtmlTag = (tag: string) => {
+  const TagComponent: React.FC<React.HTMLAttributes<HTMLElement> & { colSpan?: number }> = ({
+    children,
+    ...props
+  }) => React.createElement(tag, props, children);
+  return TagComponent;
+};
+
+const HtmlTable = createHtmlTag('table');
+const HtmlThead = createHtmlTag('thead');
+const HtmlTbody = createHtmlTag('tbody');
+const HtmlTfoot = createHtmlTag('tfoot');
+const HtmlTr = createHtmlTag('tr');
+const HtmlTh = createHtmlTag('th');
+const HtmlTd = createHtmlTag('td');
 
 export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
   visible,
@@ -25,15 +46,59 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
   dateRangeLabel,
   isSingleDay,
   items,
+  dailyLogs = [],
   totals,
 }) => {
   useBackOverlay(visible, onClose, { label: 'AttendanceReportModal' });
+  const [reportMode, setReportMode] = useState<DtrReportMode>('consolidated');
+
+  const employeeGroups = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        key: string;
+        name: string;
+        username: string;
+        role: string;
+        isPosUser: boolean;
+        regularHours: number;
+        overtimeHours: number;
+        hoursWorked: number;
+        logs: AttendanceDailyLogEntry[];
+      }
+    >();
+
+    dailyLogs.forEach((log) => {
+      const key = log.userId || log.username;
+      const existing = map.get(key) || {
+        key,
+        name: log.name,
+        username: log.username,
+        role: log.role,
+        isPosUser: log.isPosUser,
+        regularHours: 0,
+        overtimeHours: 0,
+        hoursWorked: 0,
+        logs: [],
+      };
+      existing.regularHours = Math.round((existing.regularHours + log.regularHours) * 10) / 10;
+      existing.overtimeHours = Math.round((existing.overtimeHours + log.overtimeHours) * 10) / 10;
+      existing.hoursWorked = Math.round((existing.hoursWorked + log.hoursWorked) * 10) / 10;
+      existing.logs.push(log);
+      map.set(key, existing);
+    });
+
+    return Array.from(map.values());
+  }, [dailyLogs]);
+
   if (!visible) return null;
 
   const handleBrowserPrint = () => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const modeTitle =
+        reportMode === 'per_employee' ? 'Per-Employee DTR' : 'Consolidated DTR Summary';
       printHtmlElement('monks-attendance-printable-doc', {
-        title: `Staff Attendance Timesheet (${dateRangeLabel}) - Monk's Dream POS`,
+        title: `${modeTitle} (${dateRangeLabel}) - Monk's Dream POS`,
         pageSize: 'A4',
       });
     } else {
@@ -43,7 +108,13 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
 
   const handleExportExcel = async () => {
     try {
-      await exportAttendancePayrollToExcel({ dateRangeLabel, isSingleDay, items, totals });
+      await exportDailyTimeRecordToExcel({
+        dateRangeLabel,
+        isSingleDay,
+        items,
+        totals,
+        dailyLogs,
+      });
       toast.success('Daily Time Record exported to Excel (.xlsx)', { title: 'Excel Export Ready' });
     } catch (err: any) {
       console.error('[AttendanceReportModal] Excel export error:', err);
@@ -56,28 +127,64 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
       <View className="flex-1 bg-black/60 backdrop-blur-xs justify-center items-center p-2 sm:p-4 md:p-6">
         <View className="bg-white rounded-2xl w-full max-w-5xl max-h-[92vh] flex-col overflow-hidden shadow-2xl border border-stone-200">
           {/* Modal Header */}
-          <View className="flex-row items-center justify-between px-5 py-3.5 border-b border-stone-200 bg-stone-50">
+          <View className="flex-col sm:flex-row sm:items-center justify-between px-5 py-3.5 border-b border-stone-200 bg-stone-50 gap-3">
             <View className="flex-row items-center gap-3">
               <View className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200/80 items-center justify-center">
                 <Printer size={20} color="#810021" />
               </View>
               <View>
-                <Text className="text-xl font-extrabold text-stone-900">
-                  Staff Attendance Timesheet
+                <Text className="text-xl font-extrabold text-[#1A1617]">
+                  Daily Time Record (DTR)
                 </Text>
-                <Text className="text-sm text-stone-500 font-medium">
-                  {dateRangeLabel} · {totals.presentCount} Staff Active
+                <Text className="text-base text-[#706864] font-medium">
+                  {dateRangeLabel} · {totals.presentCount} Staff Present
                 </Text>
               </View>
             </View>
 
-            <Pressable
-              onPress={onClose}
-              className="w-10 h-10 rounded-xl bg-stone-200/60 items-center justify-center active:bg-stone-300"
-              accessibilityLabel="Close report modal"
-            >
-              <X size={20} color="#57534e" />
-            </Pressable>
+            <View className="flex-row items-center gap-2">
+              {/* Dual-Mode Switcher */}
+              <View className="flex-row rounded-xl border border-stone-200 bg-[#EFECE6] p-1">
+                <Pressable
+                  onPress={() => setReportMode('consolidated')}
+                  className={`min-h-[40px] px-3 rounded-lg flex-row items-center gap-1.5 ${
+                    reportMode === 'consolidated' ? 'bg-[#810021]' : 'bg-transparent'
+                  }`}
+                >
+                  <Users size={15} color={reportMode === 'consolidated' ? '#FFFFFF' : '#1A1617'} />
+                  <Text
+                    className={`text-sm font-bold ${
+                      reportMode === 'consolidated' ? 'text-white' : 'text-[#1A1617]'
+                    }`}
+                  >
+                    Consolidated Summary
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => setReportMode('per_employee')}
+                  className={`min-h-[40px] px-3 rounded-lg flex-row items-center gap-1.5 ${
+                    reportMode === 'per_employee' ? 'bg-[#810021]' : 'bg-transparent'
+                  }`}
+                >
+                  <User size={15} color={reportMode === 'per_employee' ? '#FFFFFF' : '#1A1617'} />
+                  <Text
+                    className={`text-sm font-bold ${
+                      reportMode === 'per_employee' ? 'text-white' : 'text-[#1A1617]'
+                    }`}
+                  >
+                    Per-Employee DTR
+                  </Text>
+                </Pressable>
+              </View>
+
+              <Pressable
+                onPress={onClose}
+                className="min-w-[48px] min-h-[48px] rounded-xl bg-stone-200/60 items-center justify-center active:bg-stone-300"
+                accessibilityLabel="Close report modal"
+              >
+                <X size={20} color="#57534e" />
+              </Pressable>
+            </View>
           </View>
 
           {/* Modal Scrollable Body */}
@@ -91,210 +198,365 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
               {/* Document Letterhead */}
               <View className="items-center pb-3 border-b-2 border-stone-800 mb-4 print-avoid-break">
                 <Text className="text-xs font-bold tracking-widest text-[#810021] uppercase">
-                  MONK'S DREAM JAZZ BAR &amp; BISTRO
+                  {VENUE_BRAND.venueNameUpper}
                 </Text>
-                <Text className="text-2xl font-black text-stone-900 mt-0.5">
-                  STAFF ATTENDANCE TIMESHEET
+                <Text className="text-2xl font-black text-[#1A1617] mt-0.5">
+                  {reportMode === 'per_employee'
+                    ? 'PER-EMPLOYEE DAILY TIME RECORD (DTR)'
+                    : 'CONSOLIDATED DAILY TIME RECORD (DTR)'}
                 </Text>
-                <Text className="text-sm font-medium text-stone-500 mt-0.5">
+                <Text className="text-sm font-medium text-[#706864] mt-0.5">
                   Official Workforce Time &amp; Shift Hours Audit
                 </Text>
 
                 <View className="flex-row items-center gap-2 mt-2 flex-wrap justify-center">
-                  <Text className="text-sm text-stone-700 font-bold">Period: {dateRangeLabel}</Text>
+                  <Text className="text-sm text-[#1A1617] font-bold">Period: {dateRangeLabel}</Text>
                   <Text className="text-stone-300">•</Text>
                   <Text className="text-sm text-stone-600 font-medium">
                     Printed: {new Date().toLocaleString()}
                   </Text>
                   <Text className="text-stone-300">•</Text>
-                  <Text className="text-sm text-stone-700 font-bold">
-                    Staff Count: {items.length} total ({totals.presentCount} present)
+                  <Text className="text-sm text-[#1A1617] font-bold">
+                    Staff: {items.length} total ({totals.presentCount} present)
                   </Text>
                 </View>
               </View>
 
               {/* 4-Metric Summary KPI Strip */}
-              <View className="flex-row flex-wrap gap-2.5 mb-5 print-avoid-break">
-                <View className="flex-1 min-w-[150px] p-3 rounded-xl border border-stone-200 bg-stone-50">
+              <View className="flex-row flex-wrap gap-2.5 mb-5 print-avoid-break report-grid-4col">
+                <View className="flex-1 min-w-[140px] p-3 rounded-xl border border-stone-200 bg-stone-50">
                   <Text className="text-xs font-semibold uppercase tracking-wider text-stone-500">
                     Staff Present
                   </Text>
-                  <Text className="text-xl font-black text-stone-900 mt-1">
+                  <Text
+                    className="text-xl font-black text-[#1A1617] mt-1"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                  >
                     {totals.presentCount}
                   </Text>
                 </View>
 
-                <View className="flex-1 min-w-[150px] p-3 rounded-xl border border-stone-200 bg-stone-50">
+                <View className="flex-1 min-w-[140px] p-3 rounded-xl border border-stone-200 bg-stone-50">
                   <Text className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                    Total Hours
+                    Total DTR Hours
                   </Text>
-                  <Text className="text-xl font-black text-stone-800 mt-1">
+                  <Text
+                    className="text-xl font-black text-[#1A1617] mt-1"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                  >
                     {totals.totalHoursLogged.toFixed(1)}h
                   </Text>
                 </View>
 
-                <View className="flex-1 min-w-[150px] p-3 rounded-xl border border-stone-200 bg-stone-50">
+                <View className="flex-1 min-w-[140px] p-3 rounded-xl border border-stone-200 bg-stone-50">
                   <Text className="text-xs font-semibold uppercase tracking-wider text-stone-500">
                     Regular Hours
                   </Text>
-                  <Text className="text-xl font-black text-stone-800 mt-1">
+                  <Text
+                    className="text-xl font-black text-[#1A1617] mt-1"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                  >
                     {totals.regularHoursTotal.toFixed(1)}h
                   </Text>
                 </View>
 
-                <View className="flex-1 min-w-[150px] p-3 rounded-xl border border-[#810021]/20 bg-rose-50/50">
+                <View className="flex-1 min-w-[140px] p-3 rounded-xl border border-[#810021]/20 bg-rose-50/50">
                   <Text className="text-xs font-semibold uppercase tracking-wider text-[#810021]">
                     Overtime Hours
                   </Text>
-                  <Text className="text-xl font-black text-[#810021] mt-1">
+                  <Text
+                    className="text-xl font-black text-[#810021] mt-1"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                  >
                     {totals.overtimeHoursTotal.toFixed(1)}h
                   </Text>
                 </View>
               </View>
 
-              {/* Tabular Printable Workforce Roster */}
-              <View className="border border-stone-200 rounded-xl overflow-hidden mb-4">
-                {/* Table Header */}
-                <View className="flex-row bg-stone-100/90 border-b border-stone-200 px-3 py-2.5">
-                  <Text className="flex-2 text-xs font-extrabold uppercase tracking-wider text-stone-700">
-                    Staff Member
-                  </Text>
-                  <Text className="flex-1 text-xs font-extrabold uppercase tracking-wider text-stone-700">
-                    Role / Type
-                  </Text>
-                  <Text className="flex-1 text-xs font-extrabold uppercase tracking-wider text-stone-700">
-                    Status
-                  </Text>
-                  {isSingleDay && (
-                    <>
-                      <Text className="w-20 text-xs font-extrabold uppercase tracking-wider text-stone-700 text-center">
-                        In
-                      </Text>
-                      <Text className="w-20 text-xs font-extrabold uppercase tracking-wider text-stone-700 text-center">
-                        Out
-                      </Text>
-                    </>
-                  )}
-                  <Text className="w-20 text-xs font-extrabold uppercase tracking-wider text-stone-700 text-right">
-                    Regular
-                  </Text>
-                  <Text className="w-20 text-xs font-extrabold uppercase tracking-wider text-stone-700 text-right">
-                    Overtime
-                  </Text>
-                  <Text className="w-20 text-xs font-extrabold uppercase tracking-wider text-[#810021] text-right">
-                    Total
-                  </Text>
-                </View>
+              {reportMode === 'consolidated' ? (
+                <>
+                  {/* Semantic Table with Repeating thead across A4 Pages */}
+                  {Platform.OS === 'web' ? (
+                    <View className="border border-stone-200 rounded-xl overflow-hidden mb-4">
+                      <HtmlTable className="monks-print-table w-full border-collapse text-left">
+                        <HtmlThead>
+                          <HtmlTr className="bg-stone-100 border-b border-stone-300">
+                            <HtmlTh className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-stone-700">
+                              Staff Member
+                            </HtmlTh>
+                            <HtmlTh className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-stone-700">
+                              Role / Type
+                            </HtmlTh>
+                            <HtmlTh className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-stone-700">
+                              Status
+                            </HtmlTh>
+                            {isSingleDay && (
+                              <>
+                                <HtmlTh className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-stone-700 text-center">
+                                  In
+                                </HtmlTh>
+                                <HtmlTh className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-stone-700 text-center">
+                                  Out
+                                </HtmlTh>
+                              </>
+                            )}
+                            <HtmlTh className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-stone-700 text-right">
+                              Regular
+                            </HtmlTh>
+                            <HtmlTh className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-stone-700 text-right">
+                              Overtime
+                            </HtmlTh>
+                            <HtmlTh className="px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#810021] text-right">
+                              Total
+                            </HtmlTh>
+                          </HtmlTr>
+                        </HtmlThead>
 
-                {/* Table Rows */}
-                {items.length === 0 ? (
-                  <View className="p-8 items-center justify-center">
-                    <Text className="text-base text-stone-500 font-medium">
-                      No attendance records found for this period.
-                    </Text>
-                  </View>
-                ) : (
-                  items.map((item, idx) => (
-                    <View
-                      key={`${item.username}-${idx}`}
-                      className={`flex-row items-center px-3 py-2 border-b border-stone-100 ${
-                        idx % 2 === 1 ? 'bg-stone-50/40' : 'bg-white'
-                      }`}
-                    >
-                      <View className="flex-2 pr-2">
-                        <Text className="text-sm font-bold text-stone-900" numberOfLines={1}>
-                          {item.name}
-                        </Text>
-                        <Text className="text-xs text-stone-500">@{item.username}</Text>
-                      </View>
+                        <HtmlTbody>
+                          {items.length === 0 ? (
+                            <HtmlTr>
+                              <HtmlTd
+                                colSpan={isSingleDay ? 8 : 6}
+                                className="p-8 text-center text-base text-stone-500 font-medium"
+                              >
+                                No DTR records found for this period.
+                              </HtmlTd>
+                            </HtmlTr>
+                          ) : (
+                            items.map((item, idx) => (
+                              <HtmlTr
+                                key={`${item.username}-${idx}`}
+                                className={`border-b border-stone-100 ${
+                                  idx % 2 === 1 ? 'bg-stone-50/40' : 'bg-white'
+                                }`}
+                              >
+                                <HtmlTd className="px-3 py-2">
+                                  <Text className="text-sm font-bold text-[#1A1617]">
+                                    {item.name}
+                                  </Text>
+                                  <Text className="text-xs text-stone-500">@{item.username}</Text>
+                                </HtmlTd>
+                                <HtmlTd className="px-3 py-2">
+                                  <Text className="text-sm font-medium text-stone-700">
+                                    {item.role}
+                                  </Text>
+                                  <Text className="text-xs text-stone-400">
+                                    {item.isPosUser ? 'POS' : 'Support'}
+                                  </Text>
+                                </HtmlTd>
+                                <HtmlTd className="px-3 py-2">
+                                  <Text
+                                    className={`text-xs font-bold ${
+                                      item.status === 'Clocked In'
+                                        ? 'text-emerald-700'
+                                        : item.status === 'Completed' ||
+                                            item.status.includes('shifts')
+                                          ? 'text-stone-700'
+                                          : 'text-stone-400'
+                                    }`}
+                                  >
+                                    {item.status}
+                                  </Text>
+                                </HtmlTd>
+                                {isSingleDay && (
+                                  <>
+                                    <HtmlTd className="px-3 py-2 text-center text-xs font-medium text-stone-600">
+                                      {item.clockIn || '—'}
+                                    </HtmlTd>
+                                    <HtmlTd className="px-3 py-2 text-center text-xs font-medium text-stone-600">
+                                      {item.clockOut || '—'}
+                                    </HtmlTd>
+                                  </>
+                                )}
+                                <HtmlTd className="px-3 py-2 text-right text-xs font-medium text-stone-700 tabular-nums">
+                                  {item.regularHours > 0 ? `${item.regularHours.toFixed(1)}h` : '—'}
+                                </HtmlTd>
+                                <HtmlTd
+                                  className={`px-3 py-2 text-right text-xs font-medium tabular-nums ${
+                                    item.overtimeHours > 0
+                                      ? 'text-[#810021] font-bold'
+                                      : 'text-stone-400'
+                                  }`}
+                                >
+                                  {item.overtimeHours > 0
+                                    ? `${item.overtimeHours.toFixed(1)}h`
+                                    : '0.0h'}
+                                </HtmlTd>
+                                <HtmlTd className="px-3 py-2 text-right text-xs font-bold text-[#810021] tabular-nums">
+                                  {item.hoursWorked > 0 ? `${item.hoursWorked.toFixed(1)}h` : '—'}
+                                </HtmlTd>
+                              </HtmlTr>
+                            ))
+                          )}
+                        </HtmlTbody>
 
-                      <View className="flex-1 pr-2">
-                        <Text className="text-sm font-medium text-stone-700" numberOfLines={1}>
-                          {item.role}
-                        </Text>
-                        <Text className="text-xs text-stone-400">
-                          {item.isPosUser ? 'POS' : 'Support'}
-                        </Text>
-                      </View>
+                        <HtmlTfoot>
+                          <HtmlTr className="bg-stone-100 border-t-2 border-stone-300">
+                            <HtmlTd
+                              colSpan={isSingleDay ? 5 : 3}
+                              className="px-3 py-2.5 text-sm font-extrabold text-[#1A1617]"
+                            >
+                              Total Hours ({totals.presentCount} staff present)
+                            </HtmlTd>
+                            <HtmlTd className="px-3 py-2.5 text-right text-sm font-bold text-[#1A1617] tabular-nums">
+                              {totals.regularHoursTotal.toFixed(1)}h
+                            </HtmlTd>
+                            <HtmlTd className="px-3 py-2.5 text-right text-sm font-bold text-[#810021] tabular-nums">
+                              {totals.overtimeHoursTotal.toFixed(1)}h
+                            </HtmlTd>
+                            <HtmlTd className="px-3 py-2.5 text-right text-sm font-black text-[#810021] tabular-nums">
+                              {totals.totalHoursLogged.toFixed(1)}h
+                            </HtmlTd>
+                          </HtmlTr>
+                        </HtmlTfoot>
+                      </HtmlTable>
+                    </View>
+                  ) : null}
 
-                      <View className="flex-1 pr-2">
-                        <Text
-                          className={`text-xs font-bold ${
-                            item.status === 'Clocked In'
-                              ? 'text-emerald-700'
-                              : item.status === 'Completed' || item.status.includes('shifts')
-                                ? 'text-blue-700'
-                                : 'text-stone-400'
-                          }`}
-                        >
-                          {item.status}
-                        </Text>
-                      </View>
-
-                      {isSingleDay && (
-                        <>
-                          <Text className="w-20 text-xs font-medium text-stone-600 text-center">
-                            {item.clockIn || '—'}
-                          </Text>
-                          <Text className="w-20 text-xs font-medium text-stone-600 text-center">
-                            {item.clockOut || '—'}
-                          </Text>
-                        </>
-                      )}
-
-                      <Text className="w-20 text-xs font-medium text-stone-700 text-right">
-                        {item.regularHours > 0 ? `${item.regularHours.toFixed(1)}h` : '—'}
-                      </Text>
-
-                      <Text
-                        className={`w-20 text-xs font-medium text-right ${
-                          item.overtimeHours > 0 ? 'text-[#810021] font-bold' : 'text-stone-400'
-                        }`}
-                      >
-                        {item.overtimeHours > 0 ? `${item.overtimeHours.toFixed(1)}h` : '0.0h'}
-                      </Text>
-
-                      <Text className="w-20 text-xs font-bold text-[#810021] text-right">
-                        {item.hoursWorked > 0 ? `${item.hoursWorked.toFixed(1)}h` : '—'}
+                  {/* Document Signatures Strip */}
+                  <View className="mt-8 pt-4 border-t border-stone-200 flex-row justify-between print-avoid-break">
+                    <View className="items-center">
+                      <View className="w-44 border-b border-stone-400 mb-1" />
+                      <Text className="text-xs text-stone-500 font-medium">
+                        Prepared By / Shift Manager
                       </Text>
                     </View>
-                  ))
-                )}
+                    <View className="items-center">
+                      <View className="w-44 border-b border-stone-400 mb-1" />
+                      <Text className="text-xs text-stone-500 font-medium">
+                        Approved By / General Manager
+                      </Text>
+                    </View>
+                  </View>
+                </>
+              ) : (
+                /* Per-Employee DTR Cards (Unbroken A4 Page Blocks) */
+                <View className="space-y-4">
+                  {employeeGroups.length === 0 ? (
+                    <View className="p-8 items-center justify-center border border-stone-200 rounded-xl">
+                      <Text className="text-base text-stone-500 font-medium">
+                        No daily punch logs found for this period.
+                      </Text>
+                    </View>
+                  ) : (
+                    employeeGroups.map((emp) => (
+                      <View
+                        key={emp.key}
+                        className="print-avoid-break rounded-xl border border-stone-300 bg-white p-4 mb-4"
+                      >
+                        {/* Employee Header */}
+                        <View className="flex-row items-center justify-between border-b border-stone-200 pb-2.5 mb-3">
+                          <View>
+                            <Text className="text-lg font-black text-[#1A1617]">{emp.name}</Text>
+                            <Text className="text-xs font-medium text-stone-600">
+                              @{emp.username} · {emp.role} (
+                              {emp.isPosUser ? 'POS User' : 'Support Staff'})
+                            </Text>
+                          </View>
+                          <View className="items-end">
+                            <Text
+                              className="text-base font-black text-[#810021]"
+                              style={{ fontVariant: ['tabular-nums'] }}
+                            >
+                              Total: {emp.hoursWorked.toFixed(1)}h
+                            </Text>
+                            <Text
+                              className="text-xs font-semibold text-stone-600"
+                              style={{ fontVariant: ['tabular-nums'] }}
+                            >
+                              Reg: {emp.regularHours.toFixed(1)}h · OT:{' '}
+                              {emp.overtimeHours.toFixed(1)}h
+                            </Text>
+                          </View>
+                        </View>
 
-                {/* Table Footer / Summary Totals */}
-                <View className="flex-row items-center px-3 py-2.5 bg-stone-100/90 border-t-2 border-stone-300">
-                  <Text
-                    className={`${isSingleDay ? 'flex-4' : 'flex-3'} text-sm font-extrabold text-stone-900`}
-                  >
-                    Total Hours ({totals.presentCount} staff present)
-                  </Text>
-                  <Text className="w-20 text-sm font-bold text-stone-900 text-right">
-                    {totals.regularHoursTotal.toFixed(1)}h
-                  </Text>
-                  <Text className="w-20 text-sm font-bold text-[#810021] text-right">
-                    {totals.overtimeHoursTotal.toFixed(1)}h
-                  </Text>
-                  <Text className="w-20 text-sm font-black text-[#810021] text-right">
-                    {totals.totalHoursLogged.toFixed(1)}h
-                  </Text>
-                </View>
-              </View>
+                        {/* Date-by-date Punch Table */}
+                        {Platform.OS === 'web' && (
+                          <HtmlTable className="monks-print-table w-full border-collapse text-left mb-4">
+                            <HtmlThead>
+                              <HtmlTr className="bg-stone-100 border-b border-stone-300">
+                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700">
+                                  Date
+                                </HtmlTh>
+                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700 text-center">
+                                  First In
+                                </HtmlTh>
+                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700 text-center">
+                                  Last Out
+                                </HtmlTh>
+                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700">
+                                  Split Punches
+                                </HtmlTh>
+                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700 text-right">
+                                  Reg
+                                </HtmlTh>
+                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700 text-right">
+                                  OT
+                                </HtmlTh>
+                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-[#810021] text-right">
+                                  Total
+                                </HtmlTh>
+                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700">
+                                  Notes
+                                </HtmlTh>
+                              </HtmlTr>
+                            </HtmlThead>
+                            <HtmlTbody>
+                              {emp.logs.map((log, lIdx) => (
+                                <HtmlTr
+                                  key={`${log.date}-${lIdx}`}
+                                  className="border-b border-stone-100"
+                                >
+                                  <HtmlTd className="px-2 py-1.5 text-xs font-semibold text-[#1A1617] tabular-nums">
+                                    {log.date}
+                                  </HtmlTd>
+                                  <HtmlTd className="px-2 py-1.5 text-xs text-stone-700 text-center tabular-nums">
+                                    {log.firstIn || '—'}
+                                  </HtmlTd>
+                                  <HtmlTd className="px-2 py-1.5 text-xs text-stone-700 text-center tabular-nums">
+                                    {log.lastOut || '—'}
+                                  </HtmlTd>
+                                  <HtmlTd className="px-2 py-1.5 text-xs text-stone-600">
+                                    {log.splitPunches || '—'}
+                                  </HtmlTd>
+                                  <HtmlTd className="px-2 py-1.5 text-xs text-stone-700 text-right tabular-nums">
+                                    {log.regularHours.toFixed(1)}h
+                                  </HtmlTd>
+                                  <HtmlTd className="px-2 py-1.5 text-xs text-[#810021] font-semibold text-right tabular-nums">
+                                    {log.overtimeHours.toFixed(1)}h
+                                  </HtmlTd>
+                                  <HtmlTd className="px-2 py-1.5 text-xs font-bold text-[#1A1617] text-right tabular-nums">
+                                    {log.hoursWorked.toFixed(1)}h
+                                  </HtmlTd>
+                                  <HtmlTd className="px-2 py-1.5 text-xs text-stone-600">
+                                    {log.notes || '—'}
+                                  </HtmlTd>
+                                </HtmlTr>
+                              ))}
+                            </HtmlTbody>
+                          </HtmlTable>
+                        )}
 
-              {/* Document Signatures Strip */}
-              <View className="mt-8 pt-4 border-t border-stone-200 flex-row justify-between print-avoid-break">
-                <View className="items-center">
-                  <View className="w-44 border-b border-stone-400 mb-1" />
-                  <Text className="text-xs text-stone-500 font-medium">
-                    Prepared By / Shift Manager
-                  </Text>
+                        {/* Employee + Supervisor Signature Lines */}
+                        <View className="mt-4 pt-3 border-t border-stone-200 flex-row justify-between">
+                          <View className="items-center">
+                            <View className="w-40 border-b border-stone-400 mb-1" />
+                            <Text className="text-xs text-stone-500 font-medium">
+                              Employee Signature
+                            </Text>
+                          </View>
+                          <View className="items-center">
+                            <View className="w-40 border-b border-stone-400 mb-1" />
+                            <Text className="text-xs text-stone-500 font-medium">
+                              Supervisor / Manager Signature
+                            </Text>
+                          </View>
+                        </View>
+                      </View>
+                    ))
+                  )}
                 </View>
-                <View className="items-center">
-                  <View className="w-44 border-b border-stone-400 mb-1" />
-                  <Text className="text-xs text-stone-500 font-medium">
-                    Approved By / General Manager
-                  </Text>
-                </View>
-              </View>
+              )}
             </View>
           </ScrollView>
 
@@ -304,7 +566,7 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
               <Pressable
                 onPress={handleBrowserPrint}
                 className="flex-row items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 active:bg-black min-h-[48px]"
-                accessibilityLabel="Print Attendance Report to A4"
+                accessibilityLabel="Print Daily Time Record to A4"
               >
                 <Printer size={18} color="#F7F5F2" />
                 <Text className="text-base font-bold text-white">Print Document (A4)</Text>
@@ -313,7 +575,7 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
               <Pressable
                 onPress={handleExportExcel}
                 className="flex-row items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 active:bg-emerald-100 min-h-[48px]"
-                accessibilityLabel="Export Attendance to Excel"
+                accessibilityLabel="Export Daily Time Record to Excel"
               >
                 <FileSpreadsheet size={18} color="#047857" />
                 <Text className="text-base font-bold text-emerald-800">Export Excel (.xlsx)</Text>

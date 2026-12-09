@@ -221,6 +221,75 @@ describe('Back-office .xlsx Exporters Round-Trip Suite', () => {
     expect(matrix.getRow(5).getCell(6).value).toEqual({ formula: 'SUM(D5:E5)', result: 9 });
   });
 
+  it('exportDailyTimeRecordToExcel populates Sheet 2 (Daily Punch Logs) when dailyLogs is passed', async () => {
+    const bytes = await exportDailyTimeRecordToExcel({
+      dateRangeLabel: 'Dec 8 - Dec 9, 2026',
+      isSingleDay: false,
+      items: [
+        {
+          name: 'Juan Dela Cruz',
+          username: 'juan',
+          role: 'Bartender',
+          isPosUser: true,
+          status: '2 shifts',
+          regularHours: 10,
+          overtimeHours: 1,
+          hoursWorked: 11,
+        },
+      ],
+      dailyLogs: [
+        {
+          userId: 'u-1',
+          name: 'Juan Dela Cruz',
+          username: 'juan',
+          role: 'Bartender',
+          isPosUser: true,
+          date: '2026-12-08',
+          status: 'Completed',
+          firstIn: '04:00 PM',
+          lastOut: '12:00 AM',
+          splitPunches: '04:00 PM -> 12:00 AM',
+          regularHours: 8,
+          overtimeHours: 0,
+          hoursWorked: 8,
+          notes: 'Regular shift',
+        },
+        {
+          userId: 'u-1',
+          name: 'Juan Dela Cruz',
+          username: 'juan',
+          role: 'Bartender',
+          isPosUser: true,
+          date: '2026-12-09',
+          status: 'Clocked In',
+          firstIn: '04:00 PM',
+          lastOut: null,
+          splitPunches: '04:00 PM -> Active',
+          regularHours: 2,
+          overtimeHours: 1,
+          hoursWorked: 3,
+          notes: null,
+        },
+      ],
+      totals: {
+        presentCount: 2,
+        clockedInCount: 1,
+        completedCount: 1,
+        totalHoursLogged: 11,
+        regularHoursTotal: 10,
+        overtimeHoursTotal: 1,
+      },
+    });
+
+    const wb = await loadXlsx(bytes);
+    const punchSheet = wb.getWorksheet('Daily Punch Logs')!;
+    expect(punchSheet.getRow(5).getCell(1).value).toBe('2026-12-08');
+    expect(punchSheet.getRow(5).getCell(8).value).toBe('04:00 PM -> 12:00 AM');
+    expect(punchSheet.getRow(5).getCell(11).value).toEqual({ formula: 'SUM(I5:J5)', result: 8 });
+    expect(punchSheet.getRow(6).getCell(8).value).toBe('04:00 PM -> Active');
+    expect(punchSheet.getRow(7).getCell(11).value).toEqual({ formula: 'SUM(K5:K6)', result: 11 });
+  });
+
   it('exportFinancialOverviewToExcel & exportCashlessRegisterToExcel produce valid .xlsx with =SUM', async () => {
     const analytics: SalesAnalyticsOverview = {
       grossSales: 11200,

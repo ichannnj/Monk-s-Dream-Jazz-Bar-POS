@@ -5,6 +5,7 @@ import { useAuthStore } from '@/features/auth';
 import {
   adminApi,
   getManilaBusinessDateString,
+  type AttendancePunchLog,
   type AttendanceRecordAdmin,
   type StaffMemberAdmin,
 } from '../../../data/admin.api';
@@ -15,7 +16,7 @@ import {
   type OvertimePolicy,
 } from './attendanceOvertimeUtils';
 import {
-  exportAttendancePayrollToExcel,
+  exportDailyTimeRecordToExcel,
   type AttendanceExportItem,
 } from '../../../utils/readingExcelExport';
 import {
@@ -23,12 +24,17 @@ import {
   ShiftStatusFilter,
   EditingRecordState,
   AttendancePeriodTotals,
+  AttendanceDailyLogEntry,
 } from './attendance.types';
 import { computeAttendanceDateRange, calculateCalendarDays } from './attendanceDateUtils';
 import {
+  buildDailyLogs,
+  computeMultiDayAggregates,
+  computePeriodTotalsFromMultiDay,
+  computePeriodTotalsFromSingleDay,
   computeSingleDayStaffList,
   filterSingleDayStaffList,
-  computeMultiDayAggregates,
+  formatManilaPunchTime,
 } from './attendanceRosterComputations';
 
 export function useAttendancePayrollController(onRefresh?: () => void) {
@@ -59,6 +65,8 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
 
   const [staffRoster, setStaffRoster] = useState<StaffMemberAdmin[]>([]);
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecordAdmin[]>([]);
+  const [attendancePunches, setAttendancePunches] = useState<AttendancePunchLog[]>([]);
+  const [includeAdmins, setIncludeAdmins] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState(false);
 
   const currentUser = useAuthStore((s) => s.currentUser);
@@ -82,15 +90,17 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
   const loadData = async () => {
     setIsLoading(true);
     try {
-      const [roster, records, settings] = await Promise.all([
+      const [roster, records, punches, settings] = await Promise.all([
         adminApi.getStaffRoster(),
         adminApi.getAttendanceRecords(dateRange.start, dateRange.end),
+        adminApi.getAttendancePunchesForRange(dateRange.start, dateRange.end).catch(() => []),
         adminApi.getVenueSettings().catch(() => null),
       ]);
       const floorRoster = roster.filter((s) => (s.role || '').toLowerCase() !== 'accountant');
       const floorUserIds = new Set(floorRoster.map((s) => s.id));
       setStaffRoster(floorRoster);
       setAttendanceRecords(records.filter((r) => floorUserIds.has(r.user_id)));
+      setAttendancePunches(punches.filter((p) => floorUserIds.has(p.user_id)));
       if (settings) setOvertimePolicy(extractOvertimePolicy(settings));
     } catch (e) {
       console.warn('Failed to load attendance records:', e);
@@ -121,10 +131,15 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     };
   }, [dateRange.start, dateRange.end]);
 
+  const effectiveRoster = useMemo(() => {
+    if (includeAdmins) return staffRoster;
+    return staffRoster.filter((s) => (s.role || '').toLowerCase() !== 'admin');
+  }, [staffRoster, includeAdmins]);
+
   const singleDayStaffList = useMemo(() => {
     if (!dateRange.isSingleDay) return [];
-    return computeSingleDayStaffList(staffRoster, attendanceRecords);
-  }, [dateRange.isSingleDay, staffRoster, attendanceRecords]);
+    return computeSingleDayStaffList(effectiveRoster, attendanceRecords, attendancePunches);
+  }, [dateRange.isSingleDay, effectiveRoster, attendanceRecords, attendancePunches]);
 
   const filteredSingleDayList = useMemo(() => {
     return filterSingleDayStaffList(singleDayStaffList, statusFilter, searchQuery);
@@ -133,7 +148,7 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
   const multiDayAggregates = useMemo(() => {
     if (dateRange.isSingleDay) return [];
     return computeMultiDayAggregates(
-      staffRoster,
+      effectiveRoster,
       attendanceRecords,
       statusFilter,
       searchQuery,
@@ -144,7 +159,7 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     dateRange.isSingleDay,
     dateRange.start,
     dateRange.end,
-    staffRoster,
+    effectiveRoster,
     attendanceRecords,
     statusFilter,
     searchQuery,
@@ -155,31 +170,29 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
   }, [staffRoster]);
 
   const periodTotals: AttendancePeriodTotals = useMemo(() => {
-    const presentRecords = attendanceRecords.filter((r) => r.is_present);
-    const presentCount = presentRecords.length;
-    const clockedInCount = attendanceRecords.filter((r) => r.shift_status === 'CLOCKED_IN').length;
-    const completedCount = attendanceRecords.filter((r) => r.shift_status === 'COMPLETED').length;
-    const needsReviewCount = attendanceRecords.filter((r) => Boolean(r.needs_review)).length;
-    const totalHoursLogged = presentRecords.reduce(
-      (sum, r) => sum + Number(r.hours_worked || 0),
-      0
-    );
-    const overtimeHoursTotal = presentRecords.reduce(
-      (sum, r) => sum + Number(r.overtime_hours || 0),
-      0
-    );
-    const regularHoursTotal = Math.max(0, totalHoursLogged - overtimeHoursTotal);
+    if (dateRange.isSingleDay) {
+      return computePeriodTotalsFromSingleDay(filteredSingleDayList);
+    }
+    return computePeriodTotalsFromMultiDay(multiDayAggregates, attendanceRecords);
+  }, [dateRange.isSingleDay, filteredSingleDayList, multiDayAggregates, attendanceRecords]);
 
-    return {
-      presentCount,
-      clockedInCount,
-      completedCount,
-      needsReviewCount,
-      totalHoursLogged,
-      regularHoursTotal,
-      overtimeHoursTotal,
-    };
-  }, [attendanceRecords]);
+  const dailyLogs: AttendanceDailyLogEntry[] = useMemo(() => {
+    return buildDailyLogs({
+      isSingleDay: dateRange.isSingleDay,
+      singleDayDate: dateRange.start,
+      filteredSingleDayList,
+      multiDayAggregates,
+      attendanceRecords,
+      punches: attendancePunches,
+    });
+  }, [
+    dateRange.isSingleDay,
+    dateRange.start,
+    filteredSingleDayList,
+    multiDayAggregates,
+    attendanceRecords,
+    attendancePunches,
+  ]);
 
   const handleStepDay = (step: -1 | 1) => {
     const current = new Date(dateRange.start + 'T00:00:00');
@@ -297,8 +310,8 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
               : item.shiftStatus === 'COMPLETED'
                 ? 'Completed'
                 : 'Absent',
-          clockIn: item.clockInAt ? new Date(item.clockInAt).toLocaleTimeString() : null,
-          clockOut: item.clockOutAt ? new Date(item.clockOutAt).toLocaleTimeString() : null,
+          clockIn: formatManilaPunchTime(item.firstClockInAt || item.clockInAt),
+          clockOut: formatManilaPunchTime(item.clockOutAt),
           regularHours: item.regularHours,
           overtimeHours: item.overtimeHours,
           hoursWorked: item.hoursWorked,
@@ -324,11 +337,12 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
 
   const handleExportExcel = async () => {
     try {
-      await exportAttendancePayrollToExcel({
+      await exportDailyTimeRecordToExcel({
         dateRangeLabel: dateRange.label,
         isSingleDay: dateRange.isSingleDay,
         items: exportItems,
         totals: periodTotals,
+        dailyLogs,
       });
 
       toast.success('Daily Time Record exported to Excel (.xlsx)', {
@@ -360,6 +374,8 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     calendarMonth,
     setCalendarMonth,
     staffRoster,
+    includeAdmins,
+    setIncludeAdmins,
     isLoading,
     editingRecord,
     setEditingRecord,
@@ -381,6 +397,7 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     handleSelectMonth,
     handleSaveRecord,
     exportItems,
+    dailyLogs,
     handleExportExcel,
   };
 }
