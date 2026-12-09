@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 
 interface BaristaKdsHeaderProps {
   stationName?: string;
@@ -40,131 +40,41 @@ export const BaristaKdsHeader: React.FC<BaristaKdsHeaderProps> = ({
   }, []);
 
   return (
-    <View style={styles.headerContainer}>
+    <View className="min-h-[64px] bg-[#F7F5F2] rounded-[20px] border border-[#E2DED6] px-5 py-2 flex-row flex-wrap items-center justify-between mb-4 gap-3">
       {/* Left: Station Name + Online indicator pill */}
-      <View style={styles.leftGroup}>
-        <Text style={styles.stationTitle}>{stationName}</Text>
-        <View style={styles.onlinePill}>
-          <View style={styles.onlineDot} />
-          <Text style={styles.onlineText}>{isOnline ? 'Online' : 'Offline'}</Text>
+      <View className="flex-row items-center gap-3">
+        <Text className="text-xl font-extrabold text-[#1A1617] tracking-tight">{stationName}</Text>
+        <View
+          className={`flex-row items-center px-2.5 py-1 rounded-xl border gap-1.5 ${
+            isOnline ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'
+          }`}
+        >
+          <View className={`w-2 h-2 rounded-full ${isOnline ? 'bg-[#1F7A4C]' : 'bg-[#9F1239]'}`} />
+          <Text className={`text-base font-bold ${isOnline ? 'text-[#1F7A4C]' : 'text-[#9F1239]'}`}>
+            {isOnline ? 'Online' : 'Offline'}
+          </Text>
         </View>
       </View>
 
       {/* Right: Realtime Clock + Staff Avatar & Details */}
-      <View style={styles.rightGroup}>
-        <Text style={styles.timeText}>{currentTimeStr || 'Tue, Oct 6 · 1:42 PM'}</Text>
+      <View className="flex-row items-center gap-4">
+        <Text className="text-base font-semibold text-[#706864] tabular-nums">
+          {currentTimeStr || 'Tue, Oct 6 · 1:42 PM'}
+        </Text>
 
         <Pressable
           onPress={onStaffPress}
-          style={({ pressed }) => [styles.staffContainer, pressed && styles.staffPressed]}
+          className="min-h-[48px] flex-row items-center gap-2.5 px-2 py-1 rounded-xl active:opacity-80 active:scale-[0.98]"
         >
-          <View style={styles.avatarCircle}>
-            <Text style={styles.avatarText}>{staffInitials}</Text>
+          <View className="w-9 h-9 rounded-full bg-[#810021] items-center justify-center">
+            <Text className="text-base font-extrabold text-[#F7F5F2]">{staffInitials}</Text>
           </View>
-          <View style={styles.staffDetails}>
-            <Text style={styles.staffNameText}>{staffName}</Text>
-            <Text style={styles.staffRoleText}>{staffRole}</Text>
+          <View>
+            <Text className="text-base font-bold text-[#1A1617]">{staffName}</Text>
+            <Text className="text-base font-medium text-[#706864]">{staffRole}</Text>
           </View>
         </Pressable>
       </View>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  headerContainer: {
-    height: 64,
-    backgroundColor: '#F7F5F2',
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#eee8e3',
-    paddingHorizontal: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 5,
-    elevation: 1,
-  },
-  leftGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  stationTitle: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#111827',
-    letterSpacing: -0.3,
-  },
-  onlinePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#ecfdf5',
-    borderWidth: 1,
-    borderColor: '#a7f3d0',
-    paddingHorizontal: 9,
-    paddingVertical: 3.5,
-    borderRadius: 12,
-    gap: 5,
-  },
-  onlineDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#10b981',
-  },
-  onlineText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#065f46',
-  },
-  rightGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 18,
-  },
-  timeText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#6b7280',
-  },
-  staffContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingLeft: 6,
-  },
-  staffPressed: {
-    opacity: 0.8,
-  },
-  avatarCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#fce7f3',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#831843',
-  },
-  staffDetails: {
-    justifyContent: 'center',
-  },
-  staffNameText: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#111827',
-  },
-  staffRoleText: {
-    fontSize: 11,
-    fontWeight: '500',
-    color: '#6b7280',
-  },
-});

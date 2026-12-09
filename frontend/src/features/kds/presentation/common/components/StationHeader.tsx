@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
-import { Coffee, UtensilsCrossed, BellRing, LogOut } from 'lucide-react-native';
+import { Coffee, UtensilsCrossed, BellRing } from 'lucide-react-native';
 import { useAuthStore } from '../../../../auth/application/useAuthStore';
 import { StationType } from '../../../domain/types';
 
@@ -30,22 +30,25 @@ export const StationHeader: React.FC<StationHeaderProps> = ({
       case 'bar':
         return {
           icon: Coffee,
-          badgeColor: '#0284c7',
-          badgeBg: '#e0f2fe',
+          iconColor: '#1A1617',
+          pillClass: 'bg-[#EFECE6] border-[#E2DED6]',
+          textClass: 'text-[#1A1617]',
           badgeText: 'BAR & CAFE STATION',
         };
       case 'kitchen':
         return {
           icon: UtensilsCrossed,
-          badgeColor: '#d97706',
-          badgeBg: '#fef3c7',
+          iconColor: '#B86B12',
+          pillClass: 'bg-amber-50 border-amber-200',
+          textClass: 'text-[#B86B12]',
           badgeText: 'KITCHEN CHEF KDS',
         };
       case 'runner':
         return {
           icon: BellRing,
-          badgeColor: '#832238',
-          badgeBg: '#fde8ec',
+          iconColor: '#810021',
+          pillClass: 'bg-[#810021]/10 border-[#810021]/30',
+          textClass: 'text-[#810021]',
           badgeText: 'FOH EXPEDITER BUZZOUT',
         };
     }
@@ -55,35 +58,36 @@ export const StationHeader: React.FC<StationHeaderProps> = ({
   const IconComponent = config.icon;
 
   return (
-    <View style={styles.container}>
+    <View className="bg-[#F7F5F2] rounded-[20px] border border-[#E2DED6] px-4 py-3 flex-row flex-wrap items-center justify-between mb-3.5 gap-3">
       {/* Left: Station Identification + Online Status + Active Queue Badges */}
       <View className="flex-row items-center flex-wrap gap-2.5">
-        <View style={styles.logoBadge} className="hidden sm:flex">
+        <View className="hidden sm:flex w-11 h-11 rounded-[14px] bg-[#1A1617] items-center justify-center p-1.5">
           <ExpoImage
             source={MONKS_DREAM_LOGO}
-            style={styles.logoImage}
+            style={{ width: '100%', height: '100%' }}
             contentFit="contain"
             priority="high"
           />
         </View>
 
-        <Text className="text-xl font-extrabold text-stone-900 tracking-tight">{title}</Text>
+        <Text className="text-xl font-extrabold text-[#1A1617] tracking-tight">{title}</Text>
 
         <View
-          style={[
-            styles.stationPill,
-            { backgroundColor: config.badgeBg, borderColor: `${config.badgeColor}40` },
-          ]}
+          className={`flex-row items-center gap-1.5 px-2.5 py-1 rounded-lg border ${config.pillClass}`}
         >
-          <IconComponent size={14} color={config.badgeColor} />
-          <Text style={[styles.stationPillText, { color: config.badgeColor }]}>
+          <IconComponent size={16} color={config.iconColor} />
+          <Text className={`text-base font-extrabold tracking-wide ${config.textClass}`}>
             {config.badgeText}
           </Text>
         </View>
 
-        <View style={[styles.syncPill, isOnline ? styles.syncPillOnline : styles.syncPillOffline]}>
-          <View style={[styles.syncDot, { backgroundColor: isOnline ? '#10b981' : '#f43f5e' }]} />
-          <Text style={[styles.syncText, { color: isOnline ? '#065f46' : '#be123c' }]}>
+        <View
+          className={`flex-row items-center gap-1.5 px-2.5 py-1.5 rounded-xl border ${
+            isOnline ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'
+          }`}
+        >
+          <View className={`w-2 h-2 rounded-full ${isOnline ? 'bg-[#1F7A4C]' : 'bg-[#9F1239]'}`} />
+          <Text className={`text-base font-bold ${isOnline ? 'text-[#1F7A4C]' : 'text-[#9F1239]'}`}>
             {isOnline ? 'Online' : 'Offline'}
           </Text>
         </View>
@@ -91,16 +95,20 @@ export const StationHeader: React.FC<StationHeaderProps> = ({
 
       {/* Right: Metrics & Optional Filter Dropdown */}
       <View className="flex-row items-center flex-wrap gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
-        <View style={styles.metricsRow}>
-          <View style={styles.metricCard}>
-            <Text style={styles.metricLabel}>QUEUE</Text>
-            <Text style={styles.metricValue}>{activeTicketsCount}</Text>
+        <View className="flex-row items-center gap-3">
+          <View className="bg-[#EFECE6] border border-[#E2DED6] px-4 py-1.5 rounded-xl items-center justify-center">
+            <Text className="text-base font-extrabold text-[#810021] tracking-wide">QUEUE</Text>
+            <Text className="text-lg font-black text-[#1A1617] tabular-nums">
+              {activeTicketsCount}
+            </Text>
           </View>
           {urgentTicketsCount > 0 ? (
-            <View style={[styles.metricCard, styles.metricCardUrgent]}>
-              <View style={styles.urgentDot} />
-              <Text style={styles.urgentLabel}>READY</Text>
-              <Text style={styles.urgentValue}>{urgentTicketsCount}</Text>
+            <View className="bg-rose-50 border border-rose-200 px-4 py-1.5 rounded-xl items-center justify-center relative">
+              <View className="w-1.5 h-1.5 rounded-full bg-[#9F1239] absolute top-1.5 right-2" />
+              <Text className="text-base font-extrabold text-[#9F1239]">READY</Text>
+              <Text className="text-lg font-black text-[#9F1239] tabular-nums">
+                {urgentTicketsCount}
+              </Text>
             </View>
           ) : null}
         </View>
@@ -110,175 +118,3 @@ export const StationHeader: React.FC<StationHeaderProps> = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: '#F7F5F2',
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    shadowColor: '#2b0f16',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
-    marginBottom: 14,
-    gap: 12,
-  },
-  leftSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-  },
-  logoBadge: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: '#2b0f16',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 6,
-  },
-  logoImage: {
-    width: '100%',
-    height: '100%',
-  },
-  titleCol: {
-    justifyContent: 'center',
-    gap: 3,
-  },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  brandText: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#111827',
-    letterSpacing: 0.5,
-  },
-  stationPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-    borderWidth: 1,
-  },
-  stationPillText: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.4,
-  },
-  subText: {
-    fontSize: 12,
-    color: '#6b7280',
-    fontWeight: '500',
-  },
-  metricsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  metricCard: {
-    backgroundColor: '#f6f0ed',
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  metricLabel: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#832238',
-    letterSpacing: 0.3,
-  },
-  metricValue: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#111827',
-  },
-  metricCardUrgent: {
-    backgroundColor: '#fee2e2',
-    borderWidth: 1,
-    borderColor: '#fca5a5',
-  },
-  urgentDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#dc2626',
-    position: 'absolute',
-    top: 6,
-    right: 8,
-  },
-  urgentLabel: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#b91c1c',
-  },
-  urgentValue: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#dc2626',
-  },
-  rightSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  syncPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 12,
-  },
-  syncPillOnline: {
-    backgroundColor: '#ecfdf5',
-    borderWidth: 1,
-    borderColor: '#a7f3d0',
-  },
-  syncPillOffline: {
-    backgroundColor: '#fff1f2',
-    borderWidth: 1,
-    borderColor: '#fecdd3',
-  },
-  syncDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-  },
-  syncText: {
-    fontSize: 11.5,
-    fontWeight: '700',
-  },
-  logoutBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    backgroundColor: '#fde8ec',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#fad4db',
-  },
-  logoutBtnPressed: {
-    transform: [{ scale: 0.98 }],
-    opacity: 0.9,
-  },
-  logoutBtnText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: '#832238',
-  },
-});

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import {
   Package,
   AlertOctagon,
@@ -159,14 +159,14 @@ export const KdsToolbar: React.FC<KdsToolbarProps> = ({
         {onStaffPress ? (
           <Pressable
             onPress={onStaffPress}
-            style={({ pressed }) => [styles.staffBtn, pressed && styles.btnPressed]}
+            className="min-h-[48px] min-w-[48px] px-2.5 rounded-xl bg-[#EFECE6] border border-[#E2DED6] flex-row items-center justify-center gap-2 active:opacity-80 active:scale-[0.98]"
             accessibilityRole="button"
             accessibilityLabel={`Station staff ${staffName}`}
           >
-            <View style={styles.avatarCircle}>
-              <Text style={styles.avatarText}>{staffInitials}</Text>
+            <View className="w-8 h-8 rounded-full bg-[#810021] items-center justify-center">
+              <Text className="text-base font-extrabold text-[#F7F5F2]">{staffInitials}</Text>
             </View>
-            <Text style={styles.staffNameText} className="hidden md:flex">
+            <Text className="hidden md:flex text-base font-bold text-[#1A1617]">
               {staffName.split(' ')[0]}
             </Text>
           </Pressable>
@@ -175,41 +175,3 @@ export const KdsToolbar: React.FC<KdsToolbarProps> = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  staffBtn: {
-    minHeight: 48,
-    minWidth: 48,
-    paddingHorizontal: 10,
-    borderRadius: 12,
-    backgroundColor: '#EFECE6',
-    borderWidth: 1,
-    borderColor: '#E2DED6',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  avatarCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#810021',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#F7F5F2',
-  },
-  staffNameText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1A1617',
-  },
-  btnPressed: {
-    opacity: 0.8,
-    transform: [{ scale: 0.98 }],
-  },
-});

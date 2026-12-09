@@ -1,6 +1,6 @@
 import React from 'react';
 import { useBackOverlay } from '@/features/shared';
-import { View, Text, Pressable, ScrollView, StyleSheet, Modal } from 'react-native';
+import { View, Text, Pressable, ScrollView, Modal } from 'react-native';
 import { X, CheckCircle2, RotateCcw } from 'lucide-react-native';
 import { BarProductStock } from './OutOfStockModal';
 
@@ -22,53 +22,69 @@ export const OutOfStockListModal: React.FC<OutOfStockListModalProps> = ({
   useBackOverlay(visible, onClose, { label: 'OutOfStockListModal' });
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      <View className="flex-1 bg-black/45 justify-center items-center p-5">
         <Pressable
-          style={StyleSheet.absoluteFill}
+          className="absolute inset-0"
           onPress={onClose}
           accessibilityLabel="Close out of stock list"
         />
-        <View style={styles.modalCard}>
+        <View className="w-full max-w-[520px] max-h-[85%] bg-[#F7F5F2] rounded-[20px] p-5 border border-[#E2DED6]">
           {/* Header */}
-          <View style={styles.headerRow}>
-            <View>
-              <Text style={styles.modalTitle}>Out of Stock Items ({outOfStockItems.length})</Text>
-              <Text style={styles.modalSubtitle}>
+          <View className="flex-row items-center justify-between mb-3.5">
+            <View className="flex-1 pr-2">
+              <Text className="text-xl font-extrabold text-[#1A1617]">
+                Out of Stock Items ({outOfStockItems.length})
+              </Text>
+              <Text className="text-base font-medium text-[#706864]">
                 Items currently blocked from FOH waiter ordering and tickets
               </Text>
             </View>
-            <Pressable onPress={onClose} style={styles.closeButton}>
-              <X size={20} color="#6b7280" />
+            <Pressable
+              onPress={onClose}
+              className="min-h-[48px] min-w-[48px] rounded-full bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-80"
+            >
+              <X size={20} color="#706864" />
             </Pressable>
           </View>
 
           {/* List */}
-          <ScrollView style={styles.list} showsVerticalScrollIndicator={false}>
+          <ScrollView className="max-h-[340px]" showsVerticalScrollIndicator={false}>
             {outOfStockItems.length === 0 ? (
-              <View style={styles.emptyContainer}>
-                <CheckCircle2 size={36} color="#16a34a" />
-                <Text style={styles.emptyTitle}>All Bar Items In Stock</Text>
-                <Text style={styles.emptySubtitle}>No items are currently marked unavailable.</Text>
+              <View className="py-10 items-center justify-center gap-2">
+                <CheckCircle2 size={36} color="#1F7A4C" />
+                <Text className="text-lg font-extrabold text-[#1A1617]">
+                  All Bar Items In Stock
+                </Text>
+                <Text className="text-base font-medium text-[#706864]">
+                  No items are currently marked unavailable.
+                </Text>
               </View>
             ) : (
               outOfStockItems.map((item) => (
-                <View key={item.id} style={styles.itemRow}>
-                  <View style={styles.itemInfo}>
-                    <Text style={styles.itemName}>{item.name}</Text>
-                    <View style={styles.tagRow}>
-                      <View style={styles.outOfStockBadge}>
-                        <Text style={styles.outOfStockBadgeText}>OUT OF STOCK</Text>
+                <View
+                  key={item.id}
+                  className="flex-row items-center justify-between gap-2.5 bg-[#FFFFFF] border border-[#E2DED6] rounded-xl p-3 mb-2"
+                >
+                  <View className="flex-1">
+                    <Text className="text-base font-bold text-[#1A1617]">{item.name}</Text>
+                    <View className="flex-row items-center gap-2 mt-1">
+                      <View className="bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
+                        <Text className="text-base font-extrabold text-[#9F1239]">
+                          OUT OF STOCK
+                        </Text>
                       </View>
-                      <Text style={styles.itemCat}>{item.category.toUpperCase()}</Text>
+                      <Text className="text-base font-semibold text-[#706864]">
+                        {item.category.toUpperCase()}
+                      </Text>
                     </View>
                   </View>
 
                   <Pressable
                     onPress={() => onRestock(item.id)}
-                    style={({ pressed }) => [styles.restockButton, pressed && styles.buttonPressed]}
+                    className="min-h-[48px] flex-row items-center gap-1.5 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 active:opacity-85 active:scale-[0.98]"
                   >
-                    <RotateCcw size={14} color="#15803d" />
-                    <Text style={styles.restockText}>Mark In Stock</Text>
+                    <RotateCcw size={16} color="#1F7A4C" />
+                    <Text className="text-base font-extrabold text-[#1F7A4C]">Mark In Stock</Text>
                   </Pressable>
                 </View>
               ))
@@ -76,15 +92,17 @@ export const OutOfStockListModal: React.FC<OutOfStockListModalProps> = ({
           </ScrollView>
 
           {/* Footer Action */}
-          <View style={styles.footerRow}>
+          <View className="mt-3 pt-3 border-t border-[#E2DED6]">
             <Pressable
               onPress={() => {
                 onClose();
                 onOpenAvailabilityManager();
               }}
-              style={({ pressed }) => [styles.addOutOfStockButton, pressed && styles.buttonPressed]}
+              className="min-h-[48px] bg-[#810021] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98]"
             >
-              <Text style={styles.addOutOfStockText}>+ Mark Another Item Out of Stock</Text>
+              <Text className="text-base font-extrabold text-[#F7F5F2]">
+                + Mark Another Item Out of Stock
+              </Text>
             </Pressable>
           </View>
         </View>
@@ -95,140 +113,3 @@ export const OutOfStockListModal: React.FC<OutOfStockListModalProps> = ({
 
 // Backward-compatible alias
 export const EightySixListModal = OutOfStockListModal;
-
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  modalCard: {
-    width: '100%',
-    maxWidth: 520,
-    backgroundColor: '#F7F5F2',
-    borderRadius: 24,
-    padding: 24,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.2,
-    shadowRadius: 20,
-    elevation: 8,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 16,
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#111827',
-  },
-  modalSubtitle: {
-    fontSize: 13,
-    color: '#6b7280',
-    marginTop: 2,
-  },
-  closeButton: {
-    padding: 6,
-    borderRadius: 8,
-    backgroundColor: '#f3f4f6',
-  },
-  list: {
-    maxHeight: 300,
-  },
-  emptyContainer: {
-    paddingVertical: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  emptyTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#111827',
-  },
-  emptySubtitle: {
-    fontSize: 13,
-    color: '#6b7280',
-  },
-  itemRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f3f4f6',
-  },
-  itemInfo: {
-    flex: 1,
-  },
-  itemName: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#111827',
-  },
-  tagRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 4,
-  },
-  outOfStockBadge: {
-    backgroundColor: '#fee2e2',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  outOfStockBadgeText: {
-    fontSize: 9,
-    fontWeight: '900',
-    color: '#991b1b',
-  },
-  itemCat: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#6b7280',
-  },
-  restockButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#dcfce7',
-    borderWidth: 1,
-    borderColor: '#86efac',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
-    gap: 6,
-  },
-  restockText: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#15803d',
-  },
-  footerRow: {
-    marginTop: 18,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#f3f4f6',
-  },
-  addOutOfStockButton: {
-    backgroundColor: '#F5EBEF',
-    borderWidth: 1.5,
-    borderColor: '#fbcfe8',
-    paddingVertical: 10,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  addOutOfStockText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#701a31',
-  },
-  buttonPressed: {
-    opacity: 0.85,
-  },
-});

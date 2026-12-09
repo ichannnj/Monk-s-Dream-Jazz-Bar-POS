@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { BarTicket } from '../types';
-import { styles } from './BaristaTicketCard.styles';
 import { useKeyedCooldown } from '@/features/shared/hooks/useAsyncAction';
 
 export interface BaristaTicketActionsProps {
@@ -51,49 +50,42 @@ export const BaristaTicketActions: React.FC<BaristaTicketActionsProps> = ({
 
   if (stage === 'cancelled') {
     return (
-      <View style={styles.footerContainer}>
+      <View className="mt-2 pt-2 border-t border-[#E2DED6]">
         <Pressable
           onPress={() => onDismiss?.(ticket)}
-          style={({ pressed }) => [styles.dismissCancelledButton, pressed && styles.buttonPressed]}
+          className="min-h-[48px] w-full bg-[#9F1239] rounded-xl items-center justify-center px-3 active:opacity-85 active:scale-[0.98]"
         >
-          <Text style={styles.dismissCancelledButtonText}>Dismiss Cancelled Alert</Text>
+          <Text className="text-base font-extrabold text-[#F7F5F2]">Dismiss Cancelled Alert</Text>
         </Pressable>
       </View>
     );
   }
 
   return (
-    <View style={styles.footerContainer}>
+    <View className="mt-2 pt-2 border-t border-[#EFECE6]">
       {stage === 'new' ? (
         hasFohStatusAlert ? (
           <Pressable
             onPress={() => onViewFohStatus?.(ticket)}
-            style={({ pressed }) => [styles.fohStatusButton, pressed && styles.buttonPressed]}
+            className="min-h-[48px] w-full bg-amber-50 border border-amber-300 rounded-xl items-center justify-center px-3 active:opacity-85 active:scale-[0.98]"
           >
-            <Text style={styles.fohStatusButtonText}>View FOH Status</Text>
+            <Text className="text-base font-extrabold text-[#B86B12]">View FOH Status</Text>
           </Pressable>
         ) : (
-          <View style={{ flexDirection: 'row', gap: 6 }}>
+          <View className="flex-row gap-2">
             {onVoidTicket ? (
               <Pressable
                 onPress={() => onVoidTicket(ticket)}
-                style={({ pressed }) => [
-                  styles.cancelTicketButton,
-                  pressed && styles.buttonPressed,
-                ]}
+                className="min-h-[48px] min-w-[48px] bg-rose-50 border border-rose-200 rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98]"
               >
-                <Text style={styles.cancelTicketButtonText}>Void</Text>
+                <Text className="text-base font-extrabold text-[#9F1239]">Void</Text>
               </Pressable>
             ) : null}
             <Pressable
               onPress={handleStart}
-              style={({ pressed }) => [
-                styles.primaryWineButton,
-                { flex: 1 },
-                pressed && styles.buttonPressed,
-              ]}
+              className="flex-1 min-h-[48px] bg-[#810021] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98]"
             >
-              <Text style={styles.primaryWineButtonText}>Start</Text>
+              <Text className="text-base font-extrabold text-[#F7F5F2]">Start</Text>
             </Pressable>
           </View>
         )
@@ -103,34 +95,27 @@ export const BaristaTicketActions: React.FC<BaristaTicketActionsProps> = ({
         isReadyBlocked ? (
           <Pressable
             onPress={() => onReadyBlockedPress?.(ticket)}
-            style={({ pressed }) => [styles.blockedButton, pressed && styles.buttonPressed]}
+            className="min-h-[48px] w-full bg-amber-50 border border-amber-300 rounded-xl items-center justify-center px-3 active:opacity-85 active:scale-[0.98]"
           >
-            <Text style={styles.blockedButtonText}>Ready Blocked</Text>
+            <Text className="text-base font-extrabold text-[#B86B12]">Ready Blocked</Text>
           </Pressable>
         ) : (
-          <View style={{ flexDirection: 'row', gap: 6 }}>
+          <View className="flex-row gap-2">
             {onVoidTicket ? (
               <Pressable
                 onPress={() => onVoidTicket(ticket)}
-                style={({ pressed }) => [
-                  styles.cancelTicketButton,
-                  pressed && styles.buttonPressed,
-                ]}
+                className="min-h-[48px] min-w-[48px] bg-rose-50 border border-rose-200 rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98]"
               >
-                <Text style={styles.cancelTicketButtonText}>Void</Text>
+                <Text className="text-base font-extrabold text-[#9F1239]">Void</Text>
               </Pressable>
             ) : null}
             <Pressable
               onPress={handleReady}
-              style={({ pressed }) => [
-                styles.primaryWineButton,
-                { flex: 1 },
-                pressed && styles.buttonPressed,
-              ]}
+              className="flex-1 min-h-[48px] bg-[#810021] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98]"
             >
-              <View style={styles.readyButtonContent}>
+              <View className="flex-row items-center gap-1.5">
                 <Check size={16} color="#F7F5F2" strokeWidth={3} />
-                <Text style={styles.primaryWineButtonText}>Ready</Text>
+                <Text className="text-base font-extrabold text-[#F7F5F2]">Ready</Text>
               </View>
             </Pressable>
           </View>
@@ -138,19 +123,19 @@ export const BaristaTicketActions: React.FC<BaristaTicketActionsProps> = ({
       ) : null}
 
       {stage === 'ready' ? (
-        <View style={styles.readyFooterRow}>
+        <View className="flex-row gap-2">
           <Pressable
             onPress={handleRecall}
-            style={({ pressed }) => [styles.recallButton, pressed && styles.buttonPressed]}
+            className="min-h-[48px] min-w-[48px] bg-[#EFECE6] border border-[#E2DED6] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98]"
           >
-            <Text style={styles.recallButtonText}>Recall</Text>
+            <Text className="text-base font-extrabold text-[#1A1617]">Recall</Text>
           </Pressable>
           <Pressable
             onPress={handleDismiss}
-            style={({ pressed }) => [styles.dismissButton, pressed && styles.buttonPressed]}
+            className="flex-1 min-h-[48px] bg-[#1F7A4C] rounded-xl flex-row items-center justify-center gap-1.5 px-4 active:opacity-85 active:scale-[0.98]"
           >
-            <Check size={14} color="#F7F5F2" strokeWidth={3} />
-            <Text style={styles.dismissButtonText}>Picked Up</Text>
+            <Check size={16} color="#F7F5F2" strokeWidth={3} />
+            <Text className="text-base font-extrabold text-[#F7F5F2]">Picked Up</Text>
           </Pressable>
         </View>
       ) : null}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
+import { AlertTriangle, ArrowRightLeft } from 'lucide-react-native';
 import { BarTicket } from '../types';
-import { styles } from './BaristaTicketCard.styles';
 
 export interface BaristaTicketHeaderProps {
   ticket: BarTicket;
@@ -20,51 +20,55 @@ export const BaristaTicketHeader: React.FC<BaristaTicketHeaderProps> = ({
     <View>
       {/* Relocation Alert Banner */}
       {ticket.transferredFrom ? (
-        <View style={styles.relocationAlertBanner}>
-          <View style={styles.relocationAlertHeader}>
-            <Text style={styles.relocationAlertTitle}>
-              🚨 TABLE RELOCATED: DELIVER TO{' '}
+        <View className="bg-amber-50 border border-amber-300 rounded-xl p-2.5 mb-2.5">
+          <View className="flex-row items-center gap-1.5 mb-0.5">
+            <AlertTriangle size={16} color="#B86B12" strokeWidth={2.5} />
+            <Text className="text-base font-extrabold text-[#B86B12] flex-1">
+              TABLE RELOCATED: DELIVER TO{' '}
               {ticket.tableOrSource.split(' · ')[0] || ticket.tableOrSource}
             </Text>
           </View>
-          <Text style={styles.relocationAlertSubtitle}>
+          <Text className="text-base font-medium text-[#1A1617]">
             Originally ordered at {ticket.transferredFrom.tableCode}
             {ticket.transferredFrom.transferredAt
-              ? ` • Moved at ${ticket.transferredFrom.transferredAt}`
+              ? ` · Moved at ${ticket.transferredFrom.transferredAt}`
               : ''}
           </Text>
         </View>
       ) : null}
 
       {/* Top Header */}
-      <View style={styles.headerRow}>
-        <View style={styles.titleGroup}>
-          <Text style={styles.orderNumber}>{orderNumber}</Text>
+      <View className="flex-row items-center justify-between gap-2 mb-2">
+        <View className="flex-row items-center flex-wrap gap-2 flex-1">
+          <Text className="text-lg font-black text-[#1A1617] tabular-nums">{orderNumber}</Text>
           {ticket.roundNumber && ticket.roundNumber > 1 ? (
-            <View style={styles.cleanRoundPill}>
-              <Text style={styles.cleanRoundPillText}>Round {ticket.roundNumber}</Text>
+            <View className="bg-[#EFECE6] border border-[#E2DED6] px-2 py-0.5 rounded-lg">
+              <Text className="text-base font-bold text-[#1A1617] tabular-nums">
+                Round {ticket.roundNumber}
+              </Text>
             </View>
           ) : null}
-          <Text style={styles.tableText}>{tableOrSource}</Text>
+          <Text className="text-base font-bold text-[#706864]">{tableOrSource}</Text>
         </View>
-        <View style={[styles.timePill, { backgroundColor: timePill.bg }]}>
-          <Text style={[styles.timePillText, { color: timePill.text }]}>{formattedTimer}</Text>
+        <View className="px-2.5 py-1 rounded-lg" style={{ backgroundColor: timePill.bg }}>
+          <Text className="text-base font-extrabold tabular-nums" style={{ color: timePill.text }}>
+            {formattedTimer}
+          </Text>
         </View>
       </View>
 
       {/* Badges Row */}
-      <View style={styles.badgeRow}>
+      <View className="flex-row flex-wrap items-center gap-1.5 mb-2">
         {ticket.takeoutId && ticket.isPrepaid !== undefined ? (
           <View
-            style={[
-              styles.badgeReady,
-              {
-                backgroundColor: ticket.isPrepaid ? '#dcfce7' : '#fef3c7',
-              },
-            ]}
+            className={`flex-row items-center px-2.5 py-0.5 rounded-lg ${
+              ticket.isPrepaid ? 'bg-emerald-50' : 'bg-amber-50'
+            }`}
           >
             <Text
-              style={[styles.badgeReadyText, { color: ticket.isPrepaid ? '#15803d' : '#b45309' }]}
+              className={`text-base font-extrabold ${
+                ticket.isPrepaid ? 'text-[#1F7A4C]' : 'text-[#B86B12]'
+              }`}
             >
               {ticket.isPrepaid ? 'PAID' : 'DUE AT PICKUP'}
             </Text>
@@ -75,46 +79,59 @@ export const BaristaTicketHeader: React.FC<BaristaTicketHeaderProps> = ({
           .map((badge, idx) => {
             if (badge === 'NEW') {
               return (
-                <View key={idx} style={styles.badgeNew}>
-                  <View style={styles.badgeNewDot} />
-                  <Text style={styles.badgeNewText}>NEW</Text>
+                <View
+                  key={idx}
+                  className="flex-row items-center gap-1.5 bg-[#810021]/10 px-2.5 py-0.5 rounded-lg"
+                >
+                  <View className="w-2 h-2 rounded-full bg-[#810021]" />
+                  <Text className="text-base font-extrabold text-[#810021]">NEW</Text>
                 </View>
               );
             }
             if (badge === 'RUSH') {
               return (
-                <View key={idx} style={styles.badgeRush}>
-                  <Text style={styles.badgeRushText}>RUSH</Text>
+                <View key={idx} className="bg-[#9F1239] px-2.5 py-0.5 rounded-lg">
+                  <Text className="text-base font-extrabold text-[#F7F5F2]">RUSH</Text>
                 </View>
               );
             }
             if (badge === 'PREPARING') {
               return (
-                <View key={idx} style={styles.badgePrep}>
-                  <View style={styles.badgePrepDot} />
-                  <Text style={styles.badgePrepText}>PREPARING</Text>
+                <View
+                  key={idx}
+                  className="flex-row items-center gap-1.5 bg-amber-50 px-2.5 py-0.5 rounded-lg"
+                >
+                  <View className="w-2 h-2 rounded-full bg-[#B86B12]" />
+                  <Text className="text-base font-extrabold text-[#B86B12]">PREPARING</Text>
                 </View>
               );
             }
             if (badge === 'ITEM VOIDED') {
               return (
-                <View key={idx} style={styles.badgeVoided}>
-                  <Text style={styles.badgeVoidedText}>ITEM VOIDED</Text>
+                <View key={idx} className="bg-rose-50 px-2.5 py-0.5 rounded-lg">
+                  <Text className="text-base font-extrabold text-[#9F1239]">ITEM VOIDED</Text>
                 </View>
               );
             }
             if (badge === 'READY') {
               return (
-                <View key={idx} style={styles.badgeReady}>
-                  <View style={styles.badgeReadyDot} />
-                  <Text style={styles.badgeReadyText}>READY</Text>
+                <View
+                  key={idx}
+                  className="flex-row items-center gap-1.5 bg-emerald-50 px-2.5 py-0.5 rounded-lg"
+                >
+                  <View className="w-2 h-2 rounded-full bg-[#1F7A4C]" />
+                  <Text className="text-base font-extrabold text-[#1F7A4C]">READY</Text>
                 </View>
               );
             }
             if (badge.startsWith('MOVED:')) {
               return (
-                <View key={idx} style={styles.badgeMoved}>
-                  <Text style={styles.badgeMovedText}>🔁 {badge}</Text>
+                <View
+                  key={idx}
+                  className="flex-row items-center gap-1 bg-amber-50 px-2.5 py-0.5 rounded-lg"
+                >
+                  <ArrowRightLeft size={14} color="#B86B12" strokeWidth={2.5} />
+                  <Text className="text-base font-extrabold text-[#B86B12]">{badge}</Text>
                 </View>
               );
             }
@@ -124,9 +141,9 @@ export const BaristaTicketHeader: React.FC<BaristaTicketHeaderProps> = ({
 
       {/* Multi-Station Awareness Tag */}
       {multiStationTag ? (
-        <View style={styles.multiStationRow}>
-          <View style={styles.multiStationPill}>
-            <Text style={styles.multiStationText}>{multiStationTag}</Text>
+        <View className="mb-1.5">
+          <View className="self-start bg-[#EFECE6] border border-[#E2DED6] px-2.5 py-0.5 rounded-lg">
+            <Text className="text-base font-bold text-[#706864]">{multiStationTag}</Text>
           </View>
         </View>
       ) : null}
