@@ -1,10 +1,21 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { View, Text, Pressable } from 'react-native';
-import { ArrowDownCircle, ArrowUpCircle, Vault, Calculator, Zap } from 'lucide-react-native';
+import { View } from 'react-native';
+import {
+  ArrowDownCircle,
+  ArrowUpCircle,
+  Vault,
+  Calculator,
+  Zap,
+  FileText,
+  ArrowRightLeft,
+  Lock,
+} from 'lucide-react-native';
 import { printerApi } from '@/features/printer';
 import { useOrderStore } from '../../orders/application/useOrderStore';
 import { useAuthStore } from '../../auth/application/useAuthStore';
 import { venueSettingsApi } from '../../admin/data/api/venueSettings.api';
+import { readingsApi } from '../../admin/data/readings.api';
+import type { ReadingData, YReadingRecord, ZReadingRecord } from '../../admin/data/readings.types';
 import { formatCurrency } from '@monks/shared';
 import { toast } from '../../shared/toast/useToastStore';
 import { PosDropdown, PosDropdownOption } from '../../shared/ui/PosDropdown';
@@ -12,7 +23,9 @@ import { FloorSectionHeader } from '../../shared';
 import { CashDrawerMetricsGrid } from './cash-drawer/CashDrawerMetricsGrid';
 import { CashDrawerLedger } from './cash-drawer/CashDrawerLedger';
 import { CashDrawerActionModal, CashActionType } from './cash-drawer/CashDrawerActionModal';
-import { CashDrawerAuditModal } from './cash-drawer/CashDrawerAuditModal';
+import { ReadingReportModal } from '../../admin/presentation/views/readings/ReadingReportModal';
+import { YCloseShiftModal } from '../../admin/presentation/views/readings/YCloseShiftModal';
+import { ZCloseShiftModal } from '../../admin/presentation/views/readings/ZCloseShiftModal';
 
 export interface CashDrawerModalViewProps {
   initialDrawer?: 'main' | 'bar';
@@ -41,12 +54,15 @@ export const CashDrawerModalView: React.FC<CashDrawerModalViewProps> = () => {
   }, []);
 
   // Dialog State
-  const [activeModal, setActiveModal] = useState<
-    'none' | 'cash_in' | 'cash_out' | 'drop' | 'audit'
-  >('none');
+  const [activeModal, setActiveModal] = useState<'none' | 'cash_in' | 'cash_out' | 'drop'>('none');
   const [modalAmount, setModalAmount] = useState('');
   const [modalReason, setModalReason] = useState('');
-  const [countedCash, setCountedCash] = useState('');
+
+  // Real X/Y/Z Reading Modals State
+  const [activeReport, setActiveReport] = useState<ReadingData | null>(null);
+  const [isYCloseOpen, setIsYCloseOpen] = useState(false);
+  const [isZCloseOpen, setIsZCloseOpen] = useState(false);
+  const [prefetchedX, setPrefetchedX] = useState<ReadingData | null>(null);
 
   const staffDisplayName = currentUser?.displayName || 'Store Cashier';
 
@@ -126,16 +142,38 @@ export const CashDrawerModalView: React.FC<CashDrawerModalViewProps> = () => {
     setActiveModal('none');
   };
 
-  const handlePrintZReport = (numericCounted: number, variance: number) => {
-    toast.success(
-      `${drawerLabel} Shift Z-Report printed: Counted ${formatCurrency(numericCounted)} (Variance: ${formatCurrency(variance)})`,
-      { title: 'Z-Report Printed' }
-    );
-    setCountedCash('');
-    setActiveModal('none');
+  const handleOpenXReading = async () => {
+    try {
+      const x = await readingsApi.fetchCurrentXReading('main', 'shift');
+      setActiveReport(x);
+    } catch {
+      toast.error('Failed to generate X-Reading', { title: 'Reading Error' });
+    }
   };
 
-  const drawerActions: PosDropdownOption<'cash_in' | 'cash_out' | 'drop' | 'audit' | 'kick'>[] = [
+  const handleOpenYClose = async () => {
+    try {
+      const x = await readingsApi.fetchCurrentXReading('main', 'shift');
+      setPrefetchedX(x);
+      setIsYCloseOpen(true);
+    } catch {
+      toast.error('Failed to load shift expected cash', { title: 'Y-Reading Error' });
+    }
+  };
+
+  const handleOpenZClose = async () => {
+    try {
+      const x = await readingsApi.fetchCurrentXReading('main', 'day');
+      setPrefetchedX(x);
+      setIsZCloseOpen(true);
+    } catch {
+      toast.error('Failed to load day expected cash', { title: 'Z-Reading Error' });
+    }
+  };
+
+  const drawerActions: PosDropdownOption<
+    'cash_in' | 'cash_out' | 'drop' | 'kick' | 'x_reading' | 'y_reading' | 'z_reading'
+  >[] = [
     {
       value: 'kick',
       label: 'Open Cash Drawer',
@@ -157,9 +195,19 @@ export const CashDrawerModalView: React.FC<CashDrawerModalViewProps> = () => {
       icon: Vault,
     },
     {
-      value: 'audit',
-      label: 'End Shift Cash Audit',
-      icon: Calculator,
+      value: 'x_reading',
+      label: 'Preview Interim X-Reading',
+      icon: FileText,
+    },
+    {
+      value: 'y_reading',
+      label: 'Close Shift (Y-Reading)',
+      icon: ArrowRightLeft,
+    },
+    {
+      value: 'z_reading',
+      label: 'End-of-Day Close (Z-Reading)',
+      icon: Lock,
     },
   ];
 
@@ -176,6 +224,12 @@ export const CashDrawerModalView: React.FC<CashDrawerModalViewProps> = () => {
                 if (act === 'kick') {
                   printerApi.kickCashDrawer(activeDrawer);
                   toast.success('Cash drawer pulse signal sent', { title: 'Drawer Solenoid' });
+                } else if (act === 'x_reading') {
+                  handleOpenXReading();
+                } else if (act === 'y_reading') {
+                  handleOpenYClose();
+                } else if (act === 'z_reading') {
+                  handleOpenZClose();
                 } else {
                   setActiveModal(act);
                 }
@@ -212,13 +266,30 @@ export const CashDrawerModalView: React.FC<CashDrawerModalViewProps> = () => {
         onConfirm={handleConfirmAction}
       />
 
-      <CashDrawerAuditModal
-        visible={activeModal === 'audit'}
-        expectedBalance={metrics.expectedBalance}
-        countedCash={countedCash}
-        onCountedCashChange={setCountedCash}
-        onClose={() => setActiveModal('none')}
-        onPrintZReport={handlePrintZReport}
+      <ReadingReportModal
+        visible={Boolean(activeReport)}
+        reading={activeReport}
+        onClose={() => setActiveReport(null)}
+      />
+
+      <YCloseShiftModal
+        visible={isYCloseOpen}
+        activeReading={prefetchedX}
+        drawerScope="main"
+        onClose={() => setIsYCloseOpen(false)}
+        onYReadingSuccess={() => {
+          setIsYCloseOpen(false);
+        }}
+      />
+
+      <ZCloseShiftModal
+        visible={isZCloseOpen}
+        activeReading={prefetchedX}
+        drawerScope="main"
+        onClose={() => setIsZCloseOpen(false)}
+        onZReadingSuccess={() => {
+          setIsZCloseOpen(false);
+        }}
       />
     </View>
   );
