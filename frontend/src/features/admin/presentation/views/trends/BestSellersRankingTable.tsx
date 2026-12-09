@@ -140,7 +140,7 @@ export const BestSellersRankingTable: React.FC<BestSellersRankingTableProps> = (
           onChange={setSelectedCategory}
           prefixLabel="Category:"
           sheetTitle="Filter Best Sellers by Category"
-          className="flex-1 min-w-[180px]"
+          className="w-full sm:flex-1 min-w-[180px]"
         />
 
         <PosDropdown

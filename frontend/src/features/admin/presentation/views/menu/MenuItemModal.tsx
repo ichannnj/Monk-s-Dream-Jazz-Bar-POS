@@ -192,7 +192,7 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
         />
 
         <View className="flex-col sm:flex-row gap-4">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <PosMultiSelectDropdown
               label="Allergen Warnings"
               placeholder="No allergens flagged"
@@ -208,7 +208,7 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
             />
           </View>
 
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <PosMultiSelectDropdown
               label="Dietary Badges"
               placeholder="No dietary badges"

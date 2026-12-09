@@ -113,7 +113,7 @@ export const TodaysEventBanner: React.FC<TodaysEventBannerProps> = ({
       className="group relative overflow-hidden rounded-2xl border border-stone-200/90 bg-white p-4 sm:p-5 shadow-xs hover:border-[#810021]/60 active:bg-stone-50 transition-colors"
     >
       <View className="flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-        <View className="flex-row items-center gap-3 sm:gap-4 flex-1 min-w-0">
+        <View className="flex-row items-center gap-3 sm:gap-4 w-full sm:flex-1 min-w-0">
           {/* Thumbnail */}
           {firstEvent.poster_url ? (
             <View className="h-14 w-14 sm:h-16 sm:w-16 rounded-xl overflow-hidden border border-stone-200 bg-stone-100 flex-shrink-0 shadow-xs">
@@ -130,7 +130,7 @@ export const TodaysEventBanner: React.FC<TodaysEventBannerProps> = ({
             </View>
           )}
 
-          <View className="flex-1 min-w-0">
+          <View className="w-full sm:flex-1 min-w-0">
             <View className="flex-row items-center gap-2 mb-1 flex-wrap">
               <View className="bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
                 <Text className="text-[10px] font-bold text-[#810021] uppercase tracking-wider">

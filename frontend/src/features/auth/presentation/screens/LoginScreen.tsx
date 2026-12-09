@@ -264,7 +264,7 @@ export const LoginScreen: React.FC = () => {
             {isTablet ? <LoginHeroPane isTablet={isTablet} /> : null}
 
             {/* RIGHT PANE: Velvet Ledger Sign-In Form */}
-            <View className="flex-1 bg-white p-5 md:p-8 justify-center">
+            <View className="w-full md:flex-1 bg-white p-5 md:p-8 justify-center">
               <LoginHeader
                 authMode={authMode}
                 setAuthMode={setAuthMode}

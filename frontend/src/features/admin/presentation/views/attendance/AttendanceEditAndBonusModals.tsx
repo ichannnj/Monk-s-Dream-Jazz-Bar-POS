@@ -204,7 +204,7 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
                 </View>
 
                 <View className="flex-col sm:flex-row gap-3">
-                  <View className="flex-1">
+                  <View className="w-full sm:flex-1">
                     <AdminInput
                       label="Clock-In (YYYY-MM-DDTHH:mm)"
                       value={editingRecord.clockInLocal}
@@ -215,7 +215,7 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
                     />
                   </View>
                   {editingRecord.shiftStatus === 'COMPLETED' && (
-                    <View className="flex-1">
+                    <View className="w-full sm:flex-1">
                       <AdminInput
                         label="Clock-Out (YYYY-MM-DDTHH:mm)"
                         value={editingRecord.clockOutLocal}

@@ -57,7 +57,7 @@ export const OrderCategoryBar: React.FC<OrderCategoryBarProps> = ({
       />
 
       <TouchTextInput
-        containerClassName="flex-1"
+        containerClassName="w-full sm:flex-1"
         leftElement={<Search size={18} color="#706864" strokeWidth={2.2} />}
         placeholder="Search dishes, drinks, cocktails..."
         value={searchQuery}

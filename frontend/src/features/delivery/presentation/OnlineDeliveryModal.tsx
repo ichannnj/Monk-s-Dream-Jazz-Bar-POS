@@ -154,7 +154,7 @@ export const OnlineDeliveryModal: React.FC<OnlineDeliveryModalProps> = ({
 
         <View className="flex-col sm:flex-row gap-3">
           <TouchTextInput
-            containerClassName="flex-1"
+            containerClassName="w-full sm:flex-1"
             label="Rider Name:"
             placeholder="Rider Name (Optional)"
             value={riderName}
@@ -162,7 +162,7 @@ export const OnlineDeliveryModal: React.FC<OnlineDeliveryModalProps> = ({
           />
 
           <TouchTextInput
-            containerClassName="flex-1"
+            containerClassName="w-full sm:flex-1"
             label="Customer Name:"
             placeholder="Customer Name (Optional)"
             value={customerName}

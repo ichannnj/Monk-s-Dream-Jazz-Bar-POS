@@ -197,7 +197,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
           </View>
 
           <View className="flex-col md:flex-row gap-4">
-            <View className="flex-1">
+            <View className="w-full md:flex-1">
               <AdminInput
                 label="Registered Business / Venue Name"
                 value={venueName}
@@ -227,7 +227,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
 
           {/* TODO(BIR): Uncomment VAT Rate & Tax-Inclusive controls once BIR-registered
           <View className="flex-col md:flex-row items-start gap-4">
-            <View className="flex-1 w-full">
+            <View className="md:flex-1 w-full">
               <AdminNumberInput
                 label="VAT Rate"
                 mode="decimal"
@@ -238,14 +238,14 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
                 helperText="Standard Philippine BIR VAT"
               />
             </View>
-            <View className="flex-1 w-full md:pt-6">
+            <View className="md:flex-1 w-full md:pt-6">
               <Pressable onPress={() => setVatInclusive(!vatInclusive)}>...</Pressable>
             </View>
           </View>
           */}
 
           <View className="flex-col md:flex-row items-start gap-4">
-            <View className="flex-1 w-full">
+            <View className="md:flex-1 w-full">
               <AdminNumberInput
                 label="Standard Service Charge Rate"
                 mode="decimal"
@@ -257,7 +257,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
               />
             </View>
 
-            <View className="flex-1 w-full">
+            <View className="md:flex-1 w-full">
               <Pressable
                 onPress={() => setShowVatOnReceipt(!showVatOnReceipt)}
                 className={`min-h-[56px] rounded-xl border p-3.5 flex-row items-center justify-between gap-3 ${
@@ -363,7 +363,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
           </View>
 
           <View className="flex-col md:flex-row gap-4">
-            <View className="flex-1">
+            <View className="w-full md:flex-1">
               <AdminNumberInput
                 label="Standard Shift Hours"
                 mode="decimal"
@@ -374,7 +374,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
                 helperText="Hours before overtime applies"
               />
             </View>
-            <View className="flex-1">
+            <View className="w-full md:flex-1">
               <AdminNumberInput
                 label="Overtime Grace Period"
                 mode="decimal"
@@ -396,7 +396,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
           </View>
 
           <View className="flex-col md:flex-row gap-4">
-            <View className="flex-1">
+            <View className="w-full md:flex-1">
               <AdminNumberInput
                 label="Senior / PWD (RA 9994)"
                 mode="integer"
@@ -408,7 +408,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
               />
             </View>
 
-            <View className="flex-1">
+            <View className="w-full md:flex-1">
               <AdminNumberInput
                 label="Musician / Artist Comp"
                 mode="integer"
@@ -420,7 +420,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
               />
             </View>
 
-            <View className="flex-1">
+            <View className="w-full md:flex-1">
               <AdminNumberInput
                 label="Staff Meal Discount"
                 mode="integer"
@@ -447,7 +447,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
           {/* Dedicated Web Serial Station Tab Banner (Desktop Counter PC only) */}
           {!isTabletApkRuntime() ? (
             <View className="p-3.5 rounded-xl bg-[#EFECE6] border border-stone-200 flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <View className="flex-1">
+              <View className="w-full sm:flex-1">
                 <Text className="text-base font-bold text-stone-900">
                   Hardware Print &amp; Cash Drawer Station (?mode=printer)
                 </Text>
@@ -469,7 +469,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
           <PairedTerminalsPanel />
 
           <View className="flex-col md:flex-row gap-4">
-            <View className="flex-1">
+            <View className="w-full md:flex-1">
               <AdminInput
                 label="Bar Printer (Cocktails & Cafe)"
                 value={barPrinterIp}
@@ -480,7 +480,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
               />
             </View>
 
-            <View className="flex-1">
+            <View className="w-full md:flex-1">
               <AdminInput
                 label="Kitchen Food Printer"
                 value={kitchenPrinterIp}
@@ -491,7 +491,7 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
               />
             </View>
 
-            <View className="flex-1">
+            <View className="w-full md:flex-1">
               <AdminInput
                 label="Runner Pass / Tray Printer"
                 value={runnerPrinterIp}

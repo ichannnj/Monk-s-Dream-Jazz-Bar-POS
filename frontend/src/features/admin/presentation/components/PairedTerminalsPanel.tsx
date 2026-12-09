@@ -86,7 +86,7 @@ export const PairedTerminalsPanel: React.FC = () => {
       <View className="flex-col sm:flex-row gap-2">
         <Pressable
           onPress={() => setStationType('PRINTER_STATION')}
-          className={`flex-1 min-h-[48px] px-4 rounded-xl border flex-row items-center justify-center gap-2 ${
+          className={`w-full sm:flex-1 min-h-[48px] px-4 rounded-xl border flex-row items-center justify-center gap-2 ${
             stationType === 'PRINTER_STATION'
               ? 'bg-[#810021] border-[#810021]'
               : 'bg-white border-stone-200'
@@ -104,7 +104,7 @@ export const PairedTerminalsPanel: React.FC = () => {
 
         <Pressable
           onPress={() => setStationType('TIMECLOCK_KIOSK')}
-          className={`flex-1 min-h-[48px] px-4 rounded-xl border flex-row items-center justify-center gap-2 ${
+          className={`w-full sm:flex-1 min-h-[48px] px-4 rounded-xl border flex-row items-center justify-center gap-2 ${
             stationType === 'TIMECLOCK_KIOSK'
               ? 'bg-[#810021] border-[#810021]'
               : 'bg-white border-stone-200'
@@ -127,7 +127,7 @@ export const PairedTerminalsPanel: React.FC = () => {
           onChangeText={setStationName}
           placeholder="Optional label (e.g. Bar Counter PC)"
           placeholderTextColor="#706864"
-          className="flex-1 min-h-[48px] px-3 rounded-xl bg-white border border-stone-200 text-base text-stone-900"
+          className="w-full sm:flex-1 min-h-[48px] px-3 rounded-xl bg-white border border-stone-200 text-base text-stone-900"
         />
         <Pressable
           onPress={handleGenerate}

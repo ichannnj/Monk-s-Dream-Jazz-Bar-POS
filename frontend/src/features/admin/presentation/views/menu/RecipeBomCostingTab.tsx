@@ -30,7 +30,7 @@ export const RecipeBomCostingTab: React.FC<RecipeBomCostingTabProps> = ({
               className="rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4"
             >
               <View className="flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <View className="flex-1 min-w-0 pr-2">
+                <View className="w-full sm:flex-1 min-w-0 pr-2">
                   <Text
                     className="text-base sm:text-lg font-bold text-stone-900 tracking-tight"
                     numberOfLines={1}

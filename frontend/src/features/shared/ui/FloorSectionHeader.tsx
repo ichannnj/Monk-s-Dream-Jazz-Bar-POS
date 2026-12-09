@@ -45,7 +45,7 @@ export const FloorSectionHeader: React.FC<FloorSectionHeaderProps> = ({
 
   return (
     <View className="bg-white border border-[#E2DED6] rounded-2xl px-4 py-3.5 mb-3.5 flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <View className="flex-row items-center gap-3 min-w-0 flex-1">
+      <View className="flex-row items-center gap-3 min-w-0 w-full md:flex-1">
         {onBack ? (
           <Pressable
             onPress={onBack}
@@ -58,7 +58,7 @@ export const FloorSectionHeader: React.FC<FloorSectionHeaderProps> = ({
           </Pressable>
         ) : null}
 
-        <View className="min-w-0 flex-1">
+        <View className="min-w-0 w-full md:flex-1">
           <View className="flex-row items-center flex-wrap gap-2.5">
             <Text className="text-pos-xl font-extrabold text-[#1A1617] tracking-tight">
               {title}

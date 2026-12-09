@@ -143,7 +143,7 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
         />
 
         <View className="flex-col sm:flex-row gap-3">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Contact Person"
               value={contactPerson}
@@ -166,7 +166,7 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
         </View>
 
         <View className="flex-col sm:flex-row gap-3">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Phone Number"
               value={phone}
@@ -176,7 +176,7 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
               clearable
             />
           </View>
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Email Address"
               value={email}

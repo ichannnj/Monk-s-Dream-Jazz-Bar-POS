@@ -57,7 +57,7 @@ export const ReadingDocumentSheet: React.FC<ReadingDocumentSheetProps> = ({
       {/* 2-Column Responsive / Print Grid */}
       <View className="report-grid-2col flex-col md:flex-row gap-3 mb-3">
         {/* Column 1: Sales, Operating Mode, Tax */}
-        <View className="flex-1 space-y-3">
+        <View className="w-full md:flex-1 space-y-3">
           {/* Section 1: Financial Summary */}
           <View className="print-avoid-break bg-stone-50/60 p-3 rounded-xl border border-stone-200">
             <Text className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#810021] mb-1.5">
@@ -423,7 +423,7 @@ export const ReadingDocumentSheet: React.FC<ReadingDocumentSheetProps> = ({
             (reading.cash_movements && reading.cash_movements.length > 0)) && (
             <View className="report-grid-2col flex-col sm:flex-row gap-3 print-avoid-break">
               {(reading.void_count || 0) > 0 && (
-                <View className="flex-1 bg-stone-50/60 rounded-xl p-3 border border-stone-200">
+                <View className="w-full sm:flex-1 bg-stone-50/60 rounded-xl p-3 border border-stone-200">
                   <Text className="text-xs font-extrabold uppercase tracking-wider text-[#810021] mb-1">
                     Voided Items Summary
                   </Text>
@@ -441,7 +441,7 @@ export const ReadingDocumentSheet: React.FC<ReadingDocumentSheetProps> = ({
               )}
 
               {reading.cash_movements && reading.cash_movements.length > 0 && (
-                <View className="flex-1 bg-stone-50/60 rounded-xl p-3 border border-stone-200">
+                <View className="w-full sm:flex-1 bg-stone-50/60 rounded-xl p-3 border border-stone-200">
                   <Text className="text-xs font-extrabold uppercase tracking-wider text-[#810021] mb-1">
                     Itemized Drawer Movements ({reading.cash_movements.length})
                   </Text>
@@ -497,7 +497,7 @@ export const ReadingDocumentSheet: React.FC<ReadingDocumentSheetProps> = ({
           {isYReading ? 'Staff Handover Acknowledgment' : 'Fiscal Closeout Acknowledgment'}
         </Text>
         <View className="report-grid-2col flex-col sm:flex-row gap-3">
-          <View className="flex-1 p-2.5 bg-white rounded-lg border border-stone-200">
+          <View className="w-full sm:flex-1 p-2.5 bg-white rounded-lg border border-stone-200">
             <Text className="text-xs font-semibold text-stone-500">
               {isYReading ? 'Handed Over By (Outgoing Cashier):' : 'Prepared By (Cashier):'}
             </Text>
@@ -510,7 +510,7 @@ export const ReadingDocumentSheet: React.FC<ReadingDocumentSheetProps> = ({
               </Text>
             </View>
           </View>
-          <View className="flex-1 p-2.5 bg-white rounded-lg border border-stone-200">
+          <View className="w-full sm:flex-1 p-2.5 bg-white rounded-lg border border-stone-200">
             <Text className="text-xs font-semibold text-stone-500">
               {isYReading ? 'Received By (Incoming Cashier):' : 'Verified By (Duty Manager):'}
             </Text>

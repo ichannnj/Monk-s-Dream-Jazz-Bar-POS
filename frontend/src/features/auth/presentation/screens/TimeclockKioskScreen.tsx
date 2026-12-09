@@ -234,7 +234,7 @@ const TimeclockKioskContent: React.FC<TimeclockKioskScreenProps> = ({
           ) : null}
 
           {/* Right Form Pane */}
-          <View className="flex-1 bg-white p-5 sm:p-8 lg:p-10 flex-col justify-between">
+          <View className="w-full md:flex-1 bg-white p-5 sm:p-8 lg:p-10 flex-col justify-between">
             <View>
               <View className="flex-row items-center justify-between pb-4 border-b border-[#E2DED6] mb-5">
                 <View>

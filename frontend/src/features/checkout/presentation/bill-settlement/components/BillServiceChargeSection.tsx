@@ -71,7 +71,7 @@ export const BillServiceChargeSection: React.FC<BillServiceChargeSectionProps> =
           <View className="flex-col sm:flex-row gap-2.5">
             <Pressable
               onPress={() => onSelectChoice('without')}
-              className={`flex-1 min-h-touch-lg rounded-xl px-3.5 py-2.5 border flex-row items-center justify-between gap-2 active:scale-[0.985] active:opacity-90 ${
+              className={`w-full sm:flex-1 min-h-touch-lg rounded-xl px-3.5 py-2.5 border flex-row items-center justify-between gap-2 active:scale-[0.985] active:opacity-90 ${
                 serviceChargeChoice === 'without'
                   ? 'border-velvet bg-velvet'
                   : 'border-ledger-border-strong bg-ledger-card'
@@ -80,7 +80,7 @@ export const BillServiceChargeSection: React.FC<BillServiceChargeSectionProps> =
               accessibilityState={{ selected: serviceChargeChoice === 'without' }}
               accessibilityLabel="No Service Charge (0%)"
             >
-              <View className="flex-1 min-w-0">
+              <View className="w-full sm:flex-1 min-w-0">
                 <Text
                   className={`text-pos-base font-extrabold ${
                     serviceChargeChoice === 'without' ? 'text-ledger-surface' : 'text-ledger-ink'
@@ -106,7 +106,7 @@ export const BillServiceChargeSection: React.FC<BillServiceChargeSectionProps> =
 
             <Pressable
               onPress={() => onSelectChoice('with')}
-              className={`flex-1 min-h-touch-lg rounded-xl px-3.5 py-2.5 border flex-row items-center justify-between gap-2 active:scale-[0.985] active:opacity-90 ${
+              className={`w-full sm:flex-1 min-h-touch-lg rounded-xl px-3.5 py-2.5 border flex-row items-center justify-between gap-2 active:scale-[0.985] active:opacity-90 ${
                 serviceChargeChoice === 'with'
                   ? 'border-velvet bg-velvet'
                   : 'border-ledger-border-strong bg-ledger-card'
@@ -115,7 +115,7 @@ export const BillServiceChargeSection: React.FC<BillServiceChargeSectionProps> =
               accessibilityState={{ selected: serviceChargeChoice === 'with' }}
               accessibilityLabel={`With Service Charge (${serviceChargeRate}%)`}
             >
-              <View className="flex-1 min-w-0">
+              <View className="w-full sm:flex-1 min-w-0">
                 <Text
                   className={`text-pos-base font-extrabold ${
                     serviceChargeChoice === 'with' ? 'text-ledger-surface' : 'text-ledger-ink'

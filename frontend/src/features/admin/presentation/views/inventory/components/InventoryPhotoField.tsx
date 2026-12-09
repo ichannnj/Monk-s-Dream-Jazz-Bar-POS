@@ -114,7 +114,7 @@ export const InventoryPhotoField: React.FC<InventoryPhotoFieldProps> = ({
         </View>
 
         {/* Actions */}
-        <View className="flex-1 gap-2.5 justify-center">
+        <View className="w-full sm:flex-1 gap-2.5 justify-center">
           <View className="flex-row flex-wrap gap-2">
             <Pressable
               onPress={triggerFilePicker}

@@ -191,7 +191,7 @@ export const AdminRecipesView: React.FC<AdminRecipesViewProps> = ({ products, on
         {activeTab === 'items' && (
           <View className="space-y-4">
             <View className="flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <View className="flex-1">
+              <View className="w-full sm:flex-1">
                 <AdminInput
                   value={searchQuery}
                   onChangeText={setSearchQuery}

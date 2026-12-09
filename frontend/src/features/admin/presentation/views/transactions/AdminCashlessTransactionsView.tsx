@@ -149,7 +149,7 @@ export const AdminCashlessTransactionsView: React.FC<AdminCashlessTransactionsVi
         {/* 3. Filter & Search Toolbar */}
         <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 mb-6">
           <View className="flex-col md:flex-row md:items-center justify-between gap-3">
-            <View className="flex-1 relative">
+            <View className="w-full md:flex-1 relative">
               <View className="flex-row items-center rounded-xl border border-[#E2DED6] bg-[#F7F5F2] px-3.5 min-h-[48px]">
                 <Search size={18} color="#706864" />
                 <TextInput

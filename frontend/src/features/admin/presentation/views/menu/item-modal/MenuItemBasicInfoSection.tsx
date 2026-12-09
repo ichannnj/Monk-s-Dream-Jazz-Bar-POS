@@ -69,7 +69,7 @@ export const MenuItemBasicInfoSection: React.FC<MenuItemBasicInfoSectionProps> =
       />
 
       <View className="flex-col sm:flex-row gap-4">
-        <View className="flex-1">
+        <View className="w-full sm:flex-1">
           <Text className="text-base font-semibold text-stone-800 mb-2">Category</Text>
           <PosDropdown
             options={categoryOptions}
@@ -80,7 +80,7 @@ export const MenuItemBasicInfoSection: React.FC<MenuItemBasicInfoSectionProps> =
           />
         </View>
 
-        <View className="flex-1">
+        <View className="w-full sm:flex-1">
           <Text className="text-base font-semibold text-stone-800 mb-2">Target Station</Text>
           <PosDropdown
             options={stationOptions}
@@ -124,7 +124,7 @@ export const MenuItemBasicInfoSection: React.FC<MenuItemBasicInfoSectionProps> =
 
       {FEATURE_FLAGS.COSTING_ENABLED && isResoldOutsideFood ? (
         <View className="flex-col sm:flex-row gap-3">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminNumberInput
               label="Vendor Cost (₱)"
               mode="currency"
@@ -133,7 +133,7 @@ export const MenuItemBasicInfoSection: React.FC<MenuItemBasicInfoSectionProps> =
               placeholder="e.g. 100.00"
             />
           </View>
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminNumberInput
               label="Selling Price (+20% Locked)"
               mode="currency"

@@ -168,7 +168,7 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
     >
       <View className="space-y-4">
         <View className="flex-col sm:flex-row gap-4">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Full Display Name"
               required
@@ -176,7 +176,7 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
               onChangeText={setDisplayName}
             />
           </View>
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label={staff.is_workflow_staff ? 'Staff ID / Username' : 'Staff Reference ID'}
               required
@@ -315,7 +315,7 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
         )}
 
         <View className="flex-col sm:flex-row gap-4">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Contact Phone"
               placeholder="+63 917 000 0000"
@@ -325,7 +325,7 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
               leftElement={<Phone size={16} color="#706864" />}
             />
           </View>
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Email Address"
               placeholder="staff@monksdream.com"

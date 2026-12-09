@@ -205,7 +205,7 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
         </View>
 
         <View className="flex-col sm:flex-row gap-4">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Full Display Name"
               required
@@ -214,7 +214,7 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
               onChangeText={handleDisplayNameChange}
             />
           </View>
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Staff ID / Login Username"
               required
@@ -230,7 +230,7 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
 
         <View className="flex-col sm:flex-row gap-4">
           {role !== 'accountant' && (
-            <View className="flex-1">
+            <View className="w-full sm:flex-1">
               <AdminInput
                 label={
                   role === 'admin' ? '4-Digit Manager Override PIN' : '4-Digit Staff Login PIN'
@@ -250,7 +250,7 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
               />
             </View>
           )}
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Job Title / Designation (Optional)"
               placeholder="e.g. Head Bartender"
@@ -352,7 +352,7 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
         />
 
         <View className="flex-col sm:flex-row gap-4">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Contact Phone"
               placeholder="+63 917 000 0000"
@@ -362,7 +362,7 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
               leftElement={<Phone size={16} color="#78716c" />}
             />
           </View>
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Email Address"
               placeholder="staff@monksdream.com"

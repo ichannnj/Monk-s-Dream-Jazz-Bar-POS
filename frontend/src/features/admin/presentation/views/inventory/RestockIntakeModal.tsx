@@ -251,7 +251,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
 
         {/* Quantity & Unit Cost */}
         <View className="flex-col sm:flex-row gap-3">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminNumberInput
               label={`Received Qty (${activeUnitLabel})`}
               required
@@ -266,7 +266,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
             />
           </View>
           {FEATURE_FLAGS.COSTING_ENABLED && (
-            <View className="flex-1">
+            <View className="w-full sm:flex-1">
               <AdminNumberInput
                 label={`Invoice Cost / ${activeUnitLabel}`}
                 required
@@ -284,7 +284,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
 
         {/* Supplier & Invoice Ref */}
         <View className="flex-col sm:flex-row gap-3">
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <Text className="text-base font-semibold text-[#1A1617] mb-1.5">Supplier</Text>
             <PosDropdown
               mode="select"
@@ -293,7 +293,7 @@ export const RestockIntakeModal: React.FC<RestockIntakeModalProps> = ({
               onChange={setSupplierId}
             />
           </View>
-          <View className="flex-1">
+          <View className="w-full sm:flex-1">
             <AdminInput
               label="Invoice / Receipt #"
               value={invoice}

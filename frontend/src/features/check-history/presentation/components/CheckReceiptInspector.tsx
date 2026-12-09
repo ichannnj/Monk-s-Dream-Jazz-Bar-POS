@@ -53,7 +53,7 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
       >
         {/* Top Bar with Single Primary Reprint Action */}
         <View className="flex-col sm:flex-row sm:flex-wrap items-start sm:items-center justify-between pb-4 border-b border-[#E2DED6] gap-3 print-hidden">
-          <View className="flex-1 min-w-0 w-full sm:w-auto">
+          <View className="sm:flex-1 min-w-0 w-full sm:w-auto">
             <View className="flex-row items-center gap-2 flex-wrap">
               <Text className="text-xl sm:text-2xl font-black text-[#1A1617] tracking-tight">
                 Receipt {selectedCheck.checkNumber}

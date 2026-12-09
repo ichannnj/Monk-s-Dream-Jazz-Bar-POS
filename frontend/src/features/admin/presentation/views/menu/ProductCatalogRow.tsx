@@ -27,7 +27,7 @@ export const ProductCatalogRow: React.FC<ProductCatalogRowProps> = ({
       {/* Left: Thumbnail & Minimal Product Info */}
       <Pressable
         onPress={() => onEdit(prod)}
-        className="flex-1 flex-row items-center sm:pr-3 active:opacity-85"
+        className="w-full sm:flex-1 flex-row items-center sm:pr-3 active:opacity-85"
         accessibilityLabel={`Edit ${prod.name}`}
       >
         <View className="h-12 w-12 rounded-xl overflow-hidden bg-stone-100 border border-stone-200 mr-3.5 items-center justify-center flex-shrink-0">
@@ -45,7 +45,7 @@ export const ProductCatalogRow: React.FC<ProductCatalogRowProps> = ({
           )}
         </View>
 
-        <View className="flex-1 min-w-0">
+        <View className="w-full sm:flex-1 min-w-0">
           {/* Line 1: Name & Price */}
           <View className="flex-row items-baseline justify-between gap-2 pr-1">
             <Text

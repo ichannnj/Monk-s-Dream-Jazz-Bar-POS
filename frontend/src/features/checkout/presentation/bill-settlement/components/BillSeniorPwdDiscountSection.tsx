@@ -141,7 +141,7 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
           </View>
 
           <View className="flex-col sm:flex-row gap-2.5">
-            <View className="flex-1">
+            <View className="w-full sm:flex-1">
               <Text className="text-pos-base font-bold text-ledger-muted mb-1">
                 {discountType === 'SENIOR_CITIZEN' ? 'OSCA ID Number *' : 'PWD ID Number *'}
               </Text>
@@ -169,7 +169,7 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
               </View>
             </View>
 
-            <View className="flex-1">
+            <View className="w-full sm:flex-1">
               <Text className="text-pos-base font-bold text-ledger-muted mb-1">
                 Cardholder Full Name *
               </Text>
@@ -207,7 +207,7 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
               <View className="flex-col sm:flex-row gap-2 mb-2.5">
                 <Pressable
                   onPress={() => setSeniorItemSelectionMode('all')}
-                  className={`flex-1 min-h-touch px-3 py-2 rounded-xl border items-center justify-center active:scale-[0.985] active:opacity-90 ${
+                  className={`w-full sm:flex-1 min-h-touch px-3 py-2 rounded-xl border items-center justify-center active:scale-[0.985] active:opacity-90 ${
                     seniorItemSelectionMode === 'all'
                       ? 'bg-velvet border-velvet'
                       : 'bg-ledger-surface border-ledger-border-strong'
@@ -224,7 +224,7 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
 
                 <Pressable
                   onPress={() => setSeniorItemSelectionMode('select')}
-                  className={`flex-1 min-h-touch px-3 py-2 rounded-xl border items-center justify-center active:scale-[0.985] active:opacity-90 ${
+                  className={`w-full sm:flex-1 min-h-touch px-3 py-2 rounded-xl border items-center justify-center active:scale-[0.985] active:opacity-90 ${
                     seniorItemSelectionMode === 'select'
                       ? 'bg-velvet border-velvet'
                       : 'bg-ledger-surface border-ledger-border-strong'
