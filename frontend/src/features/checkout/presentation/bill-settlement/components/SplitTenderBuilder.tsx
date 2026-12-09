@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Pressable, TextInput, Image } from 'react-native';
+import { View, Text, Pressable, TextInput } from 'react-native';
+import { Image } from 'expo-image';
 import {
   Plus,
   Trash2,
@@ -288,8 +289,9 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
                         {currentChannel.qr_image_url ? (
                           <Image
                             source={{ uri: currentChannel.qr_image_url }}
-                            className="w-11 h-11 rounded-lg bg-ledger-card"
-                            resizeMode="contain"
+                            style={{ width: 44, height: 44, borderRadius: 8 }}
+                            className="bg-ledger-card"
+                            contentFit="contain"
                           />
                         ) : (
                           <QrCode size={24} color="#810021" />

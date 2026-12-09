@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Modal, Pressable, Image, ScrollView, useWindowDimensions } from 'react-native';
+import { View, Text, Modal, Pressable, ScrollView, useWindowDimensions } from 'react-native';
+import { Image } from 'expo-image';
 import { X, QrCode, Check } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import { useBackOverlay } from '@/features/shared';
@@ -85,8 +86,8 @@ export const FullscreenQrModal: React.FC<FullscreenQrModalProps> = ({
             >
               <Image
                 source={{ uri: channel.qr_image_url }}
-                className="w-full h-full"
-                resizeMode="contain"
+                style={{ width: '100%', height: '100%' }}
+                contentFit="contain"
                 accessibilityLabel={`${channel.name} QR Code`}
               />
             </View>

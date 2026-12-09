@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Pressable, TextInput, Image, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, TextInput, ActivityIndicator } from 'react-native';
+import { Image } from 'expo-image';
 import {
   Banknote,
   CreditCard,
@@ -317,8 +318,8 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
                       <View className="w-20 h-20 rounded-xl bg-ledger-surface border border-ledger-border p-1 items-center justify-center shrink-0">
                         <Image
                           source={{ uri: selectedQrChannel.qr_image_url }}
-                          className="w-full h-full"
-                          resizeMode="contain"
+                          style={{ width: '100%', height: '100%' }}
+                          contentFit="contain"
                         />
                       </View>
                       <View className="flex-1 min-w-0 gap-1">
