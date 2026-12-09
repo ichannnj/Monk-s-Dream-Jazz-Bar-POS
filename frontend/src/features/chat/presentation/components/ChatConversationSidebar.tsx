@@ -37,25 +37,25 @@ export const ChatConversationSidebar: React.FC<ChatConversationSidebarProps> = (
     <View
       className={`${
         isCompact ? 'w-full flex-1' : 'w-72 lg:w-80'
-      } bg-white rounded-2xl p-3 sm:p-4 shadow-xs border border-stone-200/80 flex-col`}
+      } bg-white rounded-2xl p-3 sm:p-4 border border-[#E2DED6] flex-col`}
     >
-      {onBack && (
-        <View className="mb-2 pb-2 border-b border-stone-100 flex-row items-center">
+      {onBack ? (
+        <View className="mb-2 pb-2 border-b border-[#E2DED6] flex-row items-center">
           <Pressable
             onPress={onBack}
-            className="flex-row items-center px-2.5 py-1.5 rounded-lg bg-stone-100 active:bg-stone-200 min-h-[36px]"
+            className="flex-row items-center px-3 py-2 rounded-xl bg-[#EFECE6] border border-[#E2DED6] active:opacity-80 min-h-[48px]"
             accessibilityRole="button"
             accessibilityLabel={backLabel}
           >
-            <ArrowLeft size={16} color="#1A1617" />
-            <Text className="ml-1.5 text-xs font-bold text-stone-900">{backLabel}</Text>
+            <ArrowLeft size={18} color="#1A1617" />
+            <Text className="ml-1.5 text-base font-bold text-[#1A1617]">{backLabel}</Text>
           </Pressable>
         </View>
-      )}
+      ) : null}
 
       <ScrollView showsVerticalScrollIndicator={false} className="flex-1">
         {/* CHANNELS Section */}
-        <Text className="text-[11px] font-bold tracking-wider text-stone-400 uppercase mb-1.5 px-2">
+        <Text className="text-base font-bold tracking-wider text-[#706864] uppercase mb-1.5 px-2">
           Channels
         </Text>
         {channels.map((chan) => {
@@ -67,51 +67,53 @@ export const ChatConversationSidebar: React.FC<ChatConversationSidebarProps> = (
               onPress={() => onSelectConversation(chan.id)}
               className={`flex-row items-center p-2.5 mb-1 rounded-xl min-h-[48px] ${
                 isActive
-                  ? 'bg-[#EFECE6] border border-stone-200/90'
-                  : 'bg-transparent border border-transparent active:bg-stone-50'
+                  ? 'bg-[#EFECE6] border border-[#E2DED6]'
+                  : 'bg-transparent border border-transparent active:bg-[#F7F5F2]'
               }`}
             >
               <View
-                className={`w-9 h-9 rounded-full items-center justify-center mr-2.5 shrink-0 ${
-                  isActive ? 'bg-[#810021]' : 'bg-stone-100 border border-stone-200'
+                className={`w-10 h-10 rounded-full items-center justify-center mr-2.5 shrink-0 ${
+                  isActive ? 'bg-[#810021]' : 'bg-[#F7F5F2] border border-[#E2DED6]'
                 }`}
               >
-                <Text className={`text-xs font-bold ${isActive ? 'text-white' : 'text-stone-700'}`}>
+                <Text
+                  className={`text-base font-bold ${isActive ? 'text-white' : 'text-[#1A1617]'}`}
+                >
                   {chan.avatarText}
                 </Text>
               </View>
 
               <View className="flex-1 min-w-0 mr-2">
-                <Text className="text-sm font-bold text-stone-900 truncate" numberOfLines={1}>
+                <Text className="text-base font-bold text-[#1A1617] truncate" numberOfLines={1}>
                   {chan.title}
                 </Text>
                 {chan.lastMessage ? (
-                  <Text className="text-xs text-stone-500 truncate" numberOfLines={1}>
+                  <Text className="text-base text-[#706864] truncate" numberOfLines={1}>
                     {chan.lastMessage}
                   </Text>
                 ) : null}
               </View>
 
               <View className="items-end justify-center shrink-0">
-                {elapsedLabel && (
-                  <Text className="text-[11px] font-medium text-stone-400 mb-0.5 tabular-nums">
+                {elapsedLabel ? (
+                  <Text className="text-base font-medium text-[#706864] mb-0.5 tabular-nums">
                     {elapsedLabel}
                   </Text>
-                )}
-                {chan.unreadCount > 0 && (
-                  <View className="w-5 h-5 rounded-full bg-[#810021] items-center justify-center">
-                    <Text className="text-[10px] font-bold text-white tabular-nums">
+                ) : null}
+                {chan.unreadCount > 0 ? (
+                  <View className="min-w-[24px] h-6 px-1.5 rounded-full bg-[#810021] items-center justify-center">
+                    <Text className="text-base font-bold text-white tabular-nums">
                       {chan.unreadCount}
                     </Text>
                   </View>
-                )}
+                ) : null}
               </View>
             </Pressable>
           );
         })}
 
         {/* DIRECT Section */}
-        <Text className="text-[11px] font-bold tracking-wider text-stone-400 uppercase mt-3 mb-1.5 px-2">
+        <Text className="text-base font-bold tracking-wider text-[#706864] uppercase mt-3 mb-1.5 px-2">
           Direct
         </Text>
 
@@ -135,51 +137,51 @@ export const ChatConversationSidebar: React.FC<ChatConversationSidebarProps> = (
               onPress={() => onSelectConversation(dm.id)}
               className={`flex-row items-center p-2.5 mb-1 rounded-xl min-h-[48px] ${
                 isActive
-                  ? 'bg-[#EFECE6] border border-stone-200/90'
-                  : 'bg-transparent border border-transparent active:bg-stone-50'
+                  ? 'bg-[#EFECE6] border border-[#E2DED6]'
+                  : 'bg-transparent border border-transparent active:bg-[#F7F5F2]'
               }`}
             >
               <View className="relative mr-2.5 shrink-0">
                 <View
-                  className={`w-9 h-9 rounded-full items-center justify-center ${
-                    isActive ? 'bg-[#810021]' : 'bg-stone-200'
+                  className={`w-10 h-10 rounded-full items-center justify-center ${
+                    isActive ? 'bg-[#810021]' : 'bg-[#EFECE6] border border-[#E2DED6]'
                   }`}
                 >
                   <Text
-                    className={`text-xs font-bold ${isActive ? 'text-white' : 'text-stone-700'}`}
+                    className={`text-base font-bold ${isActive ? 'text-white' : 'text-[#1A1617]'}`}
                   >
                     {dm.avatarText}
                   </Text>
                 </View>
-                {isColleagueOnline && (
-                  <View className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#10b981] border-2 border-white" />
-                )}
+                {isColleagueOnline ? (
+                  <View className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#1F7A4C] border-2 border-white" />
+                ) : null}
               </View>
 
               <View className="flex-1 min-w-0 mr-2">
-                <Text className="text-sm font-bold text-stone-900 truncate" numberOfLines={1}>
+                <Text className="text-base font-bold text-[#1A1617] truncate" numberOfLines={1}>
                   {dm.title}
                 </Text>
                 {dm.lastMessage ? (
-                  <Text className="text-xs text-stone-500 truncate" numberOfLines={1}>
+                  <Text className="text-base text-[#706864] truncate" numberOfLines={1}>
                     {dm.lastMessage}
                   </Text>
                 ) : null}
               </View>
 
               <View className="items-end justify-center shrink-0">
-                {elapsedLabel && (
-                  <Text className="text-[11px] font-medium text-stone-400 mb-0.5 tabular-nums">
+                {elapsedLabel ? (
+                  <Text className="text-base font-medium text-[#706864] mb-0.5 tabular-nums">
                     {elapsedLabel}
                   </Text>
-                )}
-                {dm.unreadCount > 0 && (
-                  <View className="w-5 h-5 rounded-full bg-[#810021] items-center justify-center">
-                    <Text className="text-[10px] font-bold text-white tabular-nums">
+                ) : null}
+                {dm.unreadCount > 0 ? (
+                  <View className="min-w-[24px] h-6 px-1.5 rounded-full bg-[#810021] items-center justify-center">
+                    <Text className="text-base font-bold text-white tabular-nums">
                       {dm.unreadCount}
                     </Text>
                   </View>
-                )}
+                ) : null}
               </View>
             </Pressable>
           );
@@ -194,11 +196,11 @@ export const ChatConversationSidebar: React.FC<ChatConversationSidebarProps> = (
             <Pressable
               key={colleague.id}
               onPress={() => onStartDmWithColleague(colleague)}
-              className="flex-row items-center p-2.5 mb-1 rounded-xl bg-transparent border border-transparent active:bg-stone-50 min-h-[48px]"
+              className="flex-row items-center p-2.5 mb-1 rounded-xl bg-transparent border border-transparent active:bg-[#F7F5F2] min-h-[48px]"
             >
               <View className="relative mr-2.5 shrink-0">
-                <View className="w-9 h-9 rounded-full bg-stone-100 border border-stone-200 items-center justify-center">
-                  <Text className="text-xs font-bold text-stone-600">
+                <View className="w-10 h-10 rounded-full bg-[#F7F5F2] border border-[#E2DED6] items-center justify-center">
+                  <Text className="text-base font-bold text-[#1A1617]">
                     {colleague.displayName
                       .split(' ')
                       .map((n) => n[0])
@@ -207,16 +209,16 @@ export const ChatConversationSidebar: React.FC<ChatConversationSidebarProps> = (
                       .toUpperCase()}
                   </Text>
                 </View>
-                {isColleagueOnline && (
-                  <View className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#10b981] border-2 border-white" />
-                )}
+                {isColleagueOnline ? (
+                  <View className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#1F7A4C] border-2 border-white" />
+                ) : null}
               </View>
 
               <View className="flex-1 min-w-0 mr-2">
-                <Text className="text-sm font-bold text-stone-900 truncate" numberOfLines={1}>
+                <Text className="text-base font-bold text-[#1A1617] truncate" numberOfLines={1}>
                   {colleague.displayName}
                 </Text>
-                <Text className="text-xs text-stone-400 capitalize truncate" numberOfLines={1}>
+                <Text className="text-base text-[#706864] capitalize truncate" numberOfLines={1}>
                   {colleagueRole}
                 </Text>
               </View>
@@ -224,11 +226,11 @@ export const ChatConversationSidebar: React.FC<ChatConversationSidebarProps> = (
           );
         })}
 
-        {directMessages.length === 0 && availableColleagues.length === 0 && (
-          <View className="px-2 py-3 bg-stone-50 rounded-xl mb-2">
-            <Text className="text-xs text-stone-400">No other active staff.</Text>
+        {directMessages.length === 0 && availableColleagues.length === 0 ? (
+          <View className="px-3 py-3 bg-[#F7F5F2] border border-[#E2DED6] rounded-xl mb-2">
+            <Text className="text-base text-[#706864]">No other active staff.</Text>
           </View>
-        )}
+        ) : null}
       </ScrollView>
     </View>
   );

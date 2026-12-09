@@ -108,11 +108,11 @@ export const TableCard: React.FC<TableCardProps> = React.memo(
       <View
         className={`min-h-[188px] sm:min-h-[216px] justify-between rounded-2xl bg-white border p-4 ${statusVisual.cardBorder}`}
       >
-        <View className="flex-1 justify-between">
-          {/* 1. Top Clickable Header */}
+        <View className="flex-1 justify-between gap-2.5">
+          {/* 1. Single Card Tap Target */}
           <Pressable
             onPress={() => onPress(table)}
-            className={`${isEmpty ? 'flex-1 justify-between ' : ''}active:opacity-85`}
+            className="flex-1 justify-between active:opacity-85"
             accessibilityRole="button"
             accessibilityLabel={
               isEmpty
@@ -151,7 +151,7 @@ export const TableCard: React.FC<TableCardProps> = React.memo(
               </View>
             </View>
 
-            {/* Available Metadata */}
+            {/* Available Metadata OR Active Guest/Amount + Items Summary */}
             {isEmpty ? (
               <View className="flex-1 justify-center border-t border-[#E2DED6]/80 py-2">
                 <Text className="text-base font-medium text-[#57534E]">
@@ -159,94 +159,75 @@ export const TableCard: React.FC<TableCardProps> = React.memo(
                   {area === 'bar' ? 'MUSIC LOUNGE' : 'CAFE AREA'}
                 </Text>
               </View>
-            ) : null}
-          </Pressable>
-
-          {/* 2. Active Middle Body: Guest/Tabs + Amount, then 1-line Items Summary */}
-          {!isEmpty ? (
-            <View className="flex-1 justify-between border-t border-[#E2DED6]/80 pt-2.5">
-              <View className="flex-row items-center justify-between gap-2">
-                {isMultiTab ? (
-                  <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
-                    {visibleTabs.map((tab) => {
-                      const tabStatus = deriveTabStatus(tab);
-                      const dotClass = TAB_DOT_CLASS_MAP[tabStatus];
-                      return (
-                        <Pressable
-                          key={tab.id || tab.tabIndex}
-                          onPress={() => onPress(table, tab.tabIndex)}
-                          className="min-h-[48px] shrink flex-row items-center gap-1.5 rounded-xl border border-[#E2DED6] bg-[#EFECE6] px-2.5 py-2 active:opacity-80"
-                          accessibilityRole="button"
-                          accessibilityLabel={`Open tab for ${tab.guestName}`}
-                        >
-                          <View className={`h-2.5 w-2.5 shrink-0 rounded-full ${dotClass}`} />
-                          <Text
-                            className="max-w-[90px] text-base font-semibold text-[#1A1617]"
-                            numberOfLines={1}
-                            ellipsizeMode="tail"
-                          >
-                            {tab.guestName}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                    {overflowCount > 0 ? (
-                      <Pressable
-                        onPress={() => onPress(table, openTabs[2]?.tabIndex)}
-                        className="min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-xl border border-[#810021]/20 bg-[#810021]/10 px-2.5 active:opacity-80"
-                        accessibilityRole="button"
-                        accessibilityLabel={`View ${overflowCount} more tabs`}
-                      >
-                        <Text className="text-base font-bold tabular-nums text-[#810021]">
-                          +{overflowCount}
-                        </Text>
-                      </Pressable>
-                    ) : null}
-                  </View>
-                ) : (
-                  <Pressable
-                    onPress={() => onPress(table)}
-                    className="min-h-[48px] min-w-0 flex-1 flex-row items-center gap-2 active:opacity-80"
-                    accessibilityRole="button"
-                    accessibilityLabel={`Open tab for ${openTabs[0]?.guestName || 'Guest 1'}`}
-                  >
+            ) : (
+              <View className="flex-1 justify-between border-t border-[#E2DED6]/80 pt-2.5 gap-1.5">
+                <View className="flex-row items-center justify-between gap-2">
+                  <View className="min-w-0 flex-1 flex-row items-center gap-2">
                     <User size={18} color="#57534E" strokeWidth={2} />
                     <Text
                       className="shrink text-base font-semibold text-[#1A1617]"
                       numberOfLines={1}
                       ellipsizeMode="tail"
                     >
-                      {openTabs[0]?.guestName || 'Guest 1'}
+                      {isMultiTab
+                        ? `${openTabs.length} Customer Tabs`
+                        : openTabs[0]?.guestName || 'Guest 1'}
                     </Text>
-                  </Pressable>
-                )}
+                  </View>
 
-                <Pressable
-                  onPress={() => onPress(table)}
-                  className="shrink-0 active:opacity-80"
-                  accessibilityRole="button"
-                  accessibilityLabel={`Total ${formattedAmount} for ${displayName}`}
-                >
-                  <Text className="text-pos-xl font-extrabold tabular-nums text-[#1A1617]">
+                  <Text className="shrink-0 text-pos-xl font-extrabold tabular-nums text-[#1A1617]">
                     {formattedAmount}
                   </Text>
-                </Pressable>
-              </View>
+                </View>
 
-              <Pressable
-                onPress={() => onPress(table)}
-                className="justify-center py-1 active:opacity-85"
-                accessibilityRole="button"
-                accessibilityLabel={`Open ${displayName} items summary`}
-              >
                 <Text
                   className="text-base font-normal text-[#57534E]"
-                  numberOfLines={1}
+                  numberOfLines={2}
                   ellipsizeMode="tail"
                 >
                   {itemsSummary}
                 </Text>
-              </Pressable>
+              </View>
+            )}
+          </Pressable>
+
+          {/* 2. Split Customer Tab Chips (Only when table has multiple tabs) */}
+          {!isEmpty && isMultiTab ? (
+            <View className="flex-row flex-wrap items-center gap-1.5">
+              {visibleTabs.map((tab) => {
+                const tabStatus = deriveTabStatus(tab);
+                const dotClass = TAB_DOT_CLASS_MAP[tabStatus];
+                return (
+                  <Pressable
+                    key={tab.id || tab.tabIndex}
+                    onPress={() => onPress(table, tab.tabIndex)}
+                    className="min-h-[48px] shrink flex-row items-center gap-1.5 rounded-xl border border-[#E2DED6] bg-[#EFECE6] px-2.5 py-2 active:opacity-80"
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open tab for ${tab.guestName}`}
+                  >
+                    <View className={`h-2.5 w-2.5 shrink-0 rounded-full ${dotClass}`} />
+                    <Text
+                      className="max-w-[110px] text-base font-semibold text-[#1A1617]"
+                      numberOfLines={1}
+                      ellipsizeMode="tail"
+                    >
+                      {tab.guestName}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+              {overflowCount > 0 ? (
+                <Pressable
+                  onPress={() => onPress(table, openTabs[2]?.tabIndex)}
+                  className="min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-xl border border-[#810021]/20 bg-[#810021]/10 px-2.5 active:opacity-80"
+                  accessibilityRole="button"
+                  accessibilityLabel={`View ${overflowCount} more tabs`}
+                >
+                  <Text className="text-base font-bold tabular-nums text-[#810021]">
+                    +{overflowCount}
+                  </Text>
+                </Pressable>
+              ) : null}
             </View>
           ) : null}
         </View>
