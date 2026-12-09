@@ -4,6 +4,7 @@
 > **Golden Rule:** **NEVER read large files (`REQUIREMENTS.md` [83KB], `mockData.ts` [34KB], `database.types.ts` [30KB]) in full.** Use targeted slicing (`StartLine`/`EndLine`). Target **250–350 LOC max** per file to optimize token budget.
 > **PR Size Invariant:** Target **200–400 lines of code (LOC) max** per Pull Request (excluding lockfiles and generated types); split larger features into sequential, self-contained PR branches off `dev`.
 > **Branching & PR Flow:** Every PR must be created on a dedicated branch off `dev` (`git checkout -b <type>/<name>`), merged into `dev`, and then `dev` is merged into `main`.
+> **Frontend Design Discipline (`impeccable`):** Always use `.agents/skills/impeccable/scripts/impeccable` for all frontend/UI changes so that the frontend stays clean, consistent with `frontend/DESIGN.md`, and free of AI slop.
 
 ---
 
