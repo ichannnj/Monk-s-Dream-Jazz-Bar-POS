@@ -140,7 +140,7 @@ const PinCell: React.FC<PinCellProps> = React.memo(
     return (
       <View
         className={`flex-1 h-14 rounded-[14px] border-[1.5px] items-center justify-center ${
-          isCurrent ? 'bg-[#FDF8F9]' : 'bg-[#F7F5F2]'
+          isCurrent ? 'bg-[#FDF8F9]' : 'bg-[#F5F3EB]'
         }`}
         style={{ borderColor }}
       >

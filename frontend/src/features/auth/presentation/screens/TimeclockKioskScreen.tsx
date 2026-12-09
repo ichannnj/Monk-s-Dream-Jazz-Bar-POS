@@ -179,21 +179,21 @@ const TimeclockKioskContent: React.FC<TimeclockKioskScreenProps> = ({
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-[#EFECE6]"
+      className="flex-1 bg-[#EAE6DA]"
     >
       <ScrollView
         contentContainerClassName="flex-grow justify-center p-3 sm:p-6 lg:p-10"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View className="w-full max-w-5xl mx-auto rounded-[20px] overflow-hidden bg-white border border-[#E2DED6] flex-col md:flex-row">
+        <View className="w-full max-w-5xl mx-auto rounded-[20px] overflow-hidden bg-[#F5F3EB] border border-[#E2DED6] flex-col md:flex-row">
           {/* Left Clock Pane (hidden on mobile/compact height so punch controls stay above the fold) */}
           {isTablet ? (
-            <View className="md:w-5/12 bg-[#F7F5F2] border-r border-[#E2DED6] p-8 flex-col justify-between">
+            <View className="md:w-5/12 bg-[#F5F3EB] border-r border-[#E2DED6] p-8 flex-col justify-between">
               <View>
                 <View className="flex-row items-center gap-3 mb-3">
                   <View className="h-11 w-11 items-center justify-center rounded-[12px] bg-[#810021]">
-                    <Clock size={22} color="#FFFFFF" />
+                    <Clock size={22} color="#F5F3EB" />
                   </View>
                   <View>
                     <Text className="text-xl font-black tracking-tight text-[#1A1617]">
@@ -234,7 +234,7 @@ const TimeclockKioskContent: React.FC<TimeclockKioskScreenProps> = ({
           ) : null}
 
           {/* Right Form Pane */}
-          <View className="w-full md:flex-1 bg-white p-5 sm:p-8 lg:p-10 flex-col justify-between">
+          <View className="w-full md:flex-1 bg-[#F5F3EB] p-5 sm:p-8 lg:p-10 flex-col justify-between">
             <View>
               <View className="flex-row items-center justify-between pb-4 border-b border-[#E2DED6] mb-5">
                 <View>
@@ -282,7 +282,7 @@ const TimeclockKioskContent: React.FC<TimeclockKioskScreenProps> = ({
 
               {/* Verified Status Card (2-Step Explicit Punch) OR Credential Form */}
               {verifiedStatus ? (
-                <View className="mb-4 rounded-2xl border border-stone-200 bg-[#EFECE6] p-5 space-y-4">
+                <View className="mb-4 rounded-2xl border border-stone-200 bg-[#EAE6DA] p-5 space-y-4">
                   <View className="flex-row items-center justify-between">
                     <View>
                       <Text className="text-xl font-black text-stone-900">
@@ -297,7 +297,7 @@ const TimeclockKioskContent: React.FC<TimeclockKioskScreenProps> = ({
                       className={`rounded-full px-3 py-1 border ${
                         verifiedStatus.recommendedAction === 'CLOCK_OUT'
                           ? 'bg-[#810021]/10 border-[#810021]/30'
-                          : 'bg-white border-stone-200'
+                          : 'bg-[#F5F3EB] border-stone-200'
                       }`}
                     >
                       <Text
@@ -317,7 +317,7 @@ const TimeclockKioskContent: React.FC<TimeclockKioskScreenProps> = ({
                   </View>
 
                   {verifiedStatus.currentShift && (
-                    <View className="rounded-xl bg-white border border-stone-200 p-3">
+                    <View className="rounded-xl bg-[#F5F3EB] border border-stone-200 p-3">
                       <Text className="text-base font-semibold text-stone-500">
                         {verifiedStatus.currentShift.firstClockInAt
                           ? `First Clock-In: ${new Date(verifiedStatus.currentShift.firstClockInAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
@@ -346,7 +346,7 @@ const TimeclockKioskContent: React.FC<TimeclockKioskScreenProps> = ({
                         setPin('');
                       }}
                       disabled={isSubmitting}
-                      className="min-h-[50px] px-5 items-center justify-center rounded-2xl border border-stone-300 bg-white active:bg-stone-100"
+                      className="min-h-[50px] px-5 items-center justify-center rounded-2xl border border-stone-300 bg-[#F5F3EB] active:bg-stone-100"
                     >
                       <Text className="text-base font-bold text-stone-700">Cancel</Text>
                     </Pressable>
@@ -358,7 +358,7 @@ const TimeclockKioskContent: React.FC<TimeclockKioskScreenProps> = ({
                         isSubmitting ? 'opacity-50' : 'active:bg-[#6b001a]'
                       }`}
                     >
-                      <Text className="text-lg font-black text-white tracking-wide">
+                      <Text className="text-lg font-black text-[#F5F3EB] tracking-wide">
                         {isSubmitting
                           ? 'Recording...'
                           : verifiedStatus.recommendedAction === 'CLOCK_OUT'
@@ -387,7 +387,7 @@ const TimeclockKioskContent: React.FC<TimeclockKioskScreenProps> = ({
                       placeholderTextColor="#706864"
                       autoCapitalize="none"
                       autoCorrect={false}
-                      className="w-full min-h-[50px] rounded-2xl border border-stone-200 bg-stone-50/80 px-4 text-base font-semibold text-stone-900 focus:border-[#810021] focus:bg-white"
+                      className="w-full min-h-[50px] rounded-2xl border border-stone-200 bg-stone-50/80 px-4 text-base font-semibold text-stone-900 focus:border-[#810021] focus:bg-[#F5F3EB]"
                     />
                     <Text className="mt-1 text-base text-stone-400">
                       Works for all POS and Non-POS team members
@@ -421,7 +421,7 @@ const TimeclockKioskContent: React.FC<TimeclockKioskScreenProps> = ({
                         : 'active:bg-[#6b001a]'
                     }`}
                   >
-                    <Text className="text-lg font-black text-white tracking-wide">
+                    <Text className="text-lg font-black text-[#F5F3EB] tracking-wide">
                       {isSubmitting ? 'Checking Status...' : 'Check Status & Continue'}
                     </Text>
                   </Pressable>

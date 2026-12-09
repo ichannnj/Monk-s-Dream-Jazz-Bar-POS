@@ -162,7 +162,7 @@ export const TableActionRoundList: React.FC<TableActionRoundListProps> = ({
                       accessibilityRole="button"
                       accessibilityLabel={`Serve ready items in Round ${round.roundNum}`}
                     >
-                      <Check size={16} color="#F7F5F2" strokeWidth={2.5} />
+                      <Check size={16} color="#F5F3EB" strokeWidth={2.5} />
                       <Text className="text-pos-base font-bold text-ledger-surface tabular-nums">
                         Serve Ready ({round.items.filter((i) => i.status === 'ready').length})
                       </Text>
@@ -307,7 +307,7 @@ export const TableActionRoundList: React.FC<TableActionRoundListProps> = ({
                             accessibilityRole="button"
                             accessibilityLabel={`Serve ${item.productName}`}
                           >
-                            <Check size={16} color="#F7F5F2" strokeWidth={2.5} />
+                            <Check size={16} color="#F5F3EB" strokeWidth={2.5} />
                             <Text className="text-pos-base font-bold text-ledger-surface">
                               Serve
                             </Text>

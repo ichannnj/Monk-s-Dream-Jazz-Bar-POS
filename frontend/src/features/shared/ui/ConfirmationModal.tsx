@@ -56,7 +56,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
           iconColor: '#9F1239',
           confirmBtn: 'bg-status-error active:opacity-90',
           confirmText: 'text-ledger-surface',
-          spinnerColor: '#F7F5F2',
+          spinnerColor: '#F5F3EB',
         };
       case 'warning':
         return {
@@ -65,7 +65,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
           iconColor: '#B86B12',
           confirmBtn: 'bg-status-prep active:opacity-90',
           confirmText: 'text-ledger-surface',
-          spinnerColor: '#F7F5F2',
+          spinnerColor: '#F5F3EB',
         };
       case 'success':
         return {
@@ -74,7 +74,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
           iconColor: '#1F7A4C',
           confirmBtn: 'bg-status-ready active:opacity-90',
           confirmText: 'text-ledger-surface',
-          spinnerColor: '#F7F5F2',
+          spinnerColor: '#F5F3EB',
         };
       case 'primary':
       default:
@@ -84,7 +84,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
           iconColor: '#810021',
           confirmBtn: 'bg-velvet active:bg-velvet-strong',
           confirmText: 'text-ledger-surface',
-          spinnerColor: '#F7F5F2',
+          spinnerColor: '#F5F3EB',
         };
     }
   };

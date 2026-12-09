@@ -285,7 +285,7 @@ export const BillSeniorPwdDiscountSection: React.FC<BillSeniorPwdDiscountSection
                                 : 'border-ledger-border-strong bg-ledger-card'
                             }`}
                           >
-                            {isSelected && <CheckCircle2 size={14} color="#F7F5F2" />}
+                            {isSelected && <CheckCircle2 size={14} color="#F5F3EB" />}
                           </View>
                           <View className="flex-1 min-w-0">
                             <Text

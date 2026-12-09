@@ -69,8 +69,8 @@ export const FloorGridView: React.FC<FloorGridViewProps> = ({
 
   if (!hasItems) {
     return (
-      <View className="w-full py-14 px-6 items-center justify-center bg-white rounded-2xl border border-[#E2DED6] my-4">
-        <View className="w-14 h-14 rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center mb-4">
+      <View className="w-full py-14 px-6 items-center justify-center bg-[#F5F3EB] rounded-2xl border border-[#E2DED6] my-4">
+        <View className="w-14 h-14 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center mb-4">
           <LayoutGrid size={26} color="#57534E" strokeWidth={2} />
         </View>
         <Text className="text-pos-lg font-bold text-[#1A1617] text-center mb-1">
@@ -82,7 +82,7 @@ export const FloorGridView: React.FC<FloorGridViewProps> = ({
         {onResetFilters ? (
           <Pressable
             onPress={onResetFilters}
-            className="min-h-[48px] px-6 rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-80"
+            className="min-h-[48px] px-6 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center active:opacity-80"
             accessibilityRole="button"
             accessibilityLabel="Clear search and reset filters"
           >

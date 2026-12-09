@@ -264,7 +264,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     isAdminOrManager ? 'Back to Admin Dashboard' : 'Reset to default workspace'
                   }
                 >
-                  <View className="w-10 h-10 rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center p-1">
+                  <View className="w-10 h-10 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center p-1">
                     <ExpoImage
                       source={MONKS_DREAM_LOGO}
                       className="w-8 h-8 rounded-lg"
@@ -276,7 +276,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                 <Pressable
                   onPress={() => setMoreSheetOpen(false)}
-                  className="min-h-[48px] min-w-[48px] rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-80"
+                  className="min-h-[48px] min-w-[48px] rounded-xl bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center active:opacity-80"
                   accessibilityRole="button"
                   accessibilityLabel="Close workspace menu"
                 >
@@ -302,7 +302,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         className={`min-h-[52px] rounded-xl px-4 py-3 flex-row items-center justify-between border active:opacity-85 ${
                           isActive
                             ? 'bg-[#810021]/10 border-[#810021]/25'
-                            : 'bg-[#EFECE6] border-[#E2DED6]'
+                            : 'bg-[#EAE6DA] border-[#E2DED6]'
                         }`}
                         accessibilityRole="button"
                         accessibilityLabel={item.label}

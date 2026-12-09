@@ -71,15 +71,15 @@ export const FohCommandBar: React.FC<FohCommandBarProps> = ({
                     ? 'bg-[#810021] border-[#810021]'
                     : hasUrgent
                       ? 'bg-emerald-50 border-emerald-300'
-                      : 'bg-white border-[#E2DED6]'
+                      : 'bg-[#F5F3EB] border-[#E2DED6]'
                 }`}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: isActive }}
               >
-                <Icon size={18} color={isActive ? '#F7F5F2' : hasUrgent ? '#065F46' : '#57534E'} />
+                <Icon size={18} color={isActive ? '#F5F3EB' : hasUrgent ? '#065F46' : '#57534E'} />
                 <Text
                   className={`text-base font-semibold ${
-                    isActive ? 'text-white' : hasUrgent ? 'text-emerald-900' : 'text-[#1A1617]'
+                    isActive ? 'text-[#F5F3EB]' : hasUrgent ? 'text-emerald-900' : 'text-[#1A1617]'
                   }`}
                 >
                   {pill.label}
@@ -87,15 +87,19 @@ export const FohCommandBar: React.FC<FohCommandBarProps> = ({
                 <View
                   className={`rounded-full px-2 py-0.5 ${
                     isActive
-                      ? 'bg-white/20'
+                      ? 'bg-[#F5F3EB]/20'
                       : hasUrgent
                         ? 'bg-emerald-200/80'
-                        : 'bg-[#EFECE6] border border-[#E2DED6]'
+                        : 'bg-[#EAE6DA] border border-[#E2DED6]'
                   }`}
                 >
                   <Text
                     className={`text-base font-bold tabular-nums ${
-                      isActive ? 'text-white' : hasUrgent ? 'text-emerald-900' : 'text-[#57534E]'
+                      isActive
+                        ? 'text-[#F5F3EB]'
+                        : hasUrgent
+                          ? 'text-emerald-900'
+                          : 'text-[#57534E]'
                     }`}
                   >
                     {pill.count}

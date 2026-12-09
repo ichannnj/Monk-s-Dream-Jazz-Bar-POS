@@ -31,7 +31,7 @@ export const LoginHeroPane: React.FC<LoginHeroPaneProps> = ({ isTablet }) => {
           accessibilityLabel="Monk's Dream logo"
         />
         {isTablet && (
-          <Text className="text-base font-medium text-[#F7F5F2]/90 text-center mt-3">
+          <Text className="text-base font-medium text-[#F5F3EB]/90 text-center mt-3">
             Coffee. Food. Music. Conversations.
           </Text>
         )}

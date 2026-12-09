@@ -107,7 +107,7 @@ export const KdsToolbar: React.FC<KdsToolbarProps> = ({
   };
 
   return (
-    <View className="bg-white rounded-2xl border border-stone-200/90 px-4 py-2.5 mb-2.5 flex-row flex-wrap items-center justify-between gap-2.5 shadow-xs">
+    <View className="bg-[#F5F3EB] rounded-2xl border border-stone-200/90 px-4 py-2.5 mb-2.5 flex-row flex-wrap items-center justify-between gap-2.5 shadow-xs">
       {/* Left: Station Title + Online Badge + Active Ticket Pill */}
       <View className="flex-row items-center flex-wrap gap-2.5">
         <Text className="text-xl font-extrabold text-stone-900 tracking-tight">{stationName}</Text>
@@ -159,12 +159,12 @@ export const KdsToolbar: React.FC<KdsToolbarProps> = ({
         {onStaffPress ? (
           <Pressable
             onPress={onStaffPress}
-            className="min-h-[48px] min-w-[48px] px-2.5 rounded-xl bg-[#EFECE6] border border-[#E2DED6] flex-row items-center justify-center gap-2 active:opacity-80 active:scale-[0.98]"
+            className="min-h-[48px] min-w-[48px] px-2.5 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] flex-row items-center justify-center gap-2 active:opacity-80 active:scale-[0.98]"
             accessibilityRole="button"
             accessibilityLabel={`Station staff ${staffName}`}
           >
             <View className="w-8 h-8 rounded-full bg-[#810021] items-center justify-center">
-              <Text className="text-base font-extrabold text-[#F7F5F2]">{staffInitials}</Text>
+              <Text className="text-base font-extrabold text-[#F5F3EB]">{staffInitials}</Text>
             </View>
             <Text className="hidden md:flex text-base font-bold text-[#1A1617]">
               {staffName.split(' ')[0]}

@@ -113,7 +113,7 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
         {/* Mobile Row 1: Search + Primary "+ New" CTA */}
         <View className="flex-row items-center gap-2">
           {onSearchChange ? (
-            <View className="flex-1 min-h-[48px] flex-row items-center bg-white border border-[#E2DED6] rounded-xl px-3">
+            <View className="flex-1 min-h-[48px] flex-row items-center bg-[#F5F3EB] border border-[#E2DED6] rounded-xl px-3">
               <Search size={18} color="#78716C" strokeWidth={2} />
               <TextInput
                 value={searchQuery}
@@ -127,7 +127,7 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
                 <Pressable
                   onPress={() => onSearchChange('')}
                   hitSlop={10}
-                  className="w-8 h-8 rounded-full bg-[#EFECE6] border border-[#E2DED6] items-center justify-center ml-1"
+                  className="w-8 h-8 rounded-full bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center ml-1"
                   accessibilityRole="button"
                   accessibilityLabel="Clear floor search"
                 >
@@ -140,7 +140,7 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
           {onOpenMultiTabCheckout && openDineInTabsCount >= 2 ? (
             <Pressable
               onPress={onOpenMultiTabCheckout}
-              className="min-h-[48px] px-3.5 rounded-xl border border-[#810021] bg-[#EFECE6] flex-row items-center gap-1.5 active:opacity-80"
+              className="min-h-[48px] px-3.5 rounded-xl border border-[#810021] bg-[#EAE6DA] flex-row items-center gap-1.5 active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel={`Settle multiple tabs (${openDineInTabsCount} open)`}
             >
@@ -185,15 +185,15 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
               className={`min-h-[48px] min-w-[48px] px-3.5 rounded-xl border flex-row items-center gap-2 active:opacity-80 ${
                 operatingMode === 'EVENT'
                   ? 'bg-[#810021] border-[#810021]'
-                  : 'bg-white border-[#E2DED6]'
+                  : 'bg-[#F5F3EB] border-[#E2DED6]'
               }`}
               accessibilityRole="button"
               accessibilityLabel={`Operating Mode: ${operatingMode === 'EVENT' ? 'Event Mode' : 'Cafe Mode'}. Tap to switch.`}
             >
               {operatingMode === 'EVENT' ? (
                 <>
-                  <Sparkles size={16} color="#F7F5F2" />
-                  <Text className="text-base font-bold text-white">Event Mode</Text>
+                  <Sparkles size={16} color="#F5F3EB" />
+                  <Text className="text-base font-bold text-[#F5F3EB]">Event Mode</Text>
                 </>
               ) : (
                 <>
@@ -225,7 +225,7 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
 
   // Tablet & Desktop (>= 768px)
   return (
-    <View className="bg-white border border-[#E2DED6] rounded-2xl px-4 py-3 mb-4 flex-row flex-wrap items-center justify-between gap-3">
+    <View className="bg-[#F5F3EB] border border-[#E2DED6] rounded-2xl px-4 py-3 mb-4 flex-row flex-wrap items-center justify-between gap-3">
       {/* Left: Channel, Status, Search & Tonight's Event */}
       <View className="flex-row flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
         <PosDropdown
@@ -243,7 +243,7 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
         />
 
         {onSearchChange ? (
-          <View className="min-h-[48px] flex-row items-center bg-[#EFECE6] border border-[#E2DED6] rounded-xl px-3 flex-1 min-w-[180px] max-w-[260px]">
+          <View className="min-h-[48px] flex-row items-center bg-[#EAE6DA] border border-[#E2DED6] rounded-xl px-3 flex-1 min-w-[180px] max-w-[260px]">
             <Search size={18} color="#78716C" strokeWidth={2} />
             <TextInput
               value={searchQuery}
@@ -257,7 +257,7 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
               <Pressable
                 onPress={() => onSearchChange('')}
                 hitSlop={10}
-                className="w-8 h-8 rounded-full bg-white border border-[#E2DED6] items-center justify-center ml-1"
+                className="w-8 h-8 rounded-full bg-[#F5F3EB] border border-[#E2DED6] items-center justify-center ml-1"
                 accessibilityRole="button"
                 accessibilityLabel="Clear floor search"
               >
@@ -275,7 +275,7 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
         {onOpenMultiTabCheckout && openDineInTabsCount >= 2 ? (
           <Pressable
             onPress={onOpenMultiTabCheckout}
-            className="min-h-[48px] px-3.5 rounded-xl border border-[#810021] bg-[#EFECE6] flex-row items-center gap-1.5 active:opacity-80"
+            className="min-h-[48px] px-3.5 rounded-xl border border-[#810021] bg-[#EAE6DA] flex-row items-center gap-1.5 active:opacity-80"
             accessibilityRole="button"
             accessibilityLabel={`Settle multiple tabs (${openDineInTabsCount} open)`}
           >
@@ -314,15 +314,15 @@ export const UnifiedCommandBar: React.FC<UnifiedCommandBarProps> = ({
           className={`min-h-[48px] min-w-[48px] px-3.5 rounded-xl border flex-row items-center gap-2 active:opacity-80 ${
             operatingMode === 'EVENT'
               ? 'bg-[#810021] border-[#810021]'
-              : 'bg-[#EFECE6] border-[#E2DED6]'
+              : 'bg-[#EAE6DA] border-[#E2DED6]'
           }`}
           accessibilityRole="button"
           accessibilityLabel={`Operating Mode: ${operatingMode === 'EVENT' ? 'Event Mode' : 'Cafe Mode'}. Tap to switch.`}
         >
           {operatingMode === 'EVENT' ? (
             <>
-              <Sparkles size={16} color="#F7F5F2" />
-              <Text className="text-base font-bold text-white">Event Mode</Text>
+              <Sparkles size={16} color="#F5F3EB" />
+              <Text className="text-base font-bold text-[#F5F3EB]">Event Mode</Text>
             </>
           ) : (
             <>

@@ -424,7 +424,7 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
               : 'bg-ledger-card border-ledger-border-strong'
           }`}
         >
-          {shouldPrintReceipt ? <CheckCircle2 size={16} color="#F7F5F2" /> : null}
+          {shouldPrintReceipt ? <CheckCircle2 size={16} color="#F5F3EB" /> : null}
         </View>
         <Printer size={18} color="#706864" />
         <Text className="text-pos-base font-bold text-ledger-ink">Print Receipt (ESC/POS)</Text>

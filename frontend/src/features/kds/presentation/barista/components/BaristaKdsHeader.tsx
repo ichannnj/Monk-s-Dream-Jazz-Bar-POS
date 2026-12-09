@@ -40,7 +40,7 @@ export const BaristaKdsHeader: React.FC<BaristaKdsHeaderProps> = ({
   }, []);
 
   return (
-    <View className="min-h-[64px] bg-[#F7F5F2] rounded-[20px] border border-[#E2DED6] px-5 py-2 flex-row flex-wrap items-center justify-between mb-4 gap-3">
+    <View className="min-h-[64px] bg-[#F5F3EB] rounded-[20px] border border-[#E2DED6] px-5 py-2 flex-row flex-wrap items-center justify-between mb-4 gap-3">
       {/* Left: Station Name + Online indicator pill */}
       <View className="flex-row items-center gap-3">
         <Text className="text-xl font-extrabold text-[#1A1617] tracking-tight">{stationName}</Text>
@@ -67,7 +67,7 @@ export const BaristaKdsHeader: React.FC<BaristaKdsHeaderProps> = ({
           className="min-h-[48px] flex-row items-center gap-2.5 px-2 py-1 rounded-xl active:opacity-80 active:scale-[0.98]"
         >
           <View className="w-9 h-9 rounded-full bg-[#810021] items-center justify-center">
-            <Text className="text-base font-extrabold text-[#F7F5F2]">{staffInitials}</Text>
+            <Text className="text-base font-extrabold text-[#F5F3EB]">{staffInitials}</Text>
           </View>
           <View>
             <Text className="text-base font-bold text-[#1A1617]">{staffName}</Text>

@@ -126,7 +126,7 @@ export const BillConfirmSettlementDialog: React.FC<BillConfirmSettlementDialogPr
           accessibilityRole="button"
           accessibilityLabel={`Confirm payment of ${formatCurrency(grandTotal)}`}
         >
-          <CheckCircle2 size={18} color="#F7F5F2" strokeWidth={2.4} />
+          <CheckCircle2 size={18} color="#F5F3EB" strokeWidth={2.4} />
           <Text className="text-pos-base font-extrabold text-ledger-surface tabular-nums">
             {!isServiceChargeChosen
               ? 'Select Service Charge First'

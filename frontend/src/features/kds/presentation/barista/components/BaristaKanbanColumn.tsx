@@ -60,9 +60,9 @@ export const BaristaKanbanColumn: React.FC<BaristaKanbanColumnProps> = ({
   };
 
   return (
-    <View className="flex-1 min-w-[290px] max-w-[420px] bg-[#F7F5F2] rounded-[20px] border border-[#E2DED6] p-3.5">
+    <View className="flex-1 min-w-[290px] max-w-[420px] bg-[#F5F3EB] rounded-[20px] border border-[#E2DED6] p-3.5">
       {/* Column Header */}
-      <View className="flex-row justify-between items-center px-1 pb-3 border-b border-[#EFECE6] mb-2.5">
+      <View className="flex-row justify-between items-center px-1 pb-3 border-b border-[#EAE6DA] mb-2.5">
         <Text className={`text-lg font-extrabold tracking-tight ${headerTextClass}`}>{title}</Text>
         <Text className={`text-lg font-extrabold tabular-nums ${headerTextClass}`}>{count}</Text>
       </View>
@@ -107,8 +107,8 @@ export const BaristaKanbanColumn: React.FC<BaristaKanbanColumnProps> = ({
               onPress={handleScrollMore}
               className="min-h-[48px] flex-row items-center gap-1.5 bg-[#810021] px-4 py-2 rounded-full active:opacity-85 active:scale-[0.98]"
             >
-              <ChevronDown size={16} color="#F7F5F2" strokeWidth={2.5} />
-              <Text className="text-base font-bold text-[#F7F5F2] tabular-nums">
+              <ChevronDown size={16} color="#F5F3EB" strokeWidth={2.5} />
+              <Text className="text-base font-bold text-[#F5F3EB] tabular-nums">
                 {overflowCount} more
               </Text>
             </Pressable>

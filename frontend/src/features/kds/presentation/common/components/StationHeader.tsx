@@ -31,7 +31,7 @@ export const StationHeader: React.FC<StationHeaderProps> = ({
         return {
           icon: Coffee,
           iconColor: '#1A1617',
-          pillClass: 'bg-[#EFECE6] border-[#E2DED6]',
+          pillClass: 'bg-[#EAE6DA] border-[#E2DED6]',
           textClass: 'text-[#1A1617]',
           badgeText: 'BAR & CAFE STATION',
         };
@@ -58,7 +58,7 @@ export const StationHeader: React.FC<StationHeaderProps> = ({
   const IconComponent = config.icon;
 
   return (
-    <View className="bg-[#F7F5F2] rounded-[20px] border border-[#E2DED6] px-4 py-3 flex-row flex-wrap items-center justify-between mb-3.5 gap-3">
+    <View className="bg-[#F5F3EB] rounded-[20px] border border-[#E2DED6] px-4 py-3 flex-row flex-wrap items-center justify-between mb-3.5 gap-3">
       {/* Left: Station Identification + Online Status + Active Queue Badges */}
       <View className="flex-row items-center flex-wrap gap-2.5">
         <View className="hidden sm:flex w-11 h-11 rounded-[14px] bg-[#1A1617] items-center justify-center p-1.5">
@@ -96,7 +96,7 @@ export const StationHeader: React.FC<StationHeaderProps> = ({
       {/* Right: Metrics & Optional Filter Dropdown */}
       <View className="flex-row items-center flex-wrap gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
         <View className="flex-row items-center gap-3">
-          <View className="bg-[#EFECE6] border border-[#E2DED6] px-4 py-1.5 rounded-xl items-center justify-center">
+          <View className="bg-[#EAE6DA] border border-[#E2DED6] px-4 py-1.5 rounded-xl items-center justify-center">
             <Text className="text-base font-extrabold text-[#810021] tracking-wide">QUEUE</Text>
             <Text className="text-lg font-black text-[#1A1617] tabular-nums">
               {activeTicketsCount}

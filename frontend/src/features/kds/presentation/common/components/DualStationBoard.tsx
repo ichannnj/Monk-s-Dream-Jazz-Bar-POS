@@ -59,13 +59,13 @@ const DualStationPane: React.FC<DualStationPaneProps> = ({
 
   return (
     <View
-      className={`flex-1 min-w-0 bg-[#F7F5F2] border border-[#E2DED6] ${
+      className={`flex-1 min-w-0 bg-[#F5F3EB] border border-[#E2DED6] ${
         isCompactHeight ? 'rounded-2xl p-2.5' : 'rounded-[18px] p-3'
       }`}
     >
       {/* Pane Header */}
       <View
-        className={`flex-row items-center justify-between border-b border-[#EFECE6] ${
+        className={`flex-row items-center justify-between border-b border-[#EAE6DA] ${
           isCompactHeight ? 'pb-1.5 mb-1.5' : 'pb-2 mb-2'
         }`}
       >
@@ -75,7 +75,7 @@ const DualStationPane: React.FC<DualStationPaneProps> = ({
           </View>
           <Text className="text-base font-black text-[#1A1617] tracking-wide">{title}</Text>
         </View>
-        <View className="bg-[#EFECE6] rounded-[10px] px-2.5 py-1 border border-[#E2DED6]">
+        <View className="bg-[#EAE6DA] rounded-[10px] px-2.5 py-1 border border-[#E2DED6]">
           <Text className="text-base font-extrabold text-[#1A1617] tabular-nums">
             {queue.activeTicketsCount} Active
           </Text>
@@ -91,12 +91,12 @@ const DualStationPane: React.FC<DualStationPaneProps> = ({
               key={tab.key}
               onPress={() => setStage(tab.key)}
               className={`flex-1 min-h-[48px] flex-row items-center justify-center gap-1.5 rounded-[10px] px-2 py-1.5 border active:opacity-85 ${
-                isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-[#EFECE6] border-[#E2DED6]'
+                isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-[#EAE6DA] border-[#E2DED6]'
               }`}
             >
               <Text
                 className={`text-base font-extrabold ${
-                  isSelected ? 'text-[#F7F5F2]' : 'text-[#1A1617]'
+                  isSelected ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
                 }`}
                 numberOfLines={1}
               >
@@ -104,12 +104,12 @@ const DualStationPane: React.FC<DualStationPaneProps> = ({
               </Text>
               <View
                 className={`min-w-[24px] h-6 rounded-full items-center justify-center px-1.5 ${
-                  isSelected ? 'bg-[#F7F5F2]/20' : 'bg-[#F7F5F2]'
+                  isSelected ? 'bg-[#F5F3EB]/20' : 'bg-[#F5F3EB]'
                 }`}
               >
                 <Text
                   className={`text-base font-extrabold tabular-nums ${
-                    isSelected ? 'text-[#F7F5F2]' : 'text-[#1A1617]'
+                    isSelected ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
                   }`}
                 >
                   {tab.count}
@@ -164,17 +164,17 @@ export const DualStationBoard: React.FC<DualStationBoardProps> = ({ barQueue, ki
   if (isMobile) {
     return (
       <View className="flex-1 gap-2">
-        <View className="flex-row gap-2 bg-[#EFECE6] p-1 rounded-[14px] border border-[#E2DED6]">
+        <View className="flex-row gap-2 bg-[#EAE6DA] p-1 rounded-[14px] border border-[#E2DED6]">
           <Pressable
             onPress={() => setMobileStation('bar')}
             className={`flex-1 min-h-[48px] flex-row items-center justify-center gap-1.5 rounded-[10px] px-2 active:opacity-85 ${
               mobileStation === 'bar' ? 'bg-[#810021]' : ''
             }`}
           >
-            <Coffee size={16} color={mobileStation === 'bar' ? '#F7F5F2' : '#1A1617'} />
+            <Coffee size={16} color={mobileStation === 'bar' ? '#F5F3EB' : '#1A1617'} />
             <Text
               className={`text-base font-extrabold tabular-nums ${
-                mobileStation === 'bar' ? 'text-[#F7F5F2]' : 'text-[#1A1617]'
+                mobileStation === 'bar' ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
               }`}
             >
               CAFE & BAR ({barQueue.activeTicketsCount})
@@ -188,11 +188,11 @@ export const DualStationBoard: React.FC<DualStationBoardProps> = ({ barQueue, ki
           >
             <UtensilsCrossed
               size={16}
-              color={mobileStation === 'kitchen' ? '#F7F5F2' : '#1A1617'}
+              color={mobileStation === 'kitchen' ? '#F5F3EB' : '#1A1617'}
             />
             <Text
               className={`text-base font-extrabold tabular-nums ${
-                mobileStation === 'kitchen' ? 'text-[#F7F5F2]' : 'text-[#1A1617]'
+                mobileStation === 'kitchen' ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
               }`}
             >
               KITCHEN ({kitchenQueue.activeTicketsCount})

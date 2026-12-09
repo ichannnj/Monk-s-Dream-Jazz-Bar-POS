@@ -49,7 +49,7 @@ export const FohWorkspaceView: React.FC = () => {
   }, [runnerTickets, queueFilter]);
 
   return (
-    <View className="flex-1 bg-[#EFECE6]">
+    <View className="flex-1 bg-[#EAE6DA]">
       <FohCommandBar
         currentFilter={queueFilter}
         onFilterChange={setQueueFilter}
@@ -62,7 +62,7 @@ export const FohWorkspaceView: React.FC = () => {
         contentContainerStyle={{ paddingBottom: 28 }}
       >
         {filteredTickets.length === 0 ? (
-          <View className="bg-white border border-[#E2DED6] rounded-2xl py-14 px-6 items-center justify-center my-2">
+          <View className="bg-[#F5F3EB] border border-[#E2DED6] rounded-2xl py-14 px-6 items-center justify-center my-2">
             <Text className="text-pos-lg font-bold text-[#1A1617] text-center mb-1">
               Pass Staging Clear
             </Text>

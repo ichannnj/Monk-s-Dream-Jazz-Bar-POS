@@ -22,17 +22,17 @@ export const ChatComposerBar: React.FC<ChatComposerBarProps> = ({
   onSend,
 }) => {
   return (
-    <View className="flex-col bg-white">
+    <View className="flex-col bg-[#F5F3EB]">
       {/* Quick-tap Presets */}
       {quickPresets.length > 0 && (
-        <View className="border-t border-stone-100 px-3 sm:px-4 py-2 bg-[#EFECE6]">
+        <View className="border-t border-stone-100 px-3 sm:px-4 py-2 bg-[#EAE6DA]">
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View className="flex-row items-center gap-1.5">
               {quickPresets.map((preset, idx) => (
                 <Pressable
                   key={idx}
                   onPress={() => onSend(preset)}
-                  className="bg-white border border-[#E2DED6] px-4 py-2 rounded-full active:bg-stone-100 min-h-[48px] justify-center"
+                  className="bg-[#F5F3EB] border border-[#E2DED6] px-4 py-2 rounded-full active:bg-stone-100 min-h-[48px] justify-center"
                   accessibilityRole="button"
                   accessibilityLabel={preset}
                 >
@@ -45,8 +45,8 @@ export const ChatComposerBar: React.FC<ChatComposerBarProps> = ({
       )}
 
       {/* Message Input Bar */}
-      <View className="flex-row items-center px-3 sm:px-4 py-2.5 border-t border-[#E2DED6] gap-2 bg-white">
-        <View className="flex-1 min-h-[48px] bg-[#EFECE6] rounded-full px-4 py-1.5 justify-center border border-[#E2DED6]">
+      <View className="flex-row items-center px-3 sm:px-4 py-2.5 border-t border-[#E2DED6] gap-2 bg-[#F5F3EB]">
+        <View className="flex-1 min-h-[48px] bg-[#EAE6DA] rounded-full px-4 py-1.5 justify-center border border-[#E2DED6]">
           <TextInput
             ref={inputRef}
             autoFocus={!isMobile}
@@ -75,7 +75,7 @@ export const ChatComposerBar: React.FC<ChatComposerBarProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Send message"
         >
-          <SendHorizontal size={19} color="#F7F5F2" strokeWidth={2.2} />
+          <SendHorizontal size={19} color="#F5F3EB" strokeWidth={2.2} />
         </Pressable>
       </View>
     </View>

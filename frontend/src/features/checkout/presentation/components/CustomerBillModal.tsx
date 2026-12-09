@@ -496,7 +496,7 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={`Proceed to settle payment for ${formatCurrency(effectiveGrandTotal)}`}
               >
-                <CreditCard size={18} color="#F7F5F2" strokeWidth={2.4} />
+                <CreditCard size={18} color="#F5F3EB" strokeWidth={2.4} />
                 <Text className="text-pos-base font-extrabold text-ledger-surface tabular-nums">
                   Settle Tab · {formatCurrency(effectiveGrandTotal)}
                 </Text>

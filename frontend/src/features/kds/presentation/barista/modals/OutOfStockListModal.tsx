@@ -28,7 +28,7 @@ export const OutOfStockListModal: React.FC<OutOfStockListModalProps> = ({
           onPress={onClose}
           accessibilityLabel="Close out of stock list"
         />
-        <View className="w-full max-w-[520px] max-h-[85%] bg-[#F7F5F2] rounded-[20px] p-5 border border-[#E2DED6]">
+        <View className="w-full max-w-[520px] max-h-[85%] bg-[#F5F3EB] rounded-[20px] p-5 border border-[#E2DED6]">
           {/* Header */}
           <View className="flex-row items-center justify-between mb-3.5">
             <View className="flex-1 pr-2">
@@ -41,7 +41,7 @@ export const OutOfStockListModal: React.FC<OutOfStockListModalProps> = ({
             </View>
             <Pressable
               onPress={onClose}
-              className="min-h-[48px] min-w-[48px] rounded-full bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-80"
+              className="min-h-[48px] min-w-[48px] rounded-full bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center active:opacity-80"
             >
               <X size={20} color="#706864" />
             </Pressable>
@@ -63,7 +63,7 @@ export const OutOfStockListModal: React.FC<OutOfStockListModalProps> = ({
               outOfStockItems.map((item) => (
                 <View
                   key={item.id}
-                  className="flex-row items-center justify-between gap-2.5 bg-[#FFFFFF] border border-[#E2DED6] rounded-xl p-3 mb-2"
+                  className="flex-row items-center justify-between gap-2.5 bg-[#F5F3EB] border border-[#E2DED6] rounded-xl p-3 mb-2"
                 >
                   <View className="flex-1">
                     <Text className="text-base font-bold text-[#1A1617]">{item.name}</Text>
@@ -100,7 +100,7 @@ export const OutOfStockListModal: React.FC<OutOfStockListModalProps> = ({
               }}
               className="min-h-[48px] bg-[#810021] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98]"
             >
-              <Text className="text-base font-extrabold text-[#F7F5F2]">
+              <Text className="text-base font-extrabold text-[#F5F3EB]">
                 + Mark Another Item Out of Stock
               </Text>
             </Pressable>

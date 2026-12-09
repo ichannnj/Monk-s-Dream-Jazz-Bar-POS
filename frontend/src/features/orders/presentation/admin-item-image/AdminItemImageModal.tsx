@@ -77,10 +77,10 @@ export const AdminItemImageModal: React.FC<AdminItemImageModalProps> = ({
         accessibilityLabel="Save photo to database"
       >
         {isSaving ? (
-          <ActivityIndicator size="small" color="#F7F5F2" />
+          <ActivityIndicator size="small" color="#F5F3EB" />
         ) : (
           <>
-            <Check size={18} color="#F7F5F2" strokeWidth={2.4} />
+            <Check size={18} color="#F5F3EB" strokeWidth={2.4} />
             <Text className="text-base font-extrabold text-ledger-surface">
               Save to Menu &amp; Database
             </Text>
@@ -161,7 +161,7 @@ export const AdminItemImageModal: React.FC<AdminItemImageModalProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel="Clear staged photo"
               >
-                <X size={18} color="#F7F5F2" strokeWidth={2.4} />
+                <X size={18} color="#F5F3EB" strokeWidth={2.4} />
               </Pressable>
             ) : null}
           </View>

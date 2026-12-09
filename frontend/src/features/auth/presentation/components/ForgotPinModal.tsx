@@ -18,11 +18,11 @@ export const ForgotPinModal: React.FC<ForgotPinModalProps> = ({ visible, onClose
           onPress={onClose}
           accessibilityLabel="Close modal"
         />
-        <View className="w-full max-w-[440px] bg-white border border-[#E2DED6] rounded-[20px] p-6">
+        <View className="w-full max-w-[440px] bg-[#F5F3EB] border border-[#E2DED6] rounded-[20px] p-6">
           {/* Header */}
           <View className="flex-row justify-between items-center mb-4">
             <View className="flex-row items-center gap-3">
-              <View className="w-10 h-10 rounded-[12px] bg-[#F7F5F2] border border-[#E2DED6] justify-center items-center">
+              <View className="w-10 h-10 rounded-[12px] bg-[#F5F3EB] border border-[#E2DED6] justify-center items-center">
                 <ShieldCheck size={20} color="#810021" />
               </View>
               <View>
@@ -55,8 +55,8 @@ export const ForgotPinModal: React.FC<ForgotPinModalProps> = ({ visible, onClose
 
           {/* Admin Contact Reference */}
           <Text className="text-base font-semibold text-[#706864] mb-2">Shift Administrators:</Text>
-          <View className="flex-row items-center gap-3 bg-[#F7F5F2] border border-[#E2DED6] rounded-[12px] p-3.5 mb-5">
-            <View className="w-10 h-10 rounded-full bg-white border border-[#E2DED6] items-center justify-center">
+          <View className="flex-row items-center gap-3 bg-[#F5F3EB] border border-[#E2DED6] rounded-[12px] p-3.5 mb-5">
+            <View className="w-10 h-10 rounded-full bg-[#F5F3EB] border border-[#E2DED6] items-center justify-center">
               <UserCheck size={18} color="#810021" />
             </View>
             <View className="flex-1">
@@ -72,7 +72,7 @@ export const ForgotPinModal: React.FC<ForgotPinModalProps> = ({ visible, onClose
             onPress={onClose}
             className="min-h-[48px] bg-[#810021] rounded-[12px] items-center justify-center px-4 py-3"
           >
-            <Text className="text-base font-bold text-white">Return to Clock-In</Text>
+            <Text className="text-base font-bold text-[#F5F3EB]">Return to Clock-In</Text>
           </Pressable>
         </View>
       </View>

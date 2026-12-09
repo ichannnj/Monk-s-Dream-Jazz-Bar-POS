@@ -251,7 +251,7 @@ export const LoginScreen: React.FC = () => {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-[#EFECE6]"
+      className="flex-1 bg-[#EAE6DA]"
     >
       <ScrollView
         contentContainerClassName="flex-grow justify-center px-3 py-4 md:px-6 md:py-8"
@@ -259,12 +259,12 @@ export const LoginScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
       >
         <View className="w-full max-w-[920px] mx-auto">
-          <View className="w-full bg-white border border-[#E2DED6] rounded-[20px] overflow-hidden flex-col md:flex-row">
+          <View className="w-full bg-[#F5F3EB] border border-[#E2DED6] rounded-[20px] overflow-hidden flex-col md:flex-row">
             {/* LEFT PANE: Brand Stage Artwork (only on tablet/desktop with sufficient height) */}
             {isTablet ? <LoginHeroPane isTablet={isTablet} /> : null}
 
             {/* RIGHT PANE: Velvet Ledger Sign-In Form */}
-            <View className="w-full md:flex-1 bg-white p-5 md:p-8 justify-center">
+            <View className="w-full md:flex-1 bg-[#F5F3EB] p-5 md:p-8 justify-center">
               <LoginHeader
                 authMode={authMode}
                 setAuthMode={setAuthMode}
@@ -288,7 +288,7 @@ export const LoginScreen: React.FC = () => {
                   <Text className="text-base font-semibold text-[#1A1617]">
                     {authMode === 'admin' ? 'Username or Email' : 'Staff ID / Username'}
                   </Text>
-                  <View className="flex-row items-center bg-[#F7F5F2] border border-[#E2DED6] rounded-[12px] px-3.5 min-h-[48px]">
+                  <View className="flex-row items-center bg-[#F5F3EB] border border-[#E2DED6] rounded-[12px] px-3.5 min-h-[48px]">
                     <User size={18} color="#706864" />
                     <TextInput
                       value={username}
@@ -344,7 +344,7 @@ export const LoginScreen: React.FC = () => {
                     accessibilityRole="button"
                     accessibilityLabel={authMode === 'admin' ? 'Sign In Admin' : 'Sign In POS'}
                   >
-                    <Text className="text-base font-bold text-white tracking-wide">
+                    <Text className="text-base font-bold text-[#F5F3EB] tracking-wide">
                       {isSubmitting ? 'Signing in…' : 'Sign In'}
                     </Text>
                   </Pressable>

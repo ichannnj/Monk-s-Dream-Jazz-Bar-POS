@@ -42,7 +42,7 @@ export const BaristaTicketHeader: React.FC<BaristaTicketHeaderProps> = ({
         <View className="flex-row items-center flex-wrap gap-2 flex-1">
           <Text className="text-lg font-black text-[#1A1617] tabular-nums">{orderNumber}</Text>
           {ticket.roundNumber && ticket.roundNumber > 1 ? (
-            <View className="bg-[#EFECE6] border border-[#E2DED6] px-2 py-0.5 rounded-lg">
+            <View className="bg-[#EAE6DA] border border-[#E2DED6] px-2 py-0.5 rounded-lg">
               <Text className="text-base font-bold text-[#1A1617] tabular-nums">
                 Round {ticket.roundNumber}
               </Text>
@@ -91,7 +91,7 @@ export const BaristaTicketHeader: React.FC<BaristaTicketHeaderProps> = ({
             if (badge === 'RUSH') {
               return (
                 <View key={idx} className="bg-[#9F1239] px-2.5 py-0.5 rounded-lg">
-                  <Text className="text-base font-extrabold text-[#F7F5F2]">RUSH</Text>
+                  <Text className="text-base font-extrabold text-[#F5F3EB]">RUSH</Text>
                 </View>
               );
             }
@@ -142,7 +142,7 @@ export const BaristaTicketHeader: React.FC<BaristaTicketHeaderProps> = ({
       {/* Multi-Station Awareness Tag */}
       {multiStationTag ? (
         <View className="mb-1.5">
-          <View className="self-start bg-[#EFECE6] border border-[#E2DED6] px-2.5 py-0.5 rounded-lg">
+          <View className="self-start bg-[#EAE6DA] border border-[#E2DED6] px-2.5 py-0.5 rounded-lg">
             <Text className="text-base font-bold text-[#706864]">{multiStationTag}</Text>
           </View>
         </View>

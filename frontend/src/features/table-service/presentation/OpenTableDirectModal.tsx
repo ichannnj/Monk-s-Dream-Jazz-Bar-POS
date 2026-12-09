@@ -128,9 +128,9 @@ export const OpenTableDirectModal: React.FC<OpenTableDirectModalProps> = ({
         accessibilityLabel={effectiveIsSplit ? 'Split Tab' : 'Open Tab'}
       >
         {isSubmitting ? (
-          <ActivityIndicator size="small" color="#F7F5F2" />
+          <ActivityIndicator size="small" color="#F5F3EB" />
         ) : (
-          <Plus size={18} color="#F7F5F2" strokeWidth={2.4} />
+          <Plus size={18} color="#F5F3EB" strokeWidth={2.4} />
         )}
         <Text className="text-pos-base font-extrabold text-ledger-surface">
           {isSubmitting ? 'Opening Tab…' : effectiveIsSplit ? 'Split Tab' : 'Open Tab'}
@@ -230,7 +230,7 @@ export const OpenTableDirectModal: React.FC<OpenTableDirectModalProps> = ({
                     : 'bg-ledger-card border-ledger-border-strong'
                 }`}
               >
-                {includeDoorCharge ? <Check size={14} color="#F7F5F2" strokeWidth={3} /> : null}
+                {includeDoorCharge ? <Check size={14} color="#F5F3EB" strokeWidth={3} /> : null}
               </View>
               <Text className="text-pos-base font-bold text-ledger-ink flex-1 tabular-nums">
                 Door Cover: ₱{(parseFloat(doorChargePrice) || 0).toLocaleString()} × {doorChargePax}{' '}

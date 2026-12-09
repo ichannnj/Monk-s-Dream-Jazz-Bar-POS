@@ -149,7 +149,7 @@ export const FullscreenQrModal: React.FC<FullscreenQrModalProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel="Done scanning, return to checkout"
               >
-                <Check size={20} color="#F7F5F2" strokeWidth={2.5} />
+                <Check size={20} color="#F5F3EB" strokeWidth={2.5} />
                 <Text className="text-pos-base font-extrabold text-ledger-surface">
                   Done Scanning · Input Reference #
                 </Text>

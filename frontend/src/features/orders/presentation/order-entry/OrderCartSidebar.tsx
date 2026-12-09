@@ -288,7 +288,7 @@ export const OrderCartSidebar: React.FC<OrderCartSidebarProps> = ({
             roundNumber ? `Send Round ${roundNumber} to Stations` : 'Send Order to Stations'
           }
         >
-          <Send size={18} color="#F7F5F2" strokeWidth={2.4} />
+          <Send size={18} color="#F5F3EB" strokeWidth={2.4} />
           <Text className="text-base font-extrabold text-ledger-surface">
             {roundNumber ? `Send Round ${roundNumber} to Stations` : 'Send Order to Stations'}
           </Text>

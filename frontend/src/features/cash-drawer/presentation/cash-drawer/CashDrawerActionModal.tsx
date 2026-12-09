@@ -72,7 +72,7 @@ export const CashDrawerActionModal: React.FC<CashDrawerActionModalProps> = ({
           accessibilityLabel="Close modal"
         />
         <View
-          className="bg-white rounded-3xl w-full max-w-lg p-6 border border-[#E2DED6]"
+          className="bg-[#F5F3EB] rounded-3xl w-full max-w-lg p-6 border border-[#E2DED6]"
           style={{
             maxHeight: isKeyboardOpen ? Math.max(260, viewportHeight - 24) : undefined,
           }}
@@ -83,7 +83,7 @@ export const CashDrawerActionModal: React.FC<CashDrawerActionModalProps> = ({
             <Pressable
               onPress={handleClose}
               disabled={isRecording}
-              className={`min-h-[48px] min-w-[48px] rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center ${
+              className={`min-h-[48px] min-w-[48px] rounded-xl bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center ${
                 isRecording ? 'opacity-40' : 'active:opacity-80'
               }`}
               accessibilityRole="button"
@@ -100,7 +100,7 @@ export const CashDrawerActionModal: React.FC<CashDrawerActionModalProps> = ({
                 Amount (₱):
               </Text>
               <TextInput
-                className="min-h-[48px] bg-[#F7F5F2] border border-[#E2DED6] rounded-xl px-4 py-3 text-base font-extrabold text-[#1A1617] mt-1.5"
+                className="min-h-[48px] bg-[#F5F3EB] border border-[#E2DED6] rounded-xl px-4 py-3 text-base font-extrabold text-[#1A1617] mt-1.5"
                 keyboardType="numeric"
                 placeholder="0.00"
                 placeholderTextColor="#8C857E"
@@ -117,7 +117,7 @@ export const CashDrawerActionModal: React.FC<CashDrawerActionModalProps> = ({
               </Text>
               <View className="relative justify-center mt-1.5">
                 <TextInput
-                  className={`min-h-[48px] bg-[#F7F5F2] border border-[#E2DED6] rounded-xl px-4 py-3 text-base text-[#1A1617] ${
+                  className={`min-h-[48px] bg-[#F5F3EB] border border-[#E2DED6] rounded-xl px-4 py-3 text-base text-[#1A1617] ${
                     reason.length > 0 ? 'pr-14' : ''
                   }`}
                   placeholder="e.g. Ice bag from store, ₱100 change restock..."
@@ -145,7 +145,7 @@ export const CashDrawerActionModal: React.FC<CashDrawerActionModalProps> = ({
             <Pressable
               onPress={handleClose}
               disabled={isRecording}
-              className={`flex-1 py-3.5 rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center min-h-[48px] ${
+              className={`flex-1 py-3.5 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center min-h-[48px] ${
                 isRecording ? 'opacity-40' : 'active:opacity-80'
               }`}
             >

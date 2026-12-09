@@ -80,8 +80,8 @@ export function PosDropdown<T extends string = string>({
     }
   };
 
-  const iconColor = isSolidVariant ? '#F7F5F2' : '#810021';
-  const chevronColor = isSolidVariant ? '#F7F5F2' : '#706864';
+  const iconColor = isSolidVariant ? '#F5F3EB' : '#810021';
+  const chevronColor = isSolidVariant ? '#F5F3EB' : '#706864';
 
   return (
     <>

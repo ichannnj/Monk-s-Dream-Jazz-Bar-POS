@@ -51,7 +51,7 @@ export const StationSettingsModal: React.FC<StationSettingsModalProps> = ({
           onPress={onClose}
           accessibilityLabel="Close settings"
         />
-        <View className="w-full max-w-[460px] bg-[#F7F5F2] rounded-[20px] p-5 border border-[#E2DED6]">
+        <View className="w-full max-w-[460px] bg-[#F5F3EB] rounded-[20px] p-5 border border-[#E2DED6]">
           {/* Header */}
           <View className="flex-row items-center justify-between mb-4">
             <View>
@@ -62,7 +62,7 @@ export const StationSettingsModal: React.FC<StationSettingsModalProps> = ({
             </View>
             <Pressable
               onPress={onClose}
-              className="min-h-[48px] min-w-[48px] rounded-full bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-80"
+              className="min-h-[48px] min-w-[48px] rounded-full bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center active:opacity-80"
             >
               <X size={20} color="#706864" />
             </Pressable>
@@ -70,7 +70,7 @@ export const StationSettingsModal: React.FC<StationSettingsModalProps> = ({
 
           {/* Settings Rows */}
           <View className="gap-3 mb-4">
-            <View className="flex-row items-center gap-3 bg-[#FFFFFF] border border-[#E2DED6] rounded-xl p-3">
+            <View className="flex-row items-center gap-3 bg-[#F5F3EB] border border-[#E2DED6] rounded-xl p-3">
               <View className="w-10 h-10 rounded-full bg-emerald-50 items-center justify-center">
                 <Wifi size={18} color="#1F7A4C" />
               </View>
@@ -88,7 +88,7 @@ export const StationSettingsModal: React.FC<StationSettingsModalProps> = ({
               />
             </View>
 
-            <View className="flex-row items-center gap-3 bg-[#FFFFFF] border border-[#E2DED6] rounded-xl p-3">
+            <View className="flex-row items-center gap-3 bg-[#F5F3EB] border border-[#E2DED6] rounded-xl p-3">
               <View className="w-10 h-10 rounded-full bg-[#810021]/10 items-center justify-center">
                 <Volume2 size={18} color="#810021" />
               </View>
@@ -109,7 +109,7 @@ export const StationSettingsModal: React.FC<StationSettingsModalProps> = ({
             </View>
 
             {onToggleDualStationMode ? (
-              <View className="flex-row items-center gap-3 bg-[#FFFFFF] border border-[#E2DED6] rounded-xl p-3">
+              <View className="flex-row items-center gap-3 bg-[#F5F3EB] border border-[#E2DED6] rounded-xl p-3">
                 <View className="w-10 h-10 rounded-full bg-[#810021]/10 items-center justify-center">
                   <Columns2 size={18} color="#810021" />
                 </View>
@@ -130,7 +130,7 @@ export const StationSettingsModal: React.FC<StationSettingsModalProps> = ({
               </View>
             ) : null}
 
-            <View className="flex-row items-center gap-3 bg-[#FFFFFF] border border-[#E2DED6] rounded-xl p-3">
+            <View className="flex-row items-center gap-3 bg-[#F5F3EB] border border-[#E2DED6] rounded-xl p-3">
               <View className="w-10 h-10 rounded-full bg-sky-50 items-center justify-center">
                 <Filter size={18} color="#0369a1" />
               </View>

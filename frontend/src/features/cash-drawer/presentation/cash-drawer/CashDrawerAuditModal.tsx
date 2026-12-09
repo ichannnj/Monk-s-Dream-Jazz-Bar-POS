@@ -47,13 +47,13 @@ export const CashDrawerAuditModal: React.FC<CashDrawerAuditModalProps> = ({
           onPress={handleClose}
           accessibilityLabel="Close modal"
         />
-        <View className="bg-white rounded-3xl w-full max-w-lg p-6 border border-[#E2DED6]">
+        <View className="bg-[#F5F3EB] rounded-3xl w-full max-w-lg p-6 border border-[#E2DED6]">
           {/* Header */}
           <View className="flex-row items-center justify-between pb-4 border-b border-[#E2DED6]">
             <Text className="text-base font-extrabold text-[#1A1617]">End-of-Shift Cash Audit</Text>
             <Pressable
               onPress={handleClose}
-              className="min-h-[48px] min-w-[48px] rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-80"
+              className="min-h-[48px] min-w-[48px] rounded-xl bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center active:opacity-80"
               accessibilityRole="button"
               accessibilityLabel="Close dialog"
             >
@@ -62,7 +62,7 @@ export const CashDrawerAuditModal: React.FC<CashDrawerAuditModalProps> = ({
           </View>
 
           {/* Calculated System Balance */}
-          <View className="bg-[#F7F5F2] border border-[#E2DED6] rounded-2xl p-4 my-3 items-center">
+          <View className="bg-[#F5F3EB] border border-[#E2DED6] rounded-2xl p-4 my-3 items-center">
             <Text className="text-base text-[#706864] font-bold uppercase tracking-wider">
               Calculated System Cash Expected:
             </Text>
@@ -77,7 +77,7 @@ export const CashDrawerAuditModal: React.FC<CashDrawerAuditModalProps> = ({
               Actual Physical Cash Counted in Drawer (₱):
             </Text>
             <TextInput
-              className="min-h-[48px] bg-[#F7F5F2] border border-[#E2DED6] rounded-xl px-4 py-3 text-base font-extrabold text-[#1A1617] mt-1.5"
+              className="min-h-[48px] bg-[#F5F3EB] border border-[#E2DED6] rounded-xl px-4 py-3 text-base font-extrabold text-[#1A1617] mt-1.5"
               keyboardType="numeric"
               placeholder="Count physical bills & coins..."
               placeholderTextColor="#8C857E"
@@ -144,7 +144,7 @@ export const CashDrawerAuditModal: React.FC<CashDrawerAuditModalProps> = ({
           <View className="flex-row gap-3 pt-4">
             <Pressable
               onPress={handleClose}
-              className="flex-1 py-3.5 rounded-xl bg-[#EFECE6] border border-[#E2DED6] items-center justify-center active:opacity-80 min-h-[48px]"
+              className="flex-1 py-3.5 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] items-center justify-center active:opacity-80 min-h-[48px]"
             >
               <Text className="text-base font-bold text-[#1A1617]">Close</Text>
             </Pressable>
@@ -152,7 +152,7 @@ export const CashDrawerAuditModal: React.FC<CashDrawerAuditModalProps> = ({
               onPress={handlePrint}
               className="flex-1 py-3.5 rounded-xl bg-[#810021] items-center justify-center active:opacity-90 min-h-[48px]"
             >
-              <Text className="text-base font-extrabold text-white">Print Shift Z-Report</Text>
+              <Text className="text-base font-extrabold text-[#F5F3EB]">Print Shift Z-Report</Text>
             </Pressable>
           </View>
         </View>

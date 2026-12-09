@@ -169,7 +169,7 @@ export const CashDrawerModalView: React.FC<CashDrawerModalViewProps> = ({
   ];
 
   return (
-    <View className="flex-1 bg-[#EFECE6]">
+    <View className="flex-1 bg-[#EAE6DA]">
       <FloorSectionHeader
         title="Cash Drawer & Till"
         rightSlot={

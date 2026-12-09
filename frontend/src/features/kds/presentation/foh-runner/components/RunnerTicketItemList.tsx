@@ -27,12 +27,12 @@ export const RunnerTicketItemList: React.FC<RunnerTicketItemListProps> = ({
         const metrics = getItemElapsedMetrics(item, nowMs);
 
         const timerBgClass = isServed
-          ? 'bg-[#EFECE6] border-[#E2DED6]'
+          ? 'bg-[#EAE6DA] border-[#E2DED6]'
           : metrics.urgency === 'late'
             ? 'bg-[#FBEBED] border-[#9F1239]/30'
             : metrics.urgency === 'warning'
               ? 'bg-[#FAF3E8] border-[#B86B12]/30'
-              : 'bg-[#EFECE6] border-[#E2DED6]';
+              : 'bg-[#EAE6DA] border-[#E2DED6]';
 
         const timerTextClass = isServed
           ? 'text-[#706864]'
@@ -104,13 +104,13 @@ export const RunnerTicketItemList: React.FC<RunnerTicketItemListProps> = ({
                   accessibilityRole="button"
                   accessibilityLabel={`Deliver ${item.productName}`}
                 >
-                  <Check size={16} color="#F7F5F2" strokeWidth={2.5} />
-                  <Text className="text-base font-bold text-white">Deliver</Text>
+                  <Check size={16} color="#F5F3EB" strokeWidth={2.5} />
+                  <Text className="text-base font-bold text-[#F5F3EB]">Deliver</Text>
                 </Pressable>
               ) : (
                 <View
                   className={`px-2.5 py-1 rounded-lg border ${
-                    isReady ? 'bg-[#EBF5F0] border-[#1F7A4C]/30' : 'bg-[#EFECE6] border-[#E2DED6]'
+                    isReady ? 'bg-[#EBF5F0] border-[#1F7A4C]/30' : 'bg-[#EAE6DA] border-[#E2DED6]'
                   }`}
                 >
                   <Text

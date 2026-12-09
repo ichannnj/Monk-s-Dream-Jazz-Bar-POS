@@ -24,7 +24,7 @@ export const AdminPasswordLoginForm: React.FC<AdminPasswordLoginFormProps> = ({
   return (
     <View className="gap-1.5">
       <Text className="text-base font-semibold text-[#1A1617]">Back-Office Password</Text>
-      <View className="flex-row items-center bg-[#F7F5F2] border border-[#E2DED6] rounded-[12px] px-3.5 min-h-[48px]">
+      <View className="flex-row items-center bg-[#F5F3EB] border border-[#E2DED6] rounded-[12px] px-3.5 min-h-[48px]">
         <Lock size={18} color="#706864" />
         <TextInput
           value={adminPassword}

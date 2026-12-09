@@ -70,7 +70,7 @@ export const NewTakeoutModal: React.FC<NewTakeoutModalProps> = ({
         <Text className="text-pos-base font-extrabold text-ledger-surface">
           {isSubmitting ? 'Starting…' : 'Start Order'}
         </Text>
-        <ArrowRight size={18} color="#F7F5F2" strokeWidth={2.4} />
+        <ArrowRight size={18} color="#F5F3EB" strokeWidth={2.4} />
       </Pressable>
     </View>
   );
@@ -82,7 +82,7 @@ export const NewTakeoutModal: React.FC<NewTakeoutModalProps> = ({
       title={`Takeout · #${nextTicketNumber}`}
       headerIcon={
         <View className="w-9 h-9 rounded-xl bg-velvet items-center justify-center">
-          <ShoppingBag size={18} color="#F7F5F2" strokeWidth={2.4} />
+          <ShoppingBag size={18} color="#F5F3EB" strokeWidth={2.4} />
         </View>
       }
       footer={footer}
@@ -113,7 +113,7 @@ export const NewTakeoutModal: React.FC<NewTakeoutModalProps> = ({
             value={isPrepaid}
             onValueChange={setIsPrepaid}
             trackColor={{ false: '#E2DED6', true: '#810021' }}
-            thumbColor="#F7F5F2"
+            thumbColor="#F5F3EB"
           />
         </View>
       </View>

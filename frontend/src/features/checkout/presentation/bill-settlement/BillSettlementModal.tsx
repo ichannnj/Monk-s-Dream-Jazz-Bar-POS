@@ -141,7 +141,7 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
                 accessibilityState={{ selected: !isNarrowReceiptOpen }}
                 accessibilityLabel="Show payment and discount controls"
               >
-                <CreditCard size={18} color={!isNarrowReceiptOpen ? '#F7F5F2' : '#706864'} />
+                <CreditCard size={18} color={!isNarrowReceiptOpen ? '#F5F3EB' : '#706864'} />
                 <Text
                   className={`text-pos-base font-extrabold ${
                     !isNarrowReceiptOpen ? 'text-ledger-surface' : 'text-ledger-muted'
@@ -160,7 +160,7 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
                 accessibilityState={{ selected: isNarrowReceiptOpen }}
                 accessibilityLabel="Preview Receipt"
               >
-                <Receipt size={18} color={isNarrowReceiptOpen ? '#F7F5F2' : '#706864'} />
+                <Receipt size={18} color={isNarrowReceiptOpen ? '#F5F3EB' : '#706864'} />
                 <Text
                   className={`text-pos-base font-extrabold ${
                     isNarrowReceiptOpen ? 'text-ledger-surface' : 'text-ledger-muted'
