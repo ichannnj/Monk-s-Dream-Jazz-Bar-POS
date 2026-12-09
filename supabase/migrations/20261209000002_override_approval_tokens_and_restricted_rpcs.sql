@@ -102,7 +102,7 @@ BEGIN
     RAISE EXCEPTION 'Invalid, expired, or already-used Manager Override Approval Token.' USING ERRCODE = '42501';
   END IF;
 
-  IF v_row.staff_user_id IS NOT NULL AND p_staff_user_id IS NOT NULL AND v_row.staff_user_id <> p_staff_user_id THEN
+  IF auth.role() <> 'service_role' AND v_row.staff_user_id IS DISTINCT FROM p_staff_user_id THEN
     RAISE EXCEPTION 'Override Approval Token does not match requesting staff session.' USING ERRCODE = '42501';
   END IF;
 
@@ -123,26 +123,34 @@ SET search_path = public, security, extensions, pg_temp
 AS $$
 DECLARE
   v_jwt_role TEXT;
+  v_caller_user_id UUID;
+  v_effective_staff_id UUID;
   v_is_admin BOOLEAN := false;
   v_approving_manager_id UUID;
   v_target_id UUID := '00000000-0000-0000-0000-000000000001';
 BEGIN
   v_jwt_role := COALESCE(auth.jwt() -> 'app_metadata' ->> 'pos_role', '');
+  BEGIN
+    v_caller_user_id := NULLIF(auth.jwt() -> 'app_metadata' ->> 'pos_user_id', '')::uuid;
+  EXCEPTION WHEN invalid_text_representation THEN
+    v_caller_user_id := NULL;
+  END;
 
-  IF v_jwt_role = 'admin' THEN
+  IF auth.role() = 'service_role' THEN
     v_is_admin := true;
-  ELSIF p_staff_id IS NOT NULL THEN
-    SELECT EXISTS (
-      SELECT 1 FROM public.users
-      WHERE id = p_staff_id AND role = 'admin' AND is_active = true
-    ) INTO v_is_admin;
+    v_effective_staff_id := p_staff_id;
+  ELSIF v_jwt_role = 'admin' THEN
+    v_is_admin := true;
+    v_effective_staff_id := COALESCE(v_caller_user_id, p_staff_id);
+  ELSE
+    v_effective_staff_id := v_caller_user_id;
   END IF;
 
   IF NOT v_is_admin THEN
     v_approving_manager_id := security.consume_override_approval_token(
       p_override_token,
       'operating_mode_switch',
-      p_staff_id
+      v_effective_staff_id
     );
   END IF;
 
@@ -158,11 +166,11 @@ BEGIN
     metadata
   ) VALUES (
     'operating_mode:switched',
-    COALESCE(v_approving_manager_id, p_staff_id),
+    COALESCE(v_approving_manager_id, v_effective_staff_id),
     true,
     jsonb_build_object(
       'mode', p_mode,
-      'requested_by', p_staff_id,
+      'requested_by', v_effective_staff_id,
       'approved_by', v_approving_manager_id
     )
   );
@@ -465,7 +473,19 @@ DECLARE
   v_is_door_charge BOOLEAN := false;
   v_is_post_prep BOOLEAN := false;
   v_approving_manager_id UUID;
+  v_caller_user_id UUID;
+  v_effective_staff_id UUID;
 BEGIN
+  BEGIN
+    v_caller_user_id := NULLIF(auth.jwt() -> 'app_metadata' ->> 'pos_user_id', '')::uuid;
+  EXCEPTION WHEN invalid_text_representation THEN
+    v_caller_user_id := NULL;
+  END;
+  v_effective_staff_id := CASE
+    WHEN auth.role() = 'service_role' THEN p_staff_id
+    ELSE COALESCE(v_caller_user_id, p_staff_id)
+  END;
+
   SELECT * INTO v_item
   FROM public.order_items
   WHERE id = p_order_item_id
@@ -496,7 +516,7 @@ BEGIN
     v_approving_manager_id := security.consume_override_approval_token(
       p_override_token,
       'post_prep_void',
-      p_staff_id
+      v_effective_staff_id
     );
 
     INSERT INTO public.security_audit_logs (
@@ -510,13 +530,13 @@ BEGIN
       true,
       jsonb_build_object(
         'order_item_id', p_order_item_id,
-        'requested_by', p_staff_id,
+        'requested_by', v_effective_staff_id,
         'reason', p_reason
       )
     );
   END IF;
 
-  RETURN security.void_order_item_core(p_order_item_id, p_reason, p_staff_id);
+  RETURN security.void_order_item_core(p_order_item_id, p_reason, v_effective_staff_id);
 END;
 $$;
 
@@ -538,12 +558,24 @@ DECLARE
   v_item_id UUID;
   v_has_post_prep BOOLEAN := false;
   v_approving_manager_id UUID;
+  v_caller_user_id UUID;
+  v_effective_staff_id UUID;
   v_cancelled_count INT := 0;
   v_res JSONB;
 BEGIN
   IF p_order_item_ids IS NULL OR array_length(p_order_item_ids, 1) IS NULL THEN
     RETURN jsonb_build_object('success', true, 'cancelled_items_count', 0);
   END IF;
+
+  BEGIN
+    v_caller_user_id := NULLIF(auth.jwt() -> 'app_metadata' ->> 'pos_user_id', '')::uuid;
+  EXCEPTION WHEN invalid_text_representation THEN
+    v_caller_user_id := NULL;
+  END;
+  v_effective_staff_id := CASE
+    WHEN auth.role() = 'service_role' THEN p_staff_id
+    ELSE COALESCE(v_caller_user_id, p_staff_id)
+  END;
 
   SELECT EXISTS (
     SELECT 1
@@ -563,7 +595,7 @@ BEGIN
     v_approving_manager_id := security.consume_override_approval_token(
       p_override_token,
       'post_prep_void',
-      p_staff_id
+      v_effective_staff_id
     );
 
     INSERT INTO public.security_audit_logs (
@@ -577,14 +609,14 @@ BEGIN
       true,
       jsonb_build_object(
         'order_item_ids', p_order_item_ids,
-        'requested_by', p_staff_id,
+        'requested_by', v_effective_staff_id,
         'reason', p_reason
       )
     );
   END IF;
 
   FOREACH v_item_id IN ARRAY p_order_item_ids LOOP
-    v_res := security.void_order_item_core(v_item_id, p_reason, p_staff_id);
+    v_res := security.void_order_item_core(v_item_id, p_reason, v_effective_staff_id);
     IF NOT COALESCE((v_res ->> 'already_cancelled')::boolean, false) THEN
       v_cancelled_count := v_cancelled_count + 1;
     END IF;

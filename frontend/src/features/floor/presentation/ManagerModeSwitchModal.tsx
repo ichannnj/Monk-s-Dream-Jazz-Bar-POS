@@ -13,6 +13,7 @@ import { X, Sparkles, Coffee, ShieldCheck, Clock, AlertTriangle } from 'lucide-r
 import { toast } from '@/features/shared/toast/useToastStore';
 import { posApi } from '@/features/shared/infrastructure/api';
 import { useAuthStore } from '@/features/auth';
+import { ManagerOverridePinSection } from '@/features/auth/presentation/components/ManagerOverridePinSection';
 
 interface ManagerModeSwitchModalProps {
   visible: boolean;
@@ -32,9 +33,6 @@ export const ManagerModeSwitchModal: React.FC<ManagerModeSwitchModalProps> = ({
   useBackOverlay(visible, onClose, { label: 'ManagerModeSwitchModal' });
   const nextMode = currentMode === 'CAFE' ? 'EVENT' : 'CAFE';
   const currentUser = useAuthStore((s) => s.currentUser);
-  const [admins, setAdmins] = useState<
-    Array<{ id: string; displayName: string; username: string }>
-  >([]);
   const [selectedManagerId, setSelectedManagerId] = useState<string>('');
   const [managerPin, setManagerPin] = useState('');
   const [pinError, setPinError] = useState('');
@@ -45,18 +43,8 @@ export const ManagerModeSwitchModal: React.FC<ManagerModeSwitchModalProps> = ({
       setManagerPin('');
       setPinError('');
       setIsSubmitting(false);
-      if (!isAdminUser) {
-        posApi.listActiveAdmins().then((list) => {
-          setAdmins(list);
-          if (list.length > 0) {
-            setSelectedManagerId((prev) =>
-              prev && list.some((a) => a.id === prev) ? prev : list[0].id
-            );
-          }
-        });
-      }
     }
-  }, [visible, isAdminUser]);
+  }, [visible]);
 
   const handleConfirm = async () => {
     let overrideToken: string | undefined;
@@ -182,58 +170,17 @@ export const ManagerModeSwitchModal: React.FC<ManagerModeSwitchModalProps> = ({
 
           {/* Manager PIN Input (if not admin) */}
           {!isAdminUser && (
-            <View className="mb-5">
-              <View className="flex-row items-center gap-2 mb-2">
-                <ShieldCheck size={18} color="#810021" />
-                <Text className="text-base font-bold text-stone-800">Approving Admin & PIN</Text>
-              </View>
-              {admins.length > 0 && (
-                <View className="flex-row flex-wrap gap-2 mb-3">
-                  {admins.map((admin) => {
-                    const isSelected = selectedManagerId === admin.id;
-                    return (
-                      <Pressable
-                        key={admin.id}
-                        onPress={() => {
-                          setSelectedManagerId(admin.id);
-                          setPinError('');
-                        }}
-                        className={`px-3 py-2 rounded-xl border min-h-[40px] justify-center ${
-                          isSelected
-                            ? 'bg-[#810021] border-[#810021]'
-                            : 'bg-stone-50 border-stone-300'
-                        }`}
-                      >
-                        <Text
-                          className={`text-sm font-bold ${
-                            isSelected ? 'text-white' : 'text-stone-800'
-                          }`}
-                        >
-                          {admin.displayName}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              )}
-              <TextInput
-                value={managerPin}
-                onChangeText={(val) => {
-                  setManagerPin(val);
-                  setPinError('');
-                }}
-                placeholder="4-digit Manager PIN"
-                placeholderTextColor="#a8a29e"
-                secureTextEntry
-                keyboardType="numeric"
-                maxLength={4}
-                className="w-full bg-stone-50 border border-stone-300 rounded-2xl px-4 py-3 text-lg font-bold text-stone-900 min-h-[48px]"
-                autoFocus
-              />
-              {pinError ? (
-                <Text className="text-base font-semibold text-rose-600 mt-2">{pinError}</Text>
-              ) : null}
-            </View>
+            <ManagerOverridePinSection
+              active={visible && !isAdminUser}
+              selectedManagerId={selectedManagerId}
+              onSelectManagerId={setSelectedManagerId}
+              managerPin={managerPin}
+              onChangeManagerPin={setManagerPin}
+              pinError={pinError}
+              onClearPinError={() => setPinError('')}
+              label="Approving Admin & PIN"
+              autoFocus
+            />
           )}
 
           {/* Action Buttons */}

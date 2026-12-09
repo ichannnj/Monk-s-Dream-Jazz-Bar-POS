@@ -289,6 +289,29 @@ describe.runIf(runIntegration)(
         });
         expect(deniedErr).toBeTruthy();
 
+        // Waiter spoofing admin UUID as p_staff_id without token must STILL fail
+        const { error: spoofErr } = await waiterClient.rpc('set_operating_mode', {
+          p_mode: 'EVENT',
+          p_staff_id: adminUserId,
+          p_override_token: null,
+        });
+        expect(spoofErr).toBeTruthy();
+
+        // Non-admin waiter must be blocked from privileged admin RPCs
+        const { error: resetErr } = await waiterClient.rpc('admin_reset_user_password', {
+          p_target_user_id: adminUserId,
+          p_new_password: 'NewPassword123!',
+        });
+        expect(resetErr).toBeTruthy();
+        expect(resetErr?.message || '').toMatch(/admin|42501|authorization/i);
+
+        const { error: zReadErr } = await waiterClient.rpc('close_shift_and_generate_z_reading', {
+          p_drawer: 'consolidated',
+          p_counted_cash: 0,
+        });
+        expect(zReadErr).toBeTruthy();
+        expect(zReadErr?.message || '').toMatch(/admin|42501|authorization/i);
+
         // Mint override token for operating_mode_switch
         const overrideRes = await invokeGateway({
           action: 'override-verify',

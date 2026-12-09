@@ -103,7 +103,9 @@ Deno.serve(async (req: Request) => {
     action,
     identifier,
     ipHash,
-    payload.staffSessionId ? String(payload.staffSessionId) : undefined
+    payload.staffSessionId || payload.staffUserId
+      ? String(payload.staffSessionId || payload.staffUserId)
+      : undefined
   );
 
   async function writeAuditLog(entry: {

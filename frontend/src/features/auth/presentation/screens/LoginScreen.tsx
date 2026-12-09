@@ -98,6 +98,10 @@ export const LoginScreen: React.FC = () => {
         try {
           const result = await posApi.loginAdminWithPassword(trimmedUsername, adminPassword);
           if (result && result.success && result.user) {
+            const mustRotate = Boolean(
+              (result.user as any).mustRotateCredentials ??
+              (result.user as any).must_rotate_credentials
+            );
             setIsTrainingMode(isTraining);
             setUser({
               id: result.user.id,
@@ -113,7 +117,15 @@ export const LoginScreen: React.FC = () => {
               lastLoginAt: (result.user as any).lastLoginAt,
               passwordUpdatedAt: (result.user as any).passwordUpdatedAt,
               pinUpdatedAt: (result.user as any).pinUpdatedAt,
+              mustRotateCredentials: mustRotate,
             });
+
+            if (mustRotate) {
+              toast.warning(
+                'Default credentials detected. Please rotate your password and override PIN in Profile Settings.',
+                { title: 'Security Action Required' }
+              );
+            }
 
             const isAccountant = (result.user.role || '').toLowerCase() === 'accountant';
             toast.success(
@@ -163,6 +175,10 @@ export const LoginScreen: React.FC = () => {
         const result = await posApi.loginWithCredentials(trimmedUsername, targetPin);
 
         if (result && result.success && result.user) {
+          const mustRotate = Boolean(
+            (result.user as any).mustRotateCredentials ??
+            (result.user as any).must_rotate_credentials
+          );
           setIsTrainingMode(isTraining);
           setUser({
             id: result.user.id,
@@ -176,7 +192,14 @@ export const LoginScreen: React.FC = () => {
             avatarUrl: result.user.avatarUrl,
             baseDailyRate: result.user.baseDailyRate,
             lastLoginAt: (result.user as any).lastLoginAt,
+            mustRotateCredentials: mustRotate,
           });
+
+          if (mustRotate) {
+            toast.warning('Default PIN detected. Please ask an Admin to rotate your PIN.', {
+              title: 'Security Action Required',
+            });
+          }
 
           toast.success(
             `Welcome, ${result.user.displayName}! Role: ${result.user.role.toUpperCase()}`,

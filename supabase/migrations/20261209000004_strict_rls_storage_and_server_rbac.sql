@@ -204,7 +204,7 @@ BEGIN
   END LOOP;
 END $$;
 
--- 3d. Inventory & Waste (staff read; operational staff write, accountant blocked)
+-- 3d. Inventory & Waste (staff read; admin/floor/bar write; accountant & station_food read-only)
 DO $$
 DECLARE
   tbl text;
@@ -216,7 +216,7 @@ BEGIN
       'rbac_' || tbl || '_select', tbl
     );
     EXECUTE format(
-      'CREATE POLICY %I ON public.%I FOR ALL TO authenticated USING (public.is_pos_staff() AND NOT public.is_pos_accountant()) WITH CHECK (public.is_pos_staff() AND NOT public.is_pos_accountant())',
+      'CREATE POLICY %I ON public.%I FOR ALL TO authenticated USING (public.is_pos_admin() OR public.is_pos_floor() OR public.is_pos_bar()) WITH CHECK (public.is_pos_admin() OR public.is_pos_floor() OR public.is_pos_bar())',
       'rbac_' || tbl || '_write', tbl
     );
   END LOOP;
@@ -355,7 +355,10 @@ END $$;
 
 CREATE POLICY "rbac_storage_authenticated_read" ON storage.objects
   FOR SELECT TO authenticated
-  USING (bucket_id IN ('payment-qr-codes', 'menu-images', 'inventory-images', 'event-posters'));
+  USING (
+    bucket_id IN ('payment-qr-codes', 'menu-images', 'inventory-images', 'event-posters')
+    AND (public.is_pos_staff() OR public.is_printer_station())
+  );
 
 CREATE POLICY "rbac_storage_admin_insert" ON storage.objects
   FOR INSERT TO authenticated
@@ -382,7 +385,256 @@ CREATE POLICY "rbac_storage_admin_delete" ON storage.objects
     AND public.is_pos_admin()
   );
 
--- 5. Revoke anon EXECUTE on privileged & gateway-mediated RPCs
+-- 5. Enforce server-side caller RBAC inside privileged RPCs & revoke anon EXECUTE
+CREATE SCHEMA IF NOT EXISTS security;
+
+CREATE OR REPLACE FUNCTION security.assert_pos_admin()
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, security, pg_temp
+AS $$
+BEGIN
+  IF auth.role() <> 'service_role' AND NOT public.is_pos_admin() THEN
+    RAISE EXCEPTION 'Admin authorization required.' USING ERRCODE = '42501';
+  END IF;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION security.assert_self_pos_admin(p_target_user_id uuid)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, security, pg_temp
+AS $$
+DECLARE
+  v_caller_user_id uuid;
+BEGIN
+  PERFORM security.assert_pos_admin();
+  IF auth.role() <> 'service_role' THEN
+    BEGIN
+      v_caller_user_id := NULLIF(auth.jwt() -> 'app_metadata' ->> 'pos_user_id', '')::uuid;
+    EXCEPTION WHEN invalid_text_representation THEN
+      v_caller_user_id := NULL;
+    END;
+    IF v_caller_user_id IS DISTINCT FROM p_target_user_id THEN
+      RAISE EXCEPTION 'Cannot modify another administrator account.' USING ERRCODE = '42501';
+    END IF;
+  END IF;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION security.assert_pos_admin() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION security.assert_self_pos_admin(uuid) FROM PUBLIC, anon, authenticated;
+
+DO $$
+DECLARE
+  sig text;
+  legacy_sigs text[] := ARRAY[
+    'admin_reset_user_password(uuid, text)',
+    'create_staff_account_with_secrets(text, text, text, text, text, numeric, text, text, text)',
+    'update_admin_profile(uuid, text, text, text, text, text)',
+    'change_admin_password(uuid, text, text)',
+    'change_admin_override_pin(uuid, text, text)',
+    'admin_upsert_attendance_record(uuid, date, boolean, text, numeric, numeric, text)',
+    'admin_upsert_attendance_record(uuid, date, boolean, text, numeric, numeric, text, timestamp with time zone, timestamp with time zone, numeric, numeric, boolean, boolean, uuid, text)',
+    'close_shift_and_generate_z_reading(text, numeric, uuid, text)',
+    'close_shift_and_generate_y_reading(text, numeric, uuid, text, text)'
+  ];
+BEGIN
+  FOREACH sig IN ARRAY legacy_sigs LOOP
+    IF to_regprocedure('security.' || sig) IS NULL AND to_regprocedure('public.' || sig) IS NOT NULL THEN
+      EXECUTE format('ALTER FUNCTION public.%s SET SCHEMA security', sig);
+    END IF;
+    IF to_regprocedure('security.' || sig) IS NOT NULL THEN
+      EXECUTE format('REVOKE ALL ON FUNCTION security.%s FROM PUBLIC, anon, authenticated', sig);
+    END IF;
+  END LOOP;
+END $$;
+
+CREATE OR REPLACE FUNCTION public.admin_reset_user_password(
+  p_target_user_id uuid,
+  p_new_password text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, security, pg_temp
+AS $$
+BEGIN
+  PERFORM security.assert_pos_admin();
+  RETURN security.admin_reset_user_password(p_target_user_id, p_new_password);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.create_staff_account_with_secrets(
+  p_display_name text,
+  p_username text,
+  p_pin text,
+  p_role text,
+  p_job_title text DEFAULT NULL::text,
+  p_base_daily_rate numeric DEFAULT 645.00,
+  p_phone text DEFAULT NULL::text,
+  p_email text DEFAULT NULL::text,
+  p_password text DEFAULT NULL::text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, security, pg_temp
+AS $$
+BEGIN
+  PERFORM security.assert_pos_admin();
+  RETURN security.create_staff_account_with_secrets(
+    p_display_name, p_username, p_pin, p_role, p_job_title, p_base_daily_rate, p_phone, p_email, p_password
+  );
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.update_admin_profile(
+  p_user_id uuid,
+  p_display_name text,
+  p_username text,
+  p_job_title text DEFAULT NULL::text,
+  p_email text DEFAULT NULL::text,
+  p_phone text DEFAULT NULL::text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, security, pg_temp
+AS $$
+BEGIN
+  PERFORM security.assert_self_pos_admin(p_user_id);
+  RETURN security.update_admin_profile(
+    p_user_id, p_display_name, p_username, p_job_title, p_email, p_phone
+  );
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.change_admin_password(
+  p_user_id uuid,
+  p_current_password text,
+  p_new_password text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, security, pg_temp
+AS $$
+BEGIN
+  PERFORM security.assert_self_pos_admin(p_user_id);
+  RETURN security.change_admin_password(p_user_id, p_current_password, p_new_password);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.change_admin_override_pin(
+  p_user_id uuid,
+  p_current_password text,
+  p_new_pin text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, security, pg_temp
+AS $$
+BEGIN
+  PERFORM security.assert_self_pos_admin(p_user_id);
+  RETURN security.change_admin_override_pin(p_user_id, p_current_password, p_new_pin);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.admin_upsert_attendance_record(
+  p_user_id uuid,
+  p_date date,
+  p_is_present boolean,
+  p_shift_status text,
+  p_base_daily_pay numeric,
+  p_addon_pay numeric,
+  p_notes text DEFAULT NULL::text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, security, pg_temp
+AS $$
+BEGIN
+  PERFORM security.assert_pos_admin();
+  RETURN security.admin_upsert_attendance_record(
+    p_user_id, p_date, p_is_present, p_shift_status, p_base_daily_pay, p_addon_pay, p_notes
+  );
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.admin_upsert_attendance_record(
+  p_user_id uuid,
+  p_date date,
+  p_is_present boolean,
+  p_shift_status text,
+  p_base_daily_pay numeric DEFAULT 0.00,
+  p_addon_pay numeric DEFAULT 0.00,
+  p_notes text DEFAULT NULL::text,
+  p_clock_in_at timestamp with time zone DEFAULT NULL::timestamp with time zone,
+  p_clock_out_at timestamp with time zone DEFAULT NULL::timestamp with time zone,
+  p_hours_worked numeric DEFAULT NULL::numeric,
+  p_overtime_pay numeric DEFAULT NULL::numeric,
+  p_overtime_override boolean DEFAULT false,
+  p_clear_review boolean DEFAULT true,
+  p_edited_by uuid DEFAULT NULL::uuid,
+  p_edit_reason text DEFAULT NULL::text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, security, pg_temp
+AS $$
+BEGIN
+  PERFORM security.assert_pos_admin();
+  RETURN security.admin_upsert_attendance_record(
+    p_user_id, p_date, p_is_present, p_shift_status, p_base_daily_pay, p_addon_pay, p_notes,
+    p_clock_in_at, p_clock_out_at, p_hours_worked, p_overtime_pay, p_overtime_override,
+    p_clear_review, p_edited_by, p_edit_reason
+  );
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.close_shift_and_generate_z_reading(
+  p_drawer text DEFAULT 'consolidated'::text,
+  p_counted_cash numeric DEFAULT 0.00,
+  p_performed_by uuid DEFAULT NULL::uuid,
+  p_notes text DEFAULT NULL::text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, security, pg_temp
+AS $$
+BEGIN
+  PERFORM security.assert_pos_admin();
+  RETURN security.close_shift_and_generate_z_reading(p_drawer, p_counted_cash, p_performed_by, p_notes);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.close_shift_and_generate_y_reading(
+  p_drawer text DEFAULT 'main'::text,
+  p_counted_cash numeric DEFAULT 0.00,
+  p_outgoing_staff_id uuid DEFAULT NULL::uuid,
+  p_incoming_staff_name text DEFAULT 'Incoming Staff'::text,
+  p_notes text DEFAULT NULL::text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, security, pg_temp
+AS $$
+BEGIN
+  PERFORM security.assert_pos_admin();
+  RETURN security.close_shift_and_generate_y_reading(
+    p_drawer, p_counted_cash, p_outgoing_staff_id, p_incoming_staff_name, p_notes
+  );
+END;
+$$;
+
 DO $$
 DECLARE
   fn RECORD;
@@ -390,9 +642,11 @@ DECLARE
     'admin_reset_user_password',
     'create_staff_account_with_secrets',
     'update_admin_profile',
+    'change_admin_password',
+    'change_admin_override_pin',
     'admin_upsert_attendance_record',
     'close_shift_and_generate_z_reading',
-    'generate_y_reading',
+    'close_shift_and_generate_y_reading',
     'create_station_pairing_code',
     'list_station_credentials',
     'revoke_station_credential',

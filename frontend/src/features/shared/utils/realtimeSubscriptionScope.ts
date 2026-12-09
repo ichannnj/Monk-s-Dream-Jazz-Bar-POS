@@ -75,13 +75,12 @@ export function getRealtimeSubscriptionPlan(
   }
 
   // 3. Unauthenticated sessions on standard workstation login screen (!currentUser)
-  // Subscribes ONLY to public venue operating mode (?CAFE vs EVENT) to keep 6:00 AM
-  // daily auto-revert timers active on idle terminals. Strictly blocks orders CDC & chat.
+  // Pre-login screens must not query or subscribe to venue_settings or operational tables.
   if (!context.currentUser) {
     return {
       subscribeOrders: false,
       subscribeChat: false,
-      subscribeVenueSettings: true,
+      subscribeVenueSettings: false,
       subscribeEvents: false,
       trackPresence: false,
       loadInitialChat: false,

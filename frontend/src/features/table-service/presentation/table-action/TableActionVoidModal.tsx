@@ -17,6 +17,7 @@ import { formatCurrency } from '@monks/shared';
 import { toast } from '../../../shared/toast/useToastStore';
 import { posApi } from '../../../shared/infrastructure/api';
 import { useAuthStore } from '@/features/auth';
+import { ManagerOverridePinSection } from '@/features/auth/presentation/components/ManagerOverridePinSection';
 import { useAsyncAction } from '../../../shared';
 
 interface TableActionVoidModalProps {
@@ -34,9 +35,6 @@ export const TableActionVoidModal: React.FC<TableActionVoidModalProps> = ({
 }) => {
   const currentUser = useAuthStore((s) => s.currentUser);
   const [voidReason, setVoidReason] = useState<string>('Customer Changed Mind');
-  const [admins, setAdmins] = useState<
-    Array<{ id: string; displayName: string; username: string }>
-  >([]);
   const [selectedManagerId, setSelectedManagerId] = useState<string>('');
   const [managerPin, setManagerPin] = useState<string>('');
   const [pinError, setPinError] = useState<string>('');
@@ -52,17 +50,11 @@ export const TableActionVoidModal: React.FC<TableActionVoidModalProps> = ({
     (item.status === 'preparing' || item.status === 'ready' || item.status === 'served');
 
   useEffect(() => {
-    if (visible && isPostPrep) {
-      posApi.listActiveAdmins().then((list) => {
-        setAdmins(list);
-        if (list.length > 0) {
-          setSelectedManagerId((prev) =>
-            prev && list.some((a) => a.id === prev) ? prev : list[0].id
-          );
-        }
-      });
+    if (visible) {
+      setManagerPin('');
+      setPinError('');
     }
-  }, [visible, isPostPrep]);
+  }, [visible]);
 
   const { execute: executeVoid, isLoading: isSubmitting } = useAsyncAction(async () => {
     let overrideToken: string | undefined;
@@ -197,56 +189,15 @@ export const TableActionVoidModal: React.FC<TableActionVoidModalProps> = ({
 
             {/* Manager PIN */}
             {isPostPrep ? (
-              <View className="mb-4">
-                <Text className="text-sm font-bold text-stone-800 mb-1.5">
-                  Approving Admin & PIN:
-                </Text>
-                {admins.length > 0 && (
-                  <View className="flex-row flex-wrap gap-2 mb-2.5">
-                    {admins.map((admin) => {
-                      const isSelected = selectedManagerId === admin.id;
-                      return (
-                        <Pressable
-                          key={admin.id}
-                          onPress={() => {
-                            setSelectedManagerId(admin.id);
-                            setPinError('');
-                          }}
-                          className={`px-3 py-1.5 rounded-xl border min-h-[36px] justify-center ${
-                            isSelected
-                              ? 'bg-[#810021] border-[#810021]'
-                              : 'bg-stone-50 border-stone-300'
-                          }`}
-                        >
-                          <Text
-                            className={`text-xs font-bold ${
-                              isSelected ? 'text-white' : 'text-stone-800'
-                            }`}
-                          >
-                            {admin.displayName}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                )}
-                <TextInput
-                  value={managerPin}
-                  onChangeText={(txt) => {
-                    setManagerPin(txt);
-                    setPinError('');
-                  }}
-                  keyboardType="number-pad"
-                  maxLength={4}
-                  secureTextEntry
-                  placeholder="••••"
-                  placeholderTextColor="#a8a29e"
-                  className={`min-h-[48px] border-[1.5px] rounded-xl px-4 text-center text-lg font-bold tracking-widest bg-white ${
-                    pinError ? 'border-rose-500' : 'border-stone-300'
-                  }`}
-                />
-                {pinError ? <Text className="text-xs text-rose-600 mt-1">{pinError}</Text> : null}
-              </View>
+              <ManagerOverridePinSection
+                active={visible && isPostPrep}
+                selectedManagerId={selectedManagerId}
+                onSelectManagerId={setSelectedManagerId}
+                managerPin={managerPin}
+                onChangeManagerPin={setManagerPin}
+                pinError={pinError}
+                onClearPinError={() => setPinError('')}
+              />
             ) : null}
           </ScrollView>
 

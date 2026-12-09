@@ -14,6 +14,7 @@ import { BarTicket, BarItemLine } from '../../barista/types';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { posApi } from '@/features/shared/infrastructure/api';
 import { useAuthStore } from '@/features/auth';
+import { ManagerOverridePinSection } from '@/features/auth/presentation/components/ManagerOverridePinSection';
 
 interface KdsVoidModalProps {
   visible: boolean;
@@ -42,9 +43,6 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
   const currentUser = useAuthStore((s) => s.currentUser);
   const [selectedReason, setSelectedReason] = useState('Spill / Waste');
   const [customReason, setCustomReason] = useState('');
-  const [admins, setAdmins] = useState<
-    Array<{ id: string; displayName: string; username: string }>
-  >([]);
   const [selectedManagerId, setSelectedManagerId] = useState('');
   const [managerPin, setManagerPin] = useState('');
   const [pinError, setPinError] = useState('');
@@ -63,14 +61,6 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
     if (visible && isPostPrep) {
       setPinError('');
       setManagerPin('');
-      posApi.listActiveAdmins().then((list) => {
-        setAdmins(list);
-        if (list.length > 0) {
-          setSelectedManagerId((prev) =>
-            prev && list.some((a) => a.id === prev) ? prev : list[0].id
-          );
-        }
-      });
     }
   }, [visible, isPostPrep]);
 
@@ -194,50 +184,15 @@ export const KdsVoidModal: React.FC<KdsVoidModalProps> = ({
 
           {/* Manager Override PIN (Required for Post-Prep Voids) */}
           {isPostPrep ? (
-            <View style={styles.section}>
-              <Text style={styles.sectionLabel}>Approving Admin &amp; Manager Override PIN</Text>
-              {admins.length > 0 ? (
-                <View style={[styles.presetsGrid, { marginBottom: 8 }]}>
-                  {admins.map((admin) => (
-                    <Pressable
-                      key={admin.id}
-                      onPress={() => setSelectedManagerId(admin.id)}
-                      style={[
-                        styles.presetChip,
-                        selectedManagerId === admin.id && styles.presetChipActive,
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.presetChipText,
-                          selectedManagerId === admin.id && styles.presetChipTextActive,
-                        ]}
-                      >
-                        {admin.displayName || admin.username}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              ) : null}
-              <TextInput
-                value={managerPin}
-                onChangeText={(val) => {
-                  setManagerPin(val.replace(/[^0-9]/g, '').slice(0, 4));
-                  if (pinError) setPinError('');
-                }}
-                placeholder="4-digit Manager PIN"
-                placeholderTextColor="#a8a29e"
-                keyboardType="number-pad"
-                secureTextEntry
-                maxLength={4}
-                style={styles.textInput}
-              />
-              {pinError ? (
-                <Text style={{ fontSize: 12, color: '#dc2626', fontWeight: '600', marginTop: 4 }}>
-                  {pinError}
-                </Text>
-              ) : null}
-            </View>
+            <ManagerOverridePinSection
+              active={visible && isPostPrep}
+              selectedManagerId={selectedManagerId}
+              onSelectManagerId={setSelectedManagerId}
+              managerPin={managerPin}
+              onChangeManagerPin={setManagerPin}
+              pinError={pinError}
+              onClearPinError={() => setPinError('')}
+            />
           ) : null}
 
           {/* Footer Action Buttons */}

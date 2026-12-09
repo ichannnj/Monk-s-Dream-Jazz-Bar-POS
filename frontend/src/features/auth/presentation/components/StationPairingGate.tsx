@@ -1,12 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { KeyRound, ShieldCheck } from 'lucide-react-native';
 import {
   StationType,
@@ -73,9 +66,11 @@ export const StationPairingGate: React.FC<StationPairingGateProps> = ({
 
   if (isChecking) {
     return (
-      <View style={styles.container}>
+      <View className="flex-1 bg-[#EFECE6] items-center justify-center p-6">
         <ActivityIndicator size="large" color="#810021" />
-        <Text style={styles.loadingText}>Verifying {stationLabel} credential...</Text>
+        <Text className="mt-3 text-base text-[#706864] font-medium">
+          Verifying {stationLabel} credential...
+        </Text>
       </View>
     );
   }
@@ -85,19 +80,21 @@ export const StationPairingGate: React.FC<StationPairingGateProps> = ({
   }
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <View style={styles.iconBadge}>
+    <View className="flex-1 bg-[#EFECE6] items-center justify-center p-6">
+      <View className="w-full max-w-[420px] bg-[#F7F5F2] rounded-2xl p-7 border border-[#E2DDD5] items-center">
+        <View className="w-[52px] h-[52px] rounded-full bg-[#F3E8EA] items-center justify-center mb-4">
           <KeyRound size={24} color="#810021" />
         </View>
-        <Text style={styles.title}>Pair {stationLabel}</Text>
-        <Text style={styles.subtitle}>
+        <Text className="text-xl font-bold text-[#1A1617] mb-2 text-center">
+          Pair {stationLabel}
+        </Text>
+        <Text className="text-base text-[#706864] text-center leading-6 mb-5">
           Enter the 1-time 10-minute pairing code generated in Admin Settings &rarr; Paired
           Terminals.
         </Text>
 
         <TextInput
-          style={styles.input}
+          className="w-full min-h-[48px] bg-white border border-[#D6D0C6] rounded-xl px-4 text-base font-bold text-[#1A1617] text-center tracking-widest mb-3"
           value={pairingCode}
           onChangeText={(t) => setPairingCode(t.toUpperCase())}
           placeholder="6-CHARACTER CODE"
@@ -108,106 +105,23 @@ export const StationPairingGate: React.FC<StationPairingGateProps> = ({
           onSubmitEditing={handlePair}
         />
 
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
+        {error ? (
+          <Text className="text-base text-red-700 font-semibold mb-3 text-center">{error}</Text>
+        ) : null}
 
         <TouchableOpacity
-          style={[styles.button, isSubmitting && styles.buttonDisabled]}
+          className={`w-full min-h-[48px] bg-[#810021] rounded-xl flex-row items-center justify-center gap-2 ${
+            isSubmitting ? 'opacity-60' : ''
+          }`}
           onPress={handlePair}
           disabled={isSubmitting}
         >
           <ShieldCheck size={18} color="#ffffff" />
-          <Text style={styles.buttonText}>{isSubmitting ? 'Pairing...' : 'Pair Terminal'}</Text>
+          <Text className="text-base text-white font-bold">
+            {isSubmitting ? 'Pairing...' : 'Pair Terminal'}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#EFECE6',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-  },
-  loadingText: {
-    marginTop: 12,
-    fontSize: 15,
-    color: '#706864',
-    fontWeight: '500',
-  },
-  card: {
-    width: '100%',
-    maxWidth: 420,
-    backgroundColor: '#F7F5F2',
-    borderRadius: 16,
-    padding: 28,
-    borderWidth: 1,
-    borderColor: '#E2DDD5',
-    alignItems: 'center',
-  },
-  iconBadge: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: '#F3E8EA',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#1A1617',
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#706864',
-    textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: 20,
-  },
-  input: {
-    width: '100%',
-    height: 48,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#D6D0C6',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1A1617',
-    textAlign: 'center',
-    letterSpacing: 3,
-    marginBottom: 12,
-  },
-  errorText: {
-    color: '#B91C1C',
-    fontSize: 13,
-    fontWeight: '600',
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  button: {
-    width: '100%',
-    height: 48,
-    backgroundColor: '#810021',
-    borderRadius: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-  buttonText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-});
