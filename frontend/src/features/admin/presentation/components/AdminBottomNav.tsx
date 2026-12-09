@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { LayoutGrid, Activity, MessageSquare, Menu, Receipt, Clock } from 'lucide-react-native';
 import { useAuthStore } from '@/features/auth';
+import { useDeviceSafeArea } from '@/features/shared';
 import type { AdminRoute } from '../../domain/admin.types';
 
 interface AdminBottomNavProps {
@@ -18,6 +19,7 @@ export const AdminBottomNav: React.FC<AdminBottomNavProps> = ({
   unreadChatCount = 3,
 }) => {
   const currentUser = useAuthStore((s) => s.currentUser);
+  const insets = useDeviceSafeArea();
   const isAccountant = (currentUser?.role || '').toLowerCase() === 'accountant';
   const isMoreActive = !['dashboard', 'stations', 'chats'].includes(currentRoute);
 
@@ -79,9 +81,11 @@ export const AdminBottomNav: React.FC<AdminBottomNavProps> = ({
 
   return (
     <View
-      className="flex-row items-center justify-around border-t border-stone-200 bg-white px-2 py-1 shadow-lg"
+      className="flex-row items-center justify-around border-t border-[#E2DED6] bg-white px-2 pt-1.5"
       style={{
-        paddingBottom: 6,
+        paddingBottom: Math.max(8, insets.bottom),
+        paddingLeft: Math.max(8, insets.left),
+        paddingRight: Math.max(8, insets.right),
       }}
     >
       {tabs.map((tab) => {
@@ -92,26 +96,28 @@ export const AdminBottomNav: React.FC<AdminBottomNavProps> = ({
           <Pressable
             key={tab.label}
             onPress={tab.onPress}
-            className={`flex-1 min-h-[48px] items-center justify-center py-1.5 rounded-xl transition-all ${
-              active ? 'bg-[#810021]/10' : 'active:bg-stone-100'
+            className={`flex-1 min-h-[52px] items-center justify-center py-1.5 rounded-xl active:opacity-80 ${
+              active ? 'bg-[#810021]/10' : 'active:bg-[#EFECE6]'
             }`}
             accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
             accessibilityLabel={tab.label}
           >
             <View className="relative items-center justify-center">
-              <IconComp size={22} color={active ? '#810021' : '#78716c'} />
+              <IconComp size={22} color={active ? '#810021' : '#706864'} />
               {tab.badgeCount && tab.badgeCount > 0 ? (
-                <View className="absolute -top-1.5 -right-3 h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1 border border-white">
-                  <Text className="text-base font-extrabold text-white leading-none">
-                    {tab.badgeCount}
+                <View className="absolute -top-2 -right-3.5 h-6 min-w-[22px] items-center justify-center rounded-full bg-[#810021] px-1.5 border border-white">
+                  <Text className="text-base font-bold text-white tabular-nums leading-none">
+                    {tab.badgeCount > 99 ? '99+' : tab.badgeCount}
                   </Text>
                 </View>
               ) : null}
             </View>
             <Text
               className={`mt-1 text-base leading-none ${
-                active ? 'font-bold text-[#810021]' : 'font-medium text-stone-600'
+                active ? 'font-bold text-[#810021]' : 'font-medium text-[#706864]'
               }`}
+              numberOfLines={1}
             >
               {tab.label}
             </Text>

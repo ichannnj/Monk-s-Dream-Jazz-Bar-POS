@@ -105,10 +105,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
   const renderNavGroup = (title: string, items: NavItem[]) => (
     <View className="mb-4">
-      <Text className="mb-1.5 px-3 text-[11px] font-bold tracking-widest text-white/60 uppercase">
-        {title}
-      </Text>
-      <View className="space-y-1">
+      <Text className="mb-1.5 px-3 text-base font-bold tracking-wide text-[#706864]">{title}</Text>
+      <View className="gap-1">
         {items.map((item) => {
           const isActive = currentRoute === item.id;
           const IconComponent = item.icon;
@@ -116,16 +114,18 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             <Pressable
               key={item.id}
               onPress={() => onRouteChange(item.id)}
-              className={`min-h-[42px] flex-row items-center justify-between rounded-xl px-3 py-2 transition-all ${
-                isActive ? 'bg-white/20 shadow-sm' : 'hover:bg-white/10 active:bg-white/15'
+              className={`min-h-[48px] flex-row items-center justify-between rounded-xl px-3 py-2.5 border active:scale-[0.98] active:opacity-85 ${
+                isActive
+                  ? 'bg-[#810021]/10 border-[#810021]/20'
+                  : 'bg-transparent border-transparent hover:bg-[#EFECE6]'
               }`}
             >
-              <View className="flex-row items-center space-x-3 flex-1 min-w-0">
-                <IconComponent size={18} color={isActive ? '#F7F5F2' : '#f5d5dc'} />
+              <View className="flex-row items-center flex-1 min-w-0">
+                <IconComponent size={20} color={isActive ? '#810021' : '#706864'} />
                 <Text
                   numberOfLines={1}
-                  className={`ml-2.5 text-sm ${
-                    isActive ? 'font-bold text-white' : 'font-medium text-white/85'
+                  className={`ml-3 text-base ${
+                    isActive ? 'font-bold text-[#810021]' : 'font-medium text-[#1A1617]'
                   }`}
                 >
                   {item.label}
@@ -133,8 +133,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               </View>
 
               {item.badgeCount && item.badgeCount > 0 ? (
-                <View className="rounded-full bg-rose-600 px-2 py-0.5 ml-2">
-                  <Text className="text-xs font-bold text-white">{item.badgeCount}</Text>
+                <View className="rounded-full bg-[#810021] px-2.5 py-0.5 ml-2">
+                  <Text className="text-base font-bold text-white tabular-nums">
+                    {item.badgeCount}
+                  </Text>
                 </View>
               ) : null}
             </Pressable>
@@ -145,29 +147,26 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   );
 
   return (
-    <View
-      className="hidden lg:flex w-64 flex-col justify-between border-r border-white/10 p-5 shadow-2xl h-full"
-      style={{ backgroundColor: '#4A1020E0' }}
-    >
+    <View className="hidden lg:flex w-72 flex-col justify-between bg-[#F7F5F2] border-r border-[#E2DED6] p-4 h-full">
       {/* Brand Header */}
       <Animated.View style={{ transform: [{ scale: logoScaleAnim }] }}>
         <Pressable
           onPress={handleHeaderPress}
-          className="mb-5 flex-row items-center px-1 pt-1 flex-shrink-0 active:opacity-80"
+          className="mb-4 flex-row items-center px-1 pt-1 flex-shrink-0 active:opacity-80"
           accessibilityRole="button"
           accessibilityLabel={onSwitchToFloor ? 'Switch to Floor POS View' : 'Back to Dashboard'}
         >
-          <View className="h-10 w-10 items-center justify-center rounded-xl bg-white/20 p-2 border border-white/25">
-            <Music size={22} color="#F7F5F2" />
+          <View className="h-11 w-11 items-center justify-center rounded-xl bg-white p-2 border border-[#E2DED6]">
+            <Music size={22} color="#810021" />
           </View>
           <View className="ml-3 flex-1 min-w-0">
             <Text
-              className="font-serif text-lg font-bold tracking-tight text-white"
+              className="font-serif text-lg font-bold tracking-tight text-[#1A1617]"
               numberOfLines={1}
             >
               Monk's Dream
             </Text>
-            <Text className="text-xs font-medium tracking-wide text-white/70" numberOfLines={1}>
+            <Text className="text-base font-medium text-[#706864]" numberOfLines={1}>
               Admin Console
             </Text>
           </View>
@@ -189,22 +188,22 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       <Pressable
         onPress={isAccountant ? undefined : () => onRouteChange('profile')}
         disabled={isAccountant}
-        className={`border-t border-white/15 pt-3 pb-1 mt-2 flex-shrink-0 ${
+        className={`border-t border-[#E2DED6] pt-3 pb-1 mt-2 flex-shrink-0 ${
           isAccountant ? '' : 'active:opacity-85'
         }`}
         accessibilityLabel={
           isAccountant ? 'Accountant Profile' : 'Navigate to My Profile & Security'
         }
       >
-        <View className="flex-row items-center px-1 py-1">
-          <View className="h-9 w-9 items-center justify-center rounded-full bg-black/30 border border-white/25 flex-shrink-0">
-            <Text className="text-sm font-black text-white">{staffInitials}</Text>
+        <View className="flex-row items-center px-1 py-1 min-h-[48px]">
+          <View className="h-10 w-10 items-center justify-center rounded-full bg-[#810021] flex-shrink-0">
+            <Text className="text-base font-bold text-white">{staffInitials}</Text>
           </View>
           <View className="ml-3 flex-1 min-w-0">
-            <Text numberOfLines={1} className="text-sm font-bold text-white">
+            <Text numberOfLines={1} className="text-base font-bold text-[#1A1617]">
               {staffName}
             </Text>
-            <Text numberOfLines={1} className="text-xs font-medium text-white/70">
+            <Text numberOfLines={1} className="text-base font-medium text-[#706864]">
               {staffRole}
             </Text>
           </View>

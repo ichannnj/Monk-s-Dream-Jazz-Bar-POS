@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { MessageSquare } from 'lucide-react-native';
 import { toast } from '../../../shared/toast/useToastStore';
 import { Sidebar } from '../../../shared/navigation/Sidebar';
 import { AnimatedFadeTransition } from '../../../shared/components/AnimatedFadeTransition';
@@ -376,21 +375,6 @@ export const UnifiedKdsScreen: React.FC<UnifiedKdsScreenProps> = ({
         </AnimatedFadeTransition>
       </View>
 
-      {/* Floating Chat Bubble at bottom-right */}
-      {activeSidebarTab === 'board' ? (
-        <Pressable
-          onPress={() => setActiveSidebarTab('chat')}
-          style={({ pressed }) => [styles.floatingChatBtn, pressed && styles.floatingChatPressed]}
-        >
-          <MessageSquare size={24} color="#F7F5F2" strokeWidth={2.2} />
-          {unreadChatCount > 0 && (
-            <View style={styles.floatingChatBadge}>
-              <Text style={styles.floatingChatBadgeText}>{unreadChatCount}</Text>
-            </View>
-          )}
-        </Pressable>
-      ) : null}
-
       {/* Modals & Drawers */}
       <KdsModals
         isAvailabilityModalOpen={isAvailabilityModalOpen}
@@ -481,45 +465,5 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     gap: 20,
-  },
-  floatingChatBtn: {
-    position: 'absolute',
-    bottom: 24,
-    right: 24,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#832238',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#832238',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-    elevation: 6,
-    zIndex: 99,
-  },
-  floatingChatPressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.96 }],
-  },
-  floatingChatBadge: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    backgroundColor: '#dc2626',
-    borderRadius: 12,
-    minWidth: 24,
-    height: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-    borderWidth: 2,
-    borderColor: '#F7F5F2',
-  },
-  floatingChatBadgeText: {
-    color: '#F7F5F2',
-    fontSize: 16,
-    fontWeight: '800',
   },
 });
