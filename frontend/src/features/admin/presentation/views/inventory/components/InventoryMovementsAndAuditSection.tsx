@@ -71,7 +71,7 @@ export const InventoryMovementsAndAuditSection: React.FC<
                   className={`min-h-[48px] px-4 rounded-xl border flex-row items-center justify-center ${
                     isActive
                       ? 'bg-[#810021] border-[#810021]'
-                      : 'bg-white border-[#E2DED6] active:opacity-80'
+                      : 'bg-[#F5F3EB] border-[#E2DED6] active:opacity-80'
                   }`}
                 >
                   <Text
@@ -92,7 +92,7 @@ export const InventoryMovementsAndAuditSection: React.FC<
             onPress={onOpenStocktake}
             className="min-h-[48px] px-4 rounded-xl bg-[#810021] flex-row items-center justify-center active:opacity-85"
           >
-            <ClipboardCheck size={18} color="#F7F5F2" />
+            <ClipboardCheck size={18} color="#F5F3EB" />
             <Text className="ml-2 text-base font-bold text-white">Start Stocktake</Text>
           </Pressable>
         )}
@@ -102,7 +102,7 @@ export const InventoryMovementsAndAuditSection: React.FC<
             onPress={onOpenWaste}
             className="min-h-[48px] px-4 rounded-xl bg-[#810021] flex-row items-center justify-center active:opacity-85"
           >
-            <Trash2 size={18} color="#F7F5F2" />
+            <Trash2 size={18} color="#F5F3EB" />
             <Text className="ml-2 text-base font-bold text-white">Log Waste</Text>
           </Pressable>
         )}
@@ -122,7 +122,7 @@ export const InventoryMovementsAndAuditSection: React.FC<
                     className={`min-h-[48px] px-3.5 rounded-xl border items-center justify-center ${
                       isActive
                         ? 'bg-[#1A1617] border-[#1A1617]'
-                        : 'bg-white border-[#E2DED6] active:opacity-80'
+                        : 'bg-[#F5F3EB] border-[#E2DED6] active:opacity-80'
                     }`}
                   >
                     <Text
@@ -138,7 +138,7 @@ export const InventoryMovementsAndAuditSection: React.FC<
             </View>
           </ScrollView>
 
-          <View className="rounded-2xl border border-[#E2DED6] bg-white overflow-hidden">
+          <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] overflow-hidden">
             {filteredMovements.length === 0 ? (
               <View className="py-12 items-center justify-center px-4">
                 <FileText size={36} color="#78716C" />
@@ -206,7 +206,7 @@ export const InventoryMovementsAndAuditSection: React.FC<
 
       {/* STOCKTAKE SESSIONS */}
       {subTab === 'stocktakes' && (
-        <View className="rounded-2xl border border-[#E2DED6] bg-white overflow-hidden">
+        <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] overflow-hidden">
           {stocktakeSessions.length === 0 ? (
             <View className="py-12 items-center justify-center px-4">
               <ClipboardCheck size={36} color="#78716C" />
@@ -257,7 +257,7 @@ export const InventoryMovementsAndAuditSection: React.FC<
 
       {/* WASTE LOGS */}
       {subTab === 'waste' && (
-        <View className="rounded-2xl border border-[#E2DED6] bg-white overflow-hidden">
+        <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] overflow-hidden">
           {wasteLogs.length === 0 ? (
             <View className="py-12 items-center justify-center px-4">
               <Trash2 size={36} color="#78716C" />

@@ -37,7 +37,7 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
               note: item.grocery_note,
             })
           }
-          className="h-12 w-12 rounded-xl border border-[#E2DED6] overflow-hidden bg-[#EFECE6] shrink-0 active:opacity-80"
+          className="h-12 w-12 rounded-xl border border-[#E2DED6] overflow-hidden bg-[#EAE6DA] shrink-0 active:opacity-80"
           accessibilityRole="button"
           accessibilityLabel={`Preview reference photo for ${item.name}`}
         >
@@ -52,14 +52,14 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
     }
 
     return (
-      <View className="h-12 w-12 rounded-xl border border-[#E2DED6] bg-[#EFECE6] items-center justify-center shrink-0">
+      <View className="h-12 w-12 rounded-xl border border-[#E2DED6] bg-[#EAE6DA] items-center justify-center shrink-0">
         <Package size={18} color="#78716C" />
       </View>
     );
   };
 
   return (
-    <View className="rounded-2xl border border-[#E2DED6] bg-white overflow-hidden">
+    <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] overflow-hidden">
       {filteredInventory.length === 0 ? (
         <View className="py-14 px-4 items-center justify-center">
           <Package size={36} color="#78716C" />
@@ -70,7 +70,7 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
       ) : (
         <View>
           {/* Desktop Table Header */}
-          <View className="hidden lg:flex flex-row items-center bg-[#EFECE6] border-b border-[#E2DED6] px-5 py-3.5">
+          <View className="hidden lg:flex flex-row items-center bg-[#EAE6DA] border-b border-[#E2DED6] px-5 py-3.5">
             <View className={FEATURE_FLAGS.COSTING_ENABLED ? 'w-[34%]' : 'w-[42%]'}>
               <Text className="text-base font-bold text-[#1A1617]">Item</Text>
             </View>
@@ -121,7 +121,7 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                               <Text className="text-base font-bold text-[#b32638]">Out</Text>
                             </View>
                           ) : isBelowPar ? (
-                            <View className="rounded-lg bg-[#EFECE6] border border-[#E2DED6] px-2 py-0.5">
+                            <View className="rounded-lg bg-[#EAE6DA] border border-[#E2DED6] px-2 py-0.5">
                               <Text className="text-base font-bold text-[#810021]">Low</Text>
                             </View>
                           ) : null}
@@ -164,7 +164,7 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                           {Math.round(parRatio * 100)}%
                         </Text>
                       </View>
-                      <View className="h-2 w-full bg-[#EFECE6] rounded-full overflow-hidden border border-[#E2DED6]">
+                      <View className="h-2 w-full bg-[#EAE6DA] rounded-full overflow-hidden border border-[#E2DED6]">
                         <View
                           className={`h-full rounded-full ${
                             isCritical
@@ -208,7 +208,7 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                     <View className="w-[17%] flex-row items-center justify-end gap-1.5">
                       <Pressable
                         onPress={() => onQuickCount(item)}
-                        className="min-h-[48px] px-3 rounded-xl bg-white border border-[#E2DED6] flex-row items-center active:opacity-80"
+                        className="min-h-[48px] px-3 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] flex-row items-center active:opacity-80"
                         accessibilityLabel={`Count ${item.name}`}
                       >
                         <Sliders size={16} color="#1A1617" />
@@ -220,13 +220,13 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                         className="min-h-[48px] px-3 rounded-xl bg-[#810021] flex-row items-center active:opacity-85"
                         accessibilityLabel={`Restock ${item.name}`}
                       >
-                        <Plus size={16} color="#F7F5F2" />
+                        <Plus size={16} color="#F5F3EB" />
                         <Text className="ml-1 text-base font-bold text-white">Restock</Text>
                       </Pressable>
 
                       <Pressable
                         onPress={() => onEditItem(item)}
-                        className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-80"
+                        className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-80"
                         accessibilityLabel={`Edit ${item.name}`}
                       >
                         <Edit size={18} color="#1A1617" />
@@ -234,7 +234,7 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
 
                       <Pressable
                         onPress={() => onDeleteItem(item)}
-                        className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-80"
+                        className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-80"
                         accessibilityLabel={`Delete ${item.name}`}
                       >
                         <Trash2 size={18} color="#b32638" />
@@ -254,7 +254,7 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                               <Text className="text-base font-bold text-[#b32638]">Out</Text>
                             </View>
                           ) : isBelowPar ? (
-                            <View className="rounded-lg bg-[#EFECE6] border border-[#E2DED6] px-2 py-0.5">
+                            <View className="rounded-lg bg-[#EAE6DA] border border-[#E2DED6] px-2 py-0.5">
                               <Text className="text-base font-bold text-[#810021]">Low</Text>
                             </View>
                           ) : null}
@@ -291,7 +291,7 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                           {Math.round(parRatio * 100)}%
                         </Text>
                       </View>
-                      <View className="h-2 w-full bg-[#EFECE6] rounded-full overflow-hidden border border-[#E2DED6]">
+                      <View className="h-2 w-full bg-[#EAE6DA] rounded-full overflow-hidden border border-[#E2DED6]">
                         <View
                           className={`h-full rounded-full ${
                             isCritical
@@ -308,7 +308,7 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                     <View className="flex-row items-center justify-end flex-wrap gap-2 pt-2 border-t border-[#E2DED6]">
                       <Pressable
                         onPress={() => onQuickCount(item)}
-                        className="min-h-[48px] px-3.5 rounded-xl bg-white border border-[#E2DED6] flex-row items-center active:opacity-80"
+                        className="min-h-[48px] px-3.5 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] flex-row items-center active:opacity-80"
                       >
                         <Sliders size={16} color="#1A1617" />
                         <Text className="ml-1.5 text-base font-bold text-[#1A1617]">Count</Text>
@@ -318,13 +318,13 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                         onPress={() => onRestock(item)}
                         className="min-h-[48px] px-3.5 rounded-xl bg-[#810021] flex-row items-center active:opacity-85"
                       >
-                        <Plus size={16} color="#F7F5F2" />
+                        <Plus size={16} color="#F5F3EB" />
                         <Text className="ml-1 text-base font-bold text-white">Restock</Text>
                       </Pressable>
 
                       <Pressable
                         onPress={() => onEditItem(item)}
-                        className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-80"
+                        className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-80"
                         accessibilityLabel={`Edit ${item.name}`}
                       >
                         <Edit size={18} color="#1A1617" />
@@ -332,7 +332,7 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
 
                       <Pressable
                         onPress={() => onDeleteItem(item)}
-                        className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-80"
+                        className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-80"
                         accessibilityLabel={`Delete ${item.name}`}
                       >
                         <Trash2 size={18} color="#b32638" />

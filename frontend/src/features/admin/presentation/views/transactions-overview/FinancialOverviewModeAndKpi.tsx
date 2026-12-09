@@ -86,7 +86,7 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
             <Text className="text-base font-bold text-white/90 flex-1" numberOfLines={1}>
               {ACCOUNTING_LABELS.totalAmountDue}
             </Text>
-            <DollarSign size={18} color="#F7F5F2" className="print-hidden shrink-0" />
+            <DollarSign size={18} color="#F5F3EB" className="print-hidden shrink-0" />
           </View>
           <AnimatedNumber
             value={
@@ -108,7 +108,7 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
         </View>
 
         {/* Net Sales (Ex-VAT) */}
-        <View className="min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4">
+        <View className="min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
           <View className="flex-row items-center justify-between mb-1.5 gap-2">
             <Text className="text-base font-bold text-[#706864] flex-1" numberOfLines={1}>
               {ACCOUNTING_LABELS.netSalesNetOfVat}
@@ -131,7 +131,7 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
         </View>
 
         {/* Est. 12% Output VAT */}
-        <View className="min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4">
+        <View className="min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
           <View className="flex-row items-center justify-between mb-1.5 gap-2">
             <Text className="text-base font-bold text-[#706864] flex-1" numberOfLines={1}>
               {ACCOUNTING_LABELS.vatLabel}
@@ -154,7 +154,7 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
         </View>
 
         {/* Service Charge Total */}
-        <View className="min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4">
+        <View className="min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
           <View className="flex-row items-center justify-between mb-1.5 gap-2">
             <Text className="text-base font-bold text-[#706864] flex-1" numberOfLines={1}>
               {ACCOUNTING_LABELS.serviceCharge10}
@@ -178,7 +178,7 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
         </View>
 
         {/* Door Charge (DC) Paired KPI Card */}
-        <View className="min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4 sm:col-span-2 lg:col-span-2 xl:col-span-1">
+        <View className="min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:col-span-2 lg:col-span-2 xl:col-span-1">
           <View className="flex-row items-center justify-between mb-1.5 gap-2">
             <Text className="text-base font-bold text-[#706864] flex-1" numberOfLines={1}>
               {ACCOUNTING_LABELS.doorChargeTitle}
@@ -253,7 +253,7 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
       </View>
 
       {/* Operating Mode Revenue Split Card (Flat Velvet Ledger, zero nested cards) */}
-      <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5 mb-5">
+      <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-5 mb-5">
         <View className="flex-row items-center justify-between flex-wrap gap-2 mb-3">
           <View className="flex-row items-center gap-2">
             <Layers size={18} color="#810021" />
@@ -285,7 +285,7 @@ export const FinancialOverviewModeAndKpi: React.FC<FinancialOverviewModeAndKpiPr
               </Text>
             </View>
           </View>
-          <View className="h-2.5 w-full bg-[#EFECE6] rounded-full overflow-hidden flex-row">
+          <View className="h-2.5 w-full bg-[#EAE6DA] rounded-full overflow-hidden flex-row">
             <View
               style={{ width: `${effectiveAnalytics?.modeBreakdown?.cafePercent || 0}%` }}
               className="h-full bg-[#1A1617] rounded-l-full"

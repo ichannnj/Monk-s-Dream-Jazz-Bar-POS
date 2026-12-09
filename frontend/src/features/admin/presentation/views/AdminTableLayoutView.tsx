@@ -205,13 +205,16 @@ export const AdminTableLayoutView: React.FC = () => {
   ];
 
   const renderTableCard = (t: TableAdmin) => (
-    <View key={t.id} className="rounded-2xl border border-[#E2DED6] bg-white p-4 justify-between">
+    <View
+      key={t.id}
+      className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 justify-between"
+    >
       <View>
         <View className="flex-row items-center justify-between gap-2 mb-2">
           <Text className="text-lg font-bold uppercase text-[#1A1617]">{t.table_number}</Text>
           <View
             className={`px-3 py-1 rounded-full border ${
-              t.is_occupied ? 'bg-[#F7F5F2] border-[#810021]/40' : 'bg-[#F7F5F2] border-[#E2DED6]'
+              t.is_occupied ? 'bg-[#F5F3EB] border-[#810021]/40' : 'bg-[#F5F3EB] border-[#E2DED6]'
             }`}
           >
             <Text
@@ -238,7 +241,7 @@ export const AdminTableLayoutView: React.FC = () => {
         {t.is_occupied && (
           <Pressable
             onPress={() => setTableToRelease(t)}
-            className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85"
+            className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85"
             accessibilityLabel={`Release table ${t.table_number}`}
           >
             <Unlock size={18} color="#810021" />
@@ -246,14 +249,14 @@ export const AdminTableLayoutView: React.FC = () => {
         )}
         <Pressable
           onPress={() => handleOpenEdit(t)}
-          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-white border border-[#E2DED6] active:opacity-85"
+          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85"
           accessibilityLabel={`Edit table ${t.table_number}`}
         >
           <Edit size={18} color="#1A1617" />
         </Pressable>
         <Pressable
           onPress={() => handleDelete(t)}
-          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85"
+          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85"
           accessibilityLabel={`Delete table ${t.table_number}`}
         >
           <Trash2 size={18} color="#706864" />
@@ -263,7 +266,7 @@ export const AdminTableLayoutView: React.FC = () => {
   );
 
   return (
-    <ScrollView className="flex-1 min-w-0 bg-[#EFECE6]" showsVerticalScrollIndicator={false}>
+    <ScrollView className="flex-1 min-w-0 bg-[#EAE6DA]" showsVerticalScrollIndicator={false}>
       <View className="w-full min-w-0 max-w-[1440px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
         {/* Header & Dropdown Controls */}
         <View className="mb-5 flex-col md:flex-row md:items-center justify-between gap-3">
@@ -292,7 +295,7 @@ export const AdminTableLayoutView: React.FC = () => {
               onPress={handleOpenAdd}
               className="min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:opacity-90 w-full sm:w-auto"
             >
-              <Plus size={18} color="#F7F5F2" />
+              <Plus size={18} color="#F5F3EB" />
               <Text className="ml-2 text-base font-bold text-white">Add Table</Text>
             </Pressable>
           </View>
@@ -302,7 +305,7 @@ export const AdminTableLayoutView: React.FC = () => {
         <View className="space-y-5">
           {/* CAFE AREA */}
           {(zoneFilter === 'ALL' || zoneFilter === 'CAFE_AREA') && (
-            <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5">
+            <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-5">
               <View className="flex-row items-center justify-between border-b border-[#E2DED6] pb-3 mb-4">
                 <View className="flex-row items-center gap-2">
                   <Coffee size={20} color="#810021" />
@@ -323,7 +326,7 @@ export const AdminTableLayoutView: React.FC = () => {
 
           {/* MUSIC LOUNGE */}
           {(zoneFilter === 'ALL' || zoneFilter === 'BAR_AREA') && (
-            <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5">
+            <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-5">
               <View className="flex-row items-center justify-between border-b border-[#E2DED6] pb-3 mb-4">
                 <View className="flex-row items-center gap-2">
                   <Wine size={20} color="#810021" />
@@ -357,7 +360,7 @@ export const AdminTableLayoutView: React.FC = () => {
               <Pressable
                 onPress={() => setIsModalOpen(false)}
                 disabled={isSubmitting}
-                className={`min-h-[48px] px-6 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F7F5F2] ${
+                className={`min-h-[48px] px-6 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] ${
                   isSubmitting ? 'opacity-40' : 'active:opacity-85'
                 }`}
               >
@@ -370,7 +373,7 @@ export const AdminTableLayoutView: React.FC = () => {
                   isSubmitting ? 'opacity-70' : 'active:opacity-90'
                 }`}
               >
-                {isSubmitting ? <ActivityIndicator size="small" color="#F7F5F2" /> : null}
+                {isSubmitting ? <ActivityIndicator size="small" color="#F5F3EB" /> : null}
                 <Text className="text-base font-bold text-white">
                   {isSubmitting ? 'Saving…' : editingTable ? 'Save Changes' : 'Create Table'}
                 </Text>
@@ -396,7 +399,7 @@ export const AdminTableLayoutView: React.FC = () => {
                   className={`min-h-[48px] flex-1 items-center justify-center rounded-xl border ${
                     zone === 'CAFE_AREA'
                       ? 'bg-[#810021] border-[#810021]'
-                      : 'bg-white border-[#E2DED6] active:opacity-85'
+                      : 'bg-[#F5F3EB] border-[#E2DED6] active:opacity-85'
                   }`}
                 >
                   <Text
@@ -412,7 +415,7 @@ export const AdminTableLayoutView: React.FC = () => {
                   className={`min-h-[48px] flex-1 items-center justify-center rounded-xl border ${
                     zone === 'BAR_AREA'
                       ? 'bg-[#810021] border-[#810021]'
-                      : 'bg-white border-[#E2DED6] active:opacity-85'
+                      : 'bg-[#F5F3EB] border-[#E2DED6] active:opacity-85'
                   }`}
                 >
                   <Text

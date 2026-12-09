@@ -31,7 +31,7 @@ export const DepartmentSalesBreakdown: React.FC<DepartmentSalesBreakdownProps> =
   };
 
   return (
-    <View className="flex-1 min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-6 overflow-hidden">
+    <View className="flex-1 min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-6 overflow-hidden">
       {/* Header */}
       <View className="flex-row items-center justify-between mb-4 flex-wrap gap-3">
         <Text className="text-pos-lg font-bold text-[#1A1617]">Department Mix</Text>
@@ -76,7 +76,7 @@ export const DepartmentSalesBreakdown: React.FC<DepartmentSalesBreakdownProps> =
                   </View>
                 </View>
 
-                <View className="h-1.5 w-full bg-[#EFECE6] rounded-full overflow-hidden">
+                <View className="h-1.5 w-full bg-[#EAE6DA] rounded-full overflow-hidden">
                   <AnimatedProgressBar
                     percent={pct}
                     className={`h-full ${styling.bar} rounded-full`}

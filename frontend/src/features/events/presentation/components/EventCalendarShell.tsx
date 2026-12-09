@@ -21,11 +21,11 @@ export const EventCalendarShell: React.FC<EventCalendarShellProps> = ({
     <SafeAreaView
       style={{
         flex: 1,
-        backgroundColor: '#EFECE6',
+        backgroundColor: '#EAE6DA',
       }}
     >
       <ScrollView
-        className="flex-1 min-w-0 bg-[#EFECE6]"
+        className="flex-1 min-w-0 bg-[#EAE6DA]"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ flexGrow: 1 }}
       >
@@ -44,7 +44,7 @@ export const EventCalendarShell: React.FC<EventCalendarShellProps> = ({
           {/* Main Calendar Content or Velvet Ledger Loading Skeleton */}
           {isLoading ? (
             <View
-              className="w-full rounded-2xl border border-[#E2DED6] bg-[#F7F5F2] p-6 sm:p-8 min-h-[320px] justify-between shadow-xs"
+              className="w-full rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-6 sm:p-8 min-h-[320px] justify-between shadow-xs"
               aria-live="polite"
               accessibilityRole="progressbar"
             >
@@ -65,7 +65,7 @@ export const EventCalendarShell: React.FC<EventCalendarShellProps> = ({
                 {[1, 2, 3, 4, 5, 6, 7].map((cell) => (
                   <View
                     key={cell}
-                    className="h-28 rounded-xl border border-[#E2DED6] bg-[#EFECE6]/70 p-3 justify-between opacity-80"
+                    className="h-28 rounded-xl border border-[#E2DED6] bg-[#EAE6DA]/70 p-3 justify-between opacity-80"
                   >
                     <View className="h-4 w-6 rounded bg-[#E2DED6]" />
                     <View className="space-y-1.5">

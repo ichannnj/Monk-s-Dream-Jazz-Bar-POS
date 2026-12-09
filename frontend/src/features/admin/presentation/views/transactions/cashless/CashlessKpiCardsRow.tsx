@@ -20,7 +20,7 @@ export interface CashlessKpiCardsRowProps {
 export const CashlessKpiCardsRow: React.FC<CashlessKpiCardsRowProps> = ({ metrics }) => {
   return (
     <View className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-      <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+      <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
         <Text className="text-base font-bold text-[#706864]">Total Cashless</Text>
         <Text className="mt-1 text-xl font-black text-[#810021] tabular-nums">
           {formatCurrency(metrics.totalCashless)}
@@ -30,7 +30,7 @@ export const CashlessKpiCardsRow: React.FC<CashlessKpiCardsRowProps> = ({ metric
         </Text>
       </View>
 
-      <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+      <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
         <Text className="text-base font-bold text-[#706864]">GCash QR</Text>
         <Text className="mt-1 text-xl font-black text-[#1A1617] tabular-nums">
           {formatCurrency(metrics.gcashTotal)}
@@ -40,7 +40,7 @@ export const CashlessKpiCardsRow: React.FC<CashlessKpiCardsRowProps> = ({ metric
         </Text>
       </View>
 
-      <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+      <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
         <Text className="text-base font-bold text-[#706864]">Maya QR</Text>
         <Text className="mt-1 text-xl font-black text-[#1A1617] tabular-nums">
           {formatCurrency(metrics.mayaTotal)}
@@ -50,7 +50,7 @@ export const CashlessKpiCardsRow: React.FC<CashlessKpiCardsRowProps> = ({ metric
         </Text>
       </View>
 
-      <View className="rounded-2xl border border-[#E2DED6] bg-white p-4">
+      <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
         <Text className="text-base font-bold text-[#706864]">QRPH &amp; Card</Text>
         <Text className="mt-1 text-xl font-black text-[#1A1617] tabular-nums">
           {formatCurrency(metrics.qrphTotal + metrics.cardTotal)}

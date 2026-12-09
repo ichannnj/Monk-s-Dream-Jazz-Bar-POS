@@ -17,7 +17,7 @@ export const CategoryListTab: React.FC<CategoryListTabProps> = ({
   onDeleteCategory,
 }) => {
   return (
-    <View className="rounded-2xl border border-[#E2DED6] bg-white p-3.5 sm:p-5 lg:p-6">
+    <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-3.5 sm:p-5 lg:p-6">
       {categories.length === 0 ? (
         <View className="py-12 items-center justify-center">
           <FolderPlus size={36} color="#a8a29e" />
@@ -54,14 +54,14 @@ export const CategoryListTab: React.FC<CategoryListTabProps> = ({
                 <View className="flex-row items-center gap-2 flex-shrink-0">
                   <Pressable
                     onPress={() => onEditCategory(cat)}
-                    className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:bg-[#F7F5F2]"
+                    className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:bg-[#F5F3EB]"
                     accessibilityLabel={`Edit ${cat.name}`}
                   >
                     <Edit size={17} color="#1A1617" />
                   </Pressable>
                   <Pressable
                     onPress={() => onDeleteCategory(cat)}
-                    className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:bg-[#F7F5F2]"
+                    className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:bg-[#F5F3EB]"
                     accessibilityLabel={`Delete ${cat.name}`}
                   >
                     <Trash2 size={17} color="#810021" />

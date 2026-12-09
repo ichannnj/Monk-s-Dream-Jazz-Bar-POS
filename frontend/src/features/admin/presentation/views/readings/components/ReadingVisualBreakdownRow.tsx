@@ -37,7 +37,7 @@ export const ReadingVisualBreakdownRow: React.FC<ReadingVisualBreakdownRowProps>
     <View className="mb-8 space-y-4">
       <View className="flex-col lg:flex-row gap-4">
         {/* Payment Tender Mix Stacked Bar */}
-        <View className="w-full lg:flex-1 bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs">
+        <View className="w-full lg:flex-1 bg-[#F5F3EB] rounded-2xl p-5 border border-stone-200/80 shadow-xs">
           <View className="flex-row items-center justify-between mb-3">
             <Text className="text-base font-extrabold uppercase tracking-wider text-stone-800">
               Payment Tender Mix
@@ -93,7 +93,7 @@ export const ReadingVisualBreakdownRow: React.FC<ReadingVisualBreakdownRowProps>
         </View>
 
         {/* Cafe vs Event Mode Split + Corkage / SC / Voids Strip */}
-        <View className="w-full lg:flex-1 bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs justify-between">
+        <View className="w-full lg:flex-1 bg-[#F5F3EB] rounded-2xl p-5 border border-stone-200/80 shadow-xs justify-between">
           <View>
             <View className="flex-row items-center justify-between mb-3">
               <Text className="text-base font-extrabold uppercase tracking-wider text-stone-800">
@@ -148,7 +148,7 @@ export const ReadingVisualBreakdownRow: React.FC<ReadingVisualBreakdownRowProps>
 
       {/* Top Category Sales Bars */}
       {topCategories.length > 0 && (
-        <View className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs">
+        <View className="bg-[#F5F3EB] rounded-2xl p-5 border border-stone-200/80 shadow-xs">
           <Text className="text-base font-extrabold uppercase tracking-wider text-stone-800 mb-3">
             Top Category Sales
           </Text>

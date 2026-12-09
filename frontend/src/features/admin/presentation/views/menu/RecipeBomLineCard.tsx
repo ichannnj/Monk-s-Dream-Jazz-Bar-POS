@@ -46,7 +46,7 @@ export const RecipeBomLineCard: React.FC<RecipeBomLineCardProps> = ({
   const formattedUnitCost = rawCost > 0 && rawCost < 1 ? rawCost.toFixed(4) : rawCost.toFixed(2);
 
   return (
-    <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 space-y-3">
+    <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 space-y-3">
       {/* Header Row: Ingredient Selector & Remove */}
       <View className="flex-row items-center justify-between">
         <Pressable
@@ -92,7 +92,7 @@ export const RecipeBomLineCard: React.FC<RecipeBomLineCardProps> = ({
           </Text>
           <Pressable
             onPress={() => setUnitPickerOpen(true)}
-            className="min-h-[48px] flex-row items-center justify-between rounded-xl border border-stone-300 bg-white px-3.5 active:bg-stone-50"
+            className="min-h-[48px] flex-row items-center justify-between rounded-xl border border-stone-300 bg-[#F5F3EB] px-3.5 active:bg-stone-50"
           >
             <Text className="text-base font-semibold text-stone-900">{line.unit || 'pcs'}</Text>
             <ChevronDown size={16} color="#78716c" />
@@ -107,7 +107,7 @@ export const RecipeBomLineCard: React.FC<RecipeBomLineCardProps> = ({
         >
           <View className="flex-1 items-center justify-center bg-black/50 p-6">
             <Pressable className="absolute inset-0" onPress={() => setUnitPickerOpen(false)} />
-            <View className="w-full max-w-xs rounded-2xl border border-[#E2DED6] bg-white p-4 z-10 space-y-2">
+            <View className="w-full max-w-xs rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 z-10 space-y-2">
               <Text className="text-base font-bold text-[#1A1617] mb-1">Select Unit</Text>
               {unitOptions.map((u) => {
                 const active = u === line.unit;
@@ -119,7 +119,7 @@ export const RecipeBomLineCard: React.FC<RecipeBomLineCardProps> = ({
                       setUnitPickerOpen(false);
                     }}
                     className={`min-h-[48px] flex-row items-center justify-between rounded-xl px-4 border ${
-                      active ? 'bg-[#810021]/10 border-[#810021]' : 'bg-white border-[#E2DED6]'
+                      active ? 'bg-[#810021]/10 border-[#810021]' : 'bg-[#F5F3EB] border-[#E2DED6]'
                     }`}
                   >
                     <Text

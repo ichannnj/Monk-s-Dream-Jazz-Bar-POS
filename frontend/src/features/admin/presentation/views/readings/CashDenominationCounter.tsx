@@ -72,7 +72,7 @@ export const CashDenominationCounter: React.FC<CashDenominationCounterProps> = (
           <View
             key={item.label}
             className={`p-2.5 rounded-xl border items-center justify-between ${
-              item.count > 0 ? 'bg-[#F7F5F2] border-[#810021]' : 'bg-white border-[#E2DED6]'
+              item.count > 0 ? 'bg-[#F5F3EB] border-[#810021]' : 'bg-[#F5F3EB] border-[#E2DED6]'
             }`}
           >
             <Text className="text-base font-black text-[#1A1617] tabular-nums">{item.label}</Text>
@@ -84,7 +84,7 @@ export const CashDenominationCounter: React.FC<CashDenominationCounterProps> = (
               <Pressable
                 onPress={() => handleIncrement(idx, -1)}
                 disabled={item.count <= 0}
-                className="min-w-[48px] min-h-[48px] rounded-lg bg-[#EFECE6] items-center justify-center active:opacity-80 disabled:opacity-30"
+                className="min-w-[48px] min-h-[48px] rounded-lg bg-[#EAE6DA] items-center justify-center active:opacity-80 disabled:opacity-30"
               >
                 <Minus size={18} color="#1A1617" />
               </Pressable>
@@ -97,7 +97,7 @@ export const CashDenominationCounter: React.FC<CashDenominationCounterProps> = (
                 onPress={() => handleIncrement(idx, 1)}
                 className="min-w-[48px] min-h-[48px] rounded-lg bg-[#1A1617] items-center justify-center active:opacity-85"
               >
-                <Plus size={18} color="#F7F5F2" />
+                <Plus size={18} color="#F5F3EB" />
               </Pressable>
             </View>
           </View>
@@ -117,7 +117,7 @@ export const CashDenominationCounter: React.FC<CashDenominationCounterProps> = (
           onPress={handleApply}
           className="flex-row items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#810021] active:bg-[#600018] shadow-xs min-h-[48px]"
         >
-          <Check size={18} color="#F7F5F2" />
+          <Check size={18} color="#F5F3EB" />
           <Text className="text-base font-extrabold text-white">Apply Count</Text>
         </Pressable>
       </View>

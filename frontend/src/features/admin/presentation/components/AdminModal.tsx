@@ -92,7 +92,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
         <View
           onStartShouldSetResponder={() => true}
           onTouchEnd={(e) => e.stopPropagation()}
-          className={`w-full ${maxWClass} rounded-2xl bg-white shadow-2xl overflow-hidden flex-col border border-stone-200 z-10`}
+          className={`w-full ${maxWClass} rounded-2xl bg-[#F5F3EB] shadow-2xl overflow-hidden flex-col border border-stone-200 z-10`}
           style={{
             maxHeight: isKeyboardOpen ? Math.max(260, viewportHeight - 24) : '92vh',
             ...(Platform.OS === 'web'

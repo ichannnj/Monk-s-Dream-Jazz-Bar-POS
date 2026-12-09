@@ -126,7 +126,7 @@ export const AdminCashlessTransactionsView: React.FC<AdminCashlessTransactionsVi
   const metrics = useMemo(() => computeCashlessMetrics(transactions), [transactions]);
 
   return (
-    <View className="flex-1 bg-[#EFECE6]">
+    <View className="flex-1 bg-[#EAE6DA]">
       <View className="flex-1 w-full max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8">
         {/* 1. Header & Actions */}
         <View className="mb-5 flex-row items-center justify-between gap-3 flex-wrap">
@@ -136,7 +136,7 @@ export const AdminCashlessTransactionsView: React.FC<AdminCashlessTransactionsVi
 
           <Pressable
             onPress={() => void exportCashlessRegisterToExcel(filteredTransactions, timeframeLabel)}
-            className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:bg-[#F7F5F2]"
+            className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:bg-[#F5F3EB]"
           >
             <FileSpreadsheet size={18} color="#810021" />
             <Text className="ml-2 text-base font-bold text-[#1A1617]">Export</Text>
@@ -147,10 +147,10 @@ export const AdminCashlessTransactionsView: React.FC<AdminCashlessTransactionsVi
         <CashlessKpiCardsRow metrics={metrics} />
 
         {/* 3. Filter & Search Toolbar */}
-        <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 mb-6">
+        <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 mb-6">
           <View className="flex-col md:flex-row md:items-center justify-between gap-3">
             <View className="w-full md:flex-1 relative">
-              <View className="flex-row items-center rounded-xl border border-[#E2DED6] bg-[#F7F5F2] px-3.5 min-h-[48px]">
+              <View className="flex-row items-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] px-3.5 min-h-[48px]">
                 <Search size={18} color="#706864" />
                 <TextInput
                   value={searchQuery}
@@ -191,7 +191,7 @@ export const AdminCashlessTransactionsView: React.FC<AdminCashlessTransactionsVi
               </Text>
             </View>
           ) : filteredTransactions.length === 0 ? (
-            <View className="flex-1 items-center justify-center rounded-2xl border border-dashed border-[#E2DED6] bg-white p-12">
+            <View className="flex-1 items-center justify-center rounded-2xl border border-dashed border-[#E2DED6] bg-[#F5F3EB] p-12">
               <QrCode size={48} color="#706864" />
               <Text className="mt-4 text-lg font-bold text-[#1A1617]">
                 No Cashless Transactions Found

@@ -43,7 +43,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   if (!telemetry && isLoading) {
     return (
-      <ScrollView className="flex-1 min-w-0 bg-[#EFECE6]" showsVerticalScrollIndicator={false}>
+      <ScrollView className="flex-1 min-w-0 bg-[#EAE6DA]" showsVerticalScrollIndicator={false}>
         <DashboardSkeleton />
       </ScrollView>
     );
@@ -51,14 +51,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   if (!telemetry) {
     return (
-      <View className="flex-1 items-center justify-center bg-[#EFECE6] p-6">
+      <View className="flex-1 items-center justify-center bg-[#EAE6DA] p-6">
         <Text className="text-base font-semibold text-[#706864]">No telemetry data available.</Text>
       </View>
     );
   }
 
   return (
-    <ScrollView className="flex-1 min-w-0 bg-[#EFECE6]" showsVerticalScrollIndicator={false}>
+    <ScrollView className="flex-1 min-w-0 bg-[#EAE6DA]" showsVerticalScrollIndicator={false}>
       <View className="w-full min-w-0 max-w-[1440px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 space-y-6 overflow-hidden">
         {/* Tier 1 Header: Title, Active-Night Event Strip & Period Selector */}
         <View className="flex-col sm:flex-row sm:items-center justify-between gap-3">

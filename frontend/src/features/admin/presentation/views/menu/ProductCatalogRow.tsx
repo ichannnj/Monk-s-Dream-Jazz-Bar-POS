@@ -23,7 +23,7 @@ export const ProductCatalogRow: React.FC<ProductCatalogRowProps> = ({
   const modifierCount = prod.modifiers?.length || 0;
 
   return (
-    <View className="flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 gap-3 transition-colors">
+    <View className="flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-stone-200/90 bg-[#F5F3EB] p-3.5 sm:p-4 gap-3 transition-colors">
       {/* Left: Thumbnail & Minimal Product Info */}
       <Pressable
         onPress={() => onEdit(prod)}
@@ -91,8 +91,8 @@ export const ProductCatalogRow: React.FC<ProductCatalogRowProps> = ({
           onPress={() => onToggleAuto86(prod)}
           className={`min-h-[48px] px-3.5 flex-row items-center justify-center rounded-xl border transition-colors ${
             prod.auto_86
-              ? 'bg-[#EFECE6] border-[#E2DED6] active:bg-[#E2DED6]'
-              : 'bg-white border-[#E2DED6] active:bg-[#F7F5F2]'
+              ? 'bg-[#EAE6DA] border-[#E2DED6] active:bg-[#E2DED6]'
+              : 'bg-[#F5F3EB] border-[#E2DED6] active:bg-[#F5F3EB]'
           }`}
           accessibilityLabel={`Toggle availability for ${prod.name}, currently ${
             prod.auto_86 ? 'Sold Out' : 'Available'
@@ -113,7 +113,7 @@ export const ProductCatalogRow: React.FC<ProductCatalogRowProps> = ({
         {/* Recipe BOM Icon Button */}
         <Pressable
           onPress={() => onOpenBom(prod)}
-          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:bg-[#F7F5F2]"
+          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:bg-[#F5F3EB]"
           accessibilityLabel={
             FEATURE_FLAGS.COSTING_ENABLED ? 'Recipe BOM & Costing' : 'Recipe BOM & Depletion'
           }
@@ -124,7 +124,7 @@ export const ProductCatalogRow: React.FC<ProductCatalogRowProps> = ({
         {/* Edit Button */}
         <Pressable
           onPress={() => onEdit(prod)}
-          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:bg-[#F7F5F2]"
+          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:bg-[#F5F3EB]"
           accessibilityLabel="Edit product"
         >
           <Edit size={18} color="#1A1617" />

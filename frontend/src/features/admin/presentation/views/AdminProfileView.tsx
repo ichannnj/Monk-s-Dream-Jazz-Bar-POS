@@ -179,7 +179,7 @@ export const AdminProfileView: React.FC = () => {
 
   return (
     <ScrollView
-      className="flex-1 bg-[#EFECE6] p-4 sm:p-6 lg:p-8"
+      className="flex-1 bg-[#EAE6DA] p-4 sm:p-6 lg:p-8"
       showsVerticalScrollIndicator={false}
     >
       <View className="w-full max-w-[1440px] mx-auto">

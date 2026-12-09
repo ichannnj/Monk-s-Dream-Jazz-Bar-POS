@@ -14,7 +14,7 @@ export const RecipeBomCostingTab: React.FC<RecipeBomCostingTabProps> = ({
   onConfigureRecipe,
 }) => {
   return (
-    <View className="rounded-2xl border border-stone-200/80 bg-white p-3.5 sm:p-5 lg:p-6">
+    <View className="rounded-2xl border border-stone-200/80 bg-[#F5F3EB] p-3.5 sm:p-5 lg:p-6">
       <View className="space-y-3.5">
         {products.map((prod) => {
           const cogs = (prod.ingredients || []).reduce((acc, ing) => {
@@ -27,7 +27,7 @@ export const RecipeBomCostingTab: React.FC<RecipeBomCostingTabProps> = ({
           return (
             <View
               key={prod.id}
-              className="rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4"
+              className="rounded-xl border border-stone-200/90 bg-[#F5F3EB] p-3.5 sm:p-4"
             >
               <View className="flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <View className="w-full sm:flex-1 min-w-0 pr-2">
@@ -64,7 +64,7 @@ export const RecipeBomCostingTab: React.FC<RecipeBomCostingTabProps> = ({
                   className="min-h-[48px] px-3.5 sm:px-4 flex-row items-center justify-center rounded-xl bg-[#810021] active:bg-[#600018] flex-shrink-0"
                   accessibilityLabel={`Configure recipe for ${prod.name}`}
                 >
-                  <Layers size={17} color="#F7F5F2" />
+                  <Layers size={17} color="#F5F3EB" />
                   <Text className="ml-1.5 text-base sm:text-base font-bold text-white">
                     Configure Recipe
                   </Text>

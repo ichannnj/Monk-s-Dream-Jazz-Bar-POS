@@ -135,7 +135,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
 
         {/* Modal / Sheet Container */}
         <View
-          className="relative max-h-[92vh] sm:max-h-[85vh] w-full max-w-xl overflow-hidden rounded-t-3xl sm:rounded-3xl border border-stone-200 bg-white shadow-2xl flex-col"
+          className="relative max-h-[92vh] sm:max-h-[85vh] w-full max-w-xl overflow-hidden rounded-t-3xl sm:rounded-3xl border border-stone-200 bg-[#F5F3EB] shadow-2xl flex-col"
           style={Platform.OS === 'web' ? ({ overscrollBehavior: 'contain' } as any) : undefined}
         >
           {/* Header Close button */}
@@ -149,7 +149,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 isDeleting || isReopeningPayout ? 'opacity-40' : ''
               }`}
             >
-              <X size={18} color="#F7F5F2" aria-hidden={true} />
+              <X size={18} color="#F5F3EB" aria-hidden={true} />
             </Pressable>
           </View>
 
@@ -171,7 +171,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 </View>
 
                 {event.genre ? (
-                  <View className="bg-white/95 px-2.5 py-1 rounded-md border border-[#E2DED6]">
+                  <View className="bg-[#F5F3EB]/95 px-2.5 py-1 rounded-md border border-[#E2DED6]">
                     <Text className="text-[11px] font-semibold text-stone-800">{event.genre}</Text>
                   </View>
                 ) : null}
@@ -348,7 +348,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
 
                   {/* Dynamic Metrics: Collected (Paid) */}
                   <View className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-stone-200/60">
-                    <View className="bg-white p-2 rounded-xl border border-stone-200/60 items-center">
+                    <View className="bg-[#F5F3EB] p-2 rounded-xl border border-stone-200/60 items-center">
                       <Text className="text-[10px] uppercase font-bold text-stone-400">
                         Paid Tickets
                       </Text>
@@ -356,7 +356,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                         {isLoadingSummary ? '…' : (summary?.tickets_sold ?? 0)}
                       </Text>
                     </View>
-                    <View className="bg-white p-2 rounded-xl border border-stone-200/60 items-center">
+                    <View className="bg-[#F5F3EB] p-2 rounded-xl border border-stone-200/60 items-center">
                       <Text className="text-[10px] uppercase font-bold text-stone-400">
                         Paid Gross
                       </Text>
@@ -376,7 +376,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                           : `₱${Number(summary?.artist_share || 0).toLocaleString()}`}
                       </Text>
                     </View>
-                    <View className="bg-white p-2 rounded-xl border border-stone-200/60 items-center">
+                    <View className="bg-[#F5F3EB] p-2 rounded-xl border border-stone-200/60 items-center">
                       <Text className="text-[10px] uppercase font-bold text-stone-500">
                         Venue Share
                       </Text>
@@ -390,7 +390,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
 
                   {/* Pending (Open Tabs) Row */}
                   {(summary?.pending_tickets ?? 0) > 0 && (
-                    <View className="flex-row items-center justify-between px-3 py-2 rounded-xl bg-white border border-stone-200">
+                    <View className="flex-row items-center justify-between px-3 py-2 rounded-xl bg-[#F5F3EB] border border-stone-200">
                       <Text className="text-base font-semibold text-stone-600">
                         Pending (Open Tabs): {summary?.pending_tickets} ticket(s)
                       </Text>
@@ -438,7 +438,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                                 setIsReopeningPayout(false);
                               }
                             }}
-                            className="px-2.5 py-1 rounded-lg border border-emerald-300 bg-white active:bg-emerald-100"
+                            className="px-2.5 py-1 rounded-lg border border-emerald-300 bg-[#F5F3EB] active:bg-emerald-100"
                           >
                             <Text className="text-[11px] font-bold text-emerald-800">
                               {isReopeningPayout ? '…' : 'Reopen'}
@@ -450,7 +450,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                           onPress={() => setIsPayoutModalOpen(true)}
                           className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-[#810021] active:bg-[#66001a] items-center justify-center flex-row gap-1.5 shadow-xs"
                         >
-                          <Ticket size={14} color="#F7F5F2" />
+                          <Ticket size={14} color="#F5F3EB" />
                           <Text className="text-base font-bold text-white">
                             Settle Band Payout (₱
                             {Number(summary?.artist_share || 0).toLocaleString()})
@@ -476,7 +476,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                   disabled={isDeleting}
                   accessibilityRole="button"
                   accessibilityLabel="Keep event"
-                  className={`min-h-[44px] px-3.5 py-2 rounded-xl border border-stone-300 bg-white items-center justify-center ${
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl border border-stone-300 bg-[#F5F3EB] items-center justify-center ${
                     isDeleting ? 'opacity-40' : 'active:bg-stone-100'
                   }`}
                 >
@@ -492,9 +492,9 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                   }`}
                 >
                   {isDeleting ? (
-                    <ActivityIndicator size="small" color="#F7F5F2" />
+                    <ActivityIndicator size="small" color="#F5F3EB" />
                   ) : (
-                    <Trash2 size={16} color="#F7F5F2" />
+                    <Trash2 size={16} color="#F5F3EB" />
                   )}
                   <Text className="text-base font-bold text-white">
                     {isDeleting ? 'Cancelling…' : 'Yes, cancel event'}
@@ -510,7 +510,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                   onPress={handleDownloadIcs}
                   accessibilityRole="button"
                   accessibilityLabel="Add to calendar (.ics)"
-                  className="flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 active:bg-stone-100"
+                  className="flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-[#F5F3EB] px-3 py-2 active:bg-stone-100"
                 >
                   <Download size={14} color="#57534e" aria-hidden={true} />
                   <Text className="text-base font-semibold text-stone-700">Add to calendar</Text>
@@ -520,7 +520,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                   onPress={handlePrint}
                   accessibilityRole="button"
                   accessibilityLabel="Print event details"
-                  className="hidden sm:flex flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 active:bg-stone-100"
+                  className="hidden sm:flex flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-[#F5F3EB] px-3 py-2 active:bg-stone-100"
                 >
                   <Printer size={14} color="#57534e" aria-hidden={true} />
                   <Text className="text-base font-semibold text-stone-700">Print</Text>
@@ -546,9 +546,9 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                       }}
                       accessibilityRole="button"
                       accessibilityLabel="Edit event"
-                      className="flex-row items-center gap-1.5 rounded-xl bg-[#810021] px-4 py-2 text-white active:bg-[#66001a]"
+                      className="flex-row items-center gap-1.5 rounded-xl bg-[#810021] px-4 py-2 text-[#F5F3EB] active:bg-[#66001a]"
                     >
-                      <Edit2 size={14} color="#F7F5F2" aria-hidden={true} />
+                      <Edit2 size={14} color="#F5F3EB" aria-hidden={true} />
                       <Text className="text-base font-bold text-white">Edit event</Text>
                     </Pressable>
                   ) : null}

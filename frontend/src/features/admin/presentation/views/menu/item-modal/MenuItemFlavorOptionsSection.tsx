@@ -86,7 +86,7 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
           className={`min-h-[48px] px-4 rounded-xl items-center justify-center border ${
             hasFlavorGroup
               ? 'bg-amber-600 border-amber-700'
-              : 'bg-white border-stone-300 active:bg-stone-50'
+              : 'bg-[#F5F3EB] border-stone-300 active:bg-stone-50'
           }`}
           accessibilityRole="switch"
           accessibilityState={{ checked: hasFlavorGroup }}
@@ -111,7 +111,7 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
                 value={flavorGroupName}
                 onChangeText={onChangeFlavorGroupName}
                 placeholder="e.g. Flavor, Mocktail Flavor, Syrup Choice..."
-                className="w-full min-h-[48px] bg-white border border-amber-200 rounded-xl px-3 text-base font-semibold text-stone-900"
+                className="w-full min-h-[48px] bg-[#F5F3EB] border border-amber-200 rounded-xl px-3 text-base font-semibold text-stone-900"
               />
             </View>
 
@@ -124,7 +124,7 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
                 className={`min-h-[48px] px-3 rounded-xl border flex-row items-center justify-between ${
                   flavorGroupRequired
                     ? 'bg-amber-100 border-amber-400'
-                    : 'bg-white border-stone-200 active:bg-stone-50'
+                    : 'bg-[#F5F3EB] border-stone-200 active:bg-stone-50'
                 }`}
               >
                 <Text
@@ -136,10 +136,10 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
                   className={`w-5 h-5 rounded-md items-center justify-center border ${
                     flavorGroupRequired
                       ? 'bg-amber-600 border-amber-700'
-                      : 'bg-white border-stone-300'
+                      : 'bg-[#F5F3EB] border-stone-300'
                   }`}
                 >
-                  {flavorGroupRequired && <Check size={12} color="#F7F5F2" strokeWidth={3} />}
+                  {flavorGroupRequired && <Check size={12} color="#F5F3EB" strokeWidth={3} />}
                 </View>
               </Pressable>
             </View>
@@ -156,7 +156,7 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
                   <Pressable
                     key={sug.id}
                     onPress={() => onToggleOptionAssignment(sug.id)}
-                    className="min-h-[48px] px-2.5 py-1 rounded-lg bg-white border border-amber-300 active:bg-amber-50 flex-row items-center gap-1.5"
+                    className="min-h-[48px] px-2.5 py-1 rounded-lg bg-[#F5F3EB] border border-amber-300 active:bg-amber-50 flex-row items-center gap-1.5"
                   >
                     <Plus size={13} color="#b45309" strokeWidth={2.5} />
                     <Text className="text-base font-semibold text-stone-800">{sug.name}</Text>
@@ -178,7 +178,7 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
             </Text>
 
             {assignedOptions.length === 0 ? (
-              <View className="p-4 rounded-xl border border-dashed border-amber-300 bg-white items-center justify-center">
+              <View className="p-4 rounded-xl border border-dashed border-amber-300 bg-[#F5F3EB] items-center justify-center">
                 <Text className="text-base text-amber-800">
                   No flavor choices currently assigned. Use the bar below or click a catalog preset
                   above.
@@ -189,7 +189,7 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
                 {assignedOptions.map((opt) => (
                   <View
                     key={opt.id}
-                    className="flex-row items-center justify-between p-2.5 sm:p-3 rounded-xl border bg-white border-amber-300 gap-2"
+                    className="flex-row items-center justify-between p-2.5 sm:p-3 rounded-xl border bg-[#F5F3EB] border-amber-300 gap-2"
                   >
                     {/* Editable Option Name */}
                     <View className="flex-1 min-w-0">

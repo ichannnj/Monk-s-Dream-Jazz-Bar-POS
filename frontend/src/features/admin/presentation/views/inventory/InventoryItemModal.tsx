@@ -328,7 +328,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
       <Pressable
         onPress={onClose}
         disabled={isSubmitting}
-        className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-80"
+        className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-80"
       >
         <Text className="text-base font-bold text-[#1A1617]">Cancel</Text>
       </Pressable>
@@ -447,7 +447,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
                       recalculateCosting(purchasePriceGross, packSize, yieldPercent);
                     }}
                     className={`min-h-[48px] min-w-[56px] px-4 items-center justify-center rounded-xl border ${
-                      isSel ? 'bg-[#810021] border-[#810021]' : 'bg-white border-[#E2DED6]'
+                      isSel ? 'bg-[#810021] border-[#810021]' : 'bg-[#F5F3EB] border-[#E2DED6]'
                     }`}
                   >
                     <Text
@@ -516,7 +516,7 @@ export const InventoryItemModal: React.FC<InventoryItemModalProps> = ({
               editable={!item}
               placeholder="0.00"
               suffix={unit}
-              className={item ? 'bg-[#EFECE6] text-[#78716C]' : ''}
+              className={item ? 'bg-[#EAE6DA] text-[#78716C]' : ''}
             />
           </View>
         </View>

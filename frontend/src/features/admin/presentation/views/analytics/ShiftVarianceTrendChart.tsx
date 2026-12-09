@@ -11,7 +11,7 @@ interface ShiftVarianceTrendChartProps {
 export const ShiftVarianceTrendChart: React.FC<ShiftVarianceTrendChartProps> = ({ data }) => {
   if (data.length === 0) {
     return (
-      <View className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-xs items-center justify-center">
+      <View className="rounded-2xl border border-stone-200/80 bg-[#F5F3EB] p-6 shadow-xs items-center justify-center">
         <ShieldCheck size={32} color="#059669" />
         <Text className="text-base font-bold text-stone-800 mt-2">No Variance Discrepancies</Text>
         <Text className="text-base text-stone-500 mt-0.5 text-center">
@@ -25,7 +25,7 @@ export const ShiftVarianceTrendChart: React.FC<ShiftVarianceTrendChartProps> = (
   const maxAbsVariance = Math.max(...data.map((d) => Math.abs(d.variance)), 50);
 
   return (
-    <View className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-xs">
+    <View className="rounded-2xl border border-stone-200/80 bg-[#F5F3EB] p-6 shadow-xs">
       <View className="flex-row items-center justify-between mb-4 flex-wrap gap-2">
         <View className="flex-row items-center gap-3">
           <View className="w-10 h-10 rounded-xl bg-stone-100 items-center justify-center">

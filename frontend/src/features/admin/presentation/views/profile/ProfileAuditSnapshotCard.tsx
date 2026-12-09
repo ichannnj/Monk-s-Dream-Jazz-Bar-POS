@@ -34,7 +34,7 @@ export const ProfileAuditSnapshotCard: React.FC<ProfileAuditSnapshotCardProps> =
   };
 
   return (
-    <View className="rounded-2xl border border-stone-200/80 bg-white p-5 sm:p-6 shadow-xs flex-col justify-between">
+    <View className="rounded-2xl border border-stone-200/80 bg-[#F5F3EB] p-5 sm:p-6 shadow-xs flex-col justify-between">
       <View>
         <View className="flex-row items-center justify-between border-b border-stone-100 pb-3 mb-4">
           <View className="flex-row items-center gap-2.5">

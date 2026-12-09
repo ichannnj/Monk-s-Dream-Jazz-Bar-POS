@@ -26,7 +26,7 @@ export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
     <View className="flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
       {/* Date Navigation & Current Period */}
       <View className="flex-row items-center gap-2 flex-wrap">
-        <View className="flex-row items-center rounded-xl border border-stone-200 bg-white p-1 shadow-xs">
+        <View className="flex-row items-center rounded-xl border border-stone-200 bg-[#F5F3EB] p-1 shadow-xs">
           <Pressable
             onPress={onPrevPeriod}
             accessibilityRole="button"
@@ -63,21 +63,21 @@ export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
         </View>
 
         {/* View Mode Toggle: Month, Week, Agenda */}
-        <View className="flex-row rounded-xl border border-stone-200 bg-white p-1 shadow-xs">
+        <View className="flex-row rounded-xl border border-stone-200 bg-[#F5F3EB] p-1 shadow-xs">
           <Pressable
             onPress={() => onSetViewMode('month')}
             accessibilityRole="button"
             accessibilityLabel="Month view"
             className={`flex-row items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg transition-colors ${
               viewMode === 'month'
-                ? 'bg-[#810021] text-white shadow-xs'
+                ? 'bg-[#810021] text-[#F5F3EB] shadow-xs'
                 : 'text-stone-600 hover:bg-stone-50'
             }`}
             style={Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined}
           >
             <CalendarDays
               size={14}
-              color={viewMode === 'month' ? '#F7F5F2' : '#57534e'}
+              color={viewMode === 'month' ? '#F5F3EB' : '#57534e'}
               aria-hidden={true}
             />
             <Text
@@ -93,14 +93,14 @@ export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
             accessibilityLabel="Week view"
             className={`flex-row items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg transition-colors ${
               viewMode === 'week'
-                ? 'bg-[#810021] text-white shadow-xs'
+                ? 'bg-[#810021] text-[#F5F3EB] shadow-xs'
                 : 'text-stone-600 hover:bg-stone-50'
             }`}
             style={Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined}
           >
             <Columns
               size={14}
-              color={viewMode === 'week' ? '#F7F5F2' : '#57534e'}
+              color={viewMode === 'week' ? '#F5F3EB' : '#57534e'}
               aria-hidden={true}
             />
             <Text
@@ -116,14 +116,14 @@ export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
             accessibilityLabel="Agenda list view"
             className={`flex-row items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg transition-colors ${
               viewMode === 'agenda'
-                ? 'bg-[#810021] text-white shadow-xs'
+                ? 'bg-[#810021] text-[#F5F3EB] shadow-xs'
                 : 'text-stone-600 hover:bg-stone-50'
             }`}
             style={Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined}
           >
             <List
               size={14}
-              color={viewMode === 'agenda' ? '#F7F5F2' : '#57534e'}
+              color={viewMode === 'agenda' ? '#F5F3EB' : '#57534e'}
               aria-hidden={true}
             />
             <Text

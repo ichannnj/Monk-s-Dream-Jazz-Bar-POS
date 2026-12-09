@@ -126,7 +126,7 @@ export const MenuImageUploadField: React.FC<MenuImageUploadFieldProps> = ({
       </View>
 
       {/* 1. Live Preview Card */}
-      <View className="relative h-44 w-full overflow-hidden rounded-2xl border border-[#E2DED6] bg-[#F7F5F2]">
+      <View className="relative h-44 w-full overflow-hidden rounded-2xl border border-[#E2DED6] bg-[#F5F3EB]">
         {hasPhoto && !imageLoadError ? (
           <Image
             source={{ uri: activeDisplayUri }}
@@ -172,7 +172,7 @@ export const MenuImageUploadField: React.FC<MenuImageUploadFieldProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Clear photo"
           >
-            <X size={20} color="#F7F5F2" />
+            <X size={20} color="#F5F3EB" />
           </Pressable>
         )}
       </View>
@@ -186,11 +186,11 @@ export const MenuImageUploadField: React.FC<MenuImageUploadFieldProps> = ({
       )}
 
       {/* 2. Mode Selector Pills */}
-      <View className="flex-row rounded-xl bg-[#EFECE6] p-1 border border-[#E2DED6]">
+      <View className="flex-row rounded-xl bg-[#EAE6DA] p-1 border border-[#E2DED6]">
         <Pressable
           onPress={() => setActiveTab('upload')}
           className={`flex-1 min-h-[48px] flex-row items-center justify-center rounded-lg ${
-            activeTab === 'upload' ? 'bg-white border border-[#E2DED6]' : ''
+            activeTab === 'upload' ? 'bg-[#F5F3EB] border border-[#E2DED6]' : ''
           }`}
         >
           <UploadCloud size={18} color={activeTab === 'upload' ? '#810021' : '#706864'} />
@@ -206,7 +206,7 @@ export const MenuImageUploadField: React.FC<MenuImageUploadFieldProps> = ({
         <Pressable
           onPress={() => setActiveTab('url')}
           className={`flex-1 min-h-[48px] flex-row items-center justify-center rounded-lg ${
-            activeTab === 'url' ? 'bg-white border border-[#E2DED6]' : ''
+            activeTab === 'url' ? 'bg-[#F5F3EB] border border-[#E2DED6]' : ''
           }`}
         >
           <Link size={18} color={activeTab === 'url' ? '#810021' : '#706864'} />
@@ -330,7 +330,7 @@ export const MenuImageUploadField: React.FC<MenuImageUploadFieldProps> = ({
                       </View>
                       {isSelected && (
                         <View className="absolute top-1 right-1 h-4 w-4 items-center justify-center rounded-full bg-[#810021]">
-                          <Check size={10} color="#F7F5F2" strokeWidth={3} />
+                          <Check size={10} color="#F5F3EB" strokeWidth={3} />
                         </View>
                       )}
                     </Pressable>

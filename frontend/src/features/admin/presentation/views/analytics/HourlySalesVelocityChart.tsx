@@ -34,7 +34,7 @@ export const HourlySalesVelocityChart: React.FC<HourlySalesVelocityChartProps> =
   );
 
   return (
-    <View className="w-full min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-6 overflow-hidden">
+    <View className="w-full min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-6 overflow-hidden">
       {/* Header */}
       <View className="flex-row items-center justify-between mb-4 flex-wrap gap-3">
         <Text className="text-pos-lg font-bold text-[#1A1617]">Hourly Sales Velocity</Text>
@@ -52,7 +52,7 @@ export const HourlySalesVelocityChart: React.FC<HourlySalesVelocityChartProps> =
                 accessibilityLabel="Clear selected hour"
                 className="min-h-[48px] flex-row items-center gap-2 px-4 py-2 rounded-full bg-[#810021] shrink-0 active:opacity-85"
               >
-                <Clock size={16} color="#F7F5F2" />
+                <Clock size={16} color="#F5F3EB" />
                 <Text className="text-base font-bold text-white tabular-nums">
                   {selectedHour.hour}:{' '}
                   <AnimatedNumber
@@ -68,7 +68,7 @@ export const HourlySalesVelocityChart: React.FC<HourlySalesVelocityChartProps> =
                 </Text>
               </Pressable>
             ) : peakPoint.sales > 0 ? (
-              <View className="min-h-[48px] flex-row items-center px-4 py-2 rounded-full bg-[#F7F5F2] border border-[#E2DED6] shrink-0">
+              <View className="min-h-[48px] flex-row items-center px-4 py-2 rounded-full bg-[#F5F3EB] border border-[#E2DED6] shrink-0">
                 <Text className="text-base font-bold text-[#1A1617] tabular-nums">
                   Peak {peakPoint.hour} · {formatCurrency(peakPoint.sales)}
                 </Text>
@@ -103,7 +103,7 @@ export const HourlySalesVelocityChart: React.FC<HourlySalesVelocityChartProps> =
                       ? 'bg-[#810021]'
                       : pt.sales > 0
                         ? 'bg-[#810021]/70'
-                        : 'bg-[#EFECE6]'
+                        : 'bg-[#EAE6DA]'
                 }`}
               />
             </Pressable>

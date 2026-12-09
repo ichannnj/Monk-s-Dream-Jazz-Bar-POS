@@ -94,7 +94,7 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
           <Text className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
             Daily Time Record (DTR)
           </Text>
-          <View className="rounded-full bg-[#F7F5F2] border border-[#E2DED6] px-3 py-1">
+          <View className="rounded-full bg-[#F5F3EB] border border-[#E2DED6] px-3 py-1">
             <Text className="text-base font-bold text-[#810021]">{dateRange.label}</Text>
           </View>
         </View>
@@ -106,7 +106,7 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
               {/* Print A4 Report Button */}
               <Pressable
                 onPress={handleOpenPrintModal}
-                className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
+                className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
                 accessibilityLabel="Print Daily Time Record"
               >
                 <Printer size={16} color="#1A1617" />
@@ -116,7 +116,7 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
               {/* Excel Spreadsheet Export Button */}
               <Pressable
                 onPress={handleExportExcel}
-                className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
+                className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
                 accessibilityLabel="Export Daily Time Record to Excel Spreadsheet"
               >
                 <FileSpreadsheet size={16} color="#810021" />
@@ -126,7 +126,7 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
               {!isReadOnly && (
                 <Pressable
                   onPress={() => window.open('?mode=timeclock', '_blank', 'noopener,noreferrer')}
-                  className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
+                  className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
                   accessibilityLabel="Launch Timeclock Kiosk in new tab"
                 >
                   <ExternalLink size={16} color="#810021" />
@@ -139,7 +139,7 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
           {onOpenOtPolicy && (
             <Pressable
               onPress={onOpenOtPolicy}
-              className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
+              className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
             >
               <Clock size={16} color="#810021" />
               <Text className="ml-1.5 text-base font-bold text-[#810021]">
@@ -151,7 +151,7 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
           {onNavigateToRoster && (
             <Pressable
               onPress={onNavigateToRoster}
-              className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-85"
+              className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
             >
               <Users size={16} color="#1A1617" />
               <Text className="ml-1.5 text-base font-bold text-[#1A1617]">Roster →</Text>
@@ -161,7 +161,7 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
       </View>
 
       {/* Quick Timeframe Segmented Bar (1-Tap Admin Presets) */}
-      <View className="mb-3 flex-row flex-wrap items-center gap-2 rounded-2xl border border-[#E2DED6] bg-white p-2">
+      <View className="mb-3 flex-row flex-wrap items-center gap-2 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-2">
         {(
           [
             { key: 'today', label: 'Today' },
@@ -177,7 +177,7 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
               key={tab.key}
               onPress={() => setPeriod(tab.key)}
               className={`min-h-[48px] px-4 rounded-xl items-center justify-center ${
-                active ? 'bg-[#810021]' : 'bg-[#F7F5F2] active:opacity-85'
+                active ? 'bg-[#810021]' : 'bg-[#F5F3EB] active:opacity-85'
               }`}
             >
               <Text className={`text-base font-bold ${active ? 'text-white' : 'text-[#1A1617]'}`}>
@@ -212,12 +212,12 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
       </View>
 
       {/* Date Stepper, Filter & Search Row (Zero Truncation) */}
-      <View className="mb-4 flex-col lg:flex-row items-stretch lg:items-center gap-2.5 rounded-2xl border border-[#E2DED6] bg-white p-3">
+      <View className="mb-4 flex-col lg:flex-row items-stretch lg:items-center gap-2.5 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-3">
         {dateRange.isSingleDay && (
           <View className="flex-row items-center gap-1.5">
             <Pressable
               onPress={() => handleStepDay(-1)}
-              className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85"
+              className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85"
               accessibilityLabel="Previous day"
             >
               <ChevronLeft size={18} color="#1A1617" />
@@ -228,7 +228,7 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
                 setDatePickerMode('day');
                 setIsDatePickerModalOpen(true);
               }}
-              className="min-h-[48px] flex-1 sm:flex-initial px-4 flex-row items-center justify-center rounded-xl bg-[#EFECE6] border border-[#E2DED6] active:opacity-85"
+              className="min-h-[48px] flex-1 sm:flex-initial px-4 flex-row items-center justify-center rounded-xl bg-[#EAE6DA] border border-[#E2DED6] active:opacity-85"
             >
               <Calendar size={16} color="#810021" />
               <Text
@@ -244,8 +244,8 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
               disabled={dateRange.start >= todayStr}
               className={`min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] ${
                 dateRange.start >= todayStr
-                  ? 'bg-[#F7F5F2] opacity-40 cursor-not-allowed'
-                  : 'bg-[#F7F5F2] active:opacity-85'
+                  ? 'bg-[#F5F3EB] opacity-40 cursor-not-allowed'
+                  : 'bg-[#F5F3EB] active:opacity-85'
               }`}
               accessibilityLabel="Next day"
             >
@@ -267,7 +267,7 @@ export const AttendanceToolbarAndPickers: React.FC<AttendanceToolbarProps> = ({
           <Pressable
             onPress={() => setIncludeAdmins(!includeAdmins)}
             className={`min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border ${
-              includeAdmins ? 'border-[#810021]/40 bg-[#EFECE6]' : 'border-[#E2DED6] bg-[#F7F5F2]'
+              includeAdmins ? 'border-[#810021]/40 bg-[#EAE6DA]' : 'border-[#E2DED6] bg-[#F5F3EB]'
             }`}
             accessibilityLabel="Toggle Admin inclusion in DTR"
           >

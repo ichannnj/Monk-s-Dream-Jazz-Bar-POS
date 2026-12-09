@@ -103,7 +103,7 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
       <Pressable
         onPress={onClose}
         disabled={isSubmitting}
-        className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-80"
+        className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-80"
       >
         <Text className="text-base font-bold text-[#1A1617]">Cancel</Text>
       </Pressable>

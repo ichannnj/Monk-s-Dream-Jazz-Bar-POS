@@ -58,12 +58,12 @@ export const AdminInput: React.FC<AdminInputProps> = ({
 
   const getBorderAndRingClass = () => {
     if (error) {
-      return 'border-rose-500 bg-white ring-2 ring-rose-500/20';
+      return 'border-rose-500 bg-[#F5F3EB] ring-2 ring-rose-500/20';
     }
     if (isFocused) {
-      return 'border-[#810021] bg-white ring-2 ring-[#810021]/20';
+      return 'border-[#810021] bg-[#F5F3EB] ring-2 ring-[#810021]/20';
     }
-    return 'border-stone-300 bg-white';
+    return 'border-stone-300 bg-[#F5F3EB]';
   };
 
   return (

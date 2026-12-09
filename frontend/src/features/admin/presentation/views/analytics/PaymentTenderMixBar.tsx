@@ -55,7 +55,7 @@ export const PaymentTenderMixBar: React.FC<PaymentTenderMixBarProps> = ({ data }
   ];
 
   return (
-    <View className="flex-1 min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-6 overflow-hidden">
+    <View className="flex-1 min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-6 overflow-hidden">
       {/* Header */}
       <View className="flex-row items-center justify-between mb-4 flex-wrap gap-3">
         <Text className="text-pos-lg font-bold text-[#1A1617]">Payment Tender Mix</Text>
@@ -68,7 +68,7 @@ export const PaymentTenderMixBar: React.FC<PaymentTenderMixBarProps> = ({ data }
       </View>
 
       {/* Segmented Progress Bar */}
-      <View className="h-2.5 w-full bg-[#EFECE6] rounded-full overflow-hidden flex-row mb-4">
+      <View className="h-2.5 w-full bg-[#EAE6DA] rounded-full overflow-hidden flex-row mb-4">
         {cashPct > 0 && (
           <AnimatedProgressBar
             percent={cashPct}

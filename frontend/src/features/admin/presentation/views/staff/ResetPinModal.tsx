@@ -79,7 +79,7 @@ export const ResetPinModal: React.FC<ResetPinModalProps> = ({
           <Pressable
             onPress={onClose}
             disabled={isSubmitting}
-            className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50"
+            className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-stone-200 bg-[#F5F3EB] active:bg-stone-50"
           >
             <Text className="text-base font-bold text-stone-600">Cancel</Text>
           </Pressable>

@@ -15,7 +15,7 @@ export const ModifierGroupListTab: React.FC<ModifierGroupListTabProps> = ({
   onDeleteGroup,
 }) => {
   return (
-    <View className="rounded-2xl border border-[#E2DED6] bg-white p-3.5 sm:p-5 lg:p-6">
+    <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-3.5 sm:p-5 lg:p-6">
       <View className="space-y-3.5">
         {modifierGroups.length === 0 ? (
           <View className="py-12 items-center justify-center">
@@ -37,7 +37,7 @@ export const ModifierGroupListTab: React.FC<ModifierGroupListTabProps> = ({
                       {group.name}
                     </Text>
                     {group.is_required && (
-                      <View className="rounded-md bg-[#F7F5F2] border border-[#E2DED6] px-2 py-0.5">
+                      <View className="rounded-md bg-[#F5F3EB] border border-[#E2DED6] px-2 py-0.5">
                         <Text className="text-base font-bold text-[#1A1617]">Required</Text>
                       </View>
                     )}
@@ -50,14 +50,14 @@ export const ModifierGroupListTab: React.FC<ModifierGroupListTabProps> = ({
                 <View className="flex-row items-center gap-2 flex-shrink-0">
                   <Pressable
                     onPress={() => onEditGroup(group)}
-                    className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-white border border-[#E2DED6] active:bg-[#F7F5F2]"
+                    className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:bg-[#F5F3EB]"
                     accessibilityLabel={`Edit ${group.name}`}
                   >
                     <Edit size={17} color="#1A1617" />
                   </Pressable>
                   <Pressable
                     onPress={() => onDeleteGroup(group)}
-                    className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-white border border-[#E2DED6] active:bg-[#F7F5F2]"
+                    className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:bg-[#F5F3EB]"
                     accessibilityLabel={`Delete ${group.name}`}
                   >
                     <Trash2 size={17} color="#810021" />
@@ -72,7 +72,7 @@ export const ModifierGroupListTab: React.FC<ModifierGroupListTabProps> = ({
                     group.options.map((opt) => (
                       <View
                         key={opt.id}
-                        className="rounded-lg bg-white border border-stone-200 px-2.5 py-1"
+                        className="rounded-lg bg-[#F5F3EB] border border-stone-200 px-2.5 py-1"
                       >
                         <Text className="text-base text-[#1A1617] font-medium">
                           {opt.name}{' '}

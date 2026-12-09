@@ -61,7 +61,7 @@ export const PairedTerminalsPanel: React.FC = () => {
   };
 
   return (
-    <View className="p-4 rounded-2xl bg-[#F7F5F2] border border-stone-200 gap-4">
+    <View className="p-4 rounded-2xl bg-[#F5F3EB] border border-stone-200 gap-4">
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-row items-center gap-2 flex-1">
           <KeyRound size={18} color="#810021" />
@@ -74,7 +74,7 @@ export const PairedTerminalsPanel: React.FC = () => {
         </View>
         <Pressable
           onPress={loadCredentials}
-          className="min-h-[48px] px-4 rounded-xl bg-white border border-stone-200 flex-row items-center gap-2"
+          className="min-h-[48px] px-4 rounded-xl bg-[#F5F3EB] border border-stone-200 flex-row items-center gap-2"
         >
           <RefreshCw size={16} color="#57534e" />
           <Text className="text-base font-semibold text-stone-700">
@@ -89,10 +89,10 @@ export const PairedTerminalsPanel: React.FC = () => {
           className={`w-full sm:flex-1 min-h-[48px] px-4 rounded-xl border flex-row items-center justify-center gap-2 ${
             stationType === 'PRINTER_STATION'
               ? 'bg-[#810021] border-[#810021]'
-              : 'bg-white border-stone-200'
+              : 'bg-[#F5F3EB] border-stone-200'
           }`}
         >
-          <Printer size={16} color={stationType === 'PRINTER_STATION' ? '#FFFFFF' : '#57534e'} />
+          <Printer size={16} color={stationType === 'PRINTER_STATION' ? '#F5F3EB' : '#57534e'} />
           <Text
             className={`text-base font-bold ${
               stationType === 'PRINTER_STATION' ? 'text-white' : 'text-stone-700'
@@ -107,10 +107,10 @@ export const PairedTerminalsPanel: React.FC = () => {
           className={`w-full sm:flex-1 min-h-[48px] px-4 rounded-xl border flex-row items-center justify-center gap-2 ${
             stationType === 'TIMECLOCK_KIOSK'
               ? 'bg-[#810021] border-[#810021]'
-              : 'bg-white border-stone-200'
+              : 'bg-[#F5F3EB] border-stone-200'
           }`}
         >
-          <Clock size={16} color={stationType === 'TIMECLOCK_KIOSK' ? '#FFFFFF' : '#57534e'} />
+          <Clock size={16} color={stationType === 'TIMECLOCK_KIOSK' ? '#F5F3EB' : '#57534e'} />
           <Text
             className={`text-base font-bold ${
               stationType === 'TIMECLOCK_KIOSK' ? 'text-white' : 'text-stone-700'
@@ -127,7 +127,7 @@ export const PairedTerminalsPanel: React.FC = () => {
           onChangeText={setStationName}
           placeholder="Optional label (e.g. Bar Counter PC)"
           placeholderTextColor="#706864"
-          className="w-full sm:flex-1 min-h-[48px] px-3 rounded-xl bg-white border border-stone-200 text-base text-stone-900"
+          className="w-full sm:flex-1 min-h-[48px] px-3 rounded-xl bg-[#F5F3EB] border border-stone-200 text-base text-stone-900"
         />
         <Pressable
           onPress={handleGenerate}
@@ -160,7 +160,7 @@ export const PairedTerminalsPanel: React.FC = () => {
           credentials.map((cred) => (
             <View
               key={cred.id}
-              className="p-3 rounded-xl bg-white border border-stone-200 flex-row items-center justify-between gap-3"
+              className="p-3 rounded-xl bg-[#F5F3EB] border border-stone-200 flex-row items-center justify-between gap-3"
             >
               <View className="flex-1">
                 <Text className="text-base font-bold text-stone-900">

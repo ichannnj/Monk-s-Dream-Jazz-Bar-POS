@@ -32,7 +32,7 @@ export const DayOfWeekTrendChart: React.FC<DayOfWeekTrendChartProps> = ({
   const weekendPct = totalSales > 0 ? Math.round((weekendSales / totalSales) * 100) : 0;
 
   return (
-    <View className="w-full min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-6 overflow-hidden">
+    <View className="w-full min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-6 overflow-hidden">
       {/* Header */}
       <View className="flex-row items-center justify-between mb-4 flex-wrap gap-3">
         <View className="flex-row items-center gap-3 flex-1 min-w-[200px]">
@@ -49,7 +49,7 @@ export const DayOfWeekTrendChart: React.FC<DayOfWeekTrendChartProps> = ({
 
         {/* Best Day Crown Pill */}
         {bestDay && bestDay.totalSales > 0 && (
-          <View className="flex-row items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F7F5F2] border border-[#E2DED6] shrink-0">
+          <View className="flex-row items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] shrink-0">
             <Crown size={16} color="#810021" />
             <Text className="text-base font-bold text-[#810021] tabular-nums">
               Best Day: {bestDay.dayName} ({formatCurrency(bestDay.totalSales)})
@@ -60,7 +60,7 @@ export const DayOfWeekTrendChart: React.FC<DayOfWeekTrendChartProps> = ({
 
       {/* Selected Day Insight Strip */}
       {selectedDay && (
-        <View className="bg-[#F7F5F2] rounded-xl p-3.5 mb-4 border border-[#E2DED6] flex-row flex-wrap justify-between items-center gap-2">
+        <View className="bg-[#F5F3EB] rounded-xl p-3.5 mb-4 border border-[#E2DED6] flex-row flex-wrap justify-between items-center gap-2">
           <View className="flex-row items-center gap-2.5 flex-wrap">
             {selectedDay.isBestDay ? (
               <Crown size={18} color="#810021" />

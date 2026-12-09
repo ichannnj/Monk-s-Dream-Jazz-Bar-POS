@@ -80,10 +80,10 @@ export const ShiftReconciliationControls: React.FC<ShiftReconciliationControlsPr
           <Pressable
             onPress={onTogglePrintThermal}
             className={`w-8 h-8 rounded-lg items-center justify-center border min-h-[48px] min-w-[48px] ${
-              autoPrintThermal ? 'bg-amber-600 border-amber-600' : 'bg-white border-stone-300'
+              autoPrintThermal ? 'bg-amber-600 border-amber-600' : 'bg-[#F5F3EB] border-stone-300'
             }`}
           >
-            {autoPrintThermal && <CheckCircle2 size={18} color="#F7F5F2" />}
+            {autoPrintThermal && <CheckCircle2 size={18} color="#F5F3EB" />}
           </Pressable>
         </View>
 
@@ -97,10 +97,10 @@ export const ShiftReconciliationControls: React.FC<ShiftReconciliationControlsPr
           <Pressable
             onPress={onToggleDownloadExcel}
             className={`w-8 h-8 rounded-lg items-center justify-center border min-h-[48px] min-w-[48px] ${
-              autoDownloadExcel ? 'bg-amber-600 border-amber-600' : 'bg-white border-stone-300'
+              autoDownloadExcel ? 'bg-amber-600 border-amber-600' : 'bg-[#F5F3EB] border-stone-300'
             }`}
           >
-            {autoDownloadExcel && <CheckCircle2 size={18} color="#F7F5F2" />}
+            {autoDownloadExcel && <CheckCircle2 size={18} color="#F5F3EB" />}
           </Pressable>
         </View>
       </View>

@@ -147,7 +147,7 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
         className="w-full max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8"
       >
         {/* Header Toolbar (print-hidden) */}
-        <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 mb-5 print-hidden">
+        <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 mb-5 print-hidden">
           <View className="flex-col sm:flex-row sm:items-center justify-between gap-3">
             {/* Left: Title */}
             <View className="flex-row items-center gap-2.5">
@@ -161,7 +161,7 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
             <View className="flex-row items-center gap-2 shrink-0 flex-wrap">
               <Pressable
                 onPress={handleExportExcel}
-                className="min-h-[48px] px-4 rounded-xl bg-white border border-[#E2DED6] active:bg-[#F7F5F2] flex-row items-center gap-2 cursor-pointer"
+                className="min-h-[48px] px-4 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:bg-[#F5F3EB] flex-row items-center gap-2 cursor-pointer"
               >
                 <FileSpreadsheet size={18} color="#810021" />
                 <Text className="text-base font-bold text-[#1A1617]">Export</Text>
@@ -171,7 +171,7 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
                 onPress={handlePrintReport}
                 className="min-h-[48px] px-4 rounded-xl bg-[#810021] active:opacity-90 flex-row items-center justify-center gap-2 cursor-pointer"
               >
-                <Printer size={18} color="#F7F5F2" />
+                <Printer size={18} color="#F5F3EB" />
                 <Text className="text-base font-bold text-white">Print</Text>
               </Pressable>
             </View>
@@ -210,7 +210,7 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
         {/* Executive KPI Trend Highlights Grid (Monotone Velvet Ledger) */}
         <View className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {/* Card 1: Best Day of the Week */}
-          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5 justify-between min-w-0">
+          <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-5 justify-between min-w-0">
             <View>
               <View className="flex-row items-center justify-between mb-2 gap-2">
                 <Text className="text-base font-bold text-[#706864] flex-1" numberOfLines={1}>
@@ -240,7 +240,7 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
           </View>
 
           {/* Card 2: Best Selling Date (Peak Day) */}
-          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5 justify-between min-w-0">
+          <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-5 justify-between min-w-0">
             <View>
               <View className="flex-row items-center justify-between mb-2 gap-2">
                 <Text className="text-base font-bold text-[#706864] flex-1" numberOfLines={1}>
@@ -269,7 +269,7 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
           </View>
 
           {/* Card 3: Best Selling Week */}
-          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5 justify-between min-w-0">
+          <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-5 justify-between min-w-0">
             <View>
               <View className="flex-row items-center justify-between mb-2 gap-2">
                 <Text className="text-base font-bold text-[#706864] flex-1" numberOfLines={1}>
@@ -298,7 +298,7 @@ export const AdminTrendsReportView: React.FC<AdminTrendsReportViewProps> = ({
           </View>
 
           {/* Card 4: Top Earning Menu Item */}
-          <View className="rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5 justify-between min-w-0">
+          <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-5 justify-between min-w-0">
             <View>
               <View className="flex-row items-center justify-between mb-2 gap-2">
                 <Text className="text-base font-bold text-[#706864] flex-1" numberOfLines={1}>

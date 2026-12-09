@@ -107,7 +107,7 @@ export const QuickAdjustStockModal: React.FC<QuickAdjustStockModalProps> = ({
           <Pressable
             onPress={onClose}
             disabled={isSubmitting}
-            className="min-h-[48px] px-5 rounded-xl border border-[#E2DED6] bg-white items-center justify-center active:opacity-80"
+            className="min-h-[48px] px-5 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] items-center justify-center active:opacity-80"
           >
             <Text className="text-base font-bold text-[#1A1617]">Cancel</Text>
           </Pressable>
@@ -120,14 +120,14 @@ export const QuickAdjustStockModal: React.FC<QuickAdjustStockModalProps> = ({
             <Text className="text-base font-bold text-white">
               {isSubmitting ? 'Saving...' : 'Save Adjustment'}
             </Text>
-            <ArrowRight size={18} color="#F7F5F2" style={{ marginLeft: 8 }} />
+            <ArrowRight size={18} color="#F5F3EB" style={{ marginLeft: 8 }} />
           </Pressable>
         </View>
       }
     >
       <View className="gap-4">
         {/* Item Snapshot */}
-        <View className="rounded-xl border border-[#E2DED6] bg-[#EFECE6] p-4 flex-row items-center justify-between gap-3">
+        <View className="rounded-xl border border-[#E2DED6] bg-[#EAE6DA] p-4 flex-row items-center justify-between gap-3">
           <View className="flex-1 min-w-0">
             <Text className="text-base font-bold text-[#1A1617]" numberOfLines={1}>
               {item.name}
@@ -160,7 +160,7 @@ export const QuickAdjustStockModal: React.FC<QuickAdjustStockModalProps> = ({
         <View
           className={`flex-row items-center justify-between flex-wrap gap-2 rounded-xl px-4 py-3 border ${
             variance === 0
-              ? 'bg-[#EFECE6] border-[#E2DED6]'
+              ? 'bg-[#EAE6DA] border-[#E2DED6]'
               : variance > 0
                 ? 'bg-emerald-50 border-emerald-200'
                 : 'bg-rose-50 border-rose-200'
@@ -219,7 +219,7 @@ export const QuickAdjustStockModal: React.FC<QuickAdjustStockModalProps> = ({
                   key={p}
                   onPress={() => setReason(p)}
                   className={`min-h-[48px] px-3.5 rounded-xl border justify-center ${
-                    isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-white border-[#E2DED6]'
+                    isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-[#F5F3EB] border-[#E2DED6]'
                   }`}
                 >
                   <Text

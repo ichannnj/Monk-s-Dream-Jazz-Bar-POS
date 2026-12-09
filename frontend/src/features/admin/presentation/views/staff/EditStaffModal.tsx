@@ -148,7 +148,7 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
           <Pressable
             onPress={onClose}
             disabled={isSubmitting}
-            className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50"
+            className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-stone-200 bg-[#F5F3EB] active:bg-stone-50"
           >
             <Text className="text-base font-bold text-stone-600">Cancel</Text>
           </Pressable>
@@ -189,7 +189,7 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
         </View>
 
         {isPasswordRole ? (
-          <View className="rounded-xl border border-[#810021]/30 bg-[#F7F5F2] p-3.5">
+          <View className="rounded-xl border border-[#810021]/30 bg-[#F5F3EB] p-3.5">
             <View className="flex-row items-center gap-2">
               <Shield size={16} color="#810021" />
               <Text className="text-base font-bold text-[#810021]">
@@ -222,8 +222,8 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
                     onPress={() => setRole(item.value)}
                     className={`min-h-[48px] items-center justify-center rounded-xl border px-4 ${
                       isSelected
-                        ? 'border-[#810021] bg-[#F7F5F2]'
-                        : 'border-[#E2DED6] bg-white active:opacity-85'
+                        ? 'border-[#810021] bg-[#F5F3EB]'
+                        : 'border-[#E2DED6] bg-[#F5F3EB] active:opacity-85'
                     }`}
                   >
                     <Text
@@ -253,7 +253,7 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
                     className={`min-h-[48px] items-center justify-center rounded-xl border px-4 ${
                       isSelected
                         ? 'border-[#810021] bg-[#810021]'
-                        : 'border-[#E2DED6] bg-[#F7F5F2] active:opacity-85'
+                        : 'border-[#E2DED6] bg-[#F5F3EB] active:opacity-85'
                     }`}
                   >
                     <Text
@@ -280,14 +280,14 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
 
         {/* Back-Office Password Reset Section */}
         {isPasswordRole && (
-          <View className="rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-3.5 space-y-2">
+          <View className="rounded-xl border border-[#E2DED6] bg-[#F5F3EB] p-3.5 space-y-2">
             <View className="flex-row items-center gap-2">
               <Lock size={16} color="#810021" />
               <Text className="text-base font-bold text-[#1A1617]">
                 Reset {isAccountant ? 'Accountant' : 'Administrator'} Password (Optional)
               </Text>
             </View>
-            <View className="flex-row items-center rounded-xl border border-[#E2DED6] bg-white px-3.5 min-h-[48px]">
+            <View className="flex-row items-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] px-3.5 min-h-[48px]">
               <TextInput
                 value={adminPassword}
                 onChangeText={setAdminPassword}
@@ -339,7 +339,7 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
         </View>
 
         {/* Active / Inactive Toggle */}
-        <View className="flex-row items-center justify-between rounded-xl border border-[#E2DED6] bg-[#F7F5F2] p-3.5 gap-3">
+        <View className="flex-row items-center justify-between rounded-xl border border-[#E2DED6] bg-[#F5F3EB] p-3.5 gap-3">
           <View className="flex-1">
             <Text className="text-base font-bold text-[#1A1617]">Active Roster Status</Text>
             <Text className="text-base text-[#706864]">

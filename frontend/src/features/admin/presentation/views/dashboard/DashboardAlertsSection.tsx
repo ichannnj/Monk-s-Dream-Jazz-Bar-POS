@@ -14,7 +14,7 @@ export const DashboardAlertsSection: React.FC<DashboardAlertsSectionProps> = ({
   onNavigateRoute,
 }) => {
   return (
-    <View className="flex-1 min-w-0 rounded-2xl border border-[#E2DED6] bg-white p-4 sm:p-5 overflow-hidden">
+    <View className="flex-1 min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-5 overflow-hidden">
       <View className="flex-row items-center justify-between mb-3 flex-wrap gap-2">
         <View className="flex-row items-center gap-2.5">
           <Text className="text-pos-lg font-bold text-[#1A1617]">Attention</Text>
@@ -31,7 +31,7 @@ export const DashboardAlertsSection: React.FC<DashboardAlertsSectionProps> = ({
           <Pressable
             onPress={onClearAlerts}
             accessibilityRole="button"
-            className="min-h-[48px] min-w-[48px] px-3 items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85"
+            className="min-h-[48px] min-w-[48px] px-3 items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85"
           >
             <Text className="text-base font-semibold text-[#1A1617]">Clear</Text>
           </Pressable>
@@ -63,7 +63,7 @@ export const DashboardAlertsSection: React.FC<DashboardAlertsSectionProps> = ({
               <Pressable
                 onPress={() => onNavigateRoute(alert.targetRoute)}
                 accessibilityRole="button"
-                className="min-h-[48px] min-w-[48px] px-3 items-center justify-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85 shrink-0"
+                className="min-h-[48px] min-w-[48px] px-3 items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85 shrink-0"
               >
                 <Text className="text-base font-bold text-[#810021]">View</Text>
               </Pressable>

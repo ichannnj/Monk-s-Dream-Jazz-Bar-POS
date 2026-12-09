@@ -129,13 +129,13 @@ ${reading.counted_cash !== undefined ? `COUNTED CASH:     ${reading.counted_cash
         isZReading ? <Receipt size={22} color="#810021" /> : <FileText size={22} color="#810021" />
       }
       size="full"
-      contentClassName="bg-[#EFECE6]"
+      contentClassName="bg-[#EAE6DA]"
       footer={
         <View className="flex-col md:flex-row items-stretch md:items-center justify-between w-full gap-3">
           <View className="flex-row items-center gap-2 flex-wrap">
             <Pressable
               onPress={handleBrowserPrint}
-              className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 rounded-xl bg-[#F7F5F2] border border-[#E2DED6] active:opacity-85 min-h-[48px]"
+              className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85 min-h-[48px]"
             >
               <Printer size={18} color="#1A1617" />
               <Text className="text-base font-bold text-[#1A1617]">
@@ -148,7 +148,7 @@ ${reading.counted_cash !== undefined ? `COUNTED CASH:     ${reading.counted_cash
               disabled={isSendingToThermal}
               className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 rounded-xl bg-[#810021] active:opacity-90 min-h-[48px]"
             >
-              <Receipt size={18} color="#F7F5F2" />
+              <Receipt size={18} color="#F5F3EB" />
               <Text className="text-base font-bold text-white">
                 {isSendingToThermal ? 'Sending...' : `Thermal ${activeRollWidth}`}
               </Text>
@@ -158,7 +158,7 @@ ${reading.counted_cash !== undefined ? `COUNTED CASH:     ${reading.counted_cash
           <View className="flex-row items-center gap-2 flex-wrap">
             <Pressable
               onPress={handleExportExcel}
-              className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 rounded-xl bg-white border border-[#E2DED6] active:bg-[#F7F5F2] min-h-[48px]"
+              className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:bg-[#F5F3EB] min-h-[48px]"
             >
               <FileSpreadsheet size={18} color="#810021" />
               <Text className="text-base font-bold text-[#1A1617]">Excel (.xlsx)</Text>
@@ -166,7 +166,7 @@ ${reading.counted_cash !== undefined ? `COUNTED CASH:     ${reading.counted_cash
 
             <Pressable
               onPress={handleDownloadText}
-              className="flex-row items-center justify-center gap-2 px-4 rounded-xl bg-white border border-[#E2DED6] active:bg-[#F7F5F2] min-h-[48px]"
+              className="flex-row items-center justify-center gap-2 px-4 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:bg-[#F5F3EB] min-h-[48px]"
             >
               <Download size={18} color="#1A1617" />
               <Text className="text-base font-bold text-[#1A1617]">Text</Text>
@@ -187,7 +187,7 @@ ${reading.counted_cash !== undefined ? `COUNTED CASH:     ${reading.counted_cash
         <Pressable
           onPress={() => setViewMode('document')}
           className={`px-4 rounded-lg min-h-[48px] flex-row items-center ${
-            viewMode === 'document' ? 'bg-white border border-[#E2DED6]' : ''
+            viewMode === 'document' ? 'bg-[#F5F3EB] border border-[#E2DED6]' : ''
           }`}
         >
           <Text
@@ -201,7 +201,7 @@ ${reading.counted_cash !== undefined ? `COUNTED CASH:     ${reading.counted_cash
         <Pressable
           onPress={() => setViewMode('thermal')}
           className={`px-4 rounded-lg min-h-[48px] flex-row items-center ${
-            viewMode === 'thermal' ? 'bg-white border border-[#E2DED6]' : ''
+            viewMode === 'thermal' ? 'bg-[#F5F3EB] border border-[#E2DED6]' : ''
           }`}
         >
           <Text

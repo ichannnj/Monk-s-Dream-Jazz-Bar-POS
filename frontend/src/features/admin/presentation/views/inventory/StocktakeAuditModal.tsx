@@ -158,7 +158,7 @@ export const StocktakeAuditModal: React.FC<StocktakeAuditModalProps> = ({
       <Pressable
         onPress={onClose}
         disabled={isSubmitting}
-        className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:opacity-80"
+        className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-80"
       >
         <Text className="text-base font-bold text-[#1A1617]">Cancel</Text>
       </Pressable>
@@ -186,7 +186,7 @@ export const StocktakeAuditModal: React.FC<StocktakeAuditModalProps> = ({
     >
       <View className="gap-4">
         {/* Variance Summary */}
-        <View className="flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#EFECE6] p-4 rounded-xl border border-[#E2DED6]">
+        <View className="flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#EAE6DA] p-4 rounded-xl border border-[#E2DED6]">
           <Text className="text-base font-semibold text-[#1A1617] tabular-nums">
             Discrepancies: <Text className="font-extrabold">{varianceItemCount}</Text> /{' '}
             {rows.length}
@@ -237,7 +237,7 @@ export const StocktakeAuditModal: React.FC<StocktakeAuditModalProps> = ({
           <Pressable
             onPress={() => setShowChangedOnly((prev) => !prev)}
             className={`min-h-[48px] px-4 rounded-xl border items-center justify-center ${
-              showChangedOnly ? 'bg-[#810021] border-[#810021]' : 'bg-white border-[#E2DED6]'
+              showChangedOnly ? 'bg-[#810021] border-[#810021]' : 'bg-[#F5F3EB] border-[#E2DED6]'
             }`}
           >
             <Text
@@ -255,8 +255,8 @@ export const StocktakeAuditModal: React.FC<StocktakeAuditModalProps> = ({
         )}
 
         {/* Responsive Item List */}
-        <View className="rounded-xl border border-[#E2DED6] bg-white overflow-hidden">
-          <View className="hidden md:flex flex-row items-center border-b border-[#E2DED6] bg-[#EFECE6] px-4 py-3">
+        <View className="rounded-xl border border-[#E2DED6] bg-[#F5F3EB] overflow-hidden">
+          <View className="hidden md:flex flex-row items-center border-b border-[#E2DED6] bg-[#EAE6DA] px-4 py-3">
             <Text className="flex-1 text-base font-bold text-[#1A1617]">Item</Text>
             <Text className="w-28 text-center text-base font-bold text-[#1A1617]">Expected</Text>
             <Text className="w-40 text-center text-base font-bold text-[#1A1617]">Actual</Text>
@@ -278,7 +278,7 @@ export const StocktakeAuditModal: React.FC<StocktakeAuditModalProps> = ({
                 return (
                   <View
                     key={row.inventory_item_id}
-                    className={`p-4 ${hasDiff ? 'bg-[#EFECE6]' : 'bg-white'}`}
+                    className={`p-4 ${hasDiff ? 'bg-[#EAE6DA]' : 'bg-[#F5F3EB]'}`}
                   >
                     {/* Desktop / Tablet Row */}
                     <View className="hidden md:flex flex-row items-center gap-3">

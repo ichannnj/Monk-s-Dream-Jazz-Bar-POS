@@ -96,8 +96,8 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
   ];
 
   return (
-    <View className="flex-1 bg-[#EFECE6]">
-      <View className="border-b border-[#E2DED6] bg-white px-4 sm:px-6 lg:px-8 py-3">
+    <View className="flex-1 bg-[#EAE6DA]">
+      <View className="border-b border-[#E2DED6] bg-[#F5F3EB] px-4 sm:px-6 lg:px-8 py-3">
         <View className="w-full max-w-[1440px] mx-auto flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <Text className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
             Reports &amp; Fiscal Hub
@@ -115,10 +115,10 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
                   className={`min-h-[48px] px-4 py-2.5 rounded-xl flex-row items-center gap-2 border transition-all active:scale-[0.985] ${
                     isActive
                       ? 'bg-[#810021] border-[#810021]'
-                      : 'bg-[#F7F5F2] border-[#E2DED6] hover:bg-[#EFECE6]'
+                      : 'bg-[#F5F3EB] border-[#E2DED6] hover:bg-[#EAE6DA]'
                   }`}
                 >
-                  {IconComp && <IconComp size={18} color={isActive ? '#F7F5F2' : '#706864'} />}
+                  {IconComp && <IconComp size={18} color={isActive ? '#F5F3EB' : '#706864'} />}
                   <Text
                     numberOfLines={1}
                     className={`text-base font-bold whitespace-nowrap ${

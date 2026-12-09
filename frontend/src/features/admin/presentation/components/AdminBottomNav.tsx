@@ -104,7 +104,7 @@ export const AdminBottomNav: React.FC<AdminBottomNavProps> = ({
             key={tab.label}
             onPress={tab.onPress}
             className={`flex-1 min-h-[52px] items-center justify-center py-1.5 rounded-xl active:opacity-80 ${
-              active ? 'bg-[#810021]/10' : 'active:bg-[#EFECE6]'
+              active ? 'bg-[#810021]/10' : 'active:bg-[#EAE6DA]'
             }`}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}

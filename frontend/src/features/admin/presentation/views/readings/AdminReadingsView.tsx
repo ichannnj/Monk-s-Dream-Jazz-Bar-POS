@@ -60,7 +60,7 @@ export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOn
 
   if (isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-[#EFECE6] p-8">
+      <View className="flex-1 items-center justify-center bg-[#EAE6DA] p-8">
         <ActivityIndicator size="large" color="#810021" />
         <Text className="text-base font-bold text-[#706864] mt-3">Loading POS Shift Data...</Text>
       </View>
@@ -122,7 +122,7 @@ export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOn
   ];
 
   return (
-    <ScrollView className="flex-1 bg-[#EFECE6]" showsVerticalScrollIndicator={false}>
+    <ScrollView className="flex-1 bg-[#EAE6DA]" showsVerticalScrollIndicator={false}>
       <View className="w-full max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8">
         {/* Top Controls: Till Scope Dropdown & Reading Actions Dropdown */}
         <View className="flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-5">
@@ -141,7 +141,7 @@ export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOn
               disabled={isRefreshing}
               accessibilityRole="button"
               accessibilityLabel="Refresh shift readings"
-              className="h-12 min-h-[48px] px-3.5 rounded-xl bg-white border border-stone-200 flex-row items-center justify-center gap-2 active:bg-stone-100"
+              className="h-12 min-h-[48px] px-3.5 rounded-xl bg-[#F5F3EB] border border-stone-200 flex-row items-center justify-center gap-2 active:bg-stone-100"
             >
               <RefreshCw size={17} color="#1A1617" className={isRefreshing ? 'animate-spin' : ''} />
               <Text className="text-base font-bold text-stone-800">

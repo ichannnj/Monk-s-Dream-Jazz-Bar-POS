@@ -210,7 +210,7 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
   const renderActiveView = () => {
     if (isLoading && !telemetry && currentRoute === 'dashboard') {
       return (
-        <View className="flex-1 items-center justify-center bg-[#EFECE6]">
+        <View className="flex-1 items-center justify-center bg-[#EAE6DA]">
           <ActivityIndicator size="large" color="#810021" />
           <Text className="mt-4 text-base font-medium text-stone-600">
             Loading Monk's Dream Admin Suite...
@@ -317,7 +317,7 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
   };
 
   return (
-    <View className="flex-1 flex-row w-full overflow-hidden bg-[#EFECE6]">
+    <View className="flex-1 flex-row w-full overflow-hidden bg-[#EAE6DA]">
       {/* Pinned Quiet Alabaster Sidebar (Visible on Desktop >= 1024px) */}
       <AdminSidebar
         currentRoute={currentRoute}
@@ -327,7 +327,7 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
       />
 
       {/* Main Content Workspace */}
-      <View className="flex-1 min-w-0 flex-col bg-[#EFECE6] overflow-hidden">
+      <View className="flex-1 min-w-0 flex-col bg-[#EAE6DA] overflow-hidden">
         {/* Top Header Bar */}
         <AdminHeader
           currentRoute={currentRoute}

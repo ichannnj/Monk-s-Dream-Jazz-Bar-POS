@@ -61,7 +61,7 @@ export const CashlessTransactionCard: React.FC<CashlessTransactionCardProps> = (
     }
 
     return (
-      <View className="flex-row items-center rounded-lg bg-[#F7F5F2] border border-[#E2DED6] px-2.5 py-1">
+      <View className="flex-row items-center rounded-lg bg-[#F5F3EB] border border-[#E2DED6] px-2.5 py-1">
         {icon}
         <Text className="ml-1.5 text-base font-bold text-[#1A1617]">{text}</Text>
       </View>
@@ -69,14 +69,14 @@ export const CashlessTransactionCard: React.FC<CashlessTransactionCardProps> = (
   };
 
   return (
-    <View className="mb-3 rounded-2xl border border-[#E2DED6] bg-white p-4">
+    <View className="mb-3 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
       {/* Top Row: Ref #, Channel, Amount, Mode */}
       <View className="flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <View className="flex-row flex-wrap items-center gap-2">
           {hasRef ? (
             <Pressable
               onPress={() => onCopyRef(item.referenceNumber!)}
-              className="min-h-[48px] flex-row items-center rounded-xl bg-[#F7F5F2] border border-[#E2DED6] px-3 active:opacity-85"
+              className="min-h-[48px] flex-row items-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] px-3 active:opacity-85"
               accessibilityLabel={`Reference Number ${item.referenceNumber}. Tap to copy.`}
             >
               <Text className="text-base font-bold text-[#1A1617] tracking-wider font-mono tabular-nums">
@@ -89,14 +89,14 @@ export const CashlessTransactionCard: React.FC<CashlessTransactionCardProps> = (
               )}
             </Pressable>
           ) : (
-            <View className="rounded-lg bg-[#F7F5F2] border border-[#E2DED6] px-2.5 py-1">
+            <View className="rounded-lg bg-[#F5F3EB] border border-[#E2DED6] px-2.5 py-1">
               <Text className="text-base font-bold text-[#706864]">NO REF #</Text>
             </View>
           )}
 
           {getChannelBadge(item.paymentChannel, item.paymentMethod)}
 
-          <View className="rounded-lg px-2.5 py-1 flex-row items-center border border-[#E2DED6] bg-[#F7F5F2]">
+          <View className="rounded-lg px-2.5 py-1 flex-row items-center border border-[#E2DED6] bg-[#F5F3EB]">
             {isEvent ? (
               <Sparkles size={14} color="#810021" />
             ) : (
@@ -178,7 +178,7 @@ export const CashlessTransactionCard: React.FC<CashlessTransactionCardProps> = (
         <Pressable
           onPress={() => onReprint(item)}
           disabled={reprintingId === item.id}
-          className="min-h-[48px] flex-row items-center rounded-xl bg-white border border-[#E2DED6] px-4 active:bg-[#F7F5F2]"
+          className="min-h-[48px] flex-row items-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] px-4 active:bg-[#F5F3EB]"
         >
           {reprintingId === item.id ? (
             <ActivityIndicator size="small" color="#810021" />

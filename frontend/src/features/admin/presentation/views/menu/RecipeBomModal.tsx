@@ -218,7 +218,7 @@ export const RecipeBomModal: React.FC<RecipeBomModalProps> = ({
       <Pressable
         onPress={onClose}
         disabled={isSubmitting}
-        className="min-h-[48px] px-6 items-center justify-center rounded-xl border border-stone-300 bg-white active:bg-stone-100"
+        className="min-h-[48px] px-6 items-center justify-center rounded-xl border border-stone-300 bg-[#F5F3EB] active:bg-stone-100"
       >
         <Text className="text-base font-semibold text-stone-700">Cancel</Text>
       </Pressable>
@@ -293,7 +293,7 @@ export const RecipeBomModal: React.FC<RecipeBomModalProps> = ({
                   className={`mr-2 px-3 py-1.5 rounded-lg border text-base font-bold ${
                     selectedVariantId === null
                       ? 'bg-[#810021] border-[#810021]'
-                      : 'bg-white border-stone-200'
+                      : 'bg-[#F5F3EB] border-stone-200'
                   }`}
                 >
                   <Text
@@ -315,7 +315,9 @@ export const RecipeBomModal: React.FC<RecipeBomModalProps> = ({
                       key={v.id || `${v.temperature}-${v.size_label}`}
                       onPress={() => handleSelectScope(v.id || null)}
                       className={`mr-2 px-3 py-1.5 rounded-lg border text-base font-bold ${
-                        isSelected ? 'bg-[#810021] border-[#810021]' : 'bg-white border-stone-200'
+                        isSelected
+                          ? 'bg-[#810021] border-[#810021]'
+                          : 'bg-[#F5F3EB] border-stone-200'
                       }`}
                     >
                       <Text
