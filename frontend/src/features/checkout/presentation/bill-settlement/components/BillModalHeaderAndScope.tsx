@@ -4,7 +4,6 @@ import { X, Layers, Check, Plus, ChevronLeft, ChevronRight } from 'lucide-react-
 import { formatCurrency } from '@monks/shared';
 import type { CustomerTab, TableItem } from '@/types/floor';
 import { formatTableDisplayName } from '@/features/floor/domain/tableTabHelpers';
-import { styles } from '../BillSettlementModal.styles';
 
 interface BillModalHeaderAndScopeProps {
   isTakeout: boolean;
@@ -92,20 +91,15 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
   return (
     <>
       {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <View
-            style={[
-              styles.badge,
-              { width: 'auto', paddingHorizontal: 12, height: 38, borderRadius: 12 },
-            ]}
-          >
-            <Text style={{ fontSize: 13, fontWeight: '800', color: '#F7F5F2' }} numberOfLines={1}>
+      <View className="flex-row items-center justify-between gap-3 mb-3">
+        <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
+          <View className="bg-velvet px-3 min-h-[40px] rounded-xl items-center justify-center shrink-0">
+            <Text className="text-pos-base font-extrabold text-ledger-surface" numberOfLines={1}>
               {headerBadgeText}
             </Text>
           </View>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.title} numberOfLines={1}>
+          <View className="flex-1 min-w-0">
+            <Text className="text-pos-lg font-extrabold text-ledger-ink" numberOfLines={1}>
               {headerTitleText}
             </Text>
           </View>
@@ -113,7 +107,7 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
 
         <Pressable
           onPress={onClose}
-          style={styles.closeBtn}
+          className="min-w-touch min-h-touch rounded-xl bg-ledger-canvas border border-ledger-border items-center justify-center active:scale-[0.98] active:opacity-90"
           accessibilityRole="button"
           accessibilityLabel="Close billing modal"
         >
@@ -128,11 +122,11 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
             {canScrollLeft ? (
               <Pressable
                 onPress={() => scrollTabsBy(-180)}
-                className="min-w-[36px] min-h-[44px] px-1.5 rounded-xl bg-[#EFECE6] border border-stone-300 items-center justify-center active:bg-stone-200"
+                className="min-w-touch min-h-touch px-2 rounded-xl bg-ledger-canvas border border-ledger-border-strong items-center justify-center active:scale-[0.98] active:opacity-90"
                 accessibilityRole="button"
                 accessibilityLabel="Scroll tabs left"
               >
-                <ChevronLeft size={16} color="#1A1617" strokeWidth={2.5} />
+                <ChevronLeft size={18} color="#1A1617" strokeWidth={2.5} />
               </Pressable>
             ) : null}
 
@@ -145,7 +139,7 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
               onLayout={(e) => setViewportWidth(e.nativeEvent.layout.width)}
               onContentSizeChange={(w) => setContentWidth(w)}
               className="flex-1 min-w-0"
-              contentContainerStyle={{ gap: 8, paddingVertical: 4, paddingHorizontal: 2 }}
+              contentContainerClassName="gap-2 py-1 px-0.5"
             >
               {table &&
                 openTabs.map((tab) => {
@@ -154,26 +148,27 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
                     <Pressable
                       key={tab.id || tab.tabIndex}
                       onPress={() => onToggleTabSelection(table.id, tab.tabIndex)}
-                      className={`flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-xl border min-h-[44px] ${
+                      className={`flex-row items-center gap-2 px-3.5 py-2.5 rounded-xl border min-h-touch active:scale-[0.985] active:opacity-90 ${
                         isSelected
-                          ? 'bg-[#810021] border-[#810021]'
-                          : 'bg-[#EFECE6] border-stone-200 active:bg-stone-100'
+                          ? 'bg-velvet border-velvet'
+                          : 'bg-ledger-canvas border-ledger-border'
                       }`}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isSelected }}
                       accessibilityLabel={`Toggle ${tab.guestName} tab for ${formatCurrency(tab.totalAmount)}`}
                     >
-                      {isSelected ? <Check size={14} color="#F7F5F2" strokeWidth={2.8} /> : null}
+                      {isSelected ? <Check size={16} color="#F7F5F2" strokeWidth={2.8} /> : null}
                       <Text
-                        className={`text-sm font-extrabold ${
-                          isSelected ? 'text-white' : 'text-stone-900'
+                        className={`text-pos-base font-extrabold ${
+                          isSelected ? 'text-ledger-surface' : 'text-ledger-ink'
                         }`}
                       >
                         {tab.guestName}
                       </Text>
                       <Text
-                        className={`text-xs font-bold ${isSelected ? 'text-white/85' : 'text-stone-500'}`}
-                        style={{ fontVariant: ['tabular-nums'] }}
+                        className={`text-pos-base font-bold tabular-nums ${
+                          isSelected ? 'text-ledger-surface/90' : 'text-ledger-muted'
+                        }`}
                       >
                         {formatCurrency(tab.totalAmount)}
                       </Text>
@@ -184,23 +179,23 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
               {table && openTabs.length > 1 ? (
                 <Pressable
                   onPress={() => onToggleAllOnTable(table.id)}
-                  className={`flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-xl border min-h-[44px] ${
+                  className={`flex-row items-center gap-2 px-3.5 py-2.5 rounded-xl border min-h-touch active:scale-[0.985] active:opacity-90 ${
                     allCurrentTableSelected
-                      ? 'bg-[#810021] border-[#810021]'
-                      : 'bg-[#EFECE6] border-stone-200 active:bg-stone-100'
+                      ? 'bg-velvet border-velvet'
+                      : 'bg-ledger-canvas border-ledger-border'
                   }`}
                   accessibilityRole="button"
                   accessibilityState={{ selected: allCurrentTableSelected }}
                   accessibilityLabel={`Select all ${openTabs.length} tabs on table for ${formatCurrency(tableGroupTotal)}`}
                 >
                   <Layers
-                    size={14}
+                    size={16}
                     color={allCurrentTableSelected ? '#F7F5F2' : '#810021'}
                     strokeWidth={2.4}
                   />
                   <Text
-                    className={`text-sm font-extrabold ${
-                      allCurrentTableSelected ? 'text-white' : 'text-[#810021]'
+                    className={`text-pos-base font-extrabold ${
+                      allCurrentTableSelected ? 'text-ledger-surface' : 'text-velvet'
                     }`}
                   >
                     All on Table ({openTabs.length})
@@ -211,23 +206,23 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
               {otherOpenTabsCount > 0 ? (
                 <Pressable
                   onPress={onToggleCrossTablePicker}
-                  className={`flex-row items-center gap-1.5 px-3.5 py-2.5 rounded-xl border min-h-[44px] ${
+                  className={`flex-row items-center gap-2 px-3.5 py-2.5 rounded-xl border min-h-touch active:scale-[0.985] active:opacity-90 ${
                     isCrossTablePickerOpen
-                      ? 'bg-[#1A1617] border-[#1A1617]'
-                      : 'bg-[#EFECE6] border-stone-300 active:bg-stone-100'
+                      ? 'bg-ledger-ink border-ledger-ink'
+                      : 'bg-ledger-canvas border-ledger-border-strong'
                   }`}
                   accessibilityRole="button"
                   accessibilityState={{ expanded: isCrossTablePickerOpen }}
                   accessibilityLabel="Add or remove tabs from other tables"
                 >
                   <Plus
-                    size={14}
+                    size={16}
                     color={isCrossTablePickerOpen ? '#F7F5F2' : '#1A1617'}
                     strokeWidth={2.5}
                   />
                   <Text
-                    className={`text-sm font-extrabold ${
-                      isCrossTablePickerOpen ? 'text-white' : 'text-[#1A1617]'
+                    className={`text-pos-base font-extrabold ${
+                      isCrossTablePickerOpen ? 'text-ledger-surface' : 'text-ledger-ink'
                     }`}
                   >
                     Other Tables ({otherOpenTabsCount})
@@ -239,29 +234,29 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
             {canScrollRight ? (
               <Pressable
                 onPress={() => scrollTabsBy(180)}
-                className="min-w-[36px] min-h-[44px] px-1.5 rounded-xl bg-[#EFECE6] border border-stone-300 items-center justify-center active:bg-stone-200"
+                className="min-w-touch min-h-touch px-2 rounded-xl bg-ledger-canvas border border-ledger-border-strong items-center justify-center active:scale-[0.98] active:opacity-90"
                 accessibilityRole="button"
                 accessibilityLabel="Scroll tabs right"
               >
-                <ChevronRight size={16} color="#1A1617" strokeWidth={2.5} />
+                <ChevronRight size={18} color="#1A1617" strokeWidth={2.5} />
               </Pressable>
             ) : null}
           </View>
 
           {isCrossTablePickerOpen && otherOccupiedTables.length > 0 ? (
-            <View className="mt-2.5 p-3 rounded-2xl bg-[#EFECE6] border border-stone-300 max-h-[180px]">
+            <View className="mt-2.5 p-3 rounded-2xl bg-ledger-canvas border border-ledger-border-strong max-h-[200px]">
               <ScrollView showsVerticalScrollIndicator={false}>
-                <View className="gap-2">
+                <View className="gap-2.5">
                   {otherOccupiedTables.map((otherTbl) => {
                     const otherTabs = (otherTbl.tabs || [])
                       .filter((tb) => tb.status === 'open')
                       .sort((a, b) => a.tabIndex - b.tabIndex);
                     return (
                       <View key={otherTbl.id} className="gap-1.5">
-                        <Text className="text-xs font-extrabold uppercase tracking-wider text-[#706864]">
+                        <Text className="text-pos-base font-extrabold uppercase tracking-wider text-ledger-muted">
                           {formatTableDisplayName(otherTbl.code, otherTbl.area)}
                         </Text>
-                        <View className="flex-row flex-wrap gap-1.5">
+                        <View className="flex-row flex-wrap gap-2">
                           {otherTabs.map((tb) => {
                             const isSelected = selectedTabKeys.includes(
                               `${otherTbl.id}:${tb.tabIndex}`
@@ -270,29 +265,28 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
                               <Pressable
                                 key={tb.id || tb.tabIndex}
                                 onPress={() => onToggleTabSelection(otherTbl.id, tb.tabIndex)}
-                                className={`flex-row items-center gap-1.5 px-3 py-2 rounded-xl border min-h-[40px] ${
+                                className={`flex-row items-center gap-2 px-3 py-2 rounded-xl border min-h-touch active:scale-[0.985] active:opacity-90 ${
                                   isSelected
-                                    ? 'bg-[#810021] border-[#810021]'
-                                    : 'bg-white border-stone-200'
+                                    ? 'bg-velvet border-velvet'
+                                    : 'bg-ledger-card border-ledger-border'
                                 }`}
                                 accessibilityRole="button"
                                 accessibilityState={{ selected: isSelected }}
                               >
                                 {isSelected ? (
-                                  <Check size={13} color="#F7F5F2" strokeWidth={2.8} />
+                                  <Check size={15} color="#F7F5F2" strokeWidth={2.8} />
                                 ) : null}
                                 <Text
-                                  className={`text-xs font-extrabold ${
-                                    isSelected ? 'text-white' : 'text-[#1A1617]'
+                                  className={`text-pos-base font-extrabold ${
+                                    isSelected ? 'text-ledger-surface' : 'text-ledger-ink'
                                   }`}
                                 >
                                   {tb.guestName}
                                 </Text>
                                 <Text
-                                  className={`text-xs font-bold ${
-                                    isSelected ? 'text-white/85' : 'text-stone-500'
+                                  className={`text-pos-base font-bold tabular-nums ${
+                                    isSelected ? 'text-ledger-surface/90' : 'text-ledger-muted'
                                   }`}
-                                  style={{ fontVariant: ['tabular-nums'] }}
                                 >
                                   {formatCurrency(tb.totalAmount)}
                                 </Text>
@@ -312,16 +306,22 @@ export const BillModalHeaderAndScope: React.FC<BillModalHeaderAndScopeProps> = (
 
       {/* Total Display Card */}
       {isShortHeight ? (
-        <View style={styles.totalDisplayCardCompact}>
-          <Text style={styles.totalCardLabelCompact}>Total Due</Text>
-          <Text style={styles.totalCardAmountCompact}>{formatCurrency(grandTotal)}</Text>
+        <View className="flex-row items-center justify-between bg-ledger-canvas border border-ledger-border rounded-2xl px-4 py-2.5 mb-3">
+          <Text className="text-pos-base font-extrabold uppercase tracking-wider text-ledger-muted">
+            Total Due
+          </Text>
+          <Text className="text-pos-xl font-black text-velvet tabular-nums">
+            {formatCurrency(grandTotal)}
+          </Text>
         </View>
       ) : (
-        <View style={styles.totalDisplayCard}>
-          <View style={{ alignItems: 'center' }}>
-            <Text style={styles.totalCardLabel}>Total Due</Text>
-            <Text style={styles.totalCardAmount}>{formatCurrency(grandTotal)}</Text>
-          </View>
+        <View className="bg-ledger-canvas border border-ledger-border rounded-2xl py-3.5 px-4 mb-3.5 items-center">
+          <Text className="text-pos-base font-extrabold uppercase tracking-wider text-ledger-muted">
+            Total Due
+          </Text>
+          <Text className="text-pos-3xl font-black text-velvet tabular-nums mt-0.5">
+            {formatCurrency(grandTotal)}
+          </Text>
         </View>
       )}
     </>

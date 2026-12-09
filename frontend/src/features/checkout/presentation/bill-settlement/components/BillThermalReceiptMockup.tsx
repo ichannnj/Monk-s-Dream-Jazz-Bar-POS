@@ -5,7 +5,6 @@ import { formatCurrency } from '@monks/shared';
 import { DiscountType } from '../../../utils/taxAndDiscountCalculator';
 import { QrPaymentChannel } from '../../../data/qrPaymentChannels.api';
 import { aggregateReceiptItems, usePrinterStationStore } from '@/features/printer';
-import { styles } from '../BillSettlementModal.styles';
 import type { PaymentTender } from '../../../domain/splitTender.types';
 import type { ServiceChargeChoice } from './billSettlement.types';
 
@@ -85,92 +84,79 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
     : '================================================';
 
   return (
-    <View style={styles.rightCol}>
+    <View className="w-full lg:w-[390px] items-center">
       {/* Paper Width Switcher */}
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 6,
-          marginBottom: 10,
-        }}
-      >
+      <View className="flex-row flex-wrap items-center justify-center gap-2 mb-3 w-full">
         <Pressable
           onPress={() => setPaperWidth('58mm')}
-          style={{
-            paddingVertical: 5,
-            paddingHorizontal: 12,
-            borderRadius: 8,
-            backgroundColor: is58mm ? '#810021' : '#f5f5f4',
-            borderWidth: 1,
-            borderColor: is58mm ? '#810021' : '#E2DED6',
-          }}
+          className={`min-h-touch px-3.5 py-2 rounded-xl border justify-center items-center active:scale-[0.985] active:opacity-90 ${
+            is58mm ? 'bg-velvet border-velvet' : 'bg-ledger-surface border-ledger-border'
+          }`}
         >
           <Text
-            style={{
-              fontSize: 12,
-              fontWeight: '700',
-              color: is58mm ? '#F7F5F2' : '#78716c',
-            }}
+            className={`text-pos-base font-bold ${
+              is58mm ? 'text-ledger-surface' : 'text-ledger-muted'
+            }`}
           >
             58mm Compact (Default)
           </Text>
         </Pressable>
         <Pressable
           onPress={() => setPaperWidth('80mm')}
-          style={{
-            paddingVertical: 5,
-            paddingHorizontal: 12,
-            borderRadius: 8,
-            backgroundColor: !is58mm ? '#810021' : '#f5f5f4',
-            borderWidth: 1,
-            borderColor: !is58mm ? '#810021' : '#E2DED6',
-          }}
+          className={`min-h-touch px-3.5 py-2 rounded-xl border justify-center items-center active:scale-[0.985] active:opacity-90 ${
+            !is58mm ? 'bg-velvet border-velvet' : 'bg-ledger-surface border-ledger-border'
+          }`}
         >
           <Text
-            style={{
-              fontSize: 12,
-              fontWeight: '700',
-              color: !is58mm ? '#F7F5F2' : '#78716c',
-            }}
+            className={`text-pos-base font-bold ${
+              !is58mm ? 'text-ledger-surface' : 'text-ledger-muted'
+            }`}
           >
             80mm Standard
           </Text>
         </Pressable>
       </View>
 
-      <View style={[styles.receiptPaper, { maxWidth: is58mm ? 300 : 380, width: '100%' }]}>
+      <View
+        className={`bg-white border border-ledger-border rounded-xl p-4 w-full ${
+          is58mm ? 'max-w-[300px]' : 'max-w-[380px]'
+        }`}
+      >
         {/* Receipt Header with Combined Logo Lockup */}
-        <View style={{ alignItems: 'center', marginBottom: 6 }}>
+        <View className="items-center mb-1.5">
           <Image
             source={MONKS_DREAM_LOGO}
-            style={{
-              width: is57mm ? 165 : 200,
-              height: is57mm ? 55 : 67,
-              resizeMode: 'contain',
-              marginBottom: 4,
-            }}
+            className={is57mm ? 'w-[165px] h-[55px] mb-1' : 'w-[200px] h-[67px] mb-1'}
+            resizeMode="contain"
           />
-          <Text style={styles.receiptSubLogo}>Jazz Cafe and Bar</Text>
-          <Text style={styles.receiptMeta}>Craft Cocktails & Fine Jazz</Text>
-          <Text style={styles.receiptMeta}>Mobile: +63 917 833 3445</Text>
+          <Text className="font-mono text-[12px] font-bold text-ledger-ink tracking-wide">
+            Jazz Cafe and Bar
+          </Text>
+          <Text className="font-mono text-[11px] text-ledger-muted">
+            Craft Cocktails &amp; Fine Jazz
+          </Text>
+          <Text className="font-mono text-[11px] text-ledger-muted tabular-nums">
+            Mobile: +63 917 833 3445
+          </Text>
         </View>
-        <Text style={styles.receiptDivider} numberOfLines={1}>
+        <Text
+          className="font-mono text-[11px] text-ledger-subtle text-center my-1"
+          numberOfLines={1}
+        >
           {dividerDash}
         </Text>
 
         {/* Metadata */}
-        <View style={styles.receiptRow}>
-          <Text style={[styles.receiptMeta, { fontWeight: '800' }]}>
+        <View className="flex-row justify-between items-center gap-2">
+          <Text className="font-mono text-[11px] font-extrabold text-ledger-ink tabular-nums">
             {isTakeout
               ? `BILL #: ${takeoutOrder?.billNumber || takeoutOrder?.ticketNumber || 'PENDING'}`
               : `BILL #: ${activeTab?.billNumber || 'PENDING'}`}
           </Text>
         </View>
 
-        <View style={styles.receiptRow}>
-          <Text style={styles.receiptMeta}>
+        <View className="flex-row justify-between items-center gap-2">
+          <Text className="font-mono text-[11px] text-ledger-ink tabular-nums">
             DATE:{' '}
             {new Date().toLocaleDateString('en-US', {
               month: 'short',
@@ -178,22 +164,22 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
               year: 'numeric',
             })}
           </Text>
-          <Text style={styles.receiptMeta}>
+          <Text className="font-mono text-[11px] text-ledger-ink tabular-nums">
             TIME: {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </Text>
         </View>
 
         {is57mm ? (
           <>
-            <View style={styles.receiptRow}>
-              <Text style={styles.receiptMeta}>
+            <View className="flex-row justify-between items-center gap-2">
+              <Text className="font-mono text-[11px] text-ledger-ink">
                 {isTakeout
                   ? `TAKEOUT: #${takeoutOrder?.ticketNumber}`
                   : `TABLE: ${table?.code ? `Table ${table.code}` : 'Floor'}`}
               </Text>
             </View>
-            <View style={styles.receiptRow}>
-              <Text style={styles.receiptMeta}>
+            <View className="flex-row justify-between items-center gap-2">
+              <Text className="font-mono text-[11px] text-ledger-ink">
                 TAB:{' '}
                 {isTakeout
                   ? takeoutOrder?.customerName || 'Walk-in'
@@ -204,13 +190,13 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
             </View>
           </>
         ) : (
-          <View style={styles.receiptRow}>
-            <Text style={styles.receiptMeta}>
+          <View className="flex-row justify-between items-center gap-2">
+            <Text className="font-mono text-[11px] text-ledger-ink">
               {isTakeout
                 ? `TAKEOUT: #${takeoutOrder?.ticketNumber}`
                 : `TABLE: ${table?.code ? `Table ${table.code}` : 'Floor'}`}
             </Text>
-            <Text style={styles.receiptMeta}>
+            <Text className="font-mono text-[11px] text-ledger-ink">
               TAB:{' '}
               {isTakeout
                 ? takeoutOrder?.customerName || 'Walk-in'
@@ -221,19 +207,31 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
           </View>
         )}
 
-        <View style={styles.receiptRow}>
-          <Text style={styles.receiptMeta}>STAFF: {currentUserDisplayName || 'Cashier'}</Text>
-          {!is57mm && <Text style={styles.receiptMeta}>TERMINAL: TILL-1</Text>}
+        <View className="flex-row justify-between items-center gap-2">
+          <Text className="font-mono text-[11px] text-ledger-ink">
+            STAFF: {currentUserDisplayName || 'Cashier'}
+          </Text>
+          {!is57mm && (
+            <Text className="font-mono text-[11px] text-ledger-ink">TERMINAL: TILL-1</Text>
+          )}
         </View>
 
-        <Text style={styles.receiptDivider} numberOfLines={1}>
+        <Text
+          className="font-mono text-[11px] text-ledger-subtle text-center my-1"
+          numberOfLines={1}
+        >
           {dividerEqual}
         </Text>
-        <View style={styles.receiptRow}>
-          <Text style={[styles.receiptMeta, { fontWeight: '800' }]}>QTY DESCRIPTION</Text>
-          <Text style={[styles.receiptMeta, { fontWeight: '800' }]}>AMOUNT (PHP)</Text>
+        <View className="flex-row justify-between items-center gap-2">
+          <Text className="font-mono text-[11px] font-extrabold text-ledger-ink">
+            QTY DESCRIPTION
+          </Text>
+          <Text className="font-mono text-[11px] font-extrabold text-ledger-ink">AMOUNT (PHP)</Text>
         </View>
-        <Text style={styles.receiptDivider} numberOfLines={1}>
+        <Text
+          className="font-mono text-[11px] text-ledger-subtle text-center my-1"
+          numberOfLines={1}
+        >
           {dividerEqual}
         </Text>
 
@@ -260,62 +258,72 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
           const baseUnitPrice = qty > 0 ? baseLineTotal / qty : baseLineTotal;
 
           return (
-            <View key={idx} style={{ marginBottom: 5 }}>
-              <Text style={[styles.receiptItemName, { maxWidth: '100%' }]}>
+            <View key={idx} className="mb-1.5">
+              <Text className="font-mono text-[12px] font-bold text-ledger-ink max-w-full">
                 {qty}x {item.productName}
               </Text>
-              <View style={styles.receiptRow}>
-                <Text style={styles.receiptTaxSub}>
+              <View className="flex-row justify-between items-center gap-2">
+                <Text className="font-mono text-[11px] text-ledger-muted tabular-nums">
                   {'   '}
                   {qty} x @{formatCurrency(baseUnitPrice)}
                 </Text>
-                <Text style={styles.receiptItemPrice}>{formatCurrency(baseLineTotal)}</Text>
+                <Text className="font-mono text-[12px] font-bold text-ledger-ink tabular-nums">
+                  {formatCurrency(baseLineTotal)}
+                </Text>
               </View>
               {parsedMods.map((mod, mIdx) => (
-                <View key={mIdx} style={styles.receiptRow}>
-                  <Text style={[styles.receiptItemNote, { color: '#810021', fontWeight: '600' }]}>
+                <View key={mIdx} className="flex-row justify-between items-center gap-2">
+                  <Text className="font-mono text-[11px] text-velvet font-semibold flex-1">
                     {'   '}+ {mod.label}
                     {mod.unitDelta > 0 ? ` (@${formatCurrency(mod.unitDelta)})` : ''}
                   </Text>
                   {mod.unitDelta > 0 ? (
-                    <Text style={[styles.receiptItemNote, { color: '#810021', fontWeight: '600' }]}>
+                    <Text className="font-mono text-[11px] text-velvet font-semibold tabular-nums">
                       +{formatCurrency(mod.unitDelta * qty)}
                     </Text>
                   ) : null}
                 </View>
               ))}
               {item.notes ? (
-                <Text style={styles.receiptItemNote}> &gt;&gt; Note: {item.notes}</Text>
+                <Text className="font-mono text-[11px] text-ledger-muted">
+                  {' '}
+                  &gt;&gt; Note: {item.notes}
+                </Text>
               ) : null}
             </View>
           );
         })}
 
-        <Text style={styles.receiptDivider} numberOfLines={1}>
+        <Text
+          className="font-mono text-[11px] text-ledger-subtle text-center my-1"
+          numberOfLines={1}
+        >
           {dividerDash}
         </Text>
 
         {/* Financial Summary */}
-        <View style={styles.receiptRow}>
-          <Text style={styles.receiptMeta}>
+        <View className="flex-row justify-between items-center gap-2">
+          <Text className="font-mono text-[11px] text-ledger-ink">
             {is57mm ? 'ITEMS SUBTOTAL:' : 'ITEMS SUBTOTAL (Gross):'}
           </Text>
-          <Text style={styles.receiptMeta}>{formatCurrency(subtotal)}</Text>
+          <Text className="font-mono text-[11px] text-ledger-ink tabular-nums">
+            {formatCurrency(subtotal)}
+          </Text>
         </View>
 
         {billing.totalDiscountAmount > 0 ? (
           <>
-            <View style={styles.receiptRow}>
-              <Text style={styles.receiptMeta}>
+            <View className="flex-row justify-between items-center gap-2">
+              <Text className="font-mono text-[11px] text-ledger-ink">
                 LESS: {(discountLabel || 'DISCOUNT').toUpperCase()}:
               </Text>
-              <Text style={[styles.receiptMeta, { color: '#b91c1c' }]}>
+              <Text className="font-mono text-[11px] text-status-error tabular-nums">
                 -{formatCurrency(billing.totalDiscountAmount)}
               </Text>
             </View>
-            <View style={styles.receiptRow}>
-              <Text style={styles.receiptMeta}>NET AFTER DISCOUNT:</Text>
-              <Text style={styles.receiptMeta}>
+            <View className="flex-row justify-between items-center gap-2">
+              <Text className="font-mono text-[11px] text-ledger-ink">NET AFTER DISCOUNT:</Text>
+              <Text className="font-mono text-[11px] text-ledger-ink tabular-nums">
                 {formatCurrency(
                   billing.netAfterDiscount ?? Math.max(0, subtotal - billing.totalDiscountAmount)
                 )}
@@ -325,72 +333,93 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
         ) : null}
 
         {billing.corkageAmount > 0 ? (
-          <View style={styles.receiptRow}>
-            <Text style={styles.receiptMeta}>CORKAGE FEE:</Text>
-            <Text style={styles.receiptMeta}>{formatCurrency(billing.corkageAmount)}</Text>
+          <View className="flex-row justify-between items-center gap-2">
+            <Text className="font-mono text-[11px] text-ledger-ink">CORKAGE FEE:</Text>
+            <Text className="font-mono text-[11px] text-ledger-ink tabular-nums">
+              {formatCurrency(billing.corkageAmount)}
+            </Text>
           </View>
         ) : null}
 
-        <View style={styles.receiptRow}>
-          <Text style={styles.receiptMeta}>
+        <View className="flex-row justify-between items-center gap-2">
+          <Text className="font-mono text-[11px] text-ledger-ink">
             {serviceCharge > 0
               ? `SERVICE CHARGE (${billing.serviceChargeRate || 10}%):`
               : serviceChargeChoice === null
                 ? 'SERVICE CHARGE (SELECT):'
                 : 'SERVICE CHARGE (NONE):'}
           </Text>
-          <Text style={styles.receiptMeta}>{formatCurrency(serviceCharge)}</Text>
+          <Text className="font-mono text-[11px] text-ledger-ink tabular-nums">
+            {formatCurrency(serviceCharge)}
+          </Text>
         </View>
 
         {/* 4-Line BIR VAT Breakdown (Always visible in settlement preview) */}
-        <Text style={styles.receiptDivider} numberOfLines={1}>
+        <Text
+          className="font-mono text-[11px] text-ledger-subtle text-center my-1"
+          numberOfLines={1}
+        >
           {dividerDash}
         </Text>
-        <View style={styles.receiptRow}>
-          <Text style={styles.receiptTaxSub}>(V) VATable Sale:</Text>
-          <Text style={styles.receiptTaxSub}>{formatCurrency(vatableSales)}</Text>
+        <View className="flex-row justify-between items-center gap-2">
+          <Text className="font-mono text-[11px] text-ledger-muted">(V) VATable Sale:</Text>
+          <Text className="font-mono text-[11px] text-ledger-muted tabular-nums">
+            {formatCurrency(vatableSales)}
+          </Text>
         </View>
-        <View style={styles.receiptRow}>
-          <Text style={styles.receiptTaxSub}>12% VAT Amount:</Text>
-          <Text style={styles.receiptTaxSub}>{formatCurrency(vatAmount)}</Text>
+        <View className="flex-row justify-between items-center gap-2">
+          <Text className="font-mono text-[11px] text-ledger-muted">12% VAT Amount:</Text>
+          <Text className="font-mono text-[11px] text-ledger-muted tabular-nums">
+            {formatCurrency(vatAmount)}
+          </Text>
         </View>
-        <View style={styles.receiptRow}>
-          <Text style={styles.receiptTaxSub}>(E) VAT-Exempt Sale:</Text>
-          <Text style={styles.receiptTaxSub}>{formatCurrency(vatExemptSales)}</Text>
+        <View className="flex-row justify-between items-center gap-2">
+          <Text className="font-mono text-[11px] text-ledger-muted">(E) VAT-Exempt Sale:</Text>
+          <Text className="font-mono text-[11px] text-ledger-muted tabular-nums">
+            {formatCurrency(vatExemptSales)}
+          </Text>
         </View>
-        <View style={styles.receiptRow}>
-          <Text style={styles.receiptTaxSub}>(Z) Zero-Rated Sale:</Text>
-          <Text style={styles.receiptTaxSub}>{formatCurrency(0)}</Text>
+        <View className="flex-row justify-between items-center gap-2">
+          <Text className="font-mono text-[11px] text-ledger-muted">(Z) Zero-Rated Sale:</Text>
+          <Text className="font-mono text-[11px] text-ledger-muted tabular-nums">
+            {formatCurrency(0)}
+          </Text>
         </View>
 
         {/* Bold Grand Total */}
-        <Text style={styles.receiptDivider} numberOfLines={1}>
+        <Text
+          className="font-mono text-[11px] text-ledger-subtle text-center my-1"
+          numberOfLines={1}
+        >
           {dividerEqual}
         </Text>
-        <View style={styles.receiptRow}>
-          <Text style={[styles.receiptBold, { fontSize: 16 }]}>
+        <View className="flex-row justify-between items-center gap-2">
+          <Text className="font-mono text-pos-base font-black text-ledger-ink">
             {is57mm ? 'TOTAL DUE:' : 'TOTAL AMOUNT DUE:'}
           </Text>
-          <Text style={[styles.receiptBold, { fontSize: 16, color: '#810021' }]}>
+          <Text className="font-mono text-pos-base font-black text-velvet tabular-nums">
             {formatCurrency(grandTotal)}
           </Text>
         </View>
-        <Text style={styles.receiptDivider} numberOfLines={1}>
+        <Text
+          className="font-mono text-[11px] text-ledger-subtle text-center my-1"
+          numberOfLines={1}
+        >
           {dividerEqual}
         </Text>
 
         {/* Payment Details */}
         {tenderTabMode === 'split' ? (
           <>
-            <View style={styles.receiptRow}>
-              <Text style={styles.receiptMeta}>PAYMENT METHOD:</Text>
-              <Text style={[styles.receiptMeta, { fontWeight: '800', color: '#810021' }]}>
+            <View className="flex-row justify-between items-center gap-2">
+              <Text className="font-mono text-[11px] text-ledger-ink">PAYMENT METHOD:</Text>
+              <Text className="font-mono text-[11px] font-extrabold text-velvet">
                 SPLIT ({splitTenders.length})
               </Text>
             </View>
             {splitTenders.map((t, idx) => (
-              <View key={t.id || idx} style={styles.receiptRow}>
-                <Text style={styles.receiptTaxSub}>
+              <View key={t.id || idx} className="flex-row justify-between items-center gap-2">
+                <Text className="font-mono text-[11px] text-ledger-muted flex-1">
                   • {t.method.toUpperCase()}
                   {t.method === 'digital_wallet'
                     ? ` (${t.channel || 'Wallet'}${t.referenceNumber ? ` #${t.referenceNumber}` : ''})`
@@ -399,13 +428,15 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
                       : ''}
                   :
                 </Text>
-                <Text style={styles.receiptTaxSub}>{formatCurrency(t.amount)}</Text>
+                <Text className="font-mono text-[11px] text-ledger-muted tabular-nums">
+                  {formatCurrency(t.amount)}
+                </Text>
               </View>
             ))}
             {changeDue > 0 && (
-              <View style={styles.receiptRow}>
-                <Text style={styles.receiptMeta}>CASH CHANGE DUE:</Text>
-                <Text style={[styles.receiptMeta, { fontWeight: '800', color: '#16a34a' }]}>
+              <View className="flex-row justify-between items-center gap-2">
+                <Text className="font-mono text-[11px] text-ledger-ink">CASH CHANGE DUE:</Text>
+                <Text className="font-mono text-[11px] font-extrabold text-status-ready tabular-nums">
                   {formatCurrency(changeDue)}
                 </Text>
               </View>
@@ -413,9 +444,9 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
           </>
         ) : (
           <>
-            <View style={styles.receiptRow}>
-              <Text style={styles.receiptMeta}>PAYMENT METHOD:</Text>
-              <Text style={[styles.receiptMeta, { fontWeight: '800' }]}>
+            <View className="flex-row justify-between items-center gap-2">
+              <Text className="font-mono text-[11px] text-ledger-ink">PAYMENT METHOD:</Text>
+              <Text className="font-mono text-[11px] font-extrabold text-ledger-ink">
                 {selectedMethod === 'digital_wallet'
                   ? `${(selectedQrChannel?.name || 'WALLET').toUpperCase()} QR`
                   : selectedMethod.toUpperCase()}
@@ -423,13 +454,12 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
             </View>
 
             {selectedMethod === 'digital_wallet' ? (
-              <View style={styles.receiptRow}>
-                <Text style={styles.receiptMeta}>REFERENCE NO:</Text>
+              <View className="flex-row justify-between items-center gap-2">
+                <Text className="font-mono text-[11px] text-ledger-ink">REFERENCE NO:</Text>
                 <Text
-                  style={[
-                    styles.receiptMeta,
-                    !isRefNumberValid && { color: '#dc2626', fontWeight: '800' },
-                  ]}
+                  className={`font-mono text-[11px] tabular-nums ${
+                    !isRefNumberValid ? 'text-status-error font-extrabold' : 'text-ledger-ink'
+                  }`}
                 >
                   {isRefNumberValid ? `#${referenceNumber}` : 'REQUIRED (4-DIGIT)'}
                 </Text>
@@ -438,21 +468,25 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
 
             {selectedMethod === 'cash' ? (
               <>
-                <View style={styles.receiptRow}>
-                  <Text style={styles.receiptMeta}>CASH TENDERED:</Text>
-                  <Text style={styles.receiptMeta}>{formatCurrency(numericTendered)}</Text>
+                <View className="flex-row justify-between items-center gap-2">
+                  <Text className="font-mono text-[11px] text-ledger-ink">CASH TENDERED:</Text>
+                  <Text className="font-mono text-[11px] text-ledger-ink tabular-nums">
+                    {formatCurrency(numericTendered)}
+                  </Text>
                 </View>
-                <View style={styles.receiptRow}>
-                  <Text style={styles.receiptMeta}>CHANGE DUE:</Text>
-                  <Text style={[styles.receiptMeta, { fontWeight: '800', color: '#16a34a' }]}>
+                <View className="flex-row justify-between items-center gap-2">
+                  <Text className="font-mono text-[11px] text-ledger-ink">CHANGE DUE:</Text>
+                  <Text className="font-mono text-[11px] font-extrabold text-status-ready tabular-nums">
                     {formatCurrency(changeDue)}
                   </Text>
                 </View>
               </>
             ) : (
-              <View style={styles.receiptRow}>
-                <Text style={styles.receiptMeta}>AMOUNT PAID:</Text>
-                <Text style={styles.receiptMeta}>{formatCurrency(grandTotal)}</Text>
+              <View className="flex-row justify-between items-center gap-2">
+                <Text className="font-mono text-[11px] text-ledger-ink">AMOUNT PAID:</Text>
+                <Text className="font-mono text-[11px] text-ledger-ink tabular-nums">
+                  {formatCurrency(grandTotal)}
+                </Text>
               </View>
             )}
           </>
@@ -460,47 +494,62 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
 
         {discountType === 'SENIOR_CITIZEN' || discountType === 'PWD' ? (
           <>
-            <Text style={styles.receiptDivider} numberOfLines={1}>
+            <Text
+              className="font-mono text-[11px] text-ledger-subtle text-center my-1"
+              numberOfLines={1}
+            >
               {dividerDash}
             </Text>
-            <Text style={[styles.receiptMeta, { fontWeight: '700', marginBottom: 2 }]}>
+            <Text className="font-mono text-[11px] font-bold text-ledger-ink mb-0.5">
               BENEFICIARY INFORMATION:
             </Text>
-            <View style={styles.receiptRow}>
-              <Text style={styles.receiptTaxSub}> TYPE / ID NO:</Text>
-              <Text style={[styles.receiptTaxSub, { fontWeight: '700' }]}>
+            <View className="flex-row justify-between items-center gap-2">
+              <Text className="font-mono text-[11px] text-ledger-muted"> TYPE / ID NO:</Text>
+              <Text className="font-mono text-[11px] font-bold text-ledger-muted tabular-nums">
                 {discountType === 'SENIOR_CITIZEN' ? 'OSCA' : 'PWD'} #{seniorPwdId || 'REQUIRED'}
               </Text>
             </View>
-            <View style={styles.receiptRow}>
-              <Text style={styles.receiptTaxSub}> NAME:</Text>
-              <Text style={[styles.receiptTaxSub, { fontWeight: '700' }]}>
+            <View className="flex-row justify-between items-center gap-2">
+              <Text className="font-mono text-[11px] text-ledger-muted"> NAME:</Text>
+              <Text className="font-mono text-[11px] font-bold text-ledger-muted">
                 {(seniorPwdName || 'REQUIRED').toUpperCase()}
               </Text>
             </View>
-            <View style={[styles.receiptRow, { marginTop: 4 }]}>
-              <Text style={styles.receiptTaxSub}> SIGNATURE:</Text>
-              <Text style={styles.receiptTaxSub}>______________________</Text>
+            <View className="flex-row justify-between items-center gap-2 mt-1">
+              <Text className="font-mono text-[11px] text-ledger-muted"> SIGNATURE:</Text>
+              <Text className="font-mono text-[11px] text-ledger-muted">
+                ______________________
+              </Text>
             </View>
           </>
         ) : null}
 
         {/* Item Count & Cultural Notice */}
-        <Text style={styles.receiptDivider} numberOfLines={1}>
+        <Text
+          className="font-mono text-[11px] text-ledger-subtle text-center my-1"
+          numberOfLines={1}
+        >
           {dividerDash}
         </Text>
-        <View style={styles.receiptRow}>
-          <Text style={styles.receiptMeta}>Number of Items:</Text>
-          <Text style={[styles.receiptMeta, { fontWeight: '800' }]}>
+        <View className="flex-row justify-between items-center gap-2">
+          <Text className="font-mono text-[11px] text-ledger-ink">Number of Items:</Text>
+          <Text className="font-mono text-[11px] font-extrabold text-ledger-ink tabular-nums">
             {displayItems.reduce((sum, it) => sum + Math.max(0, Number(it.quantity || 1)), 0)}
           </Text>
         </View>
-        <Text style={styles.receiptDivider} numberOfLines={1}>
+        <Text
+          className="font-mono text-[11px] text-ledger-subtle text-center my-1"
+          numberOfLines={1}
+        >
           {dividerDash}
         </Text>
-        <View style={{ alignItems: 'center', marginVertical: 4 }}>
-          <Text style={styles.receiptNotOfficial}>THIS IS NOT AN OFFICIAL RECEIPT</Text>
-          <Text style={styles.receiptNotOfficial}>YET</Text>
+        <View className="items-center my-1">
+          <Text className="font-mono text-[11px] font-extrabold text-ledger-ink tracking-wide">
+            THIS IS NOT AN OFFICIAL RECEIPT
+          </Text>
+          <Text className="font-mono text-[11px] font-extrabold text-ledger-ink tracking-wide">
+            YET
+          </Text>
         </View>
       </View>
     </View>

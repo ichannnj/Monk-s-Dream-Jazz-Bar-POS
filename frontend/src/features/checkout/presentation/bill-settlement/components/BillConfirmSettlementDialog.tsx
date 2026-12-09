@@ -5,7 +5,6 @@ import { formatCurrency } from '@monks/shared';
 import { ConfirmationModal } from '@/features/shared';
 import { FullscreenQrModal } from '../../components/FullscreenQrModal';
 import { QrPaymentChannel } from '../../../data/qrPaymentChannels.api';
-import { styles } from '../BillSettlementModal.styles';
 import type { PaymentTender } from '../../../domain/splitTender.types';
 
 interface BillConfirmSettlementDialogProps {
@@ -75,22 +74,29 @@ export const BillConfirmSettlementDialog: React.FC<BillConfirmSettlementDialogPr
   return (
     <>
       {/* Actions */}
-      <View style={styles.footerRow}>
+      <View className="flex-row flex-wrap items-center gap-2.5 pt-3 border-t border-ledger-border mt-2">
         {isTakeout && onDeferTakeoutPayment && !takeoutCollectAfterPay ? (
           <Pressable
             onPress={() => {
               onDeferTakeoutPayment();
               onClose();
             }}
-            style={styles.cancelBtn}
+            className="min-h-touch px-4 py-3 rounded-xl bg-ledger-canvas border border-ledger-border-strong items-center justify-center active:scale-[0.985] active:opacity-90"
             accessibilityRole="button"
             accessibilityLabel="Defer takeout payment to pickup"
           >
-            <Text style={styles.cancelBtnText}>Pay on Pickup (DUE)</Text>
+            <Text className="text-pos-base font-extrabold text-ledger-ink">
+              Pay on Pickup (DUE)
+            </Text>
           </Pressable>
         ) : (
-          <Pressable onPress={onClose} style={styles.cancelBtn}>
-            <Text style={styles.cancelBtnText}>Back</Text>
+          <Pressable
+            onPress={onClose}
+            className="min-h-touch min-w-[96px] px-4 py-3 rounded-xl bg-ledger-canvas border border-ledger-border-strong items-center justify-center active:scale-[0.985] active:opacity-90"
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+          >
+            <Text className="text-pos-base font-extrabold text-ledger-ink">Back</Text>
           </Pressable>
         )}
 
@@ -98,12 +104,14 @@ export const BillConfirmSettlementDialog: React.FC<BillConfirmSettlementDialogPr
           <Pressable
             onPress={handlePrintBillStatement}
             disabled={isPrintingBill}
-            style={[styles.printBillBtn, isPrintingBill && { opacity: 0.6 }]}
+            className={`min-h-touch px-4 py-3 rounded-xl bg-ledger-card border border-velvet flex-row items-center justify-center gap-2 active:scale-[0.985] active:opacity-90 ${
+              isPrintingBill ? 'opacity-60' : ''
+            }`}
             accessibilityRole="button"
             accessibilityLabel="Print pre-payment bill statement"
           >
             <Printer size={18} color="#810021" strokeWidth={2.4} />
-            <Text style={styles.printBillBtnText}>
+            <Text className="text-pos-base font-extrabold text-velvet">
               {isPrintingBill ? 'Printing...' : 'Print Bill'}
             </Text>
           </Pressable>
@@ -112,18 +120,14 @@ export const BillConfirmSettlementDialog: React.FC<BillConfirmSettlementDialogPr
         <Pressable
           onPress={handleOpenConfirm}
           disabled={!isPaymentValid && isServiceChargeChosen}
-          style={[
-            styles.confirmPayBtn,
-            (!isPaymentValid || !isServiceChargeChosen) && {
-              opacity: 0.55,
-              backgroundColor: '#9ca3af',
-            },
-          ]}
+          className={`flex-1 min-w-[200px] min-h-touch px-4 py-3 rounded-xl flex-row items-center justify-center gap-2 active:scale-[0.985] active:opacity-90 ${
+            !isPaymentValid || !isServiceChargeChosen ? 'bg-ledger-subtle opacity-60' : 'bg-velvet'
+          }`}
           accessibilityRole="button"
           accessibilityLabel={`Confirm payment of ${formatCurrency(grandTotal)}`}
         >
           <CheckCircle2 size={18} color="#F7F5F2" strokeWidth={2.4} />
-          <Text style={styles.confirmPayBtnText}>
+          <Text className="text-pos-base font-extrabold text-ledger-surface tabular-nums">
             {!isServiceChargeChosen
               ? 'Select Service Charge First'
               : isTakeout && takeoutCollectAfterPay

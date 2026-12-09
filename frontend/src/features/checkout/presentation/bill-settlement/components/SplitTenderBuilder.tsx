@@ -9,6 +9,8 @@ import {
   Gift,
   Sparkles,
   Maximize2,
+  AlertTriangle,
+  CheckCircle2,
 } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import type { PaymentTender } from '../../../domain/splitTender.types';
@@ -80,63 +82,44 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
     }
   };
 
+  const progressPct = Math.min(
+    100,
+    grandTotal > 0 ? (balance.allocatedAmount / grandTotal) * 100 : 0
+  );
+
   return (
     <View className="mb-4">
       {/* Allocation Progress Card */}
       <View
-        style={{
-          backgroundColor: '#EFECE6',
-          borderRadius: 14,
-          padding: 14,
-          marginBottom: 14,
-          borderWidth: 1.5,
-          borderColor: balance.isFullyAllocated
-            ? '#86efac'
+        className={`bg-ledger-canvas rounded-2xl p-3.5 mb-3.5 border ${
+          balance.isFullyAllocated
+            ? 'border-status-ready'
             : balance.isOverAllocated
-              ? '#fca5a5'
-              : '#E2DED6',
-        }}
+              ? 'border-status-error'
+              : 'border-ledger-border'
+        }`}
       >
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: 6,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 13,
-              fontWeight: '700',
-              color: '#57534e',
-              textTransform: 'uppercase',
-            }}
-          >
+        <View className="flex-row flex-wrap justify-between items-center gap-2 mb-2">
+          <Text className="text-pos-base font-bold text-ledger-muted tabular-nums">
             Allocated: {formatCurrency(balance.allocatedAmount)} / {formatCurrency(grandTotal)}
           </Text>
           <View
-            style={{
-              paddingVertical: 2,
-              paddingHorizontal: 8,
-              borderRadius: 6,
-              backgroundColor: balance.isFullyAllocated
-                ? '#dcfce7'
+            className={`py-1 px-2.5 rounded-lg ${
+              balance.isFullyAllocated
+                ? 'bg-status-ready-subtle'
                 : balance.isOverAllocated
-                  ? '#fee2e2'
-                  : '#fef3c7',
-            }}
+                  ? 'bg-status-error-subtle'
+                  : 'bg-status-prep-subtle'
+            }`}
           >
             <Text
-              style={{
-                fontSize: 12,
-                fontWeight: '800',
-                color: balance.isFullyAllocated
-                  ? '#15803d'
+              className={`text-pos-base font-extrabold tabular-nums ${
+                balance.isFullyAllocated
+                  ? 'text-status-ready'
                   : balance.isOverAllocated
-                    ? '#b91c1c'
-                    : '#b45309',
-              }}
+                    ? 'text-status-error'
+                    : 'text-status-prep'
+              }`}
             >
               {balance.isFullyAllocated
                 ? 'Balanced'
@@ -148,33 +131,23 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
         </View>
 
         {/* Progress bar */}
-        <View
-          style={{
-            height: 6,
-            borderRadius: 3,
-            backgroundColor: '#E2DED6',
-            overflow: 'hidden',
-          }}
-        >
+        <View className="h-2 rounded-full bg-ledger-border overflow-hidden">
           <View
-            style={{
-              height: '100%',
-              width: `${Math.min(100, grandTotal > 0 ? (balance.allocatedAmount / grandTotal) * 100 : 0)}%`,
-              backgroundColor: balance.isFullyAllocated
-                ? '#16a34a'
+            className={`h-full ${
+              balance.isFullyAllocated
+                ? 'bg-status-ready'
                 : balance.isOverAllocated
-                  ? '#dc2626'
-                  : '#810021',
-            }}
+                  ? 'bg-status-error'
+                  : 'bg-velvet'
+            }`}
+            style={{ width: `${progressPct}%` }}
           />
         </View>
 
         {balance.totalCashChange > 0 && (
-          <View style={{ marginTop: 8, flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={{ fontSize: 12, fontWeight: '700', color: '#15803d' }}>
-              Cash Change Due:
-            </Text>
-            <Text style={{ fontSize: 13, fontWeight: '800', color: '#15803d' }}>
+          <View className="mt-2.5 flex-row justify-between items-center">
+            <Text className="text-pos-base font-bold text-status-ready">Cash Change Due:</Text>
+            <Text className="text-pos-base font-extrabold text-status-ready tabular-nums">
               {formatCurrency(balance.totalCashChange)}
             </Text>
           </View>
@@ -191,85 +164,46 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
         return (
           <View
             key={tender.id}
-            style={{
-              backgroundColor: '#F7F5F2',
-              borderRadius: 14,
-              padding: 12,
-              marginBottom: 10,
-              borderWidth: 1.5,
-              borderColor: '#e5e7eb',
-            }}
+            className="bg-ledger-surface rounded-2xl p-3 mb-3 border border-ledger-border"
           >
             {/* Header: Title & Remove */}
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: 8,
-              }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View className="flex-row justify-between items-center mb-2">
+              <View className="flex-row items-center gap-2 flex-1 min-w-0">
                 {isCash ? (
-                  <Banknote size={16} color="#15803d" />
+                  <Banknote size={18} color="#810021" />
                 ) : isWallet ? (
-                  <QrCode size={16} color="#810021" />
+                  <QrCode size={18} color="#810021" />
                 ) : isCard ? (
-                  <CreditCard size={16} color="#2563eb" />
+                  <CreditCard size={18} color="#1A1617" />
                 ) : (
-                  <Gift size={16} color="#9333ea" />
+                  <Gift size={18} color="#810021" />
                 )}
-                <Text style={{ fontSize: 14, fontWeight: '800', color: '#1f2937' }}>
+                <Text className="text-pos-base font-extrabold text-ledger-ink" numberOfLines={1}>
                   Tender #{index + 1}: {tender.method.toUpperCase().replace('_', ' ')}
                 </Text>
               </View>
 
               <Pressable
                 onPress={() => onRemoveTender(tender.id)}
-                style={{
-                  padding: 8,
-                  minWidth: 44,
-                  minHeight: 44,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-                hitSlop={12}
+                className="min-w-touch min-h-touch items-center justify-center rounded-xl active:scale-[0.98] active:opacity-80"
+                hitSlop={8}
+                accessibilityRole="button"
                 accessibilityLabel="Remove tender"
               >
-                <Trash2 size={16} color="#dc2626" />
+                <Trash2 size={18} color="#9F1239" />
               </Pressable>
             </View>
 
             {/* Amount & Fill Button */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <View
-                style={{
-                  flex: 1,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  backgroundColor: '#f9fafb',
-                  borderRadius: 10,
-                  paddingHorizontal: 10,
-                  borderWidth: 1,
-                  borderColor: '#d1d5db',
-                  minHeight: 48,
-                }}
-              >
-                <Text style={{ fontSize: 15, fontWeight: '700', color: '#4b5563', marginRight: 4 }}>
-                  Amount: ₱
-                </Text>
+            <View className="flex-row items-center gap-2 mb-2">
+              <View className="flex-1 flex-row items-center bg-ledger-card rounded-xl px-3 border border-ledger-border-strong min-h-touch">
+                <Text className="text-pos-base font-bold text-ledger-muted mr-1.5">Amount: ₱</Text>
                 <TextInput
-                  style={{
-                    flex: 1,
-                    fontSize: 16,
-                    fontWeight: '800',
-                    color: '#111827',
-                    paddingVertical: 8,
-                  }}
+                  className="flex-1 text-pos-base font-extrabold text-ledger-ink py-2 tabular-nums"
                   keyboardType="numeric"
                   value={tender.amount > 0 ? tender.amount.toString() : ''}
                   placeholder="0.00"
-                  placeholderTextColor="#9ca3af"
+                  placeholderTextColor="#8C857E"
                   onChangeText={(val) => {
                     const numeric = parseFloat(val.replace(/[^0-9.]/g, '')) || 0;
                     onUpdateTender(tender.id, { amount: numeric });
@@ -279,50 +213,23 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
 
               <Pressable
                 onPress={() => onFillRemaining(tender.id)}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 4,
-                  backgroundColor: '#EFECE6',
-                  paddingHorizontal: 10,
-                  paddingVertical: 10,
-                  borderRadius: 10,
-                  borderWidth: 1,
-                  borderColor: '#810021',
-                  minHeight: 48,
-                }}
+                className="flex-row items-center gap-1.5 bg-ledger-canvas px-3 py-2.5 rounded-xl border border-velvet min-h-touch active:scale-[0.985] active:opacity-90"
+                accessibilityRole="button"
                 accessibilityLabel="Fill remaining balance for this tender"
               >
-                <Sparkles size={14} color="#810021" />
-                <Text style={{ fontSize: 12, fontWeight: '800', color: '#810021' }}>Fill Rem.</Text>
+                <Sparkles size={16} color="#810021" />
+                <Text className="text-pos-base font-extrabold text-velvet">Fill Rem.</Text>
               </Pressable>
             </View>
 
             {/* Method-specific inputs */}
             {isCash && (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  backgroundColor: '#f0fdf4',
-                  borderRadius: 10,
-                  paddingHorizontal: 10,
-                  borderWidth: 1,
-                  borderColor: '#bbf7d0',
-                  minHeight: 40,
-                }}
-              >
-                <Text style={{ fontSize: 13, fontWeight: '700', color: '#166534', marginRight: 4 }}>
+              <View className="flex-row items-center bg-ledger-card rounded-xl px-3 border border-ledger-border-strong min-h-touch">
+                <Text className="text-pos-base font-bold text-ledger-muted mr-1.5">
                   Cash Tendered: ₱
                 </Text>
                 <TextInput
-                  style={{
-                    flex: 1,
-                    fontSize: 16,
-                    fontWeight: '800',
-                    color: '#14532d',
-                    paddingVertical: 6,
-                  }}
+                  className="flex-1 text-pos-base font-extrabold text-ledger-ink py-2 tabular-nums"
                   keyboardType="numeric"
                   value={
                     tender.tendered !== undefined && tender.tendered > 0
@@ -330,7 +237,7 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
                       : ''
                   }
                   placeholder={tender.amount.toString()}
-                  placeholderTextColor="#86efac"
+                  placeholderTextColor="#8C857E"
                   onChangeText={(val) => {
                     const numeric = parseFloat(val.replace(/[^0-9.]/g, '')) || 0;
                     onUpdateTender(tender.id, { tendered: numeric });
@@ -340,29 +247,26 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
             )}
 
             {isWallet && (
-              <View style={{ gap: 6 }}>
+              <View className="gap-2">
                 {/* Channel Pill Selector */}
                 {qrChannels.length > 0 && (
-                  <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+                  <View className="flex-row gap-2 flex-wrap">
                     {qrChannels.map((ch) => {
                       const isSel = (tender.channel || 'GCash') === ch.name;
                       return (
                         <Pressable
                           key={ch.id}
                           onPress={() => onUpdateTender(tender.id, { channel: ch.name })}
-                          style={{
-                            paddingHorizontal: 8,
-                            paddingVertical: 4,
-                            borderRadius: 6,
-                            backgroundColor: isSel ? '#810021' : '#f3f4f6',
-                          }}
+                          className={`min-h-touch min-w-touch px-3.5 py-2 rounded-xl border justify-center items-center active:scale-[0.985] active:opacity-90 ${
+                            isSel
+                              ? 'bg-velvet border-velvet'
+                              : 'bg-ledger-card border-ledger-border-strong'
+                          }`}
                         >
                           <Text
-                            style={{
-                              fontSize: 11,
-                              fontWeight: '700',
-                              color: isSel ? '#F7F5F2' : '#374151',
-                            }}
+                            className={`text-pos-base font-bold ${
+                              isSel ? 'text-ledger-surface' : 'text-ledger-ink'
+                            }`}
                           >
                             {ch.name}
                           </Text>
@@ -379,43 +283,26 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
                     qrChannels[0];
                   if (!currentChannel) return null;
                   return (
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        backgroundColor: '#EFECE6',
-                        borderRadius: 10,
-                        padding: 8,
-                        borderWidth: 1,
-                        borderColor: '#E2DED6',
-                        gap: 8,
-                      }}
-                    >
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                    <View className="flex-row flex-wrap items-center justify-between bg-ledger-canvas rounded-xl p-2.5 border border-ledger-border gap-2">
+                      <View className="flex-row items-center gap-2.5 flex-1 min-w-[160px]">
                         {currentChannel.qr_image_url ? (
                           <Image
                             source={{ uri: currentChannel.qr_image_url }}
-                            style={{
-                              width: 36,
-                              height: 36,
-                              borderRadius: 6,
-                              backgroundColor: '#F7F5F2',
-                            }}
+                            className="w-11 h-11 rounded-lg bg-ledger-card"
                             resizeMode="contain"
                           />
                         ) : (
                           <QrCode size={24} color="#810021" />
                         )}
-                        <View style={{ flex: 1 }}>
+                        <View className="flex-1 min-w-0">
                           <Text
-                            style={{ fontSize: 12, fontWeight: '800', color: '#1A1617' }}
+                            className="text-pos-base font-extrabold text-ledger-ink"
                             numberOfLines={1}
                           >
                             {currentChannel.name} • {currentChannel.account_name}
                           </Text>
                           <Text
-                            style={{ fontSize: 11, fontWeight: '600', color: '#78716C' }}
+                            className="text-pos-base font-semibold text-ledger-muted tabular-nums"
                             numberOfLines={1}
                           >
                             {currentChannel.account_number}
@@ -426,25 +313,12 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
                       {onOpenFullscreenQr && (
                         <Pressable
                           onPress={() => onOpenFullscreenQr(currentChannel, tender.amount)}
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            gap: 4,
-                            backgroundColor: '#F7F5F2',
-                            paddingHorizontal: 8,
-                            paddingVertical: 6,
-                            borderRadius: 8,
-                            borderWidth: 1,
-                            borderColor: '#810021',
-                            minHeight: 36,
-                          }}
+                          className="flex-row items-center gap-1.5 bg-ledger-card px-3 py-2 rounded-xl border border-velvet min-h-touch active:scale-[0.985] active:opacity-90"
                           accessibilityRole="button"
                           accessibilityLabel={`Show ${currentChannel.name} QR code for ${formatCurrency(tender.amount)}`}
                         >
-                          <Maximize2 size={13} color="#810021" />
-                          <Text style={{ fontSize: 11, fontWeight: '800', color: '#810021' }}>
-                            Show QR
-                          </Text>
+                          <Maximize2 size={16} color="#810021" />
+                          <Text className="text-pos-base font-extrabold text-velvet">Show QR</Text>
                         </Pressable>
                       )}
                     </View>
@@ -453,78 +327,49 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
 
                 {/* 4-Digit Ref Input */}
                 <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    backgroundColor: '#fff1f2',
-                    borderRadius: 10,
-                    paddingHorizontal: 10,
-                    borderWidth: 1,
-                    borderColor: /^\d{4}$/.test(tender.referenceNumber || '')
-                      ? '#86efac'
-                      : '#fecdd3',
-                    minHeight: 40,
-                  }}
+                  className={`flex-row items-center bg-ledger-card rounded-xl px-3 border min-h-touch ${
+                    /^\d{4}$/.test(tender.referenceNumber || '')
+                      ? 'border-status-ready'
+                      : 'border-ledger-border-strong'
+                  }`}
                 >
-                  <Text
-                    style={{ fontSize: 12, fontWeight: '800', color: '#810021', marginRight: 4 }}
-                  >
+                  <Text className="text-pos-base font-extrabold text-velvet mr-1.5">
                     REF # (4 DIGITS):
                   </Text>
                   <TextInput
-                    style={{
-                      flex: 1,
-                      fontSize: 16,
-                      fontWeight: '800',
-                      color: '#810021',
-                      paddingVertical: 6,
-                    }}
+                    className="flex-1 text-pos-base font-extrabold text-ledger-ink py-2 tabular-nums"
                     keyboardType="numeric"
                     maxLength={4}
                     value={tender.referenceNumber || ''}
                     placeholder="e.g. 8921"
-                    placeholderTextColor="#fca5a5"
+                    placeholderTextColor="#8C857E"
                     onChangeText={(val) => {
                       const sanitized = val.replace(/[^0-9]/g, '').slice(0, 4);
                       onUpdateTender(tender.id, { referenceNumber: sanitized });
                     }}
                   />
                   {/^\d{4}$/.test(tender.referenceNumber || '') && (
-                    <Text style={{ fontSize: 11, fontWeight: '800', color: '#16a34a' }}>✓ OK</Text>
+                    <View className="flex-row items-center gap-1">
+                      <CheckCircle2 size={16} color="#1F7A4C" />
+                      <Text className="text-pos-base font-extrabold text-status-ready">OK</Text>
+                    </View>
                   )}
                 </View>
               </View>
             )}
 
             {isCard && (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  backgroundColor: '#eff6ff',
-                  borderRadius: 10,
-                  paddingHorizontal: 10,
-                  borderWidth: 1,
-                  borderColor: '#bfdbfe',
-                  minHeight: 40,
-                }}
-              >
-                <Text style={{ fontSize: 12, fontWeight: '700', color: '#1e40af', marginRight: 4 }}>
-                  Card Last 4 Digits (Optional):
+              <View className="flex-row items-center bg-ledger-card rounded-xl px-3 border border-ledger-border-strong min-h-touch">
+                <Text className="text-pos-base font-bold text-ledger-muted mr-1.5">
+                  Card Last 4 (Opt.):
                 </Text>
                 <TextInput
-                  style={{
-                    flex: 1,
-                    fontSize: 16,
-                    fontWeight: '800',
-                    color: '#1e3a8a',
-                    paddingVertical: 6,
-                  }}
+                  className="flex-1 text-pos-base font-extrabold text-ledger-ink py-2 tabular-nums"
                   keyboardType="numeric"
                   maxLength={4}
                   value={tender.last4Digits || ''}
                   placeholder="e.g. 4022"
-                  placeholderTextColor="#93c5fd"
+                  placeholderTextColor="#8C857E"
                   onChangeText={(val) => {
                     const sanitized = val.replace(/[^0-9]/g, '').slice(0, 4);
                     onUpdateTender(tender.id, { last4Digits: sanitized });
@@ -534,32 +379,13 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
             )}
 
             {isComp && (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  backgroundColor: '#faf5ff',
-                  borderRadius: 10,
-                  paddingHorizontal: 10,
-                  borderWidth: 1,
-                  borderColor: '#e9d5ff',
-                  minHeight: 40,
-                }}
-              >
-                <Text style={{ fontSize: 12, fontWeight: '700', color: '#6b21a8', marginRight: 4 }}>
-                  Reason:
-                </Text>
+              <View className="flex-row items-center bg-ledger-card rounded-xl px-3 border border-ledger-border-strong min-h-touch">
+                <Text className="text-pos-base font-bold text-ledger-muted mr-1.5">Reason:</Text>
                 <TextInput
-                  style={{
-                    flex: 1,
-                    fontSize: 16,
-                    fontWeight: '600',
-                    color: '#581c87',
-                    paddingVertical: 6,
-                  }}
+                  className="flex-1 text-pos-base font-semibold text-ledger-ink py-2"
                   value={tender.reason || ''}
                   placeholder="VIP, Management, or House"
-                  placeholderTextColor="#d8b4fe"
+                  placeholderTextColor="#8C857E"
                   onChangeText={(val) => {
                     onUpdateTender(tender.id, { reason: val });
                   }}
@@ -571,99 +397,51 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
       })}
 
       {/* Add Tender Buttons */}
-      <View style={{ marginTop: 4 }}>
-        <Text style={{ fontSize: 12, fontWeight: '700', color: '#6b7280', marginBottom: 6 }}>
+      <View className="mt-1">
+        <Text className="text-pos-base font-bold text-ledger-muted mb-2">
           + Add Payment Tender:
         </Text>
-        <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
+        <View className="flex-row gap-2 flex-wrap">
           <Pressable
             onPress={() => addTenderWithMethod('cash')}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 4,
-              backgroundColor: '#f0fdf4',
-              paddingVertical: 8,
-              paddingHorizontal: 12,
-              borderRadius: 10,
-              borderWidth: 1,
-              borderColor: '#86efac',
-            }}
+            className="flex-row items-center gap-1.5 bg-ledger-card px-3.5 py-2.5 rounded-xl border border-ledger-border-strong min-h-touch active:scale-[0.985] active:opacity-90"
           >
-            <Banknote size={14} color="#15803d" />
-            <Text style={{ fontSize: 12, fontWeight: '800', color: '#15803d' }}>+ Cash</Text>
+            <Banknote size={16} color="#810021" />
+            <Text className="text-pos-base font-extrabold text-ledger-ink">+ Cash</Text>
           </Pressable>
 
           <Pressable
             onPress={() => addTenderWithMethod('digital_wallet')}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 4,
-              backgroundColor: '#fff1f2',
-              paddingVertical: 8,
-              paddingHorizontal: 12,
-              borderRadius: 10,
-              borderWidth: 1,
-              borderColor: '#fecdd3',
-            }}
+            className="flex-row items-center gap-1.5 bg-ledger-card px-3.5 py-2.5 rounded-xl border border-ledger-border-strong min-h-touch active:scale-[0.985] active:opacity-90"
           >
-            <QrCode size={14} color="#810021" />
-            <Text style={{ fontSize: 12, fontWeight: '800', color: '#810021' }}>+ QR Wallet</Text>
+            <QrCode size={16} color="#810021" />
+            <Text className="text-pos-base font-extrabold text-ledger-ink">+ QR Wallet</Text>
           </Pressable>
 
           <Pressable
             onPress={() => addTenderWithMethod('card')}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 4,
-              backgroundColor: '#eff6ff',
-              paddingVertical: 8,
-              paddingHorizontal: 12,
-              borderRadius: 10,
-              borderWidth: 1,
-              borderColor: '#bfdbfe',
-            }}
+            className="flex-row items-center gap-1.5 bg-ledger-card px-3.5 py-2.5 rounded-xl border border-ledger-border-strong min-h-touch active:scale-[0.985] active:opacity-90"
           >
-            <CreditCard size={14} color="#2563eb" />
-            <Text style={{ fontSize: 12, fontWeight: '800', color: '#2563eb' }}>+ Card</Text>
+            <CreditCard size={16} color="#1A1617" />
+            <Text className="text-pos-base font-extrabold text-ledger-ink">+ Card</Text>
           </Pressable>
 
           <Pressable
             onPress={() => addTenderWithMethod('comp')}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 4,
-              backgroundColor: '#faf5ff',
-              paddingVertical: 8,
-              paddingHorizontal: 12,
-              borderRadius: 10,
-              borderWidth: 1,
-              borderColor: '#e9d5ff',
-            }}
+            className="flex-row items-center gap-1.5 bg-ledger-card px-3.5 py-2.5 rounded-xl border border-ledger-border-strong min-h-touch active:scale-[0.985] active:opacity-90"
           >
-            <Gift size={14} color="#9333ea" />
-            <Text style={{ fontSize: 12, fontWeight: '800', color: '#9333ea' }}>+ Comp</Text>
+            <Gift size={16} color="#810021" />
+            <Text className="text-pos-base font-extrabold text-ledger-ink">+ Comp</Text>
           </Pressable>
         </View>
       </View>
 
       {/* Validation Errors banner */}
       {!validation.isValid && validation.errors.length > 0 && (
-        <View
-          style={{
-            marginTop: 10,
-            padding: 8,
-            backgroundColor: '#fef2f2',
-            borderRadius: 8,
-            borderWidth: 1,
-            borderColor: '#fecdd3',
-          }}
-        >
-          <Text style={{ fontSize: 12, fontWeight: '700', color: '#dc2626' }}>
-            ⚠️ {validation.errors[0]}
+        <View className="mt-3 p-3 bg-status-error-subtle rounded-xl border border-status-error flex-row items-center gap-2">
+          <AlertTriangle size={18} color="#9F1239" />
+          <Text className="text-pos-base font-bold text-status-error flex-1">
+            {validation.errors[0]}
           </Text>
         </View>
       )}

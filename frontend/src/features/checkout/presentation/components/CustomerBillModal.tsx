@@ -1,25 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  Modal,
-  Pressable,
-  ScrollView,
-  Image,
-  StyleSheet,
-  useWindowDimensions,
-} from 'react-native';
-import { X, Printer, CreditCard, QrCode, Receipt, CheckCircle2 } from 'lucide-react-native';
+import { View, Text, Modal, Pressable, ScrollView, Image, useWindowDimensions } from 'react-native';
+import { X, Printer, CreditCard, QrCode } from 'lucide-react-native';
 import { formatCurrency } from '@monks/shared';
 import { useBackOverlay, useDeviceSafeArea } from '@/features/shared';
 import { aggregateReceiptItems } from '@/features/printer';
-import {
-  calculateTabBilling,
-  isDoorChargeItem,
-  roundPhp,
-} from '../../utils/taxAndDiscountCalculator';
+import { calculateTabBilling, roundPhp } from '../../utils/taxAndDiscountCalculator';
 import type { QrPaymentChannel } from '../../data/qrPaymentChannels.api';
-import { styles } from './CustomerBillModal.styles';
 
 const MONKS_DREAM_LOGO = require('../../../../../assets/Monks Dream Logo files-02.png');
 
@@ -116,39 +102,41 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View
-        style={[
-          styles.backdrop,
-          isCompactHeight && { padding: 8 },
-          {
-            paddingTop: Math.max(isCompactHeight ? 8 : 16, insets.top + 4),
-            paddingBottom: Math.max(isCompactHeight ? 8 : 16, insets.bottom + 4),
-            paddingLeft: Math.max(isCompactHeight ? 8 : 16, insets.left + 4),
-            paddingRight: Math.max(isCompactHeight ? 8 : 16, insets.right + 4),
-          },
-        ]}
+        className="flex-1 bg-black/60 justify-center items-center"
+        style={{
+          paddingTop: Math.max(isCompactHeight ? 8 : 16, insets.top + 4),
+          paddingBottom: Math.max(isCompactHeight ? 8 : 16, insets.bottom + 4),
+          paddingLeft: Math.max(isCompactHeight ? 8 : 16, insets.left + 4),
+          paddingRight: Math.max(isCompactHeight ? 8 : 16, insets.right + 4),
+        }}
       >
         <Pressable
-          style={StyleSheet.absoluteFill}
+          className="absolute inset-0"
           onPress={onClose}
           accessibilityLabel="Dismiss customer bill"
         />
 
         <View
-          style={[
-            styles.card,
-            isCompactHeight && { maxHeight: '98%', padding: 12 },
-            isLandscape && { maxWidth: 860 },
-          ]}
+          className={`w-full flex-1 bg-ledger-card rounded-3xl border border-ledger-border overflow-hidden ${
+            isLandscape ? 'max-w-[860px]' : 'max-w-[560px]'
+          } ${isCompactHeight ? 'max-h-[98%] p-3' : 'max-h-[94%] p-4 sm:p-5'}`}
         >
           {/* Top Navigation Bar */}
-          <View style={styles.topBar}>
-            <View style={styles.topBarLeft}>
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{tableName}</Text>
+          <View className="flex-row items-center justify-between gap-3 pb-3 mb-3 border-b border-ledger-border">
+            <View className="flex-row items-center gap-2.5 flex-1 min-w-0">
+              <View className="bg-velvet px-3 min-h-[40px] rounded-xl items-center justify-center shrink-0">
+                <Text
+                  className="text-pos-base font-extrabold text-ledger-surface"
+                  numberOfLines={1}
+                >
+                  {tableName}
+                </Text>
               </View>
-              <View>
-                <Text style={styles.title}>{tabLabel}</Text>
-                <Text style={styles.subtitle}>
+              <View className="flex-1 min-w-0">
+                <Text className="text-pos-lg font-extrabold text-ledger-ink" numberOfLines={1}>
+                  {tabLabel}
+                </Text>
+                <Text className="text-pos-base font-medium text-ledger-muted" numberOfLines={1}>
                   Guest Bill Statement {serverName ? `• Server: ${serverName}` : ''}
                 </Text>
               </View>
@@ -156,7 +144,7 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
 
             <Pressable
               onPress={onClose}
-              style={styles.closeBtn}
+              className="min-w-touch min-h-touch rounded-xl bg-ledger-canvas border border-ledger-border items-center justify-center active:scale-[0.98] active:opacity-90 shrink-0"
               accessibilityRole="button"
               accessibilityLabel="Close customer bill view"
             >
@@ -165,34 +153,50 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
           </View>
 
           {/* Main Body */}
-          <View style={[styles.bodyRow, isLandscape && { flexDirection: 'row', gap: 16, flex: 1 }]}>
+          <View className={isLandscape ? 'flex-row gap-4 flex-1 min-h-0' : 'flex-1 min-h-0'}>
             {/* Left Column (Brand & Quick QR on landscape) */}
             {isLandscape ? (
-              <View style={styles.brandCol}>
-                <View style={styles.brandCard}>
-                  <Image source={MONKS_DREAM_LOGO} style={styles.logoImage} resizeMode="contain" />
-                  <Text style={styles.brandTitle}>MONK'S DREAM</Text>
-                  <Text style={styles.brandSub}>JAZZ BAR & CAFE</Text>
-                  <View style={styles.divider} />
-                  <Text style={styles.metaLine}>Table: {tableName}</Text>
-                  <Text style={styles.metaLine}>Tab: {tabLabel}</Text>
-                  <Text style={styles.metaLine}>Time: {nowFormatted}</Text>
+              <View className="w-[240px] gap-3 shrink-0">
+                <View className="bg-ledger-surface rounded-2xl border border-ledger-border p-3.5 items-center">
+                  <Image
+                    source={MONKS_DREAM_LOGO}
+                    className="w-24 h-12 mb-1.5"
+                    resizeMode="contain"
+                  />
+                  <Text className="font-brand text-pos-lg font-extrabold text-ledger-ink tracking-wide">
+                    MONK&apos;S DREAM
+                  </Text>
+                  <Text className="text-pos-base font-bold text-ledger-muted">
+                    JAZZ BAR &amp; CAFE
+                  </Text>
+                  <View className="w-full h-px bg-ledger-border my-2.5" />
+                  <Text className="text-pos-base font-semibold text-ledger-ink">
+                    Table: {tableName}
+                  </Text>
+                  <Text className="text-pos-base font-semibold text-ledger-ink">
+                    Tab: {tabLabel}
+                  </Text>
+                  <Text className="text-pos-base font-semibold text-ledger-muted tabular-nums">
+                    Time: {nowFormatted}
+                  </Text>
                 </View>
 
                 {/* Instant QR Scan Card for table-side customer payment */}
                 {activeChannel && (
-                  <View style={styles.instantQrCard}>
-                    <View style={styles.instantQrHeader}>
-                      <QrCode size={16} color="#810021" />
-                      <Text style={styles.instantQrTitle}>Scan to Pay</Text>
+                  <View className="bg-ledger-surface rounded-2xl border border-ledger-border p-3.5 items-center">
+                    <View className="flex-row items-center gap-1.5 mb-2">
+                      <QrCode size={18} color="#810021" />
+                      <Text className="text-pos-base font-extrabold text-velvet">Scan to Pay</Text>
                     </View>
                     <Image
                       source={{ uri: activeChannel.qr_image_url }}
-                      style={styles.instantQrImage}
+                      className="w-32 h-32 rounded-xl bg-ledger-card mb-2"
                       resizeMode="contain"
                     />
-                    <Text style={styles.instantQrChannel}>{activeChannel.name}</Text>
-                    <Text style={styles.instantQrAccount} numberOfLines={1}>
+                    <Text className="text-pos-base font-extrabold text-ledger-ink">
+                      {activeChannel.name}
+                    </Text>
+                    <Text className="text-pos-base font-medium text-ledger-muted" numberOfLines={1}>
                       {activeChannel.account_name}
                     </Text>
                   </View>
@@ -202,17 +206,36 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
 
             {/* Right Column: Itemized Order List & Financial Summary */}
             <ScrollView
-              style={{ flex: 1 }}
-              contentContainerStyle={{ paddingBottom: 16 }}
+              className="flex-1"
+              contentContainerClassName="pb-4"
               showsVerticalScrollIndicator={false}
             >
               {/* Items List */}
-              <View style={styles.itemsSection}>
-                <View style={styles.itemsHeaderRow}>
-                  <Text style={[styles.colHeader, { flex: 2 }]}>ITEM</Text>
-                  <Text style={[styles.colHeader, { width: 44, textAlign: 'center' }]}>QTY</Text>
-                  <Text style={[styles.colHeader, { width: 70, textAlign: 'right' }]}>PRICE</Text>
-                  <Text style={[styles.colHeader, { width: 80, textAlign: 'right' }]}>TOTAL</Text>
+              <View className="bg-ledger-surface rounded-2xl border border-ledger-border p-3.5 mb-3.5">
+                {/* Desktop / Tablet Column Header (>= 640px) */}
+                <View className="hidden sm:flex flex-row items-center pb-2 mb-2 border-b border-ledger-border gap-2">
+                  <Text className="flex-[3] text-pos-base font-extrabold text-ledger-muted uppercase">
+                    Item
+                  </Text>
+                  <Text className="flex-[0.8] text-pos-base font-extrabold text-ledger-muted uppercase text-center">
+                    Qty
+                  </Text>
+                  <Text className="flex-[1.2] text-pos-base font-extrabold text-ledger-muted uppercase text-right">
+                    Price
+                  </Text>
+                  <Text className="flex-[1.3] text-pos-base font-extrabold text-ledger-muted uppercase text-right">
+                    Total
+                  </Text>
+                </View>
+
+                {/* Narrow Phone Header (< 640px) */}
+                <View className="flex sm:hidden flex-row justify-between items-center pb-2 mb-2 border-b border-ledger-border">
+                  <Text className="text-pos-base font-extrabold text-ledger-muted uppercase">
+                    Itemized Order
+                  </Text>
+                  <Text className="text-pos-base font-extrabold text-ledger-muted uppercase">
+                    Total
+                  </Text>
                 </View>
 
                 {displayItems.map((item, idx) => {
@@ -235,96 +258,117 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
                     modUnitSum > 0 && Number(item.unitPrice || 0) >= modUnitSum
                       ? Number(item.unitPrice || 0) - modUnitSum
                       : Number(item.unitPrice || 0);
-                  const baseLineTotal = roundPhp(baseUnitPrice * qty);
 
                   return (
-                    <View key={`${item.id}-${idx}`} style={styles.itemRow}>
-                      <View style={{ flex: 2, paddingRight: 8 }}>
-                        <Text style={styles.itemName}>{item.productName}</Text>
+                    <View
+                      key={`${item.id}-${idx}`}
+                      className="py-2.5 border-b border-ledger-border last:border-b-0"
+                    >
+                      {/* Narrow Phone Row (< 640px): Safe down to 320px */}
+                      <View className="flex sm:hidden gap-1">
+                        <View className="flex-row items-start justify-between gap-2">
+                          <Text className="flex-1 min-w-0 text-pos-base font-bold text-ledger-ink">
+                            {qty}× {item.productName}
+                          </Text>
+                          <Text className="text-pos-base font-extrabold text-ledger-ink tabular-nums shrink-0">
+                            {formatCurrency(lineTotal)}
+                          </Text>
+                        </View>
+                        <Text className="text-pos-base text-ledger-muted tabular-nums">
+                          @ {formatCurrency(baseUnitPrice)} each
+                        </Text>
                         {item.variantDescription ? (
-                          <Text style={styles.itemNotes}>{item.variantDescription}</Text>
+                          <Text className="text-pos-base text-ledger-muted">
+                            {item.variantDescription}
+                          </Text>
                         ) : null}
                         {parsedMods.map((m, mIdx) => (
-                          <Text key={mIdx} style={[styles.itemNotes, { color: '#810021' }]}>
+                          <Text key={mIdx} className="text-pos-base text-velvet font-semibold">
                             + {m.label}
                             {m.unitDelta > 0 ? ` (@${formatCurrency(m.unitDelta)})` : ''}
                           </Text>
                         ))}
                         {item.notes ? (
-                          <Text style={styles.itemNotes}>Note: {item.notes}</Text>
+                          <Text className="text-pos-base text-ledger-muted">
+                            Note: {item.notes}
+                          </Text>
                         ) : null}
                       </View>
-                      <Text style={[styles.itemQty, { width: 44, textAlign: 'center' }]}>
-                        {qty}×
-                      </Text>
-                      <Text style={[styles.itemPrice, { width: 70, textAlign: 'right' }]}>
-                        {formatCurrency(baseUnitPrice)}
-                      </Text>
-                      <Text style={[styles.itemLineTotal, { width: 80, textAlign: 'right' }]}>
-                        {formatCurrency(lineTotal)}
-                      </Text>
+
+                      {/* Tablet / Desktop Flex Columns (>= 640px) */}
+                      <View className="hidden sm:flex flex-row items-start gap-2">
+                        <View className="flex-[3] min-w-0 pr-2">
+                          <Text className="text-pos-base font-bold text-ledger-ink">
+                            {item.productName}
+                          </Text>
+                          {item.variantDescription ? (
+                            <Text className="text-pos-base text-ledger-muted">
+                              {item.variantDescription}
+                            </Text>
+                          ) : null}
+                          {parsedMods.map((m, mIdx) => (
+                            <Text key={mIdx} className="text-pos-base text-velvet font-semibold">
+                              + {m.label}
+                              {m.unitDelta > 0 ? ` (@${formatCurrency(m.unitDelta)})` : ''}
+                            </Text>
+                          ))}
+                          {item.notes ? (
+                            <Text className="text-pos-base text-ledger-muted">
+                              Note: {item.notes}
+                            </Text>
+                          ) : null}
+                        </View>
+                        <Text className="flex-[0.8] text-pos-base font-bold text-ledger-ink text-center tabular-nums">
+                          {qty}×
+                        </Text>
+                        <Text className="flex-[1.2] text-pos-base font-semibold text-ledger-muted text-right tabular-nums">
+                          {formatCurrency(baseUnitPrice)}
+                        </Text>
+                        <Text className="flex-[1.3] text-pos-base font-extrabold text-ledger-ink text-right tabular-nums">
+                          {formatCurrency(lineTotal)}
+                        </Text>
+                      </View>
                     </View>
                   );
                 })}
               </View>
 
               {/* Financial Calculation Breakdown */}
-              <View style={styles.breakdownCard}>
+              <View className="bg-ledger-surface rounded-2xl border border-ledger-border p-3.5 gap-2">
                 {/* Service Charge Preview Toggle for Guest Check */}
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    marginBottom: 10,
-                    paddingBottom: 10,
-                    borderBottomWidth: 1,
-                    borderBottomColor: '#E2DED6',
-                    gap: 8,
-                  }}
-                >
-                  <Text style={[styles.summaryLabel, { fontWeight: '700' }]}>
+                <View className="flex-col sm:flex-row sm:items-center justify-between pb-2.5 mb-1 border-b border-ledger-border gap-2">
+                  <Text className="text-pos-base font-bold text-ledger-ink">
                     Service Charge Preview
                   </Text>
-                  <View style={{ flexDirection: 'row', gap: 6 }}>
+                  <View className="flex-row gap-2">
                     <Pressable
                       onPress={() => setPreviewWithSc(false)}
-                      style={{
-                        paddingVertical: 6,
-                        paddingHorizontal: 10,
-                        borderRadius: 8,
-                        borderWidth: 1,
-                        borderColor: !previewWithSc ? '#810021' : '#D6CFC7',
-                        backgroundColor: !previewWithSc ? '#810021' : '#FFFFFF',
-                      }}
+                      className={`flex-1 sm:flex-none min-h-touch px-3.5 py-2 rounded-xl border items-center justify-center active:scale-[0.985] active:opacity-90 ${
+                        !previewWithSc
+                          ? 'bg-velvet border-velvet'
+                          : 'bg-ledger-card border-ledger-border-strong'
+                      }`}
                     >
                       <Text
-                        style={{
-                          fontSize: 12,
-                          fontWeight: '700',
-                          color: !previewWithSc ? '#F7F5F2' : '#1A1617',
-                        }}
+                        className={`text-pos-base font-bold ${
+                          !previewWithSc ? 'text-ledger-surface' : 'text-ledger-ink'
+                        }`}
                       >
                         No SC (0%)
                       </Text>
                     </Pressable>
                     <Pressable
                       onPress={() => setPreviewWithSc(true)}
-                      style={{
-                        paddingVertical: 6,
-                        paddingHorizontal: 10,
-                        borderRadius: 8,
-                        borderWidth: 1,
-                        borderColor: previewWithSc ? '#810021' : '#D6CFC7',
-                        backgroundColor: previewWithSc ? '#810021' : '#FFFFFF',
-                      }}
+                      className={`flex-1 sm:flex-none min-h-touch px-3.5 py-2 rounded-xl border items-center justify-center active:scale-[0.985] active:opacity-90 ${
+                        previewWithSc
+                          ? 'bg-velvet border-velvet'
+                          : 'bg-ledger-card border-ledger-border-strong'
+                      }`}
                     >
                       <Text
-                        style={{
-                          fontSize: 12,
-                          fontWeight: '700',
-                          color: previewWithSc ? '#F7F5F2' : '#1A1617',
-                        }}
+                        className={`text-pos-base font-bold ${
+                          previewWithSc ? 'text-ledger-surface' : 'text-ledger-ink'
+                        }`}
                       >
                         With SC ({serviceChargeRate}%)
                       </Text>
@@ -332,87 +376,109 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
                   </View>
                 </View>
 
-                <View style={styles.summaryRow}>
-                  <Text style={styles.summaryLabel}>Items Subtotal</Text>
-                  <Text style={styles.summaryValue}>{formatCurrency(subtotal)}</Text>
+                <View className="flex-row justify-between items-center gap-2">
+                  <Text className="text-pos-base font-semibold text-ledger-muted">
+                    Items Subtotal
+                  </Text>
+                  <Text className="text-pos-base font-bold text-ledger-ink tabular-nums">
+                    {formatCurrency(subtotal)}
+                  </Text>
                 </View>
 
                 {discountAmount > 0 && (
-                  <View style={styles.summaryRow}>
-                    <Text style={[styles.summaryLabel, { color: '#810021' }]}>
+                  <View className="flex-row justify-between items-center gap-2">
+                    <Text className="text-pos-base font-semibold text-velvet">
                       {discountLabel || 'Applied Discount'}
                     </Text>
-                    <Text style={[styles.summaryValue, { color: '#810021' }]}>
+                    <Text className="text-pos-base font-bold text-velvet tabular-nums">
                       -{formatCurrency(discountAmount)}
                     </Text>
                   </View>
                 )}
 
                 {corkageAmount > 0 && (
-                  <View style={styles.summaryRow}>
-                    <Text style={styles.summaryLabel}>Corkage Fee (20%)</Text>
-                    <Text style={styles.summaryValue}>+{formatCurrency(corkageAmount)}</Text>
+                  <View className="flex-row justify-between items-center gap-2">
+                    <Text className="text-pos-base font-semibold text-ledger-muted">
+                      Corkage Fee (20%)
+                    </Text>
+                    <Text className="text-pos-base font-bold text-ledger-ink tabular-nums">
+                      +{formatCurrency(corkageAmount)}
+                    </Text>
                   </View>
                 )}
 
-                <View style={styles.summaryRow}>
-                  <Text style={styles.summaryLabel}>
+                <View className="flex-row justify-between items-center gap-2">
+                  <Text className="text-pos-base font-semibold text-ledger-muted">
                     Service Charge ({previewWithSc ? `${serviceChargeRate}%` : 'None'})
                   </Text>
-                  <Text style={styles.summaryValue}>
+                  <Text className="text-pos-base font-bold text-ledger-ink tabular-nums">
                     {effectiveServiceCharge > 0
                       ? `+${formatCurrency(effectiveServiceCharge)}`
                       : formatCurrency(0)}
                   </Text>
                 </View>
 
-                <View style={styles.taxSubCard}>
-                  <View style={styles.taxRow}>
-                    <Text style={styles.taxLabel}>(V) VATable Sales (12%)</Text>
-                    <Text style={styles.taxValue}>{formatCurrency(vatableSales ?? 0)}</Text>
+                <View className="bg-ledger-canvas rounded-xl border border-ledger-border p-3 my-1 gap-1.5">
+                  <View className="flex-row justify-between items-center gap-2">
+                    <Text className="text-pos-base text-ledger-muted">(V) VATable Sales (12%)</Text>
+                    <Text className="text-pos-base font-semibold text-ledger-ink tabular-nums">
+                      {formatCurrency(vatableSales ?? 0)}
+                    </Text>
                   </View>
-                  <View style={styles.taxRow}>
-                    <Text style={styles.taxLabel}>12% VAT Amount</Text>
-                    <Text style={styles.taxValue}>{formatCurrency(vatAmount ?? 0)}</Text>
+                  <View className="flex-row justify-between items-center gap-2">
+                    <Text className="text-pos-base text-ledger-muted">12% VAT Amount</Text>
+                    <Text className="text-pos-base font-semibold text-ledger-ink tabular-nums">
+                      {formatCurrency(vatAmount ?? 0)}
+                    </Text>
                   </View>
                   {(vatExemptSales ?? 0) > 0 && (
-                    <View style={styles.taxRow}>
-                      <Text style={styles.taxLabel}>(E) VAT-Exempt Sales</Text>
-                      <Text style={styles.taxValue}>{formatCurrency(vatExemptSales ?? 0)}</Text>
+                    <View className="flex-row justify-between items-center gap-2">
+                      <Text className="text-pos-base text-ledger-muted">(E) VAT-Exempt Sales</Text>
+                      <Text className="text-pos-base font-semibold text-ledger-ink tabular-nums">
+                        {formatCurrency(vatExemptSales ?? 0)}
+                      </Text>
                     </View>
                   )}
                 </View>
 
                 {/* Grand Total Due */}
-                <View style={styles.totalDueRow}>
-                  <Text style={styles.totalDueLabel}>TOTAL DUE</Text>
-                  <Text style={styles.totalDueAmount}>{formatCurrency(effectiveGrandTotal)}</Text>
+                <View className="flex-row justify-between items-center pt-2.5 mt-1 border-t border-ledger-border">
+                  <Text className="text-pos-lg font-black text-ledger-ink">TOTAL DUE</Text>
+                  <Text className="text-pos-2xl font-black text-velvet tabular-nums">
+                    {formatCurrency(effectiveGrandTotal)}
+                  </Text>
                 </View>
               </View>
             </ScrollView>
           </View>
 
           {/* Bottom Action Footer */}
-          <View style={[styles.footer, isCompactHeight && { paddingTop: 8 }]}>
+          <View
+            className={`flex-row flex-wrap items-center gap-2.5 border-t border-ledger-border mt-2 ${
+              isCompactHeight ? 'pt-2' : 'pt-3'
+            }`}
+          >
             <Pressable
               onPress={onClose}
-              style={styles.cancelBtn}
+              className="min-h-touch min-w-[96px] px-4 py-3 rounded-xl bg-ledger-canvas border border-ledger-border-strong items-center justify-center active:scale-[0.985] active:opacity-90"
               accessibilityRole="button"
               accessibilityLabel="Back to table view"
             >
-              <Text style={styles.cancelBtnText}>Back</Text>
+              <Text className="text-pos-base font-extrabold text-ledger-ink">Back</Text>
             </Pressable>
 
             {onPrintBill && (
               <Pressable
                 onPress={() => onPrintBill(previewWithSc)}
                 disabled={isPrintingBill}
-                style={[styles.printBtn, isPrintingBill && { opacity: 0.6 }]}
+                className={`min-h-touch px-4 py-3 rounded-xl bg-ledger-card border border-velvet flex-row items-center justify-center gap-2 active:scale-[0.985] active:opacity-90 ${
+                  isPrintingBill ? 'opacity-60' : ''
+                }`}
                 accessibilityRole="button"
                 accessibilityLabel="Print customer bill statement slip"
               >
-                <Printer size={16} color="#810021" strokeWidth={2.2} />
-                <Text style={styles.printBtnText}>
+                <Printer size={18} color="#810021" strokeWidth={2.2} />
+                <Text className="text-pos-base font-extrabold text-velvet">
                   {isPrintingBill ? 'Printing...' : 'Print Slip'}
                 </Text>
               </Pressable>
@@ -424,12 +490,12 @@ export const CustomerBillModal: React.FC<CustomerBillModalProps> = ({
                   onClose();
                   onProceedToPay();
                 }}
-                style={styles.payBtn}
+                className="flex-1 min-w-[200px] min-h-touch px-4 py-3 rounded-xl bg-velvet flex-row items-center justify-center gap-2 active:scale-[0.985] active:opacity-90"
                 accessibilityRole="button"
                 accessibilityLabel={`Proceed to settle payment for ${formatCurrency(effectiveGrandTotal)}`}
               >
                 <CreditCard size={18} color="#F7F5F2" strokeWidth={2.4} />
-                <Text style={styles.payBtnText}>
+                <Text className="text-pos-base font-extrabold text-ledger-surface tabular-nums">
                   Settle Tab · {formatCurrency(effectiveGrandTotal)}
                 </Text>
               </Pressable>
