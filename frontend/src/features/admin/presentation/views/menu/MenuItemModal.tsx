@@ -56,7 +56,7 @@ export const MenuItemModal: React.FC<MenuItemModalProps> = ({
           accessibilityLabel={`Delete ${product.name}`}
         >
           <Trash2 size={16} color="#810021" />
-          <Text className="ml-2 text-sm font-bold text-[#810021]">Delete Item</Text>
+          <Text className="ml-2 text-base font-bold text-[#810021]">Delete Item</Text>
         </Pressable>
       ) : (
         <View />

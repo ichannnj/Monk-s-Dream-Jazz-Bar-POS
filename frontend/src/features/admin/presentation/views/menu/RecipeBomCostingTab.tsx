@@ -14,7 +14,7 @@ export const RecipeBomCostingTab: React.FC<RecipeBomCostingTabProps> = ({
   onConfigureRecipe,
 }) => {
   return (
-    <View className="rounded-2xl border border-stone-200/80 bg-white p-3.5 sm:p-5 lg:p-6 shadow-xs">
+    <View className="rounded-2xl border border-stone-200/80 bg-white p-3.5 sm:p-5 lg:p-6">
       <View className="space-y-3.5">
         {products.map((prod) => {
           const cogs = (prod.ingredients || []).reduce((acc, ing) => {
@@ -27,7 +27,7 @@ export const RecipeBomCostingTab: React.FC<RecipeBomCostingTabProps> = ({
           return (
             <View
               key={prod.id}
-              className="rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4 shadow-2xs"
+              className="rounded-xl border border-stone-200/90 bg-white p-3.5 sm:p-4"
             >
               <View className="flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <View className="flex-1 min-w-0 pr-2">
@@ -38,19 +38,19 @@ export const RecipeBomCostingTab: React.FC<RecipeBomCostingTabProps> = ({
                     {prod.name}
                   </Text>
                   <View className="flex-row items-center flex-wrap gap-2 mt-1">
-                    <Text className="text-xs text-stone-500 font-medium">
+                    <Text className="text-base text-stone-500 font-medium">
                       Price:{' '}
                       <Text className="font-bold text-stone-800">₱{numPrice.toFixed(2)}</Text>
                     </Text>
                     {FEATURE_FLAGS.COSTING_ENABLED && (
                       <>
-                        <Text className="text-stone-300 text-xs">•</Text>
-                        <Text className="text-xs text-stone-500 font-medium">
+                        <Text className="text-stone-300 text-base">•</Text>
+                        <Text className="text-base text-stone-500 font-medium">
                           COGS: <Text className="font-bold text-[#810021]">₱{cogs.toFixed(2)}</Text>
                         </Text>
-                        <Text className="text-stone-300 text-xs">•</Text>
+                        <Text className="text-stone-300 text-base">•</Text>
                         <View className="rounded-md bg-stone-100 border border-stone-200 px-2 py-0.5">
-                          <Text className="text-xs font-bold text-stone-700">
+                          <Text className="text-base font-bold text-stone-700">
                             {margin.toFixed(1)}% Margin
                           </Text>
                         </View>
@@ -61,11 +61,11 @@ export const RecipeBomCostingTab: React.FC<RecipeBomCostingTabProps> = ({
 
                 <Pressable
                   onPress={() => onConfigureRecipe(prod)}
-                  className="min-h-[44px] sm:min-h-[48px] px-3.5 sm:px-4 flex-row items-center justify-center rounded-xl bg-[#810021] active:bg-[#600018] flex-shrink-0"
+                  className="min-h-[48px] px-3.5 sm:px-4 flex-row items-center justify-center rounded-xl bg-[#810021] active:bg-[#600018] flex-shrink-0"
                   accessibilityLabel={`Configure recipe for ${prod.name}`}
                 >
                   <Layers size={17} color="#F7F5F2" />
-                  <Text className="ml-1.5 text-xs sm:text-sm font-bold text-white">
+                  <Text className="ml-1.5 text-base sm:text-base font-bold text-white">
                     Configure Recipe
                   </Text>
                 </Pressable>
@@ -79,14 +79,14 @@ export const RecipeBomCostingTab: React.FC<RecipeBomCostingTabProps> = ({
                         key={ing.id}
                         className="rounded-lg bg-stone-50 border border-stone-200 px-2.5 py-1"
                       >
-                        <Text className="text-xs text-stone-800 font-medium">
+                        <Text className="text-base text-stone-800 font-medium">
                           {ing.inventory_item?.name || 'Raw Item'} · {ing.amount} {ing.unit}
                         </Text>
                       </View>
                     ))}
                   </View>
                 ) : (
-                  <Text className="text-xs text-stone-400 font-medium">
+                  <Text className="text-base text-stone-400 font-medium">
                     Direct inventory item (1:1 unit depletion or no sub-ingredients)
                   </Text>
                 )}

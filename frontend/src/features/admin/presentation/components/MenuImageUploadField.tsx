@@ -111,9 +111,9 @@ export const MenuImageUploadField: React.FC<MenuImageUploadFieldProps> = ({
           Product Photo &amp; Live Preview
         </Text>
         {stagedImage && (
-          <View className="flex-row items-center rounded-md bg-emerald-50 px-2 py-0.5 border border-emerald-200">
-            <Check size={12} color="#059669" />
-            <Text className="ml-1 text-xs font-bold text-emerald-800">
+          <View className="flex-row items-center rounded-md bg-emerald-50 px-2.5 py-1 border border-emerald-200">
+            <Check size={14} color="#059669" />
+            <Text className="ml-1.5 text-base font-bold text-emerald-800">
               Compressed: {formatFileSize(stagedImage.originalSizeBytes)} →{' '}
               {formatFileSize(stagedImage.sizeBytes)} (
               {stagedImage.compressionRatioPercent > 0
@@ -126,7 +126,7 @@ export const MenuImageUploadField: React.FC<MenuImageUploadFieldProps> = ({
       </View>
 
       {/* 1. Live Preview Card */}
-      <View className="relative h-44 w-full overflow-hidden rounded-2xl border border-stone-200 bg-stone-100 shadow-inner">
+      <View className="relative h-44 w-full overflow-hidden rounded-2xl border border-[#E2DED6] bg-[#F7F5F2]">
         {hasPhoto && !imageLoadError ? (
           <Image
             source={{ uri: activeDisplayUri }}
@@ -139,24 +139,24 @@ export const MenuImageUploadField: React.FC<MenuImageUploadFieldProps> = ({
         ) : (
           <View className="flex-1 items-center justify-center p-4">
             <UtensilsCrossed size={36} color="#9ca3af" />
-            <Text className="mt-2 text-sm text-stone-500 font-medium">
+            <Text className="mt-2 text-base text-[#706864] font-medium">
               {imageLoadError ? 'Failed to load image preview' : 'No photo specified yet'}
             </Text>
-            <Text className="text-xs text-stone-400">Upload a file or choose a preset below</Text>
+            <Text className="text-base text-[#706864]">Upload a file or choose a preset below</Text>
           </View>
         )}
 
         {/* Station Target Tag */}
-        <View className="absolute bottom-2.5 left-2.5 rounded-lg bg-stone-900/80 px-2.5 py-1 backdrop-blur-md">
-          <Text className="text-xs font-bold tracking-wide text-white uppercase">
+        <View className="absolute bottom-2.5 left-2.5 rounded-lg bg-[#1A1617]/90 px-2.5 py-1">
+          <Text className="text-base font-bold tracking-wide text-white uppercase">
             {stationTarget === 'bar' ? 'BAR' : 'KITCHEN'}
           </Text>
         </View>
 
         {/* Staged Upload Indicator */}
         {stagedImage && (
-          <View className="absolute top-2.5 left-2.5 rounded-lg bg-emerald-600/90 px-2.5 py-1 backdrop-blur-md">
-            <Text className="text-xs font-bold text-white">Ready to Upload on Save</Text>
+          <View className="absolute top-2.5 left-2.5 rounded-lg bg-emerald-700 px-2.5 py-1">
+            <Text className="text-base font-bold text-white">Ready to Upload on Save</Text>
           </View>
         )}
 
@@ -168,11 +168,11 @@ export const MenuImageUploadField: React.FC<MenuImageUploadFieldProps> = ({
               setErrorMessage(null);
               onClearPhoto();
             }}
-            className="absolute top-2.5 right-2.5 h-8 w-8 items-center justify-center rounded-full bg-stone-900/70 active:bg-stone-900"
+            className="absolute top-2.5 right-2.5 h-12 w-12 items-center justify-center rounded-full bg-[#1A1617]/80 active:bg-[#1A1617]"
             accessibilityRole="button"
             accessibilityLabel="Clear photo"
           >
-            <X size={16} color="#F7F5F2" />
+            <X size={20} color="#F7F5F2" />
           </Pressable>
         )}
       </View>
@@ -181,22 +181,22 @@ export const MenuImageUploadField: React.FC<MenuImageUploadFieldProps> = ({
       {errorMessage && (
         <View className="flex-row items-center rounded-xl bg-rose-50 border border-rose-200 p-3">
           <AlertCircle size={18} color="#e11d48" />
-          <Text className="ml-2 text-sm text-rose-800 font-medium flex-1">{errorMessage}</Text>
+          <Text className="ml-2 text-base text-rose-800 font-medium flex-1">{errorMessage}</Text>
         </View>
       )}
 
       {/* 2. Mode Selector Pills */}
-      <View className="flex-row rounded-xl bg-stone-100 p-1 border border-stone-200">
+      <View className="flex-row rounded-xl bg-[#EFECE6] p-1 border border-[#E2DED6]">
         <Pressable
           onPress={() => setActiveTab('upload')}
-          className={`flex-1 min-h-[40px] flex-row items-center justify-center rounded-lg ${
-            activeTab === 'upload' ? 'bg-white shadow-xs' : ''
+          className={`flex-1 min-h-[48px] flex-row items-center justify-center rounded-lg ${
+            activeTab === 'upload' ? 'bg-white border border-[#E2DED6]' : ''
           }`}
         >
-          <UploadCloud size={16} color={activeTab === 'upload' ? '#810021' : '#78716c'} />
+          <UploadCloud size={18} color={activeTab === 'upload' ? '#810021' : '#706864'} />
           <Text
-            className={`ml-1.5 text-sm font-bold ${
-              activeTab === 'upload' ? 'text-[#810021]' : 'text-stone-600'
+            className={`ml-2 text-base font-bold ${
+              activeTab === 'upload' ? 'text-[#810021]' : 'text-[#706864]'
             }`}
           >
             Upload File
@@ -205,14 +205,14 @@ export const MenuImageUploadField: React.FC<MenuImageUploadFieldProps> = ({
 
         <Pressable
           onPress={() => setActiveTab('url')}
-          className={`flex-1 min-h-[40px] flex-row items-center justify-center rounded-lg ${
-            activeTab === 'url' ? 'bg-white shadow-xs' : ''
+          className={`flex-1 min-h-[48px] flex-row items-center justify-center rounded-lg ${
+            activeTab === 'url' ? 'bg-white border border-[#E2DED6]' : ''
           }`}
         >
-          <Link size={16} color={activeTab === 'url' ? '#810021' : '#78716c'} />
+          <Link size={18} color={activeTab === 'url' ? '#810021' : '#706864'} />
           <Text
-            className={`ml-1.5 text-sm font-bold ${
-              activeTab === 'url' ? 'text-[#810021]' : 'text-stone-600'
+            className={`ml-2 text-base font-bold ${
+              activeTab === 'url' ? 'text-[#810021]' : 'text-[#706864]'
             }`}
           >
             URL &amp; Presets
@@ -248,18 +248,18 @@ export const MenuImageUploadField: React.FC<MenuImageUploadFieldProps> = ({
                 : 'border-stone-300 bg-stone-50 active:bg-stone-100 hover:border-stone-400'
             }`}
           >
-            <UploadCloud size={28} color={isDragOver ? '#810021' : '#78716c'} />
-            <Text className="mt-2 text-sm font-bold text-stone-800">
+            <UploadCloud size={28} color={isDragOver ? '#810021' : '#706864'} />
+            <Text className="mt-2 text-base font-bold text-[#1A1617]">
               {isProcessing ? 'Optimizing image...' : 'Click to Browse or Drag & Drop'}
             </Text>
-            <Text className="mt-0.5 text-xs text-stone-500">
+            <Text className="mt-0.5 text-base text-[#706864]">
               Accepts high-res photos up to 8 MB (Auto-compressed to ~30KB WebP)
             </Text>
 
             {stagedImage && (
-              <View className="mt-2 flex-row items-center space-x-1.5 rounded-md bg-emerald-100/80 px-2 py-0.5 border border-emerald-200">
-                <FileImage size={13} color="#065f46" />
-                <Text className="text-xs text-emerald-900 font-semibold">
+              <View className="mt-2 flex-row items-center space-x-1.5 rounded-md bg-emerald-100/80 px-2.5 py-1 border border-emerald-200">
+                <FileImage size={16} color="#065f46" />
+                <Text className="text-base text-emerald-900 font-semibold">
                   {stagedImage.width}×{stagedImage.height}px •{' '}
                   {formatFileSize(stagedImage.sizeBytes)} WebP
                   {stagedImage.compressionRatioPercent > 0 &&
@@ -290,8 +290,8 @@ export const MenuImageUploadField: React.FC<MenuImageUploadFieldProps> = ({
 
           <View>
             <View className="flex-row items-center mb-1.5">
-              <Sparkles size={14} color="#810021" />
-              <Text className="ml-1 text-xs font-bold text-stone-600 uppercase tracking-wide">
+              <Sparkles size={16} color="#810021" />
+              <Text className="ml-1.5 text-base font-bold text-[#706864] uppercase tracking-wide">
                 Curated Jazz Bar Presets
               </Text>
             </View>

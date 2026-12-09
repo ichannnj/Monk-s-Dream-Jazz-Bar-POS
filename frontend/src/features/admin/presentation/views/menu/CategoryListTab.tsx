@@ -17,7 +17,7 @@ export const CategoryListTab: React.FC<CategoryListTabProps> = ({
   onDeleteCategory,
 }) => {
   return (
-    <View className="rounded-2xl border border-stone-200/80 bg-white p-3.5 sm:p-5 lg:p-6 shadow-xs">
+    <View className="rounded-2xl border border-[#E2DED6] bg-white p-3.5 sm:p-5 lg:p-6">
       {categories.length === 0 ? (
         <View className="py-12 items-center justify-center">
           <FolderPlus size={36} color="#a8a29e" />
@@ -43,9 +43,9 @@ export const CategoryListTab: React.FC<CategoryListTabProps> = ({
                     {cat.name}
                   </Text>
                   <View className="flex-row items-center gap-1.5 mt-0.5">
-                    <Text className="text-xs text-stone-500 font-medium">/{cat.slug}</Text>
-                    <Text className="text-stone-300 text-xs">•</Text>
-                    <Text className="text-xs text-stone-500 font-medium">
+                    <Text className="text-base text-[#706864] font-medium">/{cat.slug}</Text>
+                    <Text className="text-[#E2DED6] text-base">•</Text>
+                    <Text className="text-base text-[#706864] font-medium">
                       {productCount} item{productCount !== 1 ? 's' : ''}
                     </Text>
                   </View>
@@ -54,14 +54,14 @@ export const CategoryListTab: React.FC<CategoryListTabProps> = ({
                 <View className="flex-row items-center gap-2 flex-shrink-0">
                   <Pressable
                     onPress={() => onEditCategory(cat)}
-                    className="min-h-[44px] min-w-[44px] sm:min-h-[48px] sm:min-w-[48px] items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50"
+                    className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:bg-[#F7F5F2]"
                     accessibilityLabel={`Edit ${cat.name}`}
                   >
                     <Edit size={17} color="#1A1617" />
                   </Pressable>
                   <Pressable
                     onPress={() => onDeleteCategory(cat)}
-                    className="min-h-[44px] min-w-[44px] sm:min-h-[48px] sm:min-w-[48px] items-center justify-center rounded-xl border border-stone-200 bg-white active:bg-stone-50"
+                    className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-white active:bg-[#F7F5F2]"
                     accessibilityLabel={`Delete ${cat.name}`}
                   >
                     <Trash2 size={17} color="#810021" />

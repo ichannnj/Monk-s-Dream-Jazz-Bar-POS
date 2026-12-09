@@ -60,7 +60,7 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
             <Text className="text-base font-bold text-stone-900">
               Beverage Sizes & Temperature Matrix
             </Text>
-            <Text className="text-xs text-stone-500">
+            <Text className="text-base text-stone-500">
               Separate prices for Hot / Iced and sizes (8oz, 12oz, etc.). If disabled, uses base
               price.
             </Text>
@@ -79,13 +79,13 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
         <View className="border-t border-stone-200 pt-4 space-y-4">
           {/* Temperature Selection */}
           <View>
-            <Text className="text-xs font-bold uppercase tracking-wider text-stone-600 mb-2">
+            <Text className="text-base font-bold uppercase tracking-wider text-stone-600 mb-2">
               1. Supported Temperatures
             </Text>
             <View className="flex-row gap-2">
               <Pressable
                 onPress={() => onToggleTemp('HOT')}
-                className={`min-h-[44px] flex-1 flex-row items-center justify-center rounded-xl border px-3 py-2 ${
+                className={`min-h-[48px] flex-1 flex-row items-center justify-center rounded-xl border px-3 py-2 ${
                   supportedTemps.includes('HOT')
                     ? 'border-orange-500 bg-orange-50'
                     : 'border-stone-200 bg-white'
@@ -93,7 +93,7 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
               >
                 <Flame size={16} color={supportedTemps.includes('HOT') ? '#ea580c' : '#78716c'} />
                 <Text
-                  className={`ml-2 text-sm font-bold ${
+                  className={`ml-2 text-base font-bold ${
                     supportedTemps.includes('HOT') ? 'text-orange-700' : 'text-stone-600'
                   }`}
                 >
@@ -103,7 +103,7 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
 
               <Pressable
                 onPress={() => onToggleTemp('COLD')}
-                className={`min-h-[44px] flex-1 flex-row items-center justify-center rounded-xl border px-3 py-2 ${
+                className={`min-h-[48px] flex-1 flex-row items-center justify-center rounded-xl border px-3 py-2 ${
                   supportedTemps.includes('COLD')
                     ? 'border-sky-500 bg-sky-50'
                     : 'border-stone-200 bg-white'
@@ -114,7 +114,7 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
                   color={supportedTemps.includes('COLD') ? '#0284c7' : '#78716c'}
                 />
                 <Text
-                  className={`ml-2 text-sm font-bold ${
+                  className={`ml-2 text-base font-bold ${
                     supportedTemps.includes('COLD') ? 'text-sky-700' : 'text-stone-600'
                   }`}
                 >
@@ -126,7 +126,7 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
 
           {/* Sizes Selection */}
           <View>
-            <Text className="text-xs font-bold uppercase tracking-wider text-stone-600 mb-2">
+            <Text className="text-base font-bold uppercase tracking-wider text-stone-600 mb-2">
               2. Offered Cup Sizes & Volumes
             </Text>
             <View className="flex-row flex-wrap gap-2 mb-2.5">
@@ -136,12 +136,12 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
                   <Pressable
                     key={sz}
                     onPress={() => onToggleSize(sz)}
-                    className={`min-h-[40px] px-3.5 py-1.5 rounded-lg border text-xs font-bold items-center justify-center ${
+                    className={`min-h-[48px] px-3.5 py-1.5 rounded-lg border text-base font-bold items-center justify-center ${
                       isSelected ? 'bg-emerald-50 border-emerald-600' : 'bg-white border-stone-200'
                     }`}
                   >
                     <Text
-                      className={`text-xs font-bold ${
+                      className={`text-base font-bold ${
                         isSelected ? 'text-emerald-700' : 'text-stone-600'
                       }`}
                     >
@@ -162,9 +162,9 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
               </View>
               <Pressable
                 onPress={onAddCustomSize}
-                className="min-h-[44px] px-4 rounded-xl bg-stone-800 items-center justify-center active:bg-stone-900"
+                className="min-h-[48px] px-4 rounded-xl bg-stone-800 items-center justify-center active:bg-stone-900"
               >
-                <Text className="text-xs font-bold text-white">+ Add Size</Text>
+                <Text className="text-base font-bold text-white">+ Add Size</Text>
               </Pressable>
             </View>
           </View>
@@ -172,21 +172,21 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
           {/* Price Matrix Table */}
           <View>
             <View className="flex-row items-center justify-between mb-2">
-              <Text className="text-xs font-bold uppercase tracking-wider text-stone-600">
+              <Text className="text-base font-bold uppercase tracking-wider text-stone-600">
                 3. Combination Price Matrix
               </Text>
               <Pressable
                 onPress={onApplyBaseToAll}
                 className="px-2.5 py-1 rounded-md bg-stone-200 active:bg-stone-300"
               >
-                <Text className="text-xs font-bold text-stone-700">Apply Base Price to All</Text>
+                <Text className="text-base font-bold text-stone-700">Apply Base Price to All</Text>
               </Pressable>
             </View>
 
             <View className="rounded-xl border border-stone-200 bg-white overflow-hidden divide-y divide-stone-100">
               {variantsMatrix.length === 0 ? (
                 <View className="p-4 items-center justify-center">
-                  <Text className="text-xs text-stone-400">
+                  <Text className="text-base text-stone-400">
                     Select at least one temperature and size above to build pricing matrix.
                   </Text>
                 </View>
@@ -209,7 +209,7 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
                         }`}
                       >
                         <Text
-                          className={`text-xs font-black ${
+                          className={`text-base font-black ${
                             row.temperature === 'HOT'
                               ? 'text-orange-700'
                               : row.temperature === 'COLD'
@@ -224,7 +224,7 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
                               : 'STD'}
                         </Text>
                       </View>
-                      <Text className="text-sm font-bold text-stone-800 ml-1">
+                      <Text className="text-base font-bold text-stone-800 ml-1">
                         {row.size_label}
                       </Text>
                     </View>
@@ -240,14 +240,14 @@ export const MenuItemVariantMatrixSection: React.FC<MenuItemVariantMatrixSection
                       </View>
                       <Pressable
                         onPress={() => onToggleMatrixRowAvailability(idx)}
-                        className={`px-2.5 py-1.5 rounded-lg border text-xs font-bold ${
+                        className={`px-2.5 py-1.5 rounded-lg border text-base font-bold ${
                           row.is_available
                             ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
                             : 'bg-stone-100 border-stone-300 text-stone-400'
                         }`}
                       >
                         <Text
-                          className={`text-xs font-bold ${
+                          className={`text-base font-bold ${
                             row.is_available ? 'text-emerald-700' : 'text-stone-400'
                           }`}
                         >

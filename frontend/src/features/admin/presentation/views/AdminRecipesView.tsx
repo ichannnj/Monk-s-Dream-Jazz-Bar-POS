@@ -110,204 +110,206 @@ export const AdminRecipesView: React.FC<AdminRecipesViewProps> = ({ products, on
       className="flex-1 bg-[#EFECE6] p-4 sm:p-6 lg:p-8"
       showsVerticalScrollIndicator={false}
     >
-      {/* Page Header & View Dropdown */}
-      <View className="mb-5 flex-col md:flex-row md:items-center justify-between gap-3">
-        <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
-          Menu Catalog
-        </Text>
+      <View className="w-full max-w-[1440px] mx-auto">
+        {/* Page Header & View Dropdown */}
+        <View className="mb-5 flex-col md:flex-row md:items-center justify-between gap-3">
+          <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
+            Menu Catalog
+          </Text>
 
-        <View className="flex-row items-center gap-2 flex-wrap">
-          <PosDropdown
-            options={menuTabOptions}
-            value={activeTab}
-            onChange={setActiveTab}
-            prefixLabel="View:"
-            sheetTitle="Select Menu Catalog Section"
-            className="flex-1 sm:flex-initial min-w-[195px]"
-          />
-
-          <Pressable
-            onPress={async () => {
-              try {
-                await exportMenuCatalogToExcel(displayProducts);
-                toast.success('Recipe BOM & costing exported to Excel (.xlsx)', {
-                  title: 'Excel Export Ready',
-                });
-              } catch (err) {
-                console.error('[AdminRecipesView] Export error:', err);
-                toast.error('Failed to export recipe spreadsheet', { title: 'Export Error' });
-              }
-            }}
-            className="h-10 flex-row items-center justify-center rounded-xl border border-stone-200 bg-white px-3 active:bg-stone-50 shadow-xs"
-            accessibilityLabel="Export Recipe Catalog & BOM to Excel"
-          >
-            <FileSpreadsheet size={15} color="#810021" />
-            <Text className="ml-1.5 text-xs font-bold text-stone-800">Export</Text>
-          </Pressable>
-
-          {activeTab === 'items' && (
-            <Pressable
-              onPress={() => {
-                setEditingProduct(null);
-                setIsProductModalOpen(true);
-              }}
-              className="h-10 flex-row items-center justify-center rounded-xl bg-[#810021] px-3.5 active:bg-[#600018] shadow-xs w-full sm:w-auto"
-            >
-              <Plus size={16} color="#F7F5F2" />
-              <Text className="ml-1.5 text-xs font-bold text-white">+ Add Item</Text>
-            </Pressable>
-          )}
-
-          {activeTab === 'categories' && (
-            <Pressable
-              onPress={() => {
-                setEditingCategory(null);
-                setIsCategoryModalOpen(true);
-              }}
-              className="h-10 flex-row items-center justify-center rounded-xl bg-[#810021] px-3.5 active:bg-[#600018] shadow-xs w-full sm:w-auto"
-            >
-              <FolderPlus size={16} color="#F7F5F2" />
-              <Text className="ml-1.5 text-xs font-bold text-white">+ Add Category</Text>
-            </Pressable>
-          )}
-
-          {activeTab === 'modifiers' && (
-            <Pressable
-              onPress={() => {
-                setEditingModifierGroup(null);
-                setIsModifierModalOpen(true);
-              }}
-              className="h-10 flex-row items-center justify-center rounded-xl bg-[#810021] px-3.5 active:bg-[#600018] shadow-xs w-full sm:w-auto"
-            >
-              <Sliders size={16} color="#F7F5F2" />
-              <Text className="ml-1.5 text-xs font-bold text-white">+ Add Group</Text>
-            </Pressable>
-          )}
-        </View>
-      </View>
-
-      {/* TAB 1: MENU ITEMS */}
-      {activeTab === 'items' && (
-        <View className="space-y-4">
-          <View className="flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <View className="flex-1">
-              <AdminInput
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                placeholder="Search products by name or category..."
-                leftElement={<Search size={20} color="#78716c" />}
-              />
-            </View>
-
+          <View className="flex-row items-center gap-2 flex-wrap">
             <PosDropdown
-              options={categoryFilterOptions}
-              value={selectedCategoryFilter}
-              onChange={setSelectedCategoryFilter}
-              sheetTitle="Filter Products by Category"
-              className="w-full sm:w-64"
+              options={menuTabOptions}
+              value={activeTab}
+              onChange={setActiveTab}
+              prefixLabel="View:"
+              sheetTitle="Select Menu Catalog Section"
+              className="flex-1 sm:flex-initial min-w-[195px]"
             />
-          </View>
 
-          <View className="rounded-2xl border border-stone-200/80 bg-white p-3.5 sm:p-5 lg:p-6 shadow-xs">
-            {filteredProducts.length === 0 ? (
-              <View className="py-12 items-center justify-center">
-                <Utensils size={36} color="#a8a29e" />
-                <Text className="mt-2 text-base text-stone-500">
-                  No menu products match the selected criteria.
-                </Text>
-              </View>
-            ) : (
-              <View className="space-y-2.5">
-                {filteredProducts.map((prod) => (
-                  <ProductCatalogRow
-                    key={prod.id}
-                    prod={prod}
-                    onToggleAuto86={handleToggleAuto86}
-                    onOpenBom={(p) => {
-                      setBomProduct(p);
-                      setIsBomModalOpen(true);
-                    }}
-                    onEdit={(p) => {
-                      setEditingProduct(p);
-                      setIsProductModalOpen(true);
-                    }}
-                    onDelete={handleDeleteProduct}
-                  />
-                ))}
-              </View>
+            <Pressable
+              onPress={async () => {
+                try {
+                  await exportMenuCatalogToExcel(displayProducts);
+                  toast.success('Recipe BOM & costing exported to Excel (.xlsx)', {
+                    title: 'Excel Export Ready',
+                  });
+                } catch (err) {
+                  console.error('[AdminRecipesView] Export error:', err);
+                  toast.error('Failed to export recipe spreadsheet', { title: 'Export Error' });
+                }
+              }}
+              className="min-h-[48px] flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-white px-4 active:bg-[#F7F5F2]"
+              accessibilityLabel="Export Recipe Catalog & BOM to Excel"
+            >
+              <FileSpreadsheet size={18} color="#810021" />
+              <Text className="ml-2 text-base font-bold text-[#1A1617]">Export</Text>
+            </Pressable>
+
+            {activeTab === 'items' && (
+              <Pressable
+                onPress={() => {
+                  setEditingProduct(null);
+                  setIsProductModalOpen(true);
+                }}
+                className="min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:bg-[#600018] w-full sm:w-auto"
+              >
+                <Plus size={18} color="#F7F5F2" />
+                <Text className="ml-2 text-base font-bold text-white">Add Item</Text>
+              </Pressable>
+            )}
+
+            {activeTab === 'categories' && (
+              <Pressable
+                onPress={() => {
+                  setEditingCategory(null);
+                  setIsCategoryModalOpen(true);
+                }}
+                className="min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:bg-[#600018] w-full sm:w-auto"
+              >
+                <FolderPlus size={18} color="#F7F5F2" />
+                <Text className="ml-2 text-base font-bold text-white">Add Category</Text>
+              </Pressable>
+            )}
+
+            {activeTab === 'modifiers' && (
+              <Pressable
+                onPress={() => {
+                  setEditingModifierGroup(null);
+                  setIsModifierModalOpen(true);
+                }}
+                className="min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:bg-[#600018] w-full sm:w-auto"
+              >
+                <Sliders size={18} color="#F7F5F2" />
+                <Text className="ml-2 text-base font-bold text-white">Add Group</Text>
+              </Pressable>
             )}
           </View>
         </View>
-      )}
 
-      {/* TAB 2: CATEGORIES */}
-      {activeTab === 'categories' && (
-        <CategoryListTab
+        {/* TAB 1: MENU ITEMS */}
+        {activeTab === 'items' && (
+          <View className="space-y-4">
+            <View className="flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <View className="flex-1">
+                <AdminInput
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  placeholder="Search products by name or category..."
+                  leftElement={<Search size={20} color="#78716c" />}
+                />
+              </View>
+
+              <PosDropdown
+                options={categoryFilterOptions}
+                value={selectedCategoryFilter}
+                onChange={setSelectedCategoryFilter}
+                sheetTitle="Filter Products by Category"
+                className="w-full sm:w-64"
+              />
+            </View>
+
+            <View className="rounded-2xl border border-[#E2DED6] bg-white p-3.5 sm:p-5 lg:p-6">
+              {filteredProducts.length === 0 ? (
+                <View className="py-12 items-center justify-center">
+                  <Utensils size={36} color="#a8a29e" />
+                  <Text className="mt-2 text-base text-stone-500">
+                    No menu products match the selected criteria.
+                  </Text>
+                </View>
+              ) : (
+                <View className="space-y-2.5">
+                  {filteredProducts.map((prod) => (
+                    <ProductCatalogRow
+                      key={prod.id}
+                      prod={prod}
+                      onToggleAuto86={handleToggleAuto86}
+                      onOpenBom={(p) => {
+                        setBomProduct(p);
+                        setIsBomModalOpen(true);
+                      }}
+                      onEdit={(p) => {
+                        setEditingProduct(p);
+                        setIsProductModalOpen(true);
+                      }}
+                      onDelete={handleDeleteProduct}
+                    />
+                  ))}
+                </View>
+              )}
+            </View>
+          </View>
+        )}
+
+        {/* TAB 2: CATEGORIES */}
+        {activeTab === 'categories' && (
+          <CategoryListTab
+            categories={categories}
+            products={products}
+            onEditCategory={(cat) => {
+              setEditingCategory(cat);
+              setIsCategoryModalOpen(true);
+            }}
+            onDeleteCategory={handleDeleteCategory}
+          />
+        )}
+
+        {/* TAB 3: MODIFIER GROUPS */}
+        {activeTab === 'modifiers' && (
+          <ModifierGroupListTab
+            modifierGroups={modifierGroups}
+            onEditGroup={(group) => {
+              setEditingModifierGroup(group);
+              setIsModifierModalOpen(true);
+            }}
+            onDeleteGroup={handleDeleteModifierGroup}
+          />
+        )}
+
+        {/* TAB 4: RECIPE BOM & COSTING */}
+        {activeTab === 'bom' && (
+          <RecipeBomCostingTab
+            products={displayProducts}
+            onConfigureRecipe={(prod) => {
+              setBomProduct(prod);
+              setIsBomModalOpen(true);
+            }}
+          />
+        )}
+
+        {/* MODALS */}
+        <MenuItemModal
+          visible={isProductModalOpen}
+          onClose={() => setIsProductModalOpen(false)}
+          onSuccess={handleRefreshAll}
+          product={editingProduct}
           categories={categories}
-          products={products}
-          onEditCategory={(cat) => {
-            setEditingCategory(cat);
-            setIsCategoryModalOpen(true);
-          }}
-          onDeleteCategory={handleDeleteCategory}
+          onDelete={handleDeleteProduct}
         />
-      )}
 
-      {/* TAB 3: MODIFIER GROUPS */}
-      {activeTab === 'modifiers' && (
-        <ModifierGroupListTab
-          modifierGroups={modifierGroups}
-          onEditGroup={(group) => {
-            setEditingModifierGroup(group);
-            setIsModifierModalOpen(true);
-          }}
-          onDeleteGroup={handleDeleteModifierGroup}
+        <CategoryModal
+          visible={isCategoryModalOpen}
+          onClose={() => setIsCategoryModalOpen(false)}
+          onSuccess={handleRefreshAll}
+          category={editingCategory}
         />
-      )}
 
-      {/* TAB 4: RECIPE BOM & COSTING */}
-      {activeTab === 'bom' && (
-        <RecipeBomCostingTab
-          products={displayProducts}
-          onConfigureRecipe={(prod) => {
-            setBomProduct(prod);
-            setIsBomModalOpen(true);
-          }}
+        <ModifierGroupModal
+          visible={isModifierModalOpen}
+          onClose={() => setIsModifierModalOpen(false)}
+          onSuccess={handleRefreshAll}
+          group={editingModifierGroup}
+          inventoryItems={inventoryItems}
         />
-      )}
 
-      {/* MODALS */}
-      <MenuItemModal
-        visible={isProductModalOpen}
-        onClose={() => setIsProductModalOpen(false)}
-        onSuccess={handleRefreshAll}
-        product={editingProduct}
-        categories={categories}
-        onDelete={handleDeleteProduct}
-      />
-
-      <CategoryModal
-        visible={isCategoryModalOpen}
-        onClose={() => setIsCategoryModalOpen(false)}
-        onSuccess={handleRefreshAll}
-        category={editingCategory}
-      />
-
-      <ModifierGroupModal
-        visible={isModifierModalOpen}
-        onClose={() => setIsModifierModalOpen(false)}
-        onSuccess={handleRefreshAll}
-        group={editingModifierGroup}
-        inventoryItems={inventoryItems}
-      />
-
-      <RecipeBomModal
-        visible={isBomModalOpen}
-        onClose={() => setIsBomModalOpen(false)}
-        onSuccess={handleRefreshAll}
-        product={bomProduct}
-        inventoryItems={inventoryItems}
-      />
+        <RecipeBomModal
+          visible={isBomModalOpen}
+          onClose={() => setIsBomModalOpen(false)}
+          onSuccess={handleRefreshAll}
+          product={bomProduct}
+          inventoryItems={inventoryItems}
+        />
+      </View>
     </ScrollView>
   );
 };

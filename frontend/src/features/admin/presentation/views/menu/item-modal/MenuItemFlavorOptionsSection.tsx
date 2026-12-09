@@ -69,13 +69,13 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
               </Text>
               {hasFlavorGroup && (
                 <View className="rounded-md bg-amber-100 border border-amber-300 px-2 py-0.5">
-                  <Text className="text-xs font-bold text-amber-900">
+                  <Text className="text-base font-bold text-amber-900">
                     {assignedOptions.length} Active
                   </Text>
                 </View>
               )}
             </View>
-            <Text className="text-xs text-amber-800">
+            <Text className="text-base text-amber-800">
               Mutually-exclusive choice (e.g. Classic vs Spanish, Passionfruit vs Strawberry)
             </Text>
           </View>
@@ -83,7 +83,7 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
 
         <Pressable
           onPress={() => onToggleFlavorGroup(!hasFlavorGroup)}
-          className={`min-h-[44px] px-4 rounded-xl items-center justify-center border ${
+          className={`min-h-[48px] px-4 rounded-xl items-center justify-center border ${
             hasFlavorGroup
               ? 'bg-amber-600 border-amber-700'
               : 'bg-white border-stone-300 active:bg-stone-50'
@@ -91,7 +91,9 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
           accessibilityRole="switch"
           accessibilityState={{ checked: hasFlavorGroup }}
         >
-          <Text className={`text-xs font-bold ${hasFlavorGroup ? 'text-white' : 'text-stone-700'}`}>
+          <Text
+            className={`text-base font-bold ${hasFlavorGroup ? 'text-white' : 'text-stone-700'}`}
+          >
             {hasFlavorGroup ? 'Group Enabled' : 'Enable Group'}
           </Text>
         </Pressable>
@@ -102,31 +104,31 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
           {/* Group Config: Title & Required Switch */}
           <View className="flex-col sm:flex-row gap-3">
             <View className="flex-1">
-              <Text className="text-xs font-bold uppercase tracking-wider text-amber-900 mb-1">
+              <Text className="text-base font-bold uppercase tracking-wider text-amber-900 mb-1">
                 Group Display Title
               </Text>
               <TextInput
                 value={flavorGroupName}
                 onChangeText={onChangeFlavorGroupName}
                 placeholder="e.g. Flavor, Mocktail Flavor, Syrup Choice..."
-                className="w-full min-h-[44px] bg-white border border-amber-200 rounded-xl px-3 text-sm font-semibold text-stone-900"
+                className="w-full min-h-[48px] bg-white border border-amber-200 rounded-xl px-3 text-base font-semibold text-stone-900"
               />
             </View>
 
             <View className="sm:w-52">
-              <Text className="text-xs font-bold uppercase tracking-wider text-amber-900 mb-1">
+              <Text className="text-base font-bold uppercase tracking-wider text-amber-900 mb-1">
                 Selection Rule
               </Text>
               <Pressable
                 onPress={() => onToggleFlavorGroupRequired(!flavorGroupRequired)}
-                className={`min-h-[44px] px-3 rounded-xl border flex-row items-center justify-between ${
+                className={`min-h-[48px] px-3 rounded-xl border flex-row items-center justify-between ${
                   flavorGroupRequired
                     ? 'bg-amber-100 border-amber-400'
                     : 'bg-white border-stone-200 active:bg-stone-50'
                 }`}
               >
                 <Text
-                  className={`text-xs font-bold ${flavorGroupRequired ? 'text-amber-950' : 'text-stone-600'}`}
+                  className={`text-base font-bold ${flavorGroupRequired ? 'text-amber-950' : 'text-stone-600'}`}
                 >
                   {flavorGroupRequired ? 'Mandatory (1-of-N)' : 'Optional (Can skip)'}
                 </Text>
@@ -154,10 +156,10 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
                   <Pressable
                     key={sug.id}
                     onPress={() => onToggleOptionAssignment(sug.id)}
-                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-white border border-amber-300 active:bg-amber-50 flex-row items-center gap-1.5 shadow-2xs"
+                    className="min-h-[48px] px-2.5 py-1 rounded-lg bg-white border border-amber-300 active:bg-amber-50 flex-row items-center gap-1.5"
                   >
                     <Plus size={13} color="#b45309" strokeWidth={2.5} />
-                    <Text className="text-xs font-semibold text-stone-800">{sug.name}</Text>
+                    <Text className="text-base font-semibold text-stone-800">{sug.name}</Text>
                     {parseFloat(sug.price_delta) > 0 && (
                       <Text className="text-[11px] font-bold text-amber-900">
                         +₱{parseFloat(sug.price_delta).toFixed(2)}
@@ -171,13 +173,13 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
 
           {/* Active Assigned Flavors List */}
           <View className="space-y-2">
-            <Text className="text-xs font-bold uppercase tracking-wider text-amber-900">
+            <Text className="text-base font-bold uppercase tracking-wider text-amber-900">
               Active Choices for this Item & Price Deltas (+₱)
             </Text>
 
             {assignedOptions.length === 0 ? (
               <View className="p-4 rounded-xl border border-dashed border-amber-300 bg-white items-center justify-center">
-                <Text className="text-xs text-amber-800">
+                <Text className="text-base text-amber-800">
                   No flavor choices currently assigned. Use the bar below or click a catalog preset
                   above.
                 </Text>
@@ -187,7 +189,7 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
                 {assignedOptions.map((opt) => (
                   <View
                     key={opt.id}
-                    className="flex-row items-center justify-between p-2.5 sm:p-3 rounded-xl border bg-white border-amber-300 shadow-2xs gap-2"
+                    className="flex-row items-center justify-between p-2.5 sm:p-3 rounded-xl border bg-white border-amber-300 gap-2"
                   >
                     {/* Editable Option Name */}
                     <View className="flex-1 min-w-0">
@@ -195,7 +197,7 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
                         value={opt.name}
                         onChangeText={(val) => onUpdateOptionName(opt.id, val)}
                         placeholder="Flavor Name"
-                        className="min-h-[40px] px-2.5 rounded-lg bg-stone-50 border border-stone-200 text-sm font-bold text-stone-900"
+                        className="min-h-[48px] px-2.5 rounded-lg bg-stone-50 border border-stone-200 text-base font-bold text-stone-900"
                       />
                     </View>
 
@@ -203,7 +205,7 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
                     <View className="flex-row items-center gap-2 flex-shrink-0">
                       <Pressable
                         onPress={() => onSetDefaultOption(opt.id)}
-                        className={`min-h-[40px] px-2.5 rounded-lg border flex-row items-center gap-1 ${
+                        className={`min-h-[48px] px-2.5 rounded-lg border flex-row items-center gap-1 ${
                           opt.is_default
                             ? 'bg-amber-100 border-amber-400'
                             : 'bg-stone-50 border-stone-200 active:bg-stone-100'
@@ -215,7 +217,7 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
                           fill={opt.is_default ? '#b45309' : 'transparent'}
                         />
                         <Text
-                          className={`text-xs font-bold ${
+                          className={`text-base font-bold ${
                             opt.is_default ? 'text-amber-900' : 'text-stone-600'
                           }`}
                         >
@@ -224,19 +226,19 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
                       </Pressable>
 
                       <View className="flex-row items-center gap-1">
-                        <Text className="text-xs font-bold text-stone-500">+₱</Text>
+                        <Text className="text-base font-bold text-stone-500">+₱</Text>
                         <TextInput
                           value={opt.price_delta}
                           onChangeText={(val) => onUpdateOptionPriceDelta(opt.id, val)}
                           keyboardType="numeric"
                           placeholder="0.00"
-                          className="w-20 min-h-[40px] bg-stone-50 border border-stone-300 rounded-lg px-2 text-right text-xs font-bold text-stone-900"
+                          className="w-20 min-h-[48px] bg-stone-50 border border-stone-300 rounded-lg px-2 text-right text-base font-bold text-stone-900"
                         />
                       </View>
 
                       <Pressable
                         onPress={() => onRemoveOption(opt.id)}
-                        className="min-h-[40px] min-w-[40px] items-center justify-center rounded-lg bg-stone-50 border border-stone-200 active:bg-rose-50 active:border-rose-300"
+                        className="min-h-[48px] min-w-[48px] items-center justify-center rounded-lg bg-stone-50 border border-stone-200 active:bg-rose-50 active:border-rose-300"
                         accessibilityLabel={`Remove ${opt.name}`}
                       >
                         <Trash2 size={16} color="#e11d48" />
@@ -250,7 +252,7 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
 
           {/* Quick Custom Flavor Input Bar (Matching Modifiers/Add-ons) */}
           <View className="space-y-1.5 border-t border-amber-200/60 pt-3">
-            <Text className="text-xs font-bold uppercase tracking-wider text-amber-900">
+            <Text className="text-base font-bold uppercase tracking-wider text-amber-900">
               + Add Custom Flavor Choice
             </Text>
             <View className="flex-row items-center gap-2">
@@ -271,9 +273,9 @@ export const MenuItemFlavorOptionsSection: React.FC<MenuItemFlavorOptionsSection
               </View>
               <Pressable
                 onPress={onAddCustomFlavor}
-                className="min-h-[44px] px-4 rounded-xl bg-amber-700 items-center justify-center active:bg-amber-800"
+                className="min-h-[48px] px-4 rounded-xl bg-amber-700 items-center justify-center active:bg-amber-800"
               >
-                <Text className="text-xs font-bold text-white">+ Add</Text>
+                <Text className="text-base font-bold text-white">+ Add</Text>
               </Pressable>
             </View>
           </View>
