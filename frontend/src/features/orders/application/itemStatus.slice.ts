@@ -4,6 +4,7 @@ import { tablesApi } from '../../table-service/data/tables.api';
 import { useAuthStore } from '../../auth/application/useAuthStore';
 import { realtimeGateway } from '../../shared/infrastructure/realtime';
 import { toast } from '../../shared/toast/useToastStore';
+import { getServerNowMs } from '../../shared/utils/elapsedTime';
 import {
   deriveTabTotal,
   deriveTableStatus,
@@ -161,7 +162,7 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
     const uniqueIds = Array.from(new Set(itemIds)).filter(Boolean);
     if (uniqueIds.length === 0) return;
 
-    const nowIso = new Date().toISOString();
+    const nowIso = new Date(getServerNowMs()).toISOString();
     const itemIdSet = new Set(uniqueIds);
     const snapshot = {
       tables: get().tables,
@@ -209,7 +210,7 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
     ticketKey?: string
   ) => {
     const itemIdsToUpdate: string[] = [];
-    const nowIso = new Date().toISOString();
+    const nowIso = new Date(getServerNowMs()).toISOString();
     const snapshot = {
       tables: get().tables,
       takeoutOrders: get().takeoutOrders,
@@ -290,7 +291,7 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
   markTakeoutServed: async (orderId: string, ticketKey?: string) => {
     const targetOrder = get().takeoutOrders.find((o) => o.id === orderId || o.tabId === orderId);
     const itemIdsToUpdate: string[] = [];
-    const nowIso = new Date().toISOString();
+    const nowIso = new Date(getServerNowMs()).toISOString();
     const snapshot = {
       tables: get().tables,
       takeoutOrders: get().takeoutOrders,
@@ -363,7 +364,7 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
   markOnlineServed: async (orderId: string, ticketKey?: string) => {
     const targetOrder = get().onlineOrders.find((o) => o.id === orderId || o.tabId === orderId);
     const itemIdsToUpdate: string[] = [];
-    const nowIso = new Date().toISOString();
+    const nowIso = new Date(getServerNowMs()).toISOString();
     const snapshot = {
       tables: get().tables,
       takeoutOrders: get().takeoutOrders,

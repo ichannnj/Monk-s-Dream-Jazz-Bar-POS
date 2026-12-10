@@ -5,6 +5,7 @@ import { tablesApi } from '../../table-service/data/tables.api';
 import { useAuthStore } from '../../auth/application/useAuthStore';
 import { useVenueStore } from '../../shared/stores/useVenueStore';
 import { realtimeGateway } from '../../shared/infrastructure/realtime';
+import { getServerNowMs } from '../../shared/utils/elapsedTime';
 import { ensureUuid } from '../data/durableQueue';
 import { trackTabWrite, isLikelyNetworkError } from './tabWriteTracker';
 import { enqueueDurableMutation, loadDurableQueue } from '../data/durableQueue';
@@ -25,7 +26,7 @@ export const createOnlineOrderAction = (
   customerName: string,
   items: OrderLineItem[]
 ): OnlineDeliveryOrder => {
-  const nowIso = new Date().toISOString();
+  const nowIso = new Date(getServerNowMs()).toISOString();
   const localOrderId = ensureUuid();
   const cleanRef = platformOrderRef.trim().toUpperCase();
   const cleanRider = riderName.trim() || 'Rider Assigned';
@@ -160,7 +161,7 @@ export const addItemsToOnlineOrderAction = (
   const maxRound =
     existing.items.length > 0 ? Math.max(1, ...existing.items.map((i) => i.roundNumber || 1)) : 1;
   const nextRound = maxRound + 1;
-  const nowIso = new Date().toISOString();
+  const nowIso = new Date(getServerNowMs()).toISOString();
 
   const taggedItems: OrderLineItem[] = items.map((item) => ({
     ...item,

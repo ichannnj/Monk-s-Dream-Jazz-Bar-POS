@@ -1,5 +1,6 @@
 import type { OrderLineItem } from '../../../types/floor';
 import { loadDurableQueue } from '../data/durableQueue';
+import { getServerNowMs } from '../../shared/utils/elapsedTime';
 
 export type OrderItemStatusValue = 'pending' | 'preparing' | 'ready' | 'served' | 'cancelled';
 
@@ -23,7 +24,7 @@ const pendingOffPremiseCompletions = new Map<string, number>();
 export function registerPendingItemStatuses(
   itemIds: string[],
   status: OrderItemStatusValue,
-  nowIso: string = new Date().toISOString()
+  nowIso: string = new Date(getServerNowMs()).toISOString()
 ): number {
   const token = nextToken++;
   for (const itemId of itemIds) {
@@ -71,7 +72,7 @@ export function getPendingItemStatus(itemId: string): PendingItemStatusEntry | u
         ? [payload.itemId]
         : [];
     if (ids.includes(itemId) && payload.status) {
-      const ts = new Date().toISOString();
+      const ts = new Date(getServerNowMs()).toISOString();
       return {
         status: payload.status as OrderItemStatusValue,
         token: 0,
