@@ -182,7 +182,7 @@ export const WindowsPrinterSetupPanel: React.FC<WindowsPrinterSetupPanelProps> =
               <Text
                 className={`text-base font-extrabold ${isDark ? 'text-amber-300' : 'text-amber-950'}`}
               >
-                Windows Print Service Update Available (v2.1.0)
+                Windows Print Service Update Available (v2.1.1)
               </Text>
               <Text
                 className={`text-[11px] mt-0.5 ${isDark ? 'text-amber-100/80' : 'text-amber-900'}`}
@@ -237,7 +237,7 @@ export const WindowsPrinterSetupPanel: React.FC<WindowsPrinterSetupPanelProps> =
               <Text
                 className={`text-base font-extrabold ${isDark ? 'text-amber-300' : 'text-amber-950'}`}
               >
-                Windows Print Service Update Available (v2.1.0)
+                Windows Print Service Update Available (v2.1.1)
               </Text>
               <Text
                 className={`text-[11px] mt-0.5 ${isDark ? 'text-amber-100/80' : 'text-amber-900'}`}

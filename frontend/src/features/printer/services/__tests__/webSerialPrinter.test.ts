@@ -154,7 +154,8 @@ describe('WebSerialPrinterService Device Binding and Persistence', () => {
               device: 'XP-80C',
               selectedPrinter: 'XP-80C',
               platform: 'win32',
-              version: '2.1.0',
+              version: '2.1.1',
+              tokenRequired: true,
             }),
           })
           .mockResolvedValueOnce({
@@ -168,6 +169,36 @@ describe('WebSerialPrinterService Device Binding and Persistence', () => {
       await expect(printerService.writeBytes(new Uint8Array([0x1b, 0x40]))).rejects.toThrow(
         BridgeTokenRequiredError
       );
+    });
+
+    it('omits X-Bridge-Token for legacy (< 2.1.0) Windows Print Service even if localStorage has a token', async () => {
+      mockStorage['monks_dream_bridge_token'] = 'stale-token-value';
+      vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            status: 'CONNECTED',
+            device: 'XP-80C',
+            selectedPrinter: 'XP-80C',
+            platform: 'win32',
+            version: '2.0.0',
+          }),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          status: 200,
+          json: async () => ({ success: true }),
+        });
+      vi.stubGlobal('fetch', fetchMock);
+
+      await printerService.autoConnect(9600);
+      const ok = await printerService.writeBytes(new Uint8Array([0x1b, 0x40]));
+      expect(ok).toBe(true);
+      const printCallHeaders = fetchMock.mock.calls[1]?.[1]?.headers || {};
+      expect(printCallHeaders['X-Bridge-Token']).toBeUndefined();
     });
   });
 });
