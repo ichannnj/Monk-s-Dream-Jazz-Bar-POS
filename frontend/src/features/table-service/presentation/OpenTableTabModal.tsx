@@ -10,6 +10,7 @@ import {
   useAsyncAction,
 } from '@/features/shared';
 import { useEventStore } from '@/features/events';
+import { useVenueStore } from '@/features/shared/stores/useVenueStore';
 import { sortTablesInOrder } from '@/features/floor/domain/tableTabHelpers';
 
 interface OpenTableTabModalProps {
@@ -83,20 +84,33 @@ export const OpenTableTabModal: React.FC<OpenTableTabModalProps> = ({
     }
   });
 
+  const operatingMode = useVenueStore((s) => s.operatingMode);
+  const loadEvents = useEventStore((s) => s.loadEvents);
+  const showDoorCharge =
+    (Boolean(todayEvent?.has_door_charge) && (todayEvent?.door_charge_amount || 0) > 0) ||
+    operatingMode === 'EVENT';
+
+  React.useEffect(() => {
+    if (visible && !hasLoadedEvents && !isLoadingEvents) {
+      void loadEvents();
+    }
+  }, [visible, hasLoadedEvents, isLoadingEvents, loadEvents]);
+
   React.useEffect(() => {
     if (visible) {
       setSelectedTableId('');
       setGuestName('');
       setGuestCount(2);
       setDoorChargePax(2);
-      setDoorChargePrice(
-        String(todayEvent?.has_door_charge ? (todayEvent.door_charge_amount ?? 0) : 0)
-      );
-      setIncludeDoorCharge(
-        Boolean(todayEvent?.has_door_charge && (todayEvent?.door_charge_amount || 0) > 0)
-      );
+      const defaultPrice = todayEvent?.has_door_charge
+        ? (todayEvent.door_charge_amount ?? 300)
+        : operatingMode === 'EVENT'
+          ? 300
+          : 0;
+      setDoorChargePrice(String(defaultPrice));
+      setIncludeDoorCharge(showDoorCharge);
     }
-  }, [visible, todayEvent]);
+  }, [visible, todayEvent, operatingMode, showDoorCharge]);
 
   React.useEffect(() => {
     setDoorChargePax(guestCount);
@@ -259,7 +273,7 @@ export const OpenTableTabModal: React.FC<OpenTableTabModalProps> = ({
               Loading tonight&apos;s event cover charge…
             </Text>
           </View>
-        ) : todayEvent?.has_door_charge && (todayEvent?.door_charge_amount || 0) > 0 ? (
+        ) : showDoorCharge ? (
           <View className="gap-2">
             <Pressable
               onPress={() => setIncludeDoorCharge(!includeDoorCharge)}
