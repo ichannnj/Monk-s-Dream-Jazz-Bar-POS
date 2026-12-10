@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useBackOverlay } from '@/features/shared';
 import { View, Text, Modal, Pressable, StyleSheet, Switch, TextInput } from 'react-native';
 import { Printer, X, ShieldCheck, RefreshCw } from 'lucide-react-native';
-import { getBridgeToken, setBridgeToken } from '../../services/webPrinterTransport';
+import { getBridgeToken } from '../../services/webPrinterTransport';
 import { useDeviceHardwareStation } from '../../application/useDeviceHardwareStation';
 import {
   usePrinterStationStore,
@@ -54,9 +54,14 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
   const [tokenSaved, setTokenSaved] = useState(false);
 
   const handleSaveBridgeToken = () => {
-    setBridgeToken(bridgeTokenInput);
+    saveBridgeToken(bridgeTokenInput);
     setTokenSaved(true);
     setTimeout(() => setTokenSaved(false), 1800);
+  };
+
+  const handleClearBridgeToken = () => {
+    setBridgeTokenInput('');
+    saveBridgeToken('');
   };
 
   if (!visible) return null;
@@ -285,6 +290,14 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
                         {tokenSaved ? 'Saved' : 'Pair'}
                       </Text>
                     </Pressable>
+                    {bridgeTokenInput ? (
+                      <Pressable
+                        onPress={handleClearBridgeToken}
+                        className="px-2.5 py-1.5 rounded-lg bg-stone-100 border border-stone-200 active:bg-stone-200"
+                      >
+                        <Text className="text-[11px] font-bold text-stone-700">Clear</Text>
+                      </Pressable>
+                    ) : null}
                   </View>
                 </View>
               </View>
