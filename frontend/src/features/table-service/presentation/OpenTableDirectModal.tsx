@@ -165,59 +165,6 @@ export const OpenTableDirectModal: React.FC<OpenTableDirectModalProps> = ({
       closeDisabled={isSubmitting}
     >
       <View className="gap-4">
-        {effectiveIsSplit && table.tabs && table.tabs.length > 0 ? (
-          <View className="flex-row flex-wrap items-center gap-2 p-3 rounded-xl bg-ledger-canvas border border-ledger-border">
-            <Text className="text-pos-base font-extrabold text-ledger-muted">Open tabs:</Text>
-            {table.tabs
-              .filter((t) => t.status !== 'closed')
-              .map((t) => (
-                <View
-                  key={t.id || t.tabIndex}
-                  className="px-3 py-1.5 rounded-lg bg-ledger-surface border border-ledger-border"
-                >
-                  <Text className="text-pos-base font-bold text-ledger-ink">{t.guestName}</Text>
-                </View>
-              ))}
-          </View>
-        ) : null}
-
-        <TouchTextInput
-          label="Guest Name:"
-          placeholder="Guest Name (Optional)"
-          value={guestName}
-          onChangeText={setGuestName}
-          autoFocus
-        />
-
-        <View>
-          <Text className="text-pos-base font-bold text-ledger-ink mb-2">Guests:</Text>
-          <View className="flex-row flex-wrap gap-2">
-            {[1, 2, 3, 4, 5, 6, 8].map((num) => {
-              const active = guestCount === num;
-              return (
-                <Pressable
-                  key={num}
-                  onPress={() => setGuestCount(num)}
-                  className={`min-h-[48px] min-w-[48px] flex-1 rounded-xl border items-center justify-center px-2 active:scale-[0.985] active:opacity-90 ${
-                    active ? 'bg-velvet border-velvet' : 'bg-ledger-card border-ledger-border'
-                  }`}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${num} guests`}
-                  accessibilityState={{ selected: active }}
-                >
-                  <Text
-                    className={`text-pos-base font-extrabold tabular-nums ${
-                      active ? 'text-ledger-surface' : 'text-ledger-ink'
-                    }`}
-                  >
-                    {num}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-
         {isLoadingEvents && !hasLoadedEvents ? (
           <View className="flex-row items-center gap-2.5 p-3 rounded-xl bg-ledger-canvas border border-ledger-border">
             <ActivityIndicator size="small" color="#810021" />
@@ -290,6 +237,59 @@ export const OpenTableDirectModal: React.FC<OpenTableDirectModalProps> = ({
             ) : null}
           </View>
         ) : null}
+
+        {effectiveIsSplit && table.tabs && table.tabs.length > 0 ? (
+          <View className="flex-row flex-wrap items-center gap-2 p-3 rounded-xl bg-ledger-canvas border border-ledger-border">
+            <Text className="text-pos-base font-extrabold text-ledger-muted">Open tabs:</Text>
+            {table.tabs
+              .filter((t) => t.status !== 'closed')
+              .map((t) => (
+                <View
+                  key={t.id || t.tabIndex}
+                  className="px-3 py-1.5 rounded-lg bg-ledger-surface border border-ledger-border"
+                >
+                  <Text className="text-pos-base font-bold text-ledger-ink">{t.guestName}</Text>
+                </View>
+              ))}
+          </View>
+        ) : null}
+
+        <TouchTextInput
+          label="Guest Name:"
+          placeholder="Guest Name (Optional)"
+          value={guestName}
+          onChangeText={setGuestName}
+          autoFocus
+        />
+
+        <View>
+          <Text className="text-pos-base font-bold text-ledger-ink mb-2">Guests:</Text>
+          <View className="flex-row flex-wrap gap-2">
+            {[1, 2, 3, 4, 5, 6, 8].map((num) => {
+              const active = guestCount === num;
+              return (
+                <Pressable
+                  key={num}
+                  onPress={() => setGuestCount(num)}
+                  className={`min-h-[48px] min-w-[48px] flex-1 rounded-xl border items-center justify-center px-2 active:scale-[0.985] active:opacity-90 ${
+                    active ? 'bg-velvet border-velvet' : 'bg-ledger-card border-ledger-border'
+                  }`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${num} guests`}
+                  accessibilityState={{ selected: active }}
+                >
+                  <Text
+                    className={`text-pos-base font-extrabold tabular-nums ${
+                      active ? 'text-ledger-surface' : 'text-ledger-ink'
+                    }`}
+                  >
+                    {num}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
       </View>
     </ResponsiveModal>
   );
