@@ -176,7 +176,40 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
     set((state) => applyBatchItemStatusToState(state, itemIdSet, newStatus, nowIso));
 
     try {
-      await ordersApi.updateOrderItemsStatusBatch(uniqueIds, newStatus);
+      const serverRows = await ordersApi.updateOrderItemsStatusBatch(uniqueIds, newStatus);
+      if (Array.isArray(serverRows) && serverRows.length > 0) {
+        const rowMap = new Map(serverRows.map((r: any) => [r.id, r]));
+        set((state) => ({
+          tables: state.tables.map((table) => {
+            let touched = false;
+            const updatedTabs = (table.tabs || []).map((tab) => ({
+              ...tab,
+              items: tab.items.map((it) => {
+                const srv = rowMap.get(it.id);
+                if (!srv) return it;
+                touched = true;
+                return {
+                  ...it,
+                  preparingAt: srv.preparing_at || it.preparingAt,
+                  readyAt: srv.ready_at || it.readyAt,
+                  servedAt: srv.delivered_at || it.servedAt,
+                  stateChangedAt: srv.state_changed_at || it.stateChangedAt,
+                };
+              }),
+            }));
+            if (!touched) return table;
+            return {
+              ...table,
+              tabs: updatedTabs,
+              stateChangedAt: deriveTableStateTimestamp(
+                table.status,
+                updatedTabs,
+                table.occupiedSinceIso
+              ),
+            };
+          }),
+        }));
+      }
       clearPendingItemStatuses(uniqueIds, token);
       adjustSyncCounts(set, uniqueIds, ticketKey, -1);
       realtimeGateway.broadcastPosSync('item_status_updated');

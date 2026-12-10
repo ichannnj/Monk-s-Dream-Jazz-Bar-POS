@@ -32,7 +32,12 @@ export const createRealtimeSlice = (set: OrderStoreSet, get: OrderStoreGet) => {
       }, 10000);
 
       let removeVisibilityListeners = () => {};
-      if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      if (
+        typeof window !== 'undefined' &&
+        typeof document !== 'undefined' &&
+        typeof window.addEventListener === 'function' &&
+        typeof document.addEventListener === 'function'
+      ) {
         const handleVisibilityOrFocus = () => {
           if (document.visibilityState === 'visible') {
             scheduleHydration(100);
@@ -177,10 +182,11 @@ export const createRealtimeSlice = (set: OrderStoreSet, get: OrderStoreGet) => {
                 (acc, cur) => acc + (cur.totalAmount || 0),
                 0
               );
-              const nextStateChangedAt =
-                nextStatus !== table.status
-                  ? deriveTableStateTimestamp(nextStatus, updatedTabs, table.occupiedSinceIso)
-                  : table.stateChangedAt;
+              const nextStateChangedAt = deriveTableStateTimestamp(
+                nextStatus,
+                updatedTabs,
+                table.occupiedSinceIso
+              );
 
               return {
                 ...table,

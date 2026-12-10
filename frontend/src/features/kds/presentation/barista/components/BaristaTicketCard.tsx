@@ -43,7 +43,7 @@ export const BaristaTicketCard: React.FC<BaristaTicketCardProps> = ({
   const stationCategory = ticket.items[0]?.stationTarget === 'kitchen' ? 'kitchen' : 'bar';
   const liveTimer = useLiveElapsedTimer(
     ticket.createdAt || ticket.stageTimestamp,
-    elapsedTime,
+    ticket.createdAt || ticket.stageTimestamp ? undefined : elapsedTime,
     stationCategory
   );
 

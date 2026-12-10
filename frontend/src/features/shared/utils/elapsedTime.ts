@@ -6,16 +6,42 @@ const listeners = new Set<TickListener>();
 let globalIntervalId: ReturnType<typeof setInterval> | null = null;
 let serverClockOffsetMs = 0;
 let lastClockSyncMs = 0;
+let lastPostgresCalibrationMs = 0;
 let clockSyncInFlight = false;
 
 export function getServerNowMs(): number {
   return Date.now() + serverClockOffsetMs;
 }
 
+export function getServerClockOffsetMs(): number {
+  return serverClockOffsetMs;
+}
+
 export function setServerClockOffsetMs(offsetMs: number): void {
   if (!Number.isFinite(offsetMs)) return;
   serverClockOffsetMs = Math.abs(offsetMs) > 3000 ? offsetMs : 0;
   latestNowMs = getServerNowMs();
+}
+
+/**
+ * Calibrates local browser clock drift directly from an authoritative PostgreSQL
+ * server timestamp (e.g., created_at / state_changed_at returned on write).
+ */
+export function calibrateClockFromServerIso(
+  serverIso?: string | null,
+  reqStartMs?: number,
+  reqEndMs?: number
+): void {
+  if (!serverIso) return;
+  const serverMs = new Date(serverIso).getTime();
+  if (!Number.isFinite(serverMs) || serverMs <= 0) return;
+  const end = reqEndMs ?? Date.now();
+  const start = reqStartMs ?? end;
+  const clientMidMs = (start + end) / 2;
+  lastPostgresCalibrationMs = end;
+  lastClockSyncMs = end;
+  setServerClockOffsetMs(serverMs - clientMidMs);
+  listeners.forEach((listener) => listener(latestNowMs));
 }
 
 /**
@@ -27,16 +53,22 @@ export async function syncServerClockOffset(): Promise<void> {
   if (typeof window === 'undefined' || typeof fetch !== 'function') return;
   const origin = window.location?.origin;
   if (!origin || !origin.startsWith('http')) return;
+  // Don't overwrite a recent direct PostgreSQL calibration with an HTTP Date header
+  if (Date.now() - lastPostgresCalibrationMs < 60 * 1000) return;
 
   clockSyncInFlight = true;
   try {
     const reqStart = Date.now();
-    const res = await fetch(origin, { method: 'HEAD', cache: 'no-store' });
+    const res = await fetch(`${origin}/?__clock_sync=${reqStart}`, {
+      method: 'HEAD',
+      cache: 'no-store',
+    });
     const reqEnd = Date.now();
     const dateHeader = res.headers?.get?.('date');
     if (!dateHeader) return;
     const serverMs = new Date(dateHeader).getTime();
     if (!Number.isFinite(serverMs) || serverMs <= 0) return;
+    if (Date.now() - lastPostgresCalibrationMs < 60 * 1000) return;
     const clientMidMs = (reqStart + reqEnd) / 2;
     setServerClockOffsetMs(serverMs - clientMidMs);
     lastClockSyncMs = reqEnd;
@@ -159,7 +191,7 @@ export function formatElapsedTimer(totalSeconds: number): string {
 export function getElapsedMinutes(
   isoTimestamp?: string | null,
   fallbackText?: string | null,
-  nowMs: number = Date.now()
+  nowMs: number = getServerNowMs()
 ): number {
   const sec = getElapsedSeconds(isoTimestamp, fallbackText, nowMs);
   return Math.max(1, Math.ceil(sec / 60));
@@ -206,7 +238,7 @@ export function getLiveStationTurnaround(
   activeTicketTimestamps?: string[],
   fallbackAvg: string = 'Idle',
   fallbackLate: number = 0,
-  nowMs: number = Date.now(),
+  nowMs: number = getServerNowMs(),
   isStationOnline: boolean = true
 ): { avgTicketTime: string; liveActiveTime: string; lateTickets: number } {
   const slaSecondsMap: Record<string, number> = {
@@ -301,7 +333,7 @@ export function formatStageBreakdown(
     servedAt?: string;
     stateChangedAt?: string;
   }>,
-  nowMs: number = Date.now()
+  nowMs: number = getServerNowMs()
 ): {
   currentStageTimer: string;
   totalWaitTimer: string;
@@ -423,7 +455,7 @@ export function getItemElapsedMetrics(
     servedAt?: string;
     stateChangedAt?: string;
   },
-  nowMs: number = Date.now()
+  nowMs: number = getServerNowMs()
 ): ItemElapsedMetrics {
   const normalized = (item.status?.toLowerCase() || 'pending') as ItemElapsedMetrics['status'];
   const breakdown = formatStageBreakdown([item], nowMs);

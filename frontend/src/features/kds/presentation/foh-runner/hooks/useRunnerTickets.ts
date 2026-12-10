@@ -66,7 +66,7 @@ export function useRunnerTickets() {
                 .reverse()[0]
             : undefined;
 
-          const elapsedSecs = getElapsedSeconds(passReadyAt || roundCreatedAt, table.elapsedTime);
+          const elapsedSecs = getElapsedSeconds(passReadyAt || roundCreatedAt, undefined);
           const minutes = Math.max(1, Math.floor(elapsedSecs / 60));
 
           list.push({

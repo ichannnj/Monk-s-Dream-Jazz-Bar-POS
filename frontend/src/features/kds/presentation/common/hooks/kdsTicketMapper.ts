@@ -107,7 +107,7 @@ export function mapDineInTableTickets(
                   .sort()[0] || roundCreatedAt
               : roundCreatedAt;
 
-        const elapsedSecs = getElapsedSeconds(stageTimestamp, table.elapsedTime);
+        const elapsedSecs = getElapsedSeconds(roundCreatedAt, undefined);
         const minutes = Math.max(1, Math.floor(elapsedSecs / 60));
         const cleanCode = table.code
           .replace('Table ', 'T')
