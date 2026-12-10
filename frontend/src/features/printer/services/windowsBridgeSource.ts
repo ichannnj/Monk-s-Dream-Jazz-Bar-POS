@@ -339,9 +339,20 @@ namespace MonksDreamPrintBridge {
           throw new Exception("CreateFileW failed (" + Marshal.GetLastWin32Error() + ") for " + szPrinterName);
         }
         try {
-          uint written = 0;
-          if (!WriteFile(hUsb, bytes, (uint)bytes.Length, out written, IntPtr.Zero)) {
-            throw new Exception("WriteFile failed (" + Marshal.GetLastWin32Error() + ")");
+          int offset = 0;
+          int chunkSize = 1024;
+          while (offset < bytes.Length) {
+            int count = Math.Min(chunkSize, bytes.Length - offset);
+            byte[] chunk = new byte[count];
+            Buffer.BlockCopy(bytes, offset, chunk, 0, count);
+            uint written = 0;
+            if (!WriteFile(hUsb, chunk, (uint)count, out written, IntPtr.Zero)) {
+              throw new Exception("WriteFile failed (" + Marshal.GetLastWin32Error() + ")");
+            }
+            if (written == 0) {
+              throw new Exception("WriteFile wrote 0 bytes.");
+            }
+            offset += (int)written;
           }
         } finally {
           CloseHandle(hUsb);
@@ -616,7 +627,7 @@ namespace MonksDreamPrintBridge {
               printers = printers,
               autoSelected = !File.Exists(ConfigPath),
               platform = "win32",
-              version = "2.1.2",
+              version = "2.1.3",
               tokenRequired = false
             };
             WriteJson(stream, 200, "OK", json.Serialize(payload), origin);

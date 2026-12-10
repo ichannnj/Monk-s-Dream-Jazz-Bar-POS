@@ -252,6 +252,7 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
           boundDevice,
           lastError: null,
           bridgeSetupRequired: false,
+          bridgeTokenRequired: false,
           bridgeReachable: Boolean(bridgeStatus?.reachable || portInfo?.type === 'bridge'),
           bridgeUpdateAvailable: isBridgeUpdateRecommended(bridgeStatus?.version),
           availableBridgePrinters: bridgeStatus?.printers || get().availableBridgePrinters,
@@ -294,6 +295,7 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
         boundDevice,
         lastError: null,
         bridgeSetupRequired: false,
+        bridgeTokenRequired: false,
         bridgeReachable: Boolean(bridgeStatus?.reachable || portInfo?.type === 'bridge'),
         bridgeUpdateAvailable: isBridgeUpdateRecommended(bridgeStatus?.version),
         availableBridgePrinters: bridgeStatus?.printers || get().availableBridgePrinters,
@@ -653,6 +655,7 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
       await printerApi.reprintJob(job);
       toast.success(`Reprint job enqueued for ${job.job_type}`, { title: 'Reprint Queued' });
       get().addLog('info', `Reprint requested for job ${job.id.slice(0, 8)}`);
+      void get().drainPendingJobsQueue();
     } catch (err: any) {
       toast.error('Failed to trigger reprint', { title: 'Reprint Error' });
     }

@@ -32,7 +32,7 @@ describe('buildWindowsBridgeInstallerCmd', () => {
     expect(cmd).toContain('CreateFileW');
     expect(cmd).toContain('WriteFile');
     expect(cmd).toContain('PRINTER_STATUS_OFFLINE');
-    expect(cmd).toContain('2.1.2');
+    expect(cmd).toContain('2.1.3');
     expect(cmd).toContain('tokenRequired = false');
     expect(cmd).toContain('WriteJson(stream, 200, "OK", json.Serialize(payload), origin);');
     expect(cmd).toContain('WriteJson(stream, 200, "OK", "{\\"success\\":true}", origin);');

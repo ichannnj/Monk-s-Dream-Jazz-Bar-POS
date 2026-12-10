@@ -40,7 +40,7 @@ export interface HardwareBridgeStatus {
 }
 
 export const BRIDGE_URL = 'http://127.0.0.1:12111';
-export const MINIMUM_WINDOWS_BRIDGE_VERSION = '2.1.2';
+export const MINIMUM_WINDOWS_BRIDGE_VERSION = '2.1.3';
 const BRIDGE_TOKEN_STORAGE_KEY = 'monks_dream_bridge_token';
 let lastKnownBridgeSupportsToken: boolean | null = null;
 
