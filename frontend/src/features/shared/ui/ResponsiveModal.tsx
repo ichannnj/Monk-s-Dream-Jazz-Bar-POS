@@ -121,8 +121,8 @@ export const ResponsiveModal: React.FC<ResponsiveModalProps> = ({
         <Pressable
           onPress={(e) => {
             e.stopPropagation?.();
-            dismissKeyboard();
           }}
+          accessible={false}
           className={`bg-ledger-surface overflow-hidden ${dialogShapeClass}`}
           style={{
             maxHeight: computedMaxHeight,
