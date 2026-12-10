@@ -36,6 +36,7 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
     preferredTransport,
     bridgeReachable,
     bridgeSetupRequired,
+    bridgeTokenRequired,
     bridgeUpdateAvailable,
     availableBridgePrinters,
     setPreferredTransport,
@@ -44,6 +45,7 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
     disconnectDevice,
     selectBridgePrinter,
     refreshBridgePrinters,
+    saveBridgeToken,
     testKickDrawer,
     isSupported,
   } = usePrinterStationStore();
@@ -213,6 +215,7 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
                   connectionStatus={connectionStatus}
                   bridgeReachable={bridgeReachable}
                   bridgeSetupRequired={bridgeSetupRequired}
+                  bridgeTokenRequired={bridgeTokenRequired}
                   bridgeUpdateAvailable={bridgeUpdateAvailable}
                   preferredTransport={preferredTransport}
                   portType={portInfo?.type}
@@ -221,6 +224,7 @@ export const HardwareStationToggleModal: React.FC<HardwareStationToggleModalProp
                   onAutoConnect={ensureConnected}
                   onSelectPrinter={selectBridgePrinter}
                   onRefreshPrinters={refreshBridgePrinters}
+                  onSaveBridgeToken={saveBridgeToken}
                   onConnectDirectUsb={() => {
                     setPreferredTransport('usb');
                     connectDevice('usb');

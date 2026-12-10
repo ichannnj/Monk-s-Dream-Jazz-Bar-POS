@@ -7,10 +7,12 @@ import {
   webSerialPrinter,
   BridgeSetupRequiredError,
   BridgeNoPrinterError,
+  BridgeTokenRequiredError,
   isWindowsPlatform,
   isBridgeUpdateRecommended,
   listBridgePrinters,
   selectBridgePrinter as selectBridgePrinterApi,
+  setBridgeToken,
   type SerialPortInfo,
   type BoundPrinterDevice,
   type BridgePrinterInfo,
@@ -53,6 +55,7 @@ interface PrinterStationState {
   lastError: string | null;
   bridgeReachable: boolean;
   bridgeSetupRequired: boolean;
+  bridgeTokenRequired: boolean;
   bridgeUpdateAvailable: boolean;
   availableBridgePrinters: BridgePrinterInfo[];
   recentJobs: PrintJobItem[];
@@ -67,6 +70,7 @@ interface PrinterStationState {
   forgetDevice: () => Promise<void>;
   refreshBridgePrinters: () => Promise<BridgePrinterInfo[]>;
   selectBridgePrinter: (printerName: string) => Promise<boolean>;
+  saveBridgeToken: (token: string) => void;
   clearBridgeSetupPrompt: () => void;
   setPreferredTransport: (transport: PrinterTransportMode) => void;
   toggleAutoPrint: () => void;
@@ -152,6 +156,7 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
   lastError: null,
   bridgeReachable: false,
   bridgeSetupRequired: false,
+  bridgeTokenRequired: false,
   bridgeUpdateAvailable: false,
   availableBridgePrinters: [],
   recentJobs: [],
@@ -383,6 +388,19 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
     return true;
   },
 
+  saveBridgeToken: (token: string) => {
+    setBridgeToken(token);
+    set({
+      bridgeTokenRequired: false,
+      lastError: null,
+      connectionStatus: webSerialPrinter.isConnected() ? 'CONNECTED' : get().connectionStatus,
+    });
+    get().addLog('success', 'Local Bridge Token saved — resuming print queue');
+    if (get().isLeader && get().autoPrintEnabled) {
+      get().drainPendingJobsQueue();
+    }
+  },
+
   clearBridgeSetupPrompt: () => {
     set({ bridgeSetupRequired: false });
   },
@@ -415,10 +433,10 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
   },
 
   _executeProcessJob: async (job: PrintJobItem) => {
-    const { isLeader, autoPrintEnabled, addLog, playOrderChime } = get();
+    const { isLeader, autoPrintEnabled, bridgeTokenRequired, addLog, playOrderChime } = get();
 
-    // If auto-print is disabled or not leader, leave in queue
-    if (!autoPrintEnabled || !isLeader) {
+    // If auto-print is disabled, bridge token is unpaired, or not leader, leave in queue
+    if (!autoPrintEnabled || bridgeTokenRequired || !isLeader) {
       return false;
     }
 
@@ -552,16 +570,32 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
       return true;
     } catch (err: any) {
       console.error('[PrinterStationStore] Error printing job:', err);
-      addLog('error', `Print failure: ${err.message || 'Hardware error'}`);
+      const errMsg = err?.message || 'Hardware error';
+      addLog('error', `Print failure: ${errMsg}`);
       await printerApi.releaseJobToPending(job.id);
-      set({ isProcessing: false });
+      if (err instanceof BridgeTokenRequiredError || err?.code === 'BRIDGE_TOKEN_REQUIRED') {
+        set({
+          isProcessing: false,
+          connectionStatus: 'ERROR',
+          bridgeTokenRequired: true,
+          lastError: errMsg,
+        });
+      } else {
+        set({
+          isProcessing: false,
+          connectionStatus: webSerialPrinter.isConnected()
+            ? get().connectionStatus
+            : 'DISCONNECTED',
+          lastError: errMsg,
+        });
+      }
       return false;
     }
   },
 
   drainPendingJobsQueue: async () => {
-    const { isLeader, autoPrintEnabled, addLog } = get();
-    if (!autoPrintEnabled || !isLeader || isDrainingQueue) {
+    const { isLeader, autoPrintEnabled, bridgeTokenRequired, addLog } = get();
+    if (!autoPrintEnabled || bridgeTokenRequired || !isLeader || isDrainingQueue) {
       return;
     }
 
@@ -785,6 +819,14 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
         .request('monks_pos_printer_station', { signal: abortController.signal }, async () => {
           set({ isLeader: true });
           get().addLog('info', '👑 Station acquired Leader Lock: Primary Print Station active');
+
+          const recoveredCount =
+            typeof printerApi.recoverStalePrintingJobs === 'function'
+              ? await printerApi.recoverStalePrintingJobs()
+              : 0;
+          if (recoveredCount > 0) {
+            get().addLog('info', `Recovered ${recoveredCount} interrupted print job(s) to queue`);
+          }
 
           // Attempt silent auto-reconnect to remembered serial port
           const connected = await webSerialPrinter.autoConnect(get().baudRate);

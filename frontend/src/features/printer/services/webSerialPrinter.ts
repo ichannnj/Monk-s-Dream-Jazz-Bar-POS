@@ -40,6 +40,16 @@ export class BridgeNoPrinterError extends Error {
   }
 }
 
+export class BridgeTokenRequiredError extends Error {
+  public readonly code = 'BRIDGE_TOKEN_REQUIRED';
+  constructor(
+    message = 'Bridge token required — right-click the Print Service tray icon ("Copy Bridge Token") or copy ~/.monks-dream-bridge-token and paste it to pair.'
+  ) {
+    super(message);
+    this.name = 'BridgeTokenRequiredError';
+  }
+}
+
 export class WebSerialPrinterService {
   private static BOUND_DEVICE_KEY = 'monks_bound_printer_device';
 
@@ -695,11 +705,25 @@ export class WebSerialPrinterService {
       if (this.selectedBridgePrinterName) {
         headers['X-Printer-Name'] = encodeURIComponent(this.selectedBridgePrinterName);
       }
-      const res = await fetch(`${BRIDGE_URL}/print`, {
-        method: 'POST',
-        headers,
-        body: bytes as any,
-      });
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      let res: Response;
+      try {
+        res = await fetch(`${BRIDGE_URL}/print`, {
+          method: 'POST',
+          headers,
+          body: bytes as any,
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timeoutId);
+      }
+      if (res.status === 401) {
+        const msg =
+          'Bridge token required — right-click the Print Service tray icon ("Copy Bridge Token") or copy ~/.monks-dream-bridge-token and paste it to pair.';
+        this.lastError = msg;
+        throw new BridgeTokenRequiredError(msg);
+      }
       const data = await res.json();
       if (!res.ok || data.success !== true) {
         throw new Error(data.error || 'Local Print Service failed to print.');
@@ -708,13 +732,23 @@ export class WebSerialPrinterService {
     }
 
     if (this.connectionType === 'usb' && this.usbDevice) {
-      await this.usbDevice.transferOut(this.usbEndpointOut, bytes);
-      return true;
+      try {
+        await this.usbDevice.transferOut(this.usbEndpointOut, bytes);
+        return true;
+      } catch (err) {
+        await this.disconnect();
+        throw err;
+      }
     }
 
     if (this.connectionType === 'serial' && this.serialWriter) {
-      await this.serialWriter.write(bytes);
-      return true;
+      try {
+        await this.serialWriter.write(bytes);
+        return true;
+      } catch (err) {
+        await this.disconnect();
+        throw err;
+      }
     }
 
     return false;
@@ -723,13 +757,20 @@ export class WebSerialPrinterService {
   public async kickCashDrawer(): Promise<boolean> {
     if (this.connectionType === 'bridge') {
       try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
         const res = await fetch(`${BRIDGE_URL}/kick`, {
           method: 'POST',
           headers: getBridgeAuthHeaders(),
-        });
+          signal: controller.signal,
+        }).finally(() => clearTimeout(timeoutId));
+        if (res.status === 401) {
+          throw new BridgeTokenRequiredError();
+        }
         const data = await res.json();
         return data.success === true;
-      } catch {
+      } catch (err) {
+        if (err instanceof BridgeTokenRequiredError) throw err;
         // Silent fallback
       }
     }

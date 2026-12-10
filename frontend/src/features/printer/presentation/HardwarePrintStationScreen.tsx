@@ -33,6 +33,7 @@ const HardwarePrintStationContent: React.FC = () => {
     preferredTransport,
     bridgeReachable,
     bridgeSetupRequired,
+    bridgeTokenRequired,
     bridgeUpdateAvailable,
     availableBridgePrinters,
     autoPrintEnabled,
@@ -48,6 +49,7 @@ const HardwarePrintStationContent: React.FC = () => {
     forgetDevice,
     selectBridgePrinter,
     refreshBridgePrinters,
+    saveBridgeToken,
     setPreferredTransport,
     toggleAutoPrint,
     toggleChime,
@@ -193,6 +195,7 @@ const HardwarePrintStationContent: React.FC = () => {
         preferredTransport={preferredTransport}
         bridgeReachable={bridgeReachable}
         bridgeSetupRequired={bridgeSetupRequired}
+        bridgeTokenRequired={bridgeTokenRequired}
         bridgeUpdateAvailable={bridgeUpdateAvailable}
         availableBridgePrinters={availableBridgePrinters}
         autoPrintEnabled={autoPrintEnabled}
@@ -204,6 +207,7 @@ const HardwarePrintStationContent: React.FC = () => {
         onAutoConnect={ensureConnected}
         onSelectBridgePrinter={selectBridgePrinter}
         onRefreshBridgePrinters={refreshBridgePrinters}
+        onSaveBridgeToken={saveBridgeToken}
         onDisconnect={disconnectDevice}
         onForgetDevice={forgetDevice}
         onSetBaudRate={setBaudRate}

@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { WebSerialPrinterService, BridgeSetupRequiredError } from '../webSerialPrinter';
+import {
+  WebSerialPrinterService,
+  BridgeSetupRequiredError,
+  BridgeTokenRequiredError,
+} from '../webSerialPrinter';
 
 describe('WebSerialPrinterService Device Binding and Persistence', () => {
   let printerService: WebSerialPrinterService;
@@ -134,6 +138,36 @@ describe('WebSerialPrinterService Device Binding and Persistence', () => {
       expect(printerService.isConnected()).toBe(true);
       expect(printerService.getPortInfo()?.type).toBe('bridge');
       expect(printerService.getPortInfo()?.deviceName).toBe('XP-80C');
+    });
+
+    it('throws BridgeTokenRequiredError when bridge /print returns HTTP 401', async () => {
+      vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+      vi.stubGlobal(
+        'fetch',
+        vi
+          .fn()
+          .mockResolvedValueOnce({
+            ok: true,
+            status: 200,
+            json: async () => ({
+              status: 'CONNECTED',
+              device: 'XP-80C',
+              selectedPrinter: 'XP-80C',
+              platform: 'win32',
+              version: '2.1.0',
+            }),
+          })
+          .mockResolvedValueOnce({
+            ok: false,
+            status: 401,
+            json: async () => ({ success: false, error: 'Missing or invalid X-Bridge-Token' }),
+          })
+      );
+
+      await printerService.autoConnect(9600);
+      await expect(printerService.writeBytes(new Uint8Array([0x1b, 0x40]))).rejects.toThrow(
+        BridgeTokenRequiredError
+      );
     });
   });
 });

@@ -50,6 +50,26 @@ export const printerApi = {
   },
 
   /**
+   * Revert orphaned PRINTING jobs (where printed_at is still NULL) back to PENDING
+   * when the single Leader Print Station starts up.
+   */
+  async recoverStalePrintingJobs(): Promise<number> {
+    const { data, error } = await supabase
+      .from('print_jobs')
+      .update({ status: 'PENDING' })
+      .eq('status', 'PRINTING')
+      .is('printed_at', null)
+      .select('id');
+
+    if (error) {
+      console.warn('[printerApi.recoverStalePrintingJobs] Failed to recover stale jobs:', error);
+      return 0;
+    }
+
+    return Array.isArray(data) ? data.length : 0;
+  },
+
+  /**
    * Dismiss stale pending jobs so past backlog is not auto-printed
    */
   async dismissStalePendingJobs(jobIds: string[]): Promise<void> {
