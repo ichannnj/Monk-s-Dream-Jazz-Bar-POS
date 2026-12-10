@@ -4,12 +4,59 @@ type TickListener = (nowMs: number) => void;
 
 const listeners = new Set<TickListener>();
 let globalIntervalId: ReturnType<typeof setInterval> | null = null;
-let latestNowMs = Date.now();
+let serverClockOffsetMs = 0;
+let lastClockSyncMs = 0;
+let clockSyncInFlight = false;
+
+export function getServerNowMs(): number {
+  return Date.now() + serverClockOffsetMs;
+}
+
+export function setServerClockOffsetMs(offsetMs: number): void {
+  if (!Number.isFinite(offsetMs)) return;
+  serverClockOffsetMs = Math.abs(offsetMs) > 3000 ? offsetMs : 0;
+  latestNowMs = getServerNowMs();
+}
+
+/**
+ * Syncs local browser clock drift against the same-origin server Date header
+ * so elapsed timers start at 00:00 even if the counter PC's Windows clock is off.
+ */
+export async function syncServerClockOffset(): Promise<void> {
+  if (clockSyncInFlight) return;
+  if (typeof window === 'undefined' || typeof fetch !== 'function') return;
+  const origin = window.location?.origin;
+  if (!origin || !origin.startsWith('http')) return;
+
+  clockSyncInFlight = true;
+  try {
+    const reqStart = Date.now();
+    const res = await fetch(origin, { method: 'HEAD', cache: 'no-store' });
+    const reqEnd = Date.now();
+    const dateHeader = res.headers?.get?.('date');
+    if (!dateHeader) return;
+    const serverMs = new Date(dateHeader).getTime();
+    if (!Number.isFinite(serverMs) || serverMs <= 0) return;
+    const clientMidMs = (reqStart + reqEnd) / 2;
+    setServerClockOffsetMs(serverMs - clientMidMs);
+    lastClockSyncMs = reqEnd;
+    listeners.forEach((listener) => listener(latestNowMs));
+  } catch {
+    // Ignore network errors during background clock sync
+  } finally {
+    clockSyncInFlight = false;
+  }
+}
+
+let latestNowMs = getServerNowMs();
 
 function startGlobalTicker() {
+  if (Date.now() - lastClockSyncMs > 15 * 60 * 1000) {
+    void syncServerClockOffset();
+  }
   if (globalIntervalId !== null) return;
   globalIntervalId = setInterval(() => {
-    latestNowMs = Date.now();
+    latestNowMs = getServerNowMs();
     listeners.forEach((listener) => listener(latestNowMs));
   }, 1000);
 }
@@ -26,7 +73,7 @@ function stopGlobalTickerIfIdle() {
  * All mounted cards/tickets share a single JS interval for zero-overhead synchronization.
  */
 export function useLiveNow(enabled = true): number {
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [nowMs, setNowMs] = useState<number>(() => getServerNowMs());
 
   useEffect(() => {
     if (!enabled) return;
@@ -75,7 +122,7 @@ export function parseFallbackDurationSeconds(fallbackText?: string | null): numb
 export function getElapsedSeconds(
   isoTimestamp?: string | null,
   fallbackText?: string | null,
-  nowMs: number = Date.now()
+  nowMs: number = getServerNowMs()
 ): number {
   if (isoTimestamp) {
     const parsedMs = new Date(isoTimestamp).getTime();

@@ -15,6 +15,7 @@ import { useAuthStore } from '../../auth/application/useAuthStore';
 import { useVenueStore } from '../../shared/stores/useVenueStore';
 import { realtimeGateway } from '../../shared/infrastructure/realtime';
 import { toast } from '../../shared/toast/useToastStore';
+import { getServerNowMs } from '../../shared/utils/elapsedTime';
 import { transferOrderItemsToTabAction } from './tableTransferAndVoidActions';
 import { closeEmptyTabAction } from './closeEmptyTabAction';
 import {
@@ -38,7 +39,7 @@ export const createTableTabSlice = (set: OrderStoreSet, get: OrderStoreGet) => (
         ? crypto.randomUUID()
         : '00000000-0000-4000-8000-' + Date.now().toString(16).padStart(12, '0').slice(-12);
     const currentOperatingMode = useVenueStore.getState().operatingMode;
-    const nowIso = new Date().toISOString();
+    const nowIso = new Date(getServerNowMs()).toISOString();
 
     const newTab: CustomerTab = {
       id: localTabId,
@@ -127,7 +128,7 @@ export const createTableTabSlice = (set: OrderStoreSet, get: OrderStoreGet) => (
     const maxExistingRound =
       existingItems.length > 0 ? Math.max(0, ...existingItems.map((i) => i.roundNumber || 1)) : 0;
     const targetRound = maxExistingRound + 1;
-    const nowIso = new Date().toISOString();
+    const nowIso = new Date(getServerNowMs()).toISOString();
 
     const roundTaggedItems = items.map((i) => ({
       ...i,
@@ -342,7 +343,7 @@ export const createTableTabSlice = (set: OrderStoreSet, get: OrderStoreGet) => (
     if (!tab) return;
 
     const doorChargeProdId = 'd1000001-0000-0000-0000-000000000001';
-    const nowIso = new Date().toISOString();
+    const nowIso = new Date(getServerNowMs()).toISOString();
     const pendingDcItemId = ensureUuid();
 
     set((state) => {
