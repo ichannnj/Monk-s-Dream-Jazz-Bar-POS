@@ -212,7 +212,7 @@ export const ToastCard: React.FC<ToastCardProps> = ({ toast }) => {
     switch (toast.type) {
       case 'success':
         return {
-          cardBorder: 'border-status-ready/40',
+          cardBorder: 'border-status-ready',
           badgeBg: 'bg-status-ready-subtle border border-status-ready/25',
           accentHex: '#1F7A4C',
           actionBtn: 'border-status-ready/40 bg-status-ready-subtle',
@@ -221,7 +221,7 @@ export const ToastCard: React.FC<ToastCardProps> = ({ toast }) => {
         };
       case 'error':
         return {
-          cardBorder: 'border-status-error/40',
+          cardBorder: 'border-status-error',
           badgeBg: 'bg-status-error-subtle border border-status-error/25',
           accentHex: '#9F1239',
           actionBtn: 'border-status-error/40 bg-status-error-subtle',
@@ -230,7 +230,7 @@ export const ToastCard: React.FC<ToastCardProps> = ({ toast }) => {
         };
       case 'warning':
         return {
-          cardBorder: 'border-status-prep/40',
+          cardBorder: 'border-status-prep',
           badgeBg: 'bg-status-prep-subtle border border-status-prep/25',
           accentHex: '#B86B12',
           actionBtn: 'border-status-prep/40 bg-status-prep-subtle',
@@ -240,7 +240,7 @@ export const ToastCard: React.FC<ToastCardProps> = ({ toast }) => {
       case 'info':
       default:
         return {
-          cardBorder: 'border-ledger-border',
+          cardBorder: 'border-velvet',
           badgeBg: 'bg-velvet-subtle border border-velvet/20',
           accentHex: '#810021',
           actionBtn: 'border-velvet/30 bg-velvet-subtle',
@@ -261,11 +261,13 @@ export const ToastCard: React.FC<ToastCardProps> = ({ toast }) => {
   return (
     <Animated.View
       {...panResponder.panHandlers}
-      className={`w-full max-w-[390px] min-w-[300px] bg-ledger-surface rounded-2xl border ${theme.cardBorder} mb-2.5 overflow-hidden`}
+      className={`w-full max-w-[390px] min-w-[300px] bg-ledger-surface rounded-2xl border-2 ${theme.cardBorder} mb-2.5 overflow-hidden`}
       style={[
         {
           backgroundColor: '#F5F3EB',
           borderRadius: 16,
+          borderWidth: 2,
+          borderColor: theme.accentHex,
           opacity: animOpacity,
           transform: [
             { translateY: Animated.add(animTranslateY, panTranslateY) },
@@ -331,12 +333,13 @@ export const ToastCard: React.FC<ToastCardProps> = ({ toast }) => {
       </View>
 
       {/* Progress Countdown Bar */}
-      <View className="h-[3px] w-full bg-ledger-canvas">
+      <View className="h-[3px] mx-3.5 mb-2.5 rounded-full overflow-hidden bg-ledger-canvas">
         <Animated.View
           style={{
             height: '100%',
             width: progressWidth,
             backgroundColor: theme.accentHex,
+            borderRadius: 9999,
           }}
         />
       </View>
