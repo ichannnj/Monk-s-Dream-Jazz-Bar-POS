@@ -8,6 +8,7 @@ import { useKeyedCooldown } from '@/features/shared/hooks/useAsyncAction';
 export interface BaristaTicketItemRowProps {
   item: BarItemLine;
   ticketId: string;
+  isSyncing?: boolean;
   onToggleItem?: (ticketId: string, itemId: string) => void;
   onVoidItem?: (item: BarItemLine) => void;
 }
@@ -15,6 +16,7 @@ export interface BaristaTicketItemRowProps {
 export const BaristaTicketItemRow: React.FC<BaristaTicketItemRowProps> = ({
   item,
   ticketId,
+  isSyncing = false,
   onToggleItem,
   onVoidItem,
 }) => {
@@ -59,8 +61,9 @@ export const BaristaTicketItemRow: React.FC<BaristaTicketItemRowProps> = ({
       } ${isServed ? 'opacity-65' : ''}`}
     >
       <Pressable
+        disabled={isVoid || isServed || isSyncing}
         onPress={() => {
-          if (isVoid || isServed) return;
+          if (isVoid || isServed || isSyncing) return;
           if (!lock(`kds:item:${item.id}`)) return;
           onToggleItem?.(ticketId, item.id);
         }}

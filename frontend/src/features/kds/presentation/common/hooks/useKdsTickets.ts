@@ -2,7 +2,6 @@ import { useMemo, useState, useEffect } from 'react';
 import { useOrderStore } from '../../../../orders/application/useOrderStore';
 import { useAuthStore } from '@/features/auth/application/useAuthStore';
 import { toast } from '../../../../shared/toast/useToastStore';
-import { realtimeGateway } from '@/features/shared/infrastructure/realtime';
 import { BarTicket, StockInventoryItem } from '../../barista/types';
 import {
   mapDineInTableTickets,
@@ -45,6 +44,8 @@ export function useKdsTickets({ stationTarget, inventory }: UseKdsTicketsProps) 
     takeoutOrders,
     onlineOrders,
     updateOrderItemStatus,
+    updateOrderItemsStatus,
+    syncingTicketKeys,
     updateTakeoutStatus,
     updateOnlineStatus,
     markRoundServed,
@@ -105,10 +106,12 @@ export function useKdsTickets({ stationTarget, inventory }: UseKdsTicketsProps) 
   const activeTicketsCount = newTickets.length + preparingTickets.length;
 
   const handleStartTicket = (ticket: BarTicket) => {
+    if ((syncingTicketKeys[ticket.id] || 0) > 0) return;
     try {
-      ticket.items
-        .filter((i) => i.status === 'pending')
-        .forEach((item) => updateOrderItemStatus(item.id, 'preparing'));
+      const itemIds = ticket.items.filter((i) => i.status === 'pending').map((i) => i.id);
+      if (itemIds.length > 0) {
+        updateOrderItemsStatus(itemIds, 'preparing', ticket.id);
+      }
       toast.success(`Preparing ${ticket.orderNumber} (${ticket.tableOrSource})`);
     } catch (err: any) {
       toast.error(err?.message || 'Failed to update ticket status.', {
@@ -118,10 +121,14 @@ export function useKdsTickets({ stationTarget, inventory }: UseKdsTicketsProps) 
   };
 
   const handleReadyTicket = (ticket: BarTicket) => {
+    if ((syncingTicketKeys[ticket.id] || 0) > 0) return;
     try {
-      ticket.items
+      const itemIds = ticket.items
         .filter((i) => i.status === 'preparing' || i.status === 'pending')
-        .forEach((item) => updateOrderItemStatus(item.id, 'ready'));
+        .map((i) => i.id);
+      if (itemIds.length > 0) {
+        updateOrderItemsStatus(itemIds, 'ready', ticket.id);
+      }
 
       if (ticket.takeoutId) {
         const order = takeoutOrders.find((o) => o.id === ticket.takeoutId);
@@ -149,7 +156,6 @@ export function useKdsTickets({ stationTarget, inventory }: UseKdsTicketsProps) 
         }
       }
 
-      realtimeGateway.broadcastPosSync('kds_ticket_ready');
       toast.success(`Order Ready: ${ticket.orderNumber} (Inventory updated)`);
     } catch (err: any) {
       toast.error(err?.message || 'Failed to mark ticket ready.', {
@@ -159,9 +165,17 @@ export function useKdsTickets({ stationTarget, inventory }: UseKdsTicketsProps) 
   };
 
   const handleDismissReadyTicket = (ticket: BarTicket) => {
+    if ((syncingTicketKeys[ticket.id] || 0) > 0) return;
     try {
       if (ticket.tableId && ticket.tabIndex !== undefined) {
-        markRoundServed(ticket.tableId, ticket.tabIndex, ticket.roundNumber || 1, stationTarget);
+        markRoundServed(
+          ticket.tableId,
+          ticket.tabIndex,
+          ticket.roundNumber || 1,
+          stationTarget,
+          true,
+          ticket.id
+        );
       } else if (ticket.takeoutId || ticket.id.startsWith('takeout-')) {
         const orderId = ticket.takeoutId || ticket.id.replace('takeout-', '');
         const order = takeoutOrders.find((o) => o.id === orderId);
@@ -170,11 +184,10 @@ export function useKdsTickets({ stationTarget, inventory }: UseKdsTicketsProps) 
             i.stationTarget !== stationTarget && i.status !== 'served' && i.status !== 'cancelled'
         );
         if (otherUnserved) {
-          ticket.items
-            .filter((i) => i.status !== 'cancelled')
-            .forEach((item) => updateOrderItemStatus(item.id, 'served'));
+          const itemIds = ticket.items.filter((i) => i.status !== 'cancelled').map((i) => i.id);
+          if (itemIds.length > 0) updateOrderItemsStatus(itemIds, 'served', ticket.id);
         } else {
-          markTakeoutServed(orderId);
+          markTakeoutServed(orderId, ticket.id);
         }
       } else if (ticket.onlineId || ticket.id.startsWith('online-')) {
         const orderId = ticket.onlineId || ticket.id.replace('online-', '');
@@ -184,16 +197,14 @@ export function useKdsTickets({ stationTarget, inventory }: UseKdsTicketsProps) 
             i.stationTarget !== stationTarget && i.status !== 'served' && i.status !== 'cancelled'
         );
         if (otherUnserved) {
-          ticket.items
-            .filter((i) => i.status !== 'cancelled')
-            .forEach((item) => updateOrderItemStatus(item.id, 'served'));
+          const itemIds = ticket.items.filter((i) => i.status !== 'cancelled').map((i) => i.id);
+          if (itemIds.length > 0) updateOrderItemsStatus(itemIds, 'served', ticket.id);
         } else {
-          markOnlineServed(orderId);
+          markOnlineServed(orderId, ticket.id);
         }
       } else {
-        ticket.items
-          .filter((i) => i.status !== 'cancelled')
-          .forEach((item) => updateOrderItemStatus(item.id, 'served'));
+        const itemIds = ticket.items.filter((i) => i.status !== 'cancelled').map((i) => i.id);
+        if (itemIds.length > 0) updateOrderItemsStatus(itemIds, 'served', ticket.id);
       }
       toast.success(`Picked up: ${ticket.orderNumber}`);
     } catch (err: any) {
@@ -204,10 +215,14 @@ export function useKdsTickets({ stationTarget, inventory }: UseKdsTicketsProps) 
   };
 
   const handleRecallTicket = (ticket: BarTicket) => {
+    if ((syncingTicketKeys[ticket.id] || 0) > 0) return;
     try {
-      ticket.items
+      const itemIds = ticket.items
         .filter((i) => i.status !== 'cancelled' && i.status !== 'served')
-        .forEach((item) => updateOrderItemStatus(item.id, 'preparing'));
+        .map((i) => i.id);
+      if (itemIds.length > 0) {
+        updateOrderItemsStatus(itemIds, 'preparing', ticket.id);
+      }
       if (ticket.takeoutId) {
         updateTakeoutStatus(ticket.takeoutId, 'preparing');
       } else if (ticket.onlineId) {

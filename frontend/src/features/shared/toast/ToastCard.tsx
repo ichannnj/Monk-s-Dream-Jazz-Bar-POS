@@ -264,6 +264,8 @@ export const ToastCard: React.FC<ToastCardProps> = ({ toast }) => {
       className={`w-full max-w-[390px] min-w-[300px] bg-ledger-surface rounded-2xl border ${theme.cardBorder} mb-2.5 overflow-hidden`}
       style={[
         {
+          backgroundColor: '#F5F3EB',
+          borderRadius: 16,
           opacity: animOpacity,
           transform: [
             { translateY: Animated.add(animTranslateY, panTranslateY) },

@@ -299,44 +299,52 @@ export async function createOrderWithItems(params: {
 }
 
 /**
- * Update order item status in Supabase (PENDING -> PREPARING -> READY -> SERVED).
+ * Batch-update order item statuses in Supabase (PENDING -> PREPARING -> READY -> SERVED).
+ * Executes a single atomic UPDATE ... WHERE id IN (...) statement and throws on error
+ * so callers can handle network retries vs hard DB rejections.
+ */
+export async function updateOrderItemsStatusBatch(
+  orderItemIds: string[],
+  status: 'pending' | 'preparing' | 'ready' | 'served' | 'cancelled'
+): Promise<void> {
+  const validUuids = Array.from(new Set(orderItemIds)).filter((id) =>
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+  );
+  if (validUuids.length === 0) return;
+
+  const dbStatus = status.toUpperCase() as any;
+  const nowIso = new Date().toISOString();
+  const updatePayload: Record<string, any> = {
+    status: dbStatus,
+    state_changed_at: nowIso,
+    updated_at: nowIso,
+  };
+  if (status === 'preparing') {
+    updatePayload.preparing_at = nowIso;
+  } else if (status === 'ready') {
+    updatePayload.ready_at = nowIso;
+  } else if (status === 'served') {
+    updatePayload.delivered_at = nowIso;
+  }
+
+  const { error } = await (supabase.from as any)('order_items')
+    .update(updatePayload)
+    .in('id', validUuids);
+
+  if (error) {
+    throw new Error(error.message || 'Failed to update order item statuses');
+  }
+}
+
+/**
+ * Update a single order item status in Supabase (PENDING -> PREPARING -> READY -> SERVED).
  * Reactively stamps per-state transition timestamps.
  */
 export async function updateOrderItemStatus(
   orderItemId: string,
   status: 'pending' | 'preparing' | 'ready' | 'served' | 'cancelled'
-) {
-  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-    orderItemId
-  );
-  if (!isUuid) return;
-
-  try {
-    const dbStatus = status.toUpperCase() as any;
-    const nowIso = new Date().toISOString();
-    const updatePayload: Record<string, any> = {
-      status: dbStatus,
-      state_changed_at: nowIso,
-      updated_at: nowIso,
-    };
-    if (status === 'preparing') {
-      updatePayload.preparing_at = nowIso;
-    } else if (status === 'ready') {
-      updatePayload.ready_at = nowIso;
-    } else if (status === 'served') {
-      updatePayload.delivered_at = nowIso;
-    }
-
-    const { error } = await (supabase.from as any)('order_items')
-      .update(updatePayload)
-      .eq('id', orderItemId);
-
-    if (error) {
-      console.warn('updateOrderItemStatus error:', error.message);
-    }
-  } catch (err) {
-    console.warn('updateOrderItemStatus error:', err);
-  }
+): Promise<void> {
+  return updateOrderItemsStatusBatch([orderItemId], status);
 }
 
 /**

@@ -7,7 +7,15 @@ import { useVenueStore } from '../../shared/stores/useVenueStore';
 import { realtimeGateway } from '../../shared/infrastructure/realtime';
 import { toast } from '../../shared/toast/useToastStore';
 import { ensureUuid } from '../data/durableQueue';
-import { trackTabWrite } from './tabWriteTracker';
+import { trackTabWrite, isLikelyNetworkError } from './tabWriteTracker';
+import { enqueueDurableMutation, loadDurableQueue } from '../data/durableQueue';
+import { posHlc } from './order.helpers';
+import {
+  registerPendingItemStatuses,
+  clearPendingItemStatuses,
+  markPendingOffPremiseCompletion,
+  clearPendingOffPremiseCompletion,
+} from './itemStatusTracker';
 
 export const createTakeoutOrderAction = (
   set: OrderStoreSet,
@@ -275,17 +283,46 @@ export const updateTakeoutStatusAction = (
     }),
   }));
 
-  itemIdsToUpdate.forEach(({ id: itemId, nextStatus }) => {
-    ordersApi.updateOrderItemStatus(itemId, nextStatus);
-  });
+  const ids = itemIdsToUpdate.map((x) => x.id);
+  const nextBatchStatus = status === 'completed' ? 'served' : status === 'ready' ? 'ready' : null;
+  const token =
+    ids.length > 0 && nextBatchStatus ? registerPendingItemStatuses(ids, nextBatchStatus) : null;
+  const dbTabId = targetOrder?.tabId || targetOrder?.id;
+  const completionToken =
+    status === 'completed' && dbTabId ? markPendingOffPremiseCompletion(dbTabId) : null;
 
-  if (status === 'completed' && targetOrder) {
-    const dbTabId = targetOrder.tabId || targetOrder.id;
-    const staffId = useAuthStore.getState().currentUser?.id;
-    tablesApi.completeOffPremiseTab({ tabId: dbTabId, staffId }).then(() => {
-      realtimeGateway.broadcastPosSync('takeout_completed');
-    });
-  } else {
-    realtimeGateway.broadcastPosSync('takeout_status_updated');
-  }
+  (async () => {
+    try {
+      if (ids.length > 0 && nextBatchStatus) {
+        await ordersApi.updateOrderItemsStatusBatch(ids, nextBatchStatus);
+      }
+      if (status === 'completed' && dbTabId) {
+        const staffId = useAuthStore.getState().currentUser?.id;
+        await tablesApi.completeOffPremiseTab({ tabId: dbTabId, staffId });
+        realtimeGateway.broadcastPosSync('takeout_completed');
+      } else {
+        realtimeGateway.broadcastPosSync('takeout_status_updated');
+      }
+      if (token !== null) clearPendingItemStatuses(ids, token);
+      if (completionToken !== null && dbTabId) {
+        clearPendingOffPremiseCompletion(dbTabId, completionToken);
+      }
+    } catch (err) {
+      if (completionToken !== null && dbTabId) {
+        clearPendingOffPremiseCompletion(dbTabId, completionToken);
+      }
+      if (isLikelyNetworkError(err) && ids.length > 0 && nextBatchStatus) {
+        enqueueDurableMutation({
+          type: 'update_status',
+          hlc: posHlc.now(),
+          payload: { itemIds: ids, status: nextBatchStatus },
+        });
+        if (token !== null) clearPendingItemStatuses(ids, token);
+        set({ offlineQueue: loadDurableQueue() });
+      } else {
+        if (token !== null) clearPendingItemStatuses(ids, token);
+        console.warn('updateTakeoutStatusAction db error:', err);
+      }
+    }
+  })();
 };

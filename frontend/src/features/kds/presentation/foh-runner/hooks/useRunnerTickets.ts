@@ -11,6 +11,8 @@ export function useRunnerTickets() {
     takeoutOrders,
     onlineOrders,
     updateOrderItemStatus,
+    updateOrderItemsStatus,
+    syncingTicketKeys,
     markRoundServed,
     markTakeoutServed,
     markOnlineServed,
@@ -250,6 +252,7 @@ export function useRunnerTickets() {
 
   const executeHandoff = (confirmHandoff: ConfirmHandoffState) => {
     const { ticket, target } = confirmHandoff;
+    if ((syncingTicketKeys[ticket.id] || 0) > 0) return;
 
     try {
       if (target) {
@@ -259,13 +262,21 @@ export function useRunnerTickets() {
           ticket.tabIndex &&
           ticket.roundNumber
         ) {
-          markRoundServed(ticket.tableId, ticket.tabIndex, ticket.roundNumber, target, true);
+          markRoundServed(
+            ticket.tableId,
+            ticket.tabIndex,
+            ticket.roundNumber,
+            target,
+            true,
+            ticket.id
+          );
         } else {
-          ticket.items
+          const itemIds = ticket.items
             .filter((i) => i.stationTarget === target && i.status === 'ready')
-            .forEach((item) => {
-              updateOrderItemStatus(item.id, 'served');
-            });
+            .map((i) => i.id);
+          if (itemIds.length > 0) {
+            updateOrderItemsStatus(itemIds, 'served', ticket.id);
+          }
         }
         toast.success(
           `Dispatched ready ${target === 'bar' ? 'Drinks' : 'Food'} for ${ticket.sourceTitle}`
@@ -277,12 +288,19 @@ export function useRunnerTickets() {
           ticket.tabIndex &&
           ticket.roundNumber
         ) {
-          markRoundServed(ticket.tableId, ticket.tabIndex, ticket.roundNumber, undefined, true);
+          markRoundServed(
+            ticket.tableId,
+            ticket.tabIndex,
+            ticket.roundNumber,
+            undefined,
+            true,
+            ticket.id
+          );
         } else if (ticket.orderType === 'takeout') {
           const orderId = ticket.takeoutId || ticket.id.replace('takeout-', '');
           const toOrder = takeoutOrders.find((o) => o.id === orderId);
           if (ticket.allDone) {
-            markTakeoutServed(orderId);
+            markTakeoutServed(orderId, ticket.id);
             if (toOrder && !toOrder.isPrepaid) {
               toast.info(
                 `Bagged ${ticket.sourceTitle}. Payment is DUE AT COUNTER — settle at Floor POS before handoff!`,
@@ -291,25 +309,20 @@ export function useRunnerTickets() {
               return;
             }
           } else {
-            ticket.items
-              .filter((i) => i.status === 'ready')
-              .forEach((item) => updateOrderItemStatus(item.id, 'served'));
+            const itemIds = ticket.items.filter((i) => i.status === 'ready').map((i) => i.id);
+            if (itemIds.length > 0) updateOrderItemsStatus(itemIds, 'served', ticket.id);
           }
         } else if (ticket.orderType === 'online_delivery') {
           const orderId = ticket.onlineId || ticket.id.replace('online-', '');
           if (ticket.allDone) {
-            markOnlineServed(orderId);
+            markOnlineServed(orderId, ticket.id);
           } else {
-            ticket.items
-              .filter((i) => i.status === 'ready')
-              .forEach((item) => updateOrderItemStatus(item.id, 'served'));
+            const itemIds = ticket.items.filter((i) => i.status === 'ready').map((i) => i.id);
+            if (itemIds.length > 0) updateOrderItemsStatus(itemIds, 'served', ticket.id);
           }
         } else {
-          ticket.items.forEach((item) => {
-            if (item.status === 'ready') {
-              updateOrderItemStatus(item.id, 'served');
-            }
-          });
+          const itemIds = ticket.items.filter((i) => i.status === 'ready').map((i) => i.id);
+          if (itemIds.length > 0) updateOrderItemsStatus(itemIds, 'served', ticket.id);
         }
         toast.success(
           ticket.allDone

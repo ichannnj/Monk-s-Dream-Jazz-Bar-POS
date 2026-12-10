@@ -544,7 +544,14 @@ export const createHydrationSlice = (set: OrderStoreSet, get: OrderStoreGet) => 
             } else if (item.type === 'settle_tab') {
               await tablesApi.settleTabAndRecordPayment(item.payload);
             } else if (item.type === 'update_status') {
-              await ordersApi.updateOrderItemStatus(item.payload.itemId, item.payload.status);
+              const ids: string[] = Array.isArray(item.payload?.itemIds)
+                ? item.payload.itemIds
+                : item.payload?.itemId
+                  ? [item.payload.itemId]
+                  : [];
+              if (ids.length > 0 && item.payload?.status) {
+                await ordersApi.updateOrderItemsStatusBatch(ids, item.payload.status);
+              }
             }
 
             // Successfully drained: atomically remove from durable storage and update store state

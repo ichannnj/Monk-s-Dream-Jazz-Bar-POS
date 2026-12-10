@@ -25,6 +25,8 @@ export const useOrderStore = create<OrderState>((set, get) => ({
   chatMessages: [],
   isHydrated: initialVenueState.hasAuthoritativeSnapshot,
   offlineQueue: loadDurableQueue(),
+  syncingTicketKeys: {},
+  syncingItemIds: {},
 
   ...createTableTabSlice(set, get),
   ...createTransferSlice(set, get),

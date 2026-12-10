@@ -6,6 +6,7 @@ import { RunnerTicket } from '../types';
 import { RunnerTicketItemList } from './RunnerTicketItemList';
 import { useLiveElapsedTimer } from '@/features/shared/utils/elapsedTime';
 import { useKeyedCooldown } from '@/features/shared/hooks/useAsyncAction';
+import { useOrderStore } from '@/features/orders/application/useOrderStore';
 
 interface RunnerTicketCardProps {
   ticket: RunnerTicket;
@@ -21,14 +22,19 @@ export const RunnerTicketCard: React.FC<RunnerTicketCardProps> = ({
   onHandoff,
 }) => {
   const { lock } = useKeyedCooldown(500);
+  const isTicketSyncing = useOrderStore(
+    (s) =>
+      (s.syncingTicketKeys[ticket.id] || 0) > 0 ||
+      ticket.items.some((i) => (s.syncingItemIds[i.id] || 0) > 0)
+  );
 
   const handleDeliverTarget = (target: 'bar' | 'kitchen') => {
-    if (!lock(`runner:target:${ticket.id}:${target}`)) return;
+    if (isTicketSyncing || !lock(`runner:target:${ticket.id}:${target}`)) return;
     onDeliverTarget(ticket, target);
   };
 
   const handleHandoff = () => {
-    if (!lock(`runner:handoff:${ticket.id}`)) return;
+    if (isTicketSyncing || !lock(`runner:handoff:${ticket.id}`)) return;
     onHandoff(ticket);
   };
   const liveTimer = useLiveElapsedTimer(
@@ -149,6 +155,7 @@ export const RunnerTicketCard: React.FC<RunnerTicketCardProps> = ({
       {/* Item Breakdown */}
       <RunnerTicketItemList
         items={ticket.items}
+        isTicketSyncing={isTicketSyncing}
         onDeliverItem={onDeliverItem ? (item) => onDeliverItem(ticket, item) : undefined}
       />
 
@@ -158,7 +165,10 @@ export const RunnerTicketCard: React.FC<RunnerTicketCardProps> = ({
           {readyBarCount > 0 ? (
             <Pressable
               onPress={() => handleDeliverTarget('bar')}
-              className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] px-3 active:opacity-80"
+              disabled={isTicketSyncing}
+              className={`min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] px-3 active:opacity-80 ${
+                isTicketSyncing ? 'opacity-60' : ''
+              }`}
               accessibilityRole="button"
               accessibilityLabel={`Deliver ready drinks for ${ticket.sourceTitle}`}
             >
@@ -172,7 +182,10 @@ export const RunnerTicketCard: React.FC<RunnerTicketCardProps> = ({
           {readyKitchenCount > 0 ? (
             <Pressable
               onPress={() => handleDeliverTarget('kitchen')}
-              className="min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] px-3 active:opacity-80"
+              disabled={isTicketSyncing}
+              className={`min-h-[48px] flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-[#EAE6DA] border border-[#E2DED6] px-3 active:opacity-80 ${
+                isTicketSyncing ? 'opacity-60' : ''
+              }`}
               accessibilityRole="button"
               accessibilityLabel={`Deliver ready food for ${ticket.sourceTitle}`}
             >
@@ -189,9 +202,10 @@ export const RunnerTicketCard: React.FC<RunnerTicketCardProps> = ({
       {ticket.readyOnlyCount > 0 ? (
         <Pressable
           onPress={handleHandoff}
+          disabled={isTicketSyncing}
           className={`min-h-[48px] w-full flex-row items-center justify-center gap-2 rounded-xl px-4 active:opacity-85 ${
             ticket.allDone ? 'bg-[#810021]' : 'bg-[#EAE6DA] border border-[#E2DED6]'
-          }`}
+          } ${isTicketSyncing ? 'opacity-60' : ''}`}
           accessibilityRole="button"
           accessibilityLabel={
             ticket.allDone

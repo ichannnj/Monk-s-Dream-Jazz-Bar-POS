@@ -46,15 +46,61 @@ _Avoid_: Login state, Client session, Local auth
 The counter-PC service that relays formatted receipts and cash-drawer kick pulses from the POS interface to locally attached thermal printer hardware.
 _Avoid_: Print daemon, Local server, USB bridge
 
+**Store Till**:
+The single shared physical cash drawer and its accountability ledger across the entire venue, consolidating all floor, bar, and counter cash settlements and cash movements.
+_Avoid_: Main Floor Till, Bar Station Till, Consolidated Till, Bar Drawer
+
 ### Reporting & Attendance
 
 **Daily Time Record (DTR)**:
-A chronological log of staff clock-in and clock-out punches, total worked hours, and shift status per business day, used strictly for timekeeping without wage or payroll calculations.
+A chronological log of staff clock-in, break, and clock-out punches, total worked hours, tardiness, undertime, and shift status per business day, used strictly for timekeeping without wage or payroll calculations.
 _Avoid_: Payroll, Wage ledger, Attendance payroll
 
+**Store Shift**:
+The venue's single standardized daily operating shift defining expected start time, standard shift duration, and late/overtime grace periods.
+_Avoid_: Shift template, Rotating schedule, Roster slot
+
+**Break Punch**:
+An explicit unpaid meal or rest interval recorded on the Timeclock Kiosk (`BREAK_OUT` and `BREAK_IN`), excluded from worked and overtime hours.
+_Avoid_: Split shift gap, Pause punch
+
+**Tardiness**:
+Minutes arrived after the Store Shift start time beyond the configured late grace period for staff subject to fixed shift tracking.
+_Avoid_: Late penalty, Attendance deduction
+
+**Undertime**:
+Minutes short of the configured standard shift duration upon shift completion.
+_Avoid_: Early out penalty, Short hours
+
 **Fiscal Reading**:
-A structured point-of-sale revenue, tax, and cash-drawer accountability report—classified as an **X-Reading** (interim non-destructive snapshot), **Y-Reading** (cashier shift handover closeout), or **Z-Reading** (end-of-day fiscal closeout that resets daily accumulators).
+A structured point-of-sale revenue, tax, and cash-drawer accountability report—classified as an **X-Reading** (interim non-destructive snapshot), **Y-Reading** (cashier shift handover closeout), or **Z-Reading** (end-of-day fiscal closeout that locks the business day and advances cumulative counters).
 _Avoid_: Sales dump, Shift report, Register summary
+
+### BIR Fiscal Compliance
+
+**Sales Invoice (SI)**:
+The BIR-governed principal accountable document issued upon settlement by a VAT or Non-VAT taxpayer, bearing a sequential six-digit serial number and two-digit Reset Counter.
+_Avoid_: Official Receipt (post-EOPT), Transaction slip, Order number
+
+**E-Journal**:
+An append-only chronological electronic audit journal preserving every issued Sales Invoice, supplementary document, adjustment, reprint, and fiscal reading.
+_Avoid_: Print queue, Print jobs, Transaction log
+
+**Validation Seal**:
+A tamper-evident cryptographic digest printed and persisted on fiscal documents and readings to verify record integrity.
+_Avoid_: Hash code, Checksum, Digital signature
+
+**Accumulated Grand Total**:
+The non-resettable cumulative lifetime total of net sales across all business days, advanced monotonically at each Z-Reading.
+_Avoid_: Daily total, Running drawer balance, Gross sales
+
+**Reset Counter**:
+A two-digit counter (`00`–`99`) appended to the six-digit Sales Invoice serial and fiscal reading headers that increments only upon sequence rollover or authorized counter reset.
+_Avoid_: Z-number, Batch number
+
+**Manual ATP Replacement**:
+An accounting adjustment recording a manual Authority to Print (ATP) invoice issued to a buyer, linking and deducting the corresponding POS slip from backend reports and eSales to prevent double take-up.
+_Avoid_: Manual receipt, Offline slip
 
 ### Floor Operations & Venue Modes
 
@@ -86,6 +132,10 @@ _Avoid_: Runner screen, Ready queue, Pass counter
 An open, itemized dine-in guest check attached to a table, supporting multi-tab splits and multi-round ordering prior to settlement.
 _Avoid_: Bill folder, Table order, Open invoice
 
+**Order Round**:
+A single batch of items dispatched together from a Customer Tab to bar or kitchen stations; once sent, its line items are locked in-flight and later additions open a new round.
+_Avoid_: Batch, Wave, Previous Rounds (when displaying item count)
+
 **Guest Check**:
-A pre-payment bill statement or settled itemized receipt for a dine-in, takeout, or delivery order.
-_Avoid_: Ticket stub, Slip, Sales invoice
+A supplementary pre-payment bill statement or non-BIR itemized slip bearing `"THIS DOCUMENT IS NOT VALID FOR CLAIM OF INPUT TAX."`, distinct from a BIR Sales Invoice.
+_Avoid_: Ticket stub, Official Receipt, Sales Invoice

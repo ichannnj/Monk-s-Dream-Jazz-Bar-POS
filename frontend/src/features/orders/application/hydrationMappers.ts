@@ -8,6 +8,10 @@ import type {
 import { deriveTableStatus, deriveTableStateTimestamp } from './order.helpers';
 import { getElapsedSeconds, formatElapsedTimer } from '../../shared/utils/elapsedTime';
 import { hasPendingTabWrite } from './tabWriteTracker';
+import {
+  applyPendingStatusOverlayToItem,
+  hasPendingOffPremiseCompletion,
+} from './itemStatusTracker';
 
 export const mapHydratedTables = (
   dbTables: any[],
@@ -57,7 +61,7 @@ export const mapHydratedTables = (
             formattedName = `${formattedName} (${descParts.join(' · ')})`;
           }
 
-          return {
+          return applyPendingStatusOverlayToItem({
             id: oi.id,
             productId: oi.product_id,
             productName: formattedName,
@@ -83,7 +87,7 @@ export const mapHydratedTables = (
             stateChangedAt:
               oi.state_changed_at || oi.delivered_at || oi.updated_at || oi.created_at,
             variantSelections: sels.length > 0 ? sels : undefined,
-          };
+          });
         })
       );
 
@@ -215,6 +219,7 @@ export const mapHydratedOffPremiseTabs = (
   const dbOnline: OnlineDeliveryOrder[] = [];
 
   (nonDineInTabs || []).forEach((t: any) => {
+    if (hasPendingOffPremiseCompletion(t.id)) return;
     const rawOrders = (t.orders || []).sort(
       (a: any, b: any) => (a.round_number || 1) - (b.round_number || 1)
     );
@@ -246,7 +251,7 @@ export const mapHydratedOffPremiseTabs = (
           formattedName = `${formattedName} (${descParts.join(' · ')})`;
         }
 
-        return {
+        return applyPendingStatusOverlayToItem({
           id: oi.id,
           productId: oi.product_id,
           productName: formattedName,
@@ -271,7 +276,7 @@ export const mapHydratedOffPremiseTabs = (
           servedAt: oi.delivered_at || undefined,
           stateChangedAt: oi.state_changed_at || oi.delivered_at || oi.updated_at || oi.created_at,
           variantSelections: sels.length > 0 ? sels : undefined,
-        };
+        });
       })
     );
 

@@ -7,11 +7,13 @@ import { useKeyedCooldown } from '@/features/shared/hooks/useAsyncAction';
 
 interface RunnerTicketItemListProps {
   items: OrderLineItem[];
+  isTicketSyncing?: boolean;
   onDeliverItem?: (item: OrderLineItem) => void;
 }
 
 export const RunnerTicketItemList: React.FC<RunnerTicketItemListProps> = ({
   items,
+  isTicketSyncing = false,
   onDeliverItem,
 }) => {
   const hasActive = items.some((i) => i.status !== 'served' && i.status !== 'cancelled');
@@ -96,11 +98,14 @@ export const RunnerTicketItemList: React.FC<RunnerTicketItemListProps> = ({
 
               {isReady && onDeliverItem ? (
                 <Pressable
+                  disabled={isTicketSyncing}
                   onPress={() => {
-                    if (!lock(`runner:item:${item.id}`)) return;
+                    if (isTicketSyncing || !lock(`runner:item:${item.id}`)) return;
                     onDeliverItem(item);
                   }}
-                  className="min-h-[48px] px-3.5 rounded-xl bg-[#810021] flex-row items-center justify-center gap-1.5 active:opacity-80"
+                  className={`min-h-[48px] px-3.5 rounded-xl bg-[#810021] flex-row items-center justify-center gap-1.5 active:opacity-80 ${
+                    isTicketSyncing ? 'opacity-60' : ''
+                  }`}
                   accessibilityRole="button"
                   accessibilityLabel={`Deliver ${item.productName}`}
                 >

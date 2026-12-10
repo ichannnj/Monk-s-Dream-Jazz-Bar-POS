@@ -1,6 +1,18 @@
 import './src/global.css';
 import React, { useEffect, Suspense } from 'react';
-import { StatusBar, View } from 'react-native';
+import { StatusBar, Text, TextInput, View } from 'react-native';
+
+const DEFAULT_ROBOTO_FONT = 'Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+if (!(Text as any).defaultProps) (Text as any).defaultProps = {};
+(Text as any).defaultProps.style = [
+  { fontFamily: DEFAULT_ROBOTO_FONT },
+  (Text as any).defaultProps.style,
+];
+if (!(TextInput as any).defaultProps) (TextInput as any).defaultProps = {};
+(TextInput as any).defaultProps.style = [
+  { fontFamily: DEFAULT_ROBOTO_FONT },
+  (TextInput as any).defaultProps.style,
+];
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { rem } from 'nativewind';
 import { WaiterCashierScreen } from './src/features/floor';

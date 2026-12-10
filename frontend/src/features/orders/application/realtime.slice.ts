@@ -7,6 +7,7 @@ import {
 } from './realtimeNotificationHelpers';
 import { applyTableTransferToLocalTables } from './realtimeTableTransfer';
 import { deriveTabTotal, deriveTableStatus, deriveTableStateTimestamp } from './order.helpers';
+import { getPendingItemStatus } from './itemStatusTracker';
 
 export const createRealtimeSlice = (set: OrderStoreSet, get: OrderStoreGet) => {
   let hydrateTimer: ReturnType<typeof setTimeout> | null = null;
@@ -138,6 +139,10 @@ export const createRealtimeSlice = (set: OrderStoreSet, get: OrderStoreGet) => {
           if (!item) return;
 
           const itemId = item.id;
+          // Ignore stale CDC payloads while a local status write or durable retry is pending
+          if (getPendingItemStatus(itemId)) {
+            return;
+          }
           const newStatus = (item.status || 'pending').toLowerCase() as any;
 
           set((state) => {

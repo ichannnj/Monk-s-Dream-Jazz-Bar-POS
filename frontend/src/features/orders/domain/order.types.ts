@@ -34,6 +34,8 @@ export interface OrderState {
   chatMessages: ChatMessage[];
   isHydrated: boolean;
   offlineQueue: QueuedMutation[];
+  syncingTicketKeys: Record<string, number>;
+  syncingItemIds: Record<string, number>;
 
   openTableTab: (
     tableId: string,
@@ -201,16 +203,22 @@ export interface OrderState {
   updateOrderItemStatus: (
     itemId: string,
     status: 'pending' | 'preparing' | 'ready' | 'served' | 'cancelled'
-  ) => void;
+  ) => Promise<void>;
+  updateOrderItemsStatus: (
+    itemIds: string[],
+    status: 'pending' | 'preparing' | 'ready' | 'served' | 'cancelled',
+    ticketKey?: string
+  ) => Promise<void>;
   markRoundServed: (
     tableId: string,
     tabIndex: number,
     roundNumber: number,
     stationTarget?: 'bar' | 'kitchen',
-    onlyReady?: boolean
-  ) => void;
-  markTakeoutServed: (orderId: string) => void;
-  markOnlineServed: (orderId: string) => void;
+    onlyReady?: boolean,
+    ticketKey?: string
+  ) => Promise<void>;
+  markTakeoutServed: (orderId: string, ticketKey?: string) => Promise<void>;
+  markOnlineServed: (orderId: string, ticketKey?: string) => Promise<void>;
   voidOrderItem: (
     itemId: string,
     staffId: string,

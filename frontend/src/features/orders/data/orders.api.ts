@@ -15,6 +15,7 @@ import {
   ensureTab,
   createOrderWithItems,
   updateOrderItemStatus,
+  updateOrderItemsStatusBatch,
   upsertTabDoorCharge,
 } from './dispatch.api';
 
@@ -27,6 +28,7 @@ export class OrdersApi {
   ensureTab = ensureTab;
   createOrderWithItems = createOrderWithItems;
   updateOrderItemStatus = updateOrderItemStatus;
+  updateOrderItemsStatusBatch = updateOrderItemsStatusBatch;
   upsertTabDoorCharge = upsertTabDoorCharge;
 }
 
@@ -41,6 +43,7 @@ export {
   ensureTab,
   createOrderWithItems,
   updateOrderItemStatus,
+  updateOrderItemsStatusBatch,
   upsertTabDoorCharge,
 };
 export type { DispatchOrderResult, CancelOrderItemResult };

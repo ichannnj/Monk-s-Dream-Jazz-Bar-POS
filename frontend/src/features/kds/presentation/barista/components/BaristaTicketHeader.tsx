@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
 import { AlertTriangle, ArrowRightLeft } from 'lucide-react-native';
 import { BarTicket } from '../types';
 
@@ -7,12 +7,14 @@ export interface BaristaTicketHeaderProps {
   ticket: BarTicket;
   timePill: { bg: string; text: string };
   formattedTimer: string;
+  isSyncing?: boolean;
 }
 
 export const BaristaTicketHeader: React.FC<BaristaTicketHeaderProps> = ({
   ticket,
   timePill,
   formattedTimer,
+  isSyncing = false,
 }) => {
   const { orderNumber, tableOrSource, badges, multiStationTag } = ticket;
 
@@ -137,6 +139,12 @@ export const BaristaTicketHeader: React.FC<BaristaTicketHeaderProps> = ({
             }
             return null;
           })}
+        {isSyncing ? (
+          <View className="flex-row items-center gap-1.5 bg-[#EAE6DA] border border-[#E2DED6] px-2.5 py-0.5 rounded-lg">
+            <ActivityIndicator size="small" color="#706864" />
+            <Text className="text-base font-bold text-[#706864]">Syncing…</Text>
+          </View>
+        ) : null}
       </View>
 
       {/* Multi-Station Awareness Tag */}

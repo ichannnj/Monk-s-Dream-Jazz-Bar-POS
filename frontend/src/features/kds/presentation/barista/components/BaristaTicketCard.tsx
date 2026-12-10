@@ -3,6 +3,7 @@ import { View, Text } from 'react-native';
 import { AlertTriangle } from 'lucide-react-native';
 import { BarTicket } from '../types';
 import { useLiveElapsedTimer } from '@/features/shared/utils/elapsedTime';
+import { useOrderStore } from '@/features/orders/application/useOrderStore';
 import { BaristaTicketHeader } from './BaristaTicketHeader';
 import { BaristaTicketItemRow } from './BaristaTicketItemRow';
 import { BaristaTicketActions } from './BaristaTicketActions';
@@ -33,6 +34,11 @@ export const BaristaTicketCard: React.FC<BaristaTicketCardProps> = ({
   onVoidItem,
 }) => {
   const { stage, elapsedTime, items, specialNote, voidNote } = ticket;
+  const isTicketSyncing = useOrderStore(
+    (s) =>
+      (s.syncingTicketKeys[ticket.id] || 0) > 0 ||
+      items.some((i) => (s.syncingItemIds[i.id] || 0) > 0)
+  );
 
   const stationCategory = ticket.items[0]?.stationTarget === 'kitchen' ? 'kitchen' : 'bar';
   const liveTimer = useLiveElapsedTimer(
@@ -86,6 +92,7 @@ export const BaristaTicketCard: React.FC<BaristaTicketCardProps> = ({
         ticket={ticket}
         timePill={timePill}
         formattedTimer={liveTimer.formattedTimer}
+        isSyncing={isTicketSyncing}
       />
 
       {/* Item Lines */}
@@ -95,6 +102,7 @@ export const BaristaTicketCard: React.FC<BaristaTicketCardProps> = ({
             key={item.id}
             item={item}
             ticketId={ticket.id}
+            isSyncing={isTicketSyncing}
             onToggleItem={onToggleItem}
             onVoidItem={onVoidItem ? (it) => onVoidItem(ticket, it) : undefined}
           />
@@ -124,6 +132,7 @@ export const BaristaTicketCard: React.FC<BaristaTicketCardProps> = ({
       {/* Actions */}
       <BaristaTicketActions
         ticket={ticket}
+        isSyncing={isTicketSyncing}
         onStart={onStart}
         onReady={onReady}
         onRecall={onRecall}

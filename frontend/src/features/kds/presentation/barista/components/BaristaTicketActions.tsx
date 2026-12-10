@@ -6,6 +6,7 @@ import { useKeyedCooldown } from '@/features/shared/hooks/useAsyncAction';
 
 export interface BaristaTicketActionsProps {
   ticket: BarTicket;
+  isSyncing?: boolean;
   onStart?: (ticket: BarTicket) => void;
   onReady?: (ticket: BarTicket) => void;
   onRecall?: (ticket: BarTicket) => void;
@@ -17,6 +18,7 @@ export interface BaristaTicketActionsProps {
 
 export const BaristaTicketActions: React.FC<BaristaTicketActionsProps> = ({
   ticket,
+  isSyncing = false,
   onStart,
   onReady,
   onRecall,
@@ -29,22 +31,22 @@ export const BaristaTicketActions: React.FC<BaristaTicketActionsProps> = ({
   const { lock } = useKeyedCooldown(500);
 
   const handleStart = () => {
-    if (!lock(`barista:start:${ticket.id}`)) return;
+    if (isSyncing || !lock(`barista:start:${ticket.id}`)) return;
     onStart?.(ticket);
   };
 
   const handleReady = () => {
-    if (!lock(`barista:ready:${ticket.id}`)) return;
+    if (isSyncing || !lock(`barista:ready:${ticket.id}`)) return;
     onReady?.(ticket);
   };
 
   const handleRecall = () => {
-    if (!lock(`barista:recall:${ticket.id}`)) return;
+    if (isSyncing || !lock(`barista:recall:${ticket.id}`)) return;
     onRecall?.(ticket);
   };
 
   const handleDismiss = () => {
-    if (!lock(`barista:dismiss:${ticket.id}`)) return;
+    if (isSyncing || !lock(`barista:dismiss:${ticket.id}`)) return;
     onDismiss?.(ticket);
   };
 
@@ -83,7 +85,10 @@ export const BaristaTicketActions: React.FC<BaristaTicketActionsProps> = ({
             ) : null}
             <Pressable
               onPress={handleStart}
-              className="flex-1 min-h-[48px] bg-[#810021] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98]"
+              disabled={isSyncing}
+              className={`flex-1 min-h-[48px] bg-[#810021] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98] ${
+                isSyncing ? 'opacity-60' : ''
+              }`}
             >
               <Text className="text-base font-extrabold text-[#F5F3EB]">Start</Text>
             </Pressable>
@@ -111,7 +116,10 @@ export const BaristaTicketActions: React.FC<BaristaTicketActionsProps> = ({
             ) : null}
             <Pressable
               onPress={handleReady}
-              className="flex-1 min-h-[48px] bg-[#810021] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98]"
+              disabled={isSyncing}
+              className={`flex-1 min-h-[48px] bg-[#810021] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98] ${
+                isSyncing ? 'opacity-60' : ''
+              }`}
             >
               <View className="flex-row items-center gap-1.5">
                 <Check size={16} color="#F5F3EB" strokeWidth={3} />
@@ -126,13 +134,19 @@ export const BaristaTicketActions: React.FC<BaristaTicketActionsProps> = ({
         <View className="flex-row gap-2">
           <Pressable
             onPress={handleRecall}
-            className="min-h-[48px] min-w-[48px] bg-[#EAE6DA] border border-[#E2DED6] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98]"
+            disabled={isSyncing}
+            className={`min-h-[48px] min-w-[48px] bg-[#EAE6DA] border border-[#E2DED6] rounded-xl items-center justify-center px-4 active:opacity-85 active:scale-[0.98] ${
+              isSyncing ? 'opacity-60' : ''
+            }`}
           >
             <Text className="text-base font-extrabold text-[#1A1617]">Recall</Text>
           </Pressable>
           <Pressable
             onPress={handleDismiss}
-            className="flex-1 min-h-[48px] bg-[#1F7A4C] rounded-xl flex-row items-center justify-center gap-1.5 px-4 active:opacity-85 active:scale-[0.98]"
+            disabled={isSyncing}
+            className={`flex-1 min-h-[48px] bg-[#1F7A4C] rounded-xl flex-row items-center justify-center gap-1.5 px-4 active:opacity-85 active:scale-[0.98] ${
+              isSyncing ? 'opacity-60' : ''
+            }`}
           >
             <Check size={16} color="#F5F3EB" strokeWidth={3} />
             <Text className="text-base font-extrabold text-[#F5F3EB]">Picked Up</Text>
