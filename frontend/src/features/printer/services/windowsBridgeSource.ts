@@ -250,6 +250,7 @@ namespace MonksDreamPrintBridge {
     }
 
     private static void AppendDirectUsbPrinters(List<PrinterEntry> list) {
+      try {
       Dictionary<string, string> discovered = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
       Guid usbPrintGuid = GUID_DEVINTERFACE_USBPRINT;
       IntPtr hDevInfo = SetupDiGetClassDevsW(ref usbPrintGuid, null, IntPtr.Zero, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE);
@@ -319,6 +320,7 @@ namespace MonksDreamPrintBridge {
           DirectUsbPaths[kv.Key] = kv.Value;
         }
       }
+      } catch {}
     }
 
     public static void SendBytes(string szPrinterName, byte[] bytes) {
@@ -768,12 +770,29 @@ namespace MonksDreamPrintBridge {
 
     [STAThread]
     public static void Main() {
-      bool createdNew = false;
-      using (Mutex mutex = new Mutex(true, "Local\\\\MonksDreamPrintBridge_v2", out createdNew)) {
-        if (!createdNew) return;
-        Application.EnableVisualStyles();
-        Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new BridgeApp());
+      try {
+        bool createdNew = false;
+        using (Mutex mutex = new Mutex(true, "Local\\\\MonksDreamPrintBridge_v2", out createdNew)) {
+          if (!createdNew) return;
+          Application.EnableVisualStyles();
+          Application.SetCompatibleTextRenderingDefault(false);
+          Application.Run(new BridgeApp());
+        }
+      } catch (Exception ex) {
+        try {
+          string dir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "MonksDream"
+          );
+          Directory.CreateDirectory(dir);
+          File.WriteAllText(Path.Combine(dir, "bridge-error.log"), ex.ToString(), Encoding.UTF8);
+        } catch {}
+        MessageBox.Show(
+          "Monk's Dream Print Service failed to start:\\n\\n" + ex.Message,
+          "Monk's Dream Print Service",
+          MessageBoxButtons.OK,
+          MessageBoxIcon.Error
+        );
       }
     }
   }
