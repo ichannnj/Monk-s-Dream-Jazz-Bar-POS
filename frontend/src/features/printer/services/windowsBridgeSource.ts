@@ -621,7 +621,8 @@ namespace MonksDreamPrintBridge {
               printers = printers,
               autoSelected = !File.Exists(ConfigPath),
               platform = "win32",
-              version = "2.1.0"
+              version = "2.1.1",
+              tokenRequired = true
             };
             WriteJson(stream, 200, "OK", json.Serialize(payload), origin);
             return;

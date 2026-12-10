@@ -36,11 +36,21 @@ export interface HardwareBridgeStatus {
   autoSelected?: boolean;
   platform?: string;
   version?: string;
+  tokenRequired?: boolean;
 }
 
 export const BRIDGE_URL = 'http://127.0.0.1:12111';
-export const MINIMUM_WINDOWS_BRIDGE_VERSION = '2.1.0';
+export const MINIMUM_WINDOWS_BRIDGE_VERSION = '2.1.1';
 const BRIDGE_TOKEN_STORAGE_KEY = 'monks_dream_bridge_token';
+let lastKnownBridgeSupportsToken: boolean | null = null;
+
+export function supportsBridgeToken(version?: string, tokenRequired?: boolean): boolean {
+  if (tokenRequired === true) return true;
+  if (!version) return false;
+  const parse = (v: string) => v.split('.').map((n) => parseInt(n, 10) || 0);
+  const [majA, minA] = parse(version);
+  return majA > 2 || (majA === 2 && minA >= 1);
+}
 
 export function getBridgeToken(): string {
   try {
@@ -66,6 +76,9 @@ export function setBridgeToken(token: string): void {
 }
 
 export function getBridgeAuthHeaders(): Record<string, string> {
+  if (lastKnownBridgeSupportsToken === false) {
+    return {};
+  }
   const token = getBridgeToken();
   return token ? { 'X-Bridge-Token': token } : {};
 }
@@ -112,6 +125,8 @@ export async function getHardwareBridgeStatus(): Promise<HardwareBridgeStatus> {
           : rawStatus === 'NO_PRINTER' || rawStatus === 'OFFLINE'
             ? 'NO_PRINTER'
             : 'OFFLINE';
+      const tokenSupported = supportsBridgeToken(data.version, data.tokenRequired);
+      lastKnownBridgeSupportsToken = tokenSupported;
       return {
         reachable: true,
         status,
@@ -121,6 +136,7 @@ export async function getHardwareBridgeStatus(): Promise<HardwareBridgeStatus> {
         autoSelected: Boolean(data.autoSelected),
         platform: data.platform,
         version: data.version,
+        tokenRequired: Boolean(data.tokenRequired),
       };
     }
     return { reachable: false, status: 'OFFLINE' };

@@ -698,26 +698,52 @@ export class WebSerialPrinterService {
     }
 
     if (this.connectionType === 'bridge') {
-      const headers: Record<string, string> = {
+      const authHeaders = getBridgeAuthHeaders();
+      const baseHeaders: Record<string, string> = {
         'Content-Type': 'application/octet-stream',
-        ...getBridgeAuthHeaders(),
       };
       if (this.selectedBridgePrinterName) {
-        headers['X-Printer-Name'] = encodeURIComponent(this.selectedBridgePrinterName);
+        baseHeaders['X-Printer-Name'] = encodeURIComponent(this.selectedBridgePrinterName);
       }
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+      const sendToBridge = async (headers: Record<string, string>) => {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+        try {
+          return await fetch(`${BRIDGE_URL}/print`, {
+            method: 'POST',
+            headers,
+            body: bytes as any,
+            signal: controller.signal,
+          });
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      };
+
       let res: Response;
       try {
-        res = await fetch(`${BRIDGE_URL}/print`, {
-          method: 'POST',
-          headers,
-          body: bytes as any,
-          signal: controller.signal,
-        });
-      } finally {
-        clearTimeout(timeoutId);
+        res = await sendToBridge({ ...baseHeaders, ...authHeaders });
+      } catch (fetchErr: any) {
+        // Legacy (< 2.1.0) Windows Print Service rejects x-bridge-token in CORS preflight.
+        // Retry once without X-Bridge-Token; >= 2.1.1 bridges will reply 401 cleanly.
+        if (authHeaders['X-Bridge-Token']) {
+          try {
+            res = await sendToBridge(baseHeaders);
+          } catch {
+            const msg =
+              'Windows Print Service blocked the request (CORS / outdated v2.1.0). Click Update to install v2.1.1.';
+            this.lastError = msg;
+            throw new Error(msg, { cause: fetchErr });
+          }
+        } else {
+          const msg =
+            'Windows Print Service connection failed — ensure the service is running or install update v2.1.1.';
+          this.lastError = msg;
+          throw new Error(msg, { cause: fetchErr });
+        }
       }
+
       if (res.status === 401) {
         const msg =
           'Bridge token required — right-click the Print Service tray icon ("Copy Bridge Token") or copy ~/.monks-dream-bridge-token and paste it to pair.';
