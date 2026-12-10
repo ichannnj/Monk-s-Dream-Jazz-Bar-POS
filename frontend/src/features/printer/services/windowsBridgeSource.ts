@@ -606,13 +606,6 @@ namespace MonksDreamPrintBridge {
             return;
           }
 
-          if (path == "/kick" || path == "/print" || path == "/select-printer") {
-            if (!ConstantTimeEquals(bridgeTokenHeader, GetOrCreateBridgeToken())) {
-              WriteJson(stream, 401, "Unauthorized", "{\\"success\\":false,\\"error\\":\\"Missing or invalid X-Bridge-Token\\"}", origin);
-              return;
-            }
-          }
-
           if (method == "GET" && path == "/status") {
             List<PrinterEntry> printers = RawPrinterHelper.ListPhysicalPrinters();
             string target = ResolveSelectedPrinter();
@@ -623,8 +616,8 @@ namespace MonksDreamPrintBridge {
               printers = printers,
               autoSelected = !File.Exists(ConfigPath),
               platform = "win32",
-              version = "2.1.1",
-              tokenRequired = true
+              version = "2.1.2",
+              tokenRequired = false
             };
             WriteJson(stream, 200, "OK", json.Serialize(payload), origin);
             return;
