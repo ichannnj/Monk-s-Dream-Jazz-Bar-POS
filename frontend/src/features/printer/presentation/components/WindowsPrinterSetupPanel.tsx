@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
-import { View, Text, Pressable, ActivityIndicator } from 'react-native';
-import { Download, RefreshCw, Check, Usb } from 'lucide-react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, Pressable, ActivityIndicator, TextInput } from 'react-native';
+import { Download, RefreshCw, Check, Usb, KeyRound } from 'lucide-react-native';
 import type { BridgePrinterInfo } from '../../services/webPrinterTransport';
 import { downloadWindowsPrinterServiceInstaller } from '../../services/windowsBridgeDownload';
 
@@ -9,6 +9,7 @@ interface WindowsPrinterSetupPanelProps {
   connectionStatus: string;
   bridgeReachable: boolean;
   bridgeSetupRequired: boolean;
+  bridgeTokenRequired?: boolean;
   bridgeUpdateAvailable?: boolean;
   preferredTransport: string;
   portType?: string;
@@ -17,6 +18,7 @@ interface WindowsPrinterSetupPanelProps {
   onAutoConnect: () => Promise<boolean>;
   onSelectPrinter: (name: string) => Promise<boolean>;
   onRefreshPrinters: () => Promise<BridgePrinterInfo[]>;
+  onSaveBridgeToken?: (token: string) => void;
   onConnectDirectUsb: () => void;
 }
 
@@ -25,6 +27,7 @@ export const WindowsPrinterSetupPanel: React.FC<WindowsPrinterSetupPanelProps> =
   connectionStatus,
   bridgeReachable,
   bridgeSetupRequired,
+  bridgeTokenRequired = false,
   bridgeUpdateAvailable = false,
   preferredTransport,
   portType,
@@ -33,8 +36,10 @@ export const WindowsPrinterSetupPanel: React.FC<WindowsPrinterSetupPanelProps> =
   onAutoConnect,
   onSelectPrinter,
   onRefreshPrinters,
+  onSaveBridgeToken,
   onConnectDirectUsb,
 }) => {
+  const [tokenInput, setTokenInput] = useState('');
   const isDark = theme === 'dark';
   const isSetupVisible =
     connectionStatus !== 'CONNECTED' &&
@@ -51,6 +56,53 @@ export const WindowsPrinterSetupPanel: React.FC<WindowsPrinterSetupPanelProps> =
     }, 1500);
     return () => clearInterval(timer);
   }, [isSetupVisible, isWaitingForPrinter, onAutoConnect]);
+
+  if (bridgeTokenRequired && onSaveBridgeToken) {
+    return (
+      <View
+        className={`mt-2 rounded-xl border p-3 gap-2.5 ${
+          isDark ? 'bg-stone-900 border-amber-500/40' : 'bg-[#F5F3EB] border-[#D8D2C5]'
+        }`}
+      >
+        <View className="flex-row items-center gap-2">
+          <KeyRound size={16} color={isDark ? '#fbbf24' : '#810021'} />
+          <Text className={`text-base font-bold ${isDark ? 'text-amber-300' : 'text-[#1A1617]'}`}>
+            Pair Print Bridge Token
+          </Text>
+        </View>
+        <Text className={`text-base ${isDark ? 'text-stone-300' : 'text-[#706864]'}`}>
+          Right-click the Print Service tray icon and choose Copy Bridge Token, then paste it below.
+        </Text>
+        <View className="flex-row items-center gap-2">
+          <TextInput
+            value={tokenInput}
+            onChangeText={setTokenInput}
+            placeholder="Paste bridge token..."
+            placeholderTextColor="#706864"
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+            className={`flex-1 min-h-[48px] px-3 rounded-xl border text-base ${
+              isDark
+                ? 'bg-stone-950 border-stone-700 text-stone-100'
+                : 'bg-[#EAE6DA] border-[#D8D2C5] text-[#1A1617]'
+            }`}
+          />
+          <Pressable
+            onPress={() => {
+              if (tokenInput.trim()) {
+                onSaveBridgeToken(tokenInput.trim());
+                setTokenInput('');
+              }
+            }}
+            className="min-h-[48px] px-4 rounded-xl bg-[#810021] items-center justify-center active:opacity-85"
+          >
+            <Text className="text-base font-bold text-[#F5F3EB]">Pair</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
 
   if (isSetupVisible) {
     return (
