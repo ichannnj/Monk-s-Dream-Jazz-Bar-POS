@@ -537,6 +537,7 @@ namespace MonksDreamPrintBridge {
 
     private void HandleClient(object state) {
       using (TcpClient client = (TcpClient)state) {
+        string origin = null;
         try {
           client.ReceiveTimeout = 5000;
           client.SendTimeout = 5000;
@@ -567,7 +568,6 @@ namespace MonksDreamPrintBridge {
           string path = reqParts[1].Split('?')[0];
           int contentLength = 0;
           string headerPrinter = null;
-          string origin = null;
           string bridgeTokenHeader = null;
 
           for (int i = 1; i < lines.Length; i++) {
