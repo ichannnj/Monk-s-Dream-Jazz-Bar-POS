@@ -501,6 +501,15 @@ namespace MonksDreamPrintBridge {
         UpdateTrayMenu();
       };
       menu.MenuItems.Add(refreshItem);
+
+      MenuItem copyTokenItem = new MenuItem("Copy Bridge Token");
+      copyTokenItem.Click += (s, e) => {
+        try {
+          Clipboard.SetText(GetOrCreateBridgeToken());
+          trayIcon.ShowBalloonTip(2000, "Monk's Dream Print Service", "Bridge token copied to clipboard.", ToolTipIcon.Info);
+        } catch {}
+      };
+      menu.MenuItems.Add(copyTokenItem);
       menu.MenuItems.Add("-");
 
       MenuItem exitItem = new MenuItem("Exit Print Service");
@@ -614,14 +623,14 @@ namespace MonksDreamPrintBridge {
               platform = "win32",
               version = "2.1.0"
             };
-            WriteJson(stream, 200, "OK", json.Serialize(payload));
+            WriteJson(stream, 200, "OK", json.Serialize(payload), origin);
             return;
           }
 
           if (method == "GET" && path == "/printers") {
             List<PrinterEntry> printers = RawPrinterHelper.ListPhysicalPrinters();
             string target = ResolveSelectedPrinter();
-            WriteJson(stream, 200, "OK", json.Serialize(new { printers = printers, selectedPrinter = target }));
+            WriteJson(stream, 200, "OK", json.Serialize(new { printers = printers, selectedPrinter = target }), origin);
             return;
           }
 
@@ -638,43 +647,43 @@ namespace MonksDreamPrintBridge {
               }
             }
             if (string.IsNullOrEmpty(matched)) {
-              WriteJson(stream, 404, "Not Found", json.Serialize(new { success = false, error = "Printer not found" }));
+              WriteJson(stream, 404, "Not Found", json.Serialize(new { success = false, error = "Printer not found" }), origin);
               return;
             }
             selectedPrinter = matched;
             SaveSelectedPrinter(matched);
             UpdateTrayMenu();
-            WriteJson(stream, 200, "OK", json.Serialize(new { success = true, selectedPrinter = matched }));
+            WriteJson(stream, 200, "OK", json.Serialize(new { success = true, selectedPrinter = matched }), origin);
             return;
           }
 
           if (method == "POST" && path == "/print") {
             string target = !string.IsNullOrEmpty(headerPrinter) ? headerPrinter : ResolveSelectedPrinter();
             if (string.IsNullOrEmpty(target)) {
-              WriteJson(stream, 500, "Internal Server Error", json.Serialize(new { success = false, error = "No Windows thermal printer detected." }));
+              WriteJson(stream, 500, "Internal Server Error", json.Serialize(new { success = false, error = "No Windows thermal printer detected." }), origin);
               return;
             }
             RawPrinterHelper.SendBytes(target, body);
-            WriteJson(stream, 200, "OK", "{\\"success\\":true}");
+            WriteJson(stream, 200, "OK", "{\\"success\\":true}", origin);
             return;
           }
 
           if (method == "POST" && path == "/kick") {
             string target = !string.IsNullOrEmpty(headerPrinter) ? headerPrinter : ResolveSelectedPrinter();
             if (string.IsNullOrEmpty(target)) {
-              WriteJson(stream, 500, "Internal Server Error", json.Serialize(new { success = false, error = "No Windows thermal printer detected." }));
+              WriteJson(stream, 500, "Internal Server Error", json.Serialize(new { success = false, error = "No Windows thermal printer detected." }), origin);
               return;
             }
             byte[] kick = new byte[] { 0x1B, 0x70, 0x00, 0x3C, 0xFF, 0x1B, 0x70, 0x01, 0x3C, 0xFF };
             RawPrinterHelper.SendBytes(target, kick);
-            WriteJson(stream, 200, "OK", "{\\"success\\":true,\\"kicked\\":true}");
+            WriteJson(stream, 200, "OK", "{\\"success\\":true,\\"kicked\\":true}", origin);
             return;
           }
 
-          WriteJson(stream, 404, "Not Found", "{\\"error\\":\\"Not found\\"}");
+          WriteJson(stream, 404, "Not Found", "{\\"error\\":\\"Not found\\"}", origin);
         } catch (Exception ex) {
           try {
-            WriteJson(client.GetStream(), 500, "Internal Server Error", json.Serialize(new { success = false, error = ex.Message }));
+            WriteJson(client.GetStream(), 500, "Internal Server Error", json.Serialize(new { success = false, error = ex.Message }), origin);
           } catch {}
         }
       }

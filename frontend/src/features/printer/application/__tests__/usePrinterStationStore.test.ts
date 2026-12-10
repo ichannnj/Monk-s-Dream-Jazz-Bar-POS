@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { usePrinterStationStore } from '../usePrinterStationStore';
 import { useDeviceHardwareStation } from '../useDeviceHardwareStation';
-import { webSerialPrinter } from '../../services/webSerialPrinter';
-import { printerApi } from '../../data/printer.api';
+import { webSerialPrinter, BridgeTokenRequiredError } from '../../services/webSerialPrinter';
+import { printerApi, type PrintJobItem } from '../../data/printer.api';
 
 describe('usePrinterStationStore - Hardware Watchdog & Auto-Connect', () => {
   beforeEach(() => {
@@ -213,6 +213,67 @@ describe('usePrinterStationStore - Hardware Watchdog & Auto-Connect', () => {
     const reactivated = await useDeviceHardwareStation.getState().detectAndActivateStation();
     expect(reactivated).toBe(false);
     expect(useDeviceHardwareStation.getState().isHardwareStation).toBe(false);
+
+    vi.unstubAllGlobals();
+  });
+
+  it('halts retry loop with bridgeTokenRequired on 401 and resumes after saveBridgeToken', async () => {
+    const mockStorage: Record<string, string> = {};
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => mockStorage[k] ?? null,
+      setItem: (k: string, v: string) => {
+        mockStorage[k] = v;
+      },
+      removeItem: (k: string) => {
+        delete mockStorage[k];
+      },
+      clear: () => {
+        Object.keys(mockStorage).forEach((k) => delete mockStorage[k]);
+      },
+    });
+
+    usePrinterStationStore.setState({
+      isLeader: true,
+      autoPrintEnabled: true,
+      connectionStatus: 'CONNECTED',
+      bridgeTokenRequired: false,
+      lastError: null,
+    });
+
+    vi.spyOn(webSerialPrinter, 'isConnected').mockReturnValue(true);
+    const writeSpy = vi
+      .spyOn(webSerialPrinter, 'writeBytes')
+      .mockRejectedValueOnce(new BridgeTokenRequiredError())
+      .mockResolvedValueOnce(true);
+
+    const pendingJob: PrintJobItem = {
+      id: 'kick-auth-1',
+      job_type: 'DRAWER_KICK',
+      receipt_data: {},
+      status: 'PENDING',
+      created_at: '2026-12-10T07:09:40Z',
+      printed_at: null,
+    };
+
+    vi.spyOn(printerApi, 'getPendingPrintJobs').mockResolvedValue([pendingJob]);
+    const claimSpy = vi.spyOn(printerApi, 'claimJob').mockResolvedValue(true);
+    const releaseSpy = vi.spyOn(printerApi, 'releaseJobToPending').mockResolvedValue();
+    const markCompletedSpy = vi.spyOn(printerApi, 'markJobCompleted').mockResolvedValue();
+
+    await usePrinterStationStore.getState().drainPendingJobsQueue();
+    expect(releaseSpy).toHaveBeenCalledWith('kick-auth-1');
+    expect(usePrinterStationStore.getState().bridgeTokenRequired).toBe(true);
+    expect(usePrinterStationStore.getState().connectionStatus).toBe('ERROR');
+
+    // Subsequent poll must not re-claim until token is saved
+    await usePrinterStationStore.getState().drainPendingJobsQueue();
+    expect(claimSpy).toHaveBeenCalledTimes(1);
+
+    // Saving bridge token clears flag and drains queue successfully
+    usePrinterStationStore.getState().saveBridgeToken('test-token-1234567890');
+    await vi.waitFor(() => expect(markCompletedSpy).toHaveBeenCalledWith('kick-auth-1'));
+    expect(writeSpy).toHaveBeenCalledTimes(2);
+    expect(mockStorage['monks_dream_bridge_token']).toBe('test-token-1234567890');
 
     vi.unstubAllGlobals();
   });

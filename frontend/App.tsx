@@ -149,19 +149,23 @@ export default function App() {
   }, [currentUser, syncAuthAndMode]);
 
   // Keep device-level hardware station active across all screens & logins if this PC is designated
+  // (?mode=printer initializes its own station only after StationPairingGate authenticates)
+  const isPrinterMode =
+    typeof window !== 'undefined' && Boolean(window.location?.search?.includes('mode=printer'));
   const initDeviceStation = useDeviceHardwareStation((s) => s.initDeviceStation);
   const detectAndActivateStation = useDeviceHardwareStation((s) => s.detectAndActivateStation);
   const isHardwareStation = useDeviceHardwareStation((s) => s.isHardwareStation);
   useEffect(() => {
+    if (isPrinterMode) return;
     const unsubStation = initDeviceStation();
     return () => {
       unsubStation();
     };
-  }, [initDeviceStation, isHardwareStation]);
+  }, [initDeviceStation, isHardwareStation, isPrinterMode]);
 
   // Auto-detect plugged-in USB printer / Windows Print Service on login, focus, and hotplug
   useEffect(() => {
-    if (!currentUser || isHardwareStation || isTabletApkRuntime()) return;
+    if (!currentUser || isHardwareStation || isPrinterMode || isTabletApkRuntime()) return;
     detectAndActivateStation();
 
     const handleFocus = () => {

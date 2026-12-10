@@ -33,6 +33,9 @@ describe('buildWindowsBridgeInstallerCmd', () => {
     expect(cmd).toContain('WriteFile');
     expect(cmd).toContain('PRINTER_STATUS_OFFLINE');
     expect(cmd).toContain('2.1.0');
+    expect(cmd).toContain('Copy Bridge Token');
+    expect(cmd).toContain('WriteJson(stream, 200, "OK", json.Serialize(payload), origin);');
+    expect(cmd).toContain('WriteJson(stream, 200, "OK", "{\\"success\\":true}", origin);');
     expect(cmd).not.toContain('pAddr.ToInt32()');
   });
 });

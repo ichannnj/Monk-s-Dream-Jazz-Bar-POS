@@ -56,6 +56,7 @@ interface HardwareStationTelemetryCardsProps {
   preferredTransport?: PrinterTransportMode;
   bridgeReachable?: boolean;
   bridgeSetupRequired?: boolean;
+  bridgeTokenRequired?: boolean;
   bridgeUpdateAvailable?: boolean;
   availableBridgePrinters?: BridgePrinterInfo[];
   autoPrintEnabled: boolean;
@@ -67,6 +68,7 @@ interface HardwareStationTelemetryCardsProps {
   onAutoConnect?: () => Promise<boolean>;
   onSelectBridgePrinter?: (name: string) => Promise<boolean>;
   onRefreshBridgePrinters?: () => Promise<BridgePrinterInfo[]>;
+  onSaveBridgeToken?: (token: string) => void;
   onDisconnect: () => void;
   onForgetDevice?: () => void;
   onSetBaudRate: (rate: number) => void;
@@ -90,6 +92,7 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
   preferredTransport = 'auto',
   bridgeReachable = false,
   bridgeSetupRequired = false,
+  bridgeTokenRequired = false,
   bridgeUpdateAvailable = false,
   availableBridgePrinters = [],
   autoPrintEnabled,
@@ -101,6 +104,7 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
   onAutoConnect,
   onSelectBridgePrinter,
   onRefreshBridgePrinters,
+  onSaveBridgeToken,
   onDisconnect,
   onForgetDevice,
   onSetBaudRate,
@@ -181,6 +185,7 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
               connectionStatus={connectionStatus}
               bridgeReachable={bridgeReachable}
               bridgeSetupRequired={bridgeSetupRequired}
+              bridgeTokenRequired={bridgeTokenRequired}
               bridgeUpdateAvailable={bridgeUpdateAvailable}
               preferredTransport={preferredTransport}
               portType={portInfo?.type}
@@ -189,6 +194,7 @@ export const HardwareStationTelemetryCards: React.FC<HardwareStationTelemetryCar
               onAutoConnect={onAutoConnect || (async () => false)}
               onSelectPrinter={onSelectBridgePrinter || (async () => false)}
               onRefreshPrinters={onRefreshBridgePrinters || (async () => [])}
+              onSaveBridgeToken={onSaveBridgeToken}
               onConnectDirectUsb={() => {
                 onSetTransport?.('usb');
                 onConnect('usb');
