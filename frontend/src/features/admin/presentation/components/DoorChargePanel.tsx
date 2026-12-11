@@ -106,7 +106,7 @@ export const DoorChargePanel: React.FC<DoorChargePanelProps> = ({
 
         <View className="flex-row items-center justify-between py-2.5 gap-2">
           <Text className="text-base font-semibold text-[#810021] flex-1">
-            Owed to Band (Excluded from Sales)
+            Owed to Band (Excluded from Total Due)
           </Text>
           <Text className="text-base font-bold text-[#810021] tabular-nums shrink-0">
             {fmtPhp(bandShare)}
@@ -123,7 +123,7 @@ export const DoorChargePanel: React.FC<DoorChargePanelProps> = ({
         )}
 
         <View className="flex-row items-center justify-between py-2.5 gap-2">
-          <Text className="text-base text-[#706864] flex-1">Venue Share (In Sales)</Text>
+          <Text className="text-base text-[#706864] flex-1">Venue Share (In Total Due)</Text>
           <Text className="text-base font-bold text-[#1A1617] tabular-nums shrink-0">
             {fmtPhp(venueShare)}
           </Text>

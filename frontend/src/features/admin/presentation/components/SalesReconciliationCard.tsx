@@ -67,9 +67,9 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
       : 0;
 
   const legacyCorkage = b.legacyCorkageTotal ?? 0;
-  const bandDcShare = b.doorChargeBandShare ?? 0;
+  const venueDcShare = b.doorChargeVenueShare ?? 0;
   const reconciledCheckSum =
-    b.netSalesExVat + b.vatAmount + legacyCorkage + b.serviceChargeTotal + bandDcShare;
+    b.netSalesExVat + b.vatAmount + legacyCorkage + b.serviceChargeTotal + venueDcShare;
   const isReconciled = Math.abs(reconciledCheckSum - b.totalCollected) < 0.05;
 
   const profitMarginPercent =
@@ -268,14 +268,14 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
               </Text>
             </View>
 
-            {/* Add Band Door Charge Share */}
-            {bandDcShare > 0 && (
+            {/* Add Venue Door Charge Share */}
+            {venueDcShare > 0 && (
               <View className="flex-row items-center justify-between py-2.5 gap-3">
                 <Text className="text-base font-semibold text-[#706864] flex-1 min-w-0">
-                  Add: {ACCOUNTING_LABELS.doorChargeBandShare}
+                  {ACCOUNTING_LABELS.addVenueDoorChargeShare}
                 </Text>
-                <Text className="text-base font-bold text-[#810021] tabular-nums shrink-0">
-                  +{fmtPhp(bandDcShare)}
+                <Text className="text-base font-bold text-[#1A1617] tabular-nums shrink-0">
+                  +{fmtPhp(venueDcShare)}
                 </Text>
               </View>
             )}

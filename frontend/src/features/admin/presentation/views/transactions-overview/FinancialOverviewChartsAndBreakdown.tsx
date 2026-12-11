@@ -87,6 +87,7 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
                 total: effectiveAnalytics?.totalTender ?? grossSales,
               }
             }
+            bandDoorChargeShare={effectiveAnalytics?.financialBreakdown?.doorChargeBandShare ?? 0}
           />
         </View>
       </View>

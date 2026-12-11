@@ -41,7 +41,7 @@ export const ACCOUNTING_LABELS = {
   serviceCharge10: 'Service Charge (10%)',
   serviceChargeSubtitle: '100% to staff pool (RA 11360)',
   totalAmountDue: 'Total Amount Due',
-  totalAmountDueFormula: 'Net of VAT + VAT + Service Charge',
+  totalAmountDueFormula: 'Net of VAT + VAT + Service Charge + Venue DC',
 
   // 4-Line BIR Tax Breakdown
   birBreakdownHeader: 'BIR VAT Breakdown (Recorded)',
@@ -53,13 +53,16 @@ export const ACCOUNTING_LABELS = {
   // Dashboard & Tender Mix
   paymentsIncludeScNote: 'Payments include service charge (SC)',
   tenderTotalsIncludeScNote: 'Tender totals include service charge (SC)',
+  tenderIncludesBandDcNote:
+    'Includes Band Door Charge pass-through (excluded from Total Amount Due)',
 
   // Door Charge (DC) & Band Split
   doorChargeTitle: 'Door Charge (DC)',
   doorChargeGross: 'Door Charge Collected (Paid)',
+  addVenueDoorChargeShare: 'Add: Venue Door Charge Share',
   doorChargeVenueShare: 'Venue Door Charge Share',
   doorChargeBandShare: 'Band Door Charge Share (Owed)',
-  doorChargeBandExcludedNote: 'Band share excluded from Venue Sales',
+  doorChargeBandExcludedNote: 'Band share excluded from Total Amount Due & Venue Sales',
   doorChargePendingOpen: 'Pending Door Charge (Open Tabs)',
 
   // X/Y/Z Readings & Reports

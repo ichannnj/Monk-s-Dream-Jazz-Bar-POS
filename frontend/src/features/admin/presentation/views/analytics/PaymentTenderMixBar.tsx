@@ -13,9 +13,13 @@ interface TenderBreakdownData {
 
 interface PaymentTenderMixBarProps {
   data: TenderBreakdownData;
+  bandDoorChargeShare?: number;
 }
 
-export const PaymentTenderMixBar: React.FC<PaymentTenderMixBarProps> = ({ data }) => {
+export const PaymentTenderMixBar: React.FC<PaymentTenderMixBarProps> = ({
+  data,
+  bandDoorChargeShare = 0,
+}) => {
   const total = data.total || data.cash + data.card + data.digital + data.delivery;
 
   const cashPct = total > 0 ? (data.cash / total) * 100 : 0;
@@ -126,6 +130,11 @@ export const PaymentTenderMixBar: React.FC<PaymentTenderMixBarProps> = ({ data }
       <Text className="mt-3 text-base text-[#706864]">
         {ACCOUNTING_LABELS.tenderTotalsIncludeScNote}
       </Text>
+      {bandDoorChargeShare > 0 && (
+        <Text className="mt-1 text-base text-[#810021] font-medium">
+          {ACCOUNTING_LABELS.tenderIncludesBandDcNote} ({formatCurrency(bandDoorChargeShare)})
+        </Text>
+      )}
     </View>
   );
 };

@@ -235,7 +235,13 @@ export const ReadingDocumentSheet: React.FC<ReadingDocumentSheetProps> = ({
               <View className="flex-row justify-between py-1.5">
                 <Text className="text-sm text-stone-600">{ACCOUNTING_LABELS.totalAmountDue}</Text>
                 <Text className="text-sm font-bold text-stone-900">
-                  {formatCurrency(reading.total_tender)}
+                  {formatCurrency(
+                    Math.max(
+                      0,
+                      Number(reading.total_tender || 0) -
+                        Number(reading.door_charge_band_share || 0)
+                    )
+                  )}
                 </Text>
               </View>
             </View>

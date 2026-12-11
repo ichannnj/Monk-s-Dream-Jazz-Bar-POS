@@ -41,6 +41,7 @@ export const DashboardChartsAndTendersSection: React.FC<DashboardChartsAndTender
                 (telemetry.digitalSales || 0) +
                 (telemetry.deliverySales || 0),
           }}
+          bandDoorChargeShare={telemetry.financialBreakdown?.doorChargeBandShare ?? 0}
         />
 
         <DepartmentSalesBreakdown departments={departmentShares} />

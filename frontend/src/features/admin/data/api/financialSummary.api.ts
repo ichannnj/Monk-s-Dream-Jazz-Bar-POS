@@ -230,7 +230,7 @@ export function buildSalesTaxAndScBreakdown(summary: FinancialSummary): SalesTax
     eventServiceCharge: round2(summary.eventServiceCharge),
     scAppliedOrderCount: summary.scAppliedOrderCount,
     scWaivedOrderCount: summary.scWaivedOrderCount,
-    totalCollected: round2(summary.totalTender),
+    totalCollected: Math.max(0, round2(summary.totalTender - (summary.doorChargeBandShare ?? 0))),
     doorChargeGross: round2(summary.doorChargeGross ?? 0),
     doorChargeBandShare: round2(summary.doorChargeBandShare ?? 0),
     doorChargeVenueShare: round2(summary.doorChargeVenueShare ?? 0),

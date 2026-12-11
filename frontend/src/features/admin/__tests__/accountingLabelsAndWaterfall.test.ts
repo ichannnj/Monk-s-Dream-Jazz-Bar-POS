@@ -112,17 +112,17 @@ describe('BIR Accounting Labels & Waterfall Reconciliation', () => {
     );
   });
 
-  it('reconciles Door Charge with 70/30 Band/Venue split excluding Band Share from Venue Sales', () => {
+  it('reconciles Door Charge with 70/30 Band/Venue split excluding Band Share from Total Amount Due and keeping Venue Share in Total Amount Due', () => {
     const breakdown = buildSalesTaxAndScBreakdown({
       ...EMPTY_FINANCIAL_SUMMARY,
-      grossSales: 1270.0, // 1120 F&B + 150 Venue DC Share
+      grossSales: 1120.0, // Pure F&B
       discountTotal: 0,
-      netSales: 1270.0,
+      netSales: 1120.0,
       fnbNetSales: 1120.0,
       estimatedVatableSales: 1000.0,
       estimatedVatAmount: 120.0,
-      estimatedVatExemptSales: 500.0, // Full receipt Non-VAT DC
-      netSalesExVat: 1150.0, // 1000 VATable + 150 Venue DC Share
+      estimatedVatExemptSales: 0.0, // Pure F&B VAT-exempt
+      netSalesExVat: 1000.0, // Pure F&B Net of VAT
       serviceCharge: 150.0,
       doorChargeGross: 500.0,
       doorChargeBandShare: 350.0,
@@ -133,11 +133,46 @@ describe('BIR Accounting Labels & Waterfall Reconciliation', () => {
 
     expect(breakdown.doorChargeBandShare).toBe(350.0);
     expect(breakdown.doorChargeVenueShare).toBe(150.0);
+    // Total Amount Due excludes Band Share (1770 - 350 = 1420) and includes Venue Share (150)
+    expect(breakdown.totalCollected).toBe(1420.0);
     expect(
       breakdown.netSalesExVat +
         breakdown.vatAmount +
         breakdown.serviceChargeTotal +
-        (breakdown.doorChargeBandShare ?? 0)
+        (breakdown.doorChargeVenueShare ?? 0)
+    ).toBe(breakdown.totalCollected);
+  });
+
+  it('reconciles Dec 8 scenario (100% Venue Door Charge ₱2,400, Band ₱0) with pure F&B Gross/Net and Total Amount Due ₱14,212.87', () => {
+    const breakdown = buildSalesTaxAndScBreakdown({
+      ...EMPTY_FINANCIAL_SUMMARY,
+      grossSales: 11115.0,
+      discountTotal: 517.14,
+      discountSeniorPwd: 517.14,
+      netSales: 10597.86,
+      fnbNetSales: 10597.86,
+      estimatedVatableSales: 8308.04,
+      estimatedVatAmount: 996.96,
+      estimatedVatExemptSales: 1292.86,
+      netSalesExVat: 9600.9,
+      serviceCharge: 1215.01,
+      doorChargeGross: 2400.0,
+      doorChargeBandShare: 0.0,
+      doorChargeVenueShare: 2400.0,
+      doorChargeTickets: 8,
+      totalTender: 14212.87,
+    });
+
+    expect(breakdown.totalCollected).toBe(14212.87);
+    expect(
+      Number(
+        (
+          breakdown.netSalesExVat +
+          breakdown.vatAmount +
+          breakdown.serviceChargeTotal +
+          (breakdown.doorChargeVenueShare ?? 0)
+        ).toFixed(2)
+      )
     ).toBe(breakdown.totalCollected);
   });
 });

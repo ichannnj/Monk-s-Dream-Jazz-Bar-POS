@@ -34,8 +34,13 @@ export async function exportFinancialOverviewToExcel(
   const discountComp = Number(b?.discountComp ?? 0);
   const corkageTotal = Number(b?.corkageTotal ?? 0);
   const serviceCharge = Number(b?.serviceChargeTotal ?? 0);
+  const venueDcShare = Number(b?.doorChargeVenueShare ?? 0);
   const totalCollected = Number(
-    b?.totalCollected ?? analytics.totalTender ?? netVatInc + serviceCharge
+    b?.totalCollected ??
+      Math.max(
+        0,
+        (analytics.totalTender ?? netVatInc + serviceCharge) - Number(b?.doorChargeBandShare ?? 0)
+      )
   );
   const count = Number(analytics.orderCount || 0);
   const avg = Number(analytics.averageTicket || 0);
@@ -153,11 +158,22 @@ export async function exportFinancialOverviewToExcel(
   scRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
   styleDataRow(scRow, 3);
 
+  let venueDcRowIdx: number | null = null;
+  if (venueDcShare > 0) {
+    venueDcRowIdx = rowIdx;
+    const venueDcRow = wfSheet.getRow(rowIdx++);
+    venueDcRow.values = [ACCOUNTING_LABELS.addVenueDoorChargeShare, venueDcShare];
+    venueDcRow.getCell(2).numFmt = EXCEL_NUM_FORMATS.CURRENCY;
+    styleDataRow(venueDcRow, 3, true);
+  }
+
   const totalDueRow = wfSheet.getRow(rowIdx++);
   totalDueRow.getCell(1).value = ACCOUNTING_LABELS.totalAmountDue;
   setFormulaCell(
     totalDueRow.getCell(2),
-    `B${netVatIncRowIdx}+B${corkageRowIdx}+B${scRowIdx}`,
+    venueDcRowIdx !== null
+      ? `B${netVatIncRowIdx}+B${corkageRowIdx}+B${scRowIdx}+B${venueDcRowIdx}`
+      : `B${netVatIncRowIdx}+B${corkageRowIdx}+B${scRowIdx}`,
     totalCollected,
     EXCEL_NUM_FORMATS.CURRENCY
   );
