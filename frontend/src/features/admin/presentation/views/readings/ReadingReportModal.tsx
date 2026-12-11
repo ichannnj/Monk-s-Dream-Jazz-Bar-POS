@@ -104,7 +104,16 @@ NET SALES:        ${reading.net_sales.toFixed(2)}
 
 CASH TENDER:      ${reading.tender_cash.toFixed(2)}
 CARD TENDER:      ${reading.tender_card.toFixed(2)}
-DIGITAL TENDER:   ${reading.tender_digital.toFixed(2)}
+${
+  (reading.tender_gcash || 0) > 0 || (reading.tender_bank_transfer || 0) > 0
+    ? `GCASH TENDER:     ${(reading.tender_gcash || 0).toFixed(2)}
+BANK TRANSFER QR: ${(reading.tender_bank_transfer || 0).toFixed(2)}${
+        (reading.tender_digital_other || 0) > 0
+          ? `\nOTHER DIGITAL:    ${(reading.tender_digital_other || 0).toFixed(2)}`
+          : ''
+      }`
+    : `DIGITAL TENDER:   ${reading.tender_digital.toFixed(2)}`
+}
 DELIVERY TENDER:  ${reading.tender_delivery.toFixed(2)}
 TOTAL TENDER:     ${reading.total_tender.toFixed(2)}
 

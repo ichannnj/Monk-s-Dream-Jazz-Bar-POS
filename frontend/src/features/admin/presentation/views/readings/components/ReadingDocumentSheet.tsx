@@ -268,12 +268,37 @@ export const ReadingDocumentSheet: React.FC<ReadingDocumentSheetProps> = ({
                   {formatCurrency(reading.tender_card)}
                 </Text>
               </View>
-              <View className="flex-row justify-between py-1.5">
-                <Text className="text-sm text-stone-600">GCash / Maya Digital</Text>
-                <Text className="text-sm font-bold text-stone-900">
-                  {formatCurrency(reading.tender_digital)}
-                </Text>
-              </View>
+              {(reading.tender_gcash || 0) > 0 || (reading.tender_bank_transfer || 0) > 0 ? (
+                <>
+                  <View className="flex-row justify-between py-1.5">
+                    <Text className="text-sm text-stone-600">GCash</Text>
+                    <Text className="text-sm font-bold text-stone-900">
+                      {formatCurrency(reading.tender_gcash || 0)}
+                    </Text>
+                  </View>
+                  <View className="flex-row justify-between py-1.5">
+                    <Text className="text-sm text-stone-600">Bank Transfer (QR)</Text>
+                    <Text className="text-sm font-bold text-stone-900">
+                      {formatCurrency(reading.tender_bank_transfer || 0)}
+                    </Text>
+                  </View>
+                  {(reading.tender_digital_other || 0) > 0 && (
+                    <View className="flex-row justify-between py-1.5">
+                      <Text className="text-sm text-stone-600">Legacy / Other Digital</Text>
+                      <Text className="text-sm font-bold text-stone-900">
+                        {formatCurrency(reading.tender_digital_other || 0)}
+                      </Text>
+                    </View>
+                  )}
+                </>
+              ) : (
+                <View className="flex-row justify-between py-1.5">
+                  <Text className="text-sm text-stone-600">Digital Wallet (Legacy)</Text>
+                  <Text className="text-sm font-bold text-stone-900">
+                    {formatCurrency(reading.tender_digital)}
+                  </Text>
+                </View>
+              )}
               <View className="flex-row justify-between py-1.5">
                 <Text className="text-sm text-stone-600">Grab / Foodpanda</Text>
                 <Text className="text-sm font-bold text-stone-900">

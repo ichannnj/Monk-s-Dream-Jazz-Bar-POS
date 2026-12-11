@@ -1,3 +1,4 @@
+import { classifyDigitalChannel } from '@monks/shared';
 import type { SettledCheckItem } from '@/features/check-history/domain/check.types';
 import { printerApi } from '@/features/printer/data/printer.api';
 
@@ -30,23 +31,21 @@ export const computeCashlessMetrics = (transactions: SettledCheckItem[]): Cashle
     if (amt <= 0) return false;
     if (method === 'CASH' || method === 'COMP' || ch === 'CASH' || ch === 'COMP') return false;
     totalCashless += amt;
-    if (ch.includes('GCASH')) {
+    if (method === 'CARD' || ch === 'CARD') {
+      cardTotal += amt;
+      cardCount++;
+      return true;
+    }
+    const bucket = classifyDigitalChannel(ch);
+    if (bucket === 'gcash') {
       gcashTotal += amt;
       gcashCount++;
-    } else if (ch.includes('MAYA')) {
-      mayaTotal += amt;
-      mayaCount++;
-    } else if (
-      ch.includes('QRPH') ||
-      ch.includes('QR') ||
-      ch.includes('BANK') ||
-      ch.includes('TRANSFER')
-    ) {
+    } else if (bucket === 'bank_transfer') {
       qrphTotal += amt;
       qrphCount++;
     } else {
-      cardTotal += amt;
-      cardCount++;
+      mayaTotal += amt;
+      mayaCount++;
     }
     return true;
   };

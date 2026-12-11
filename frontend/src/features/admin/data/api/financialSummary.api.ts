@@ -1,3 +1,4 @@
+import { classifyDigitalChannel } from '@monks/shared';
 import { supabase } from '@/features/shared/infrastructure/supabase';
 import type { DateBounds } from '@/features/shared/utils/businessDay';
 import type { SalesTaxAndScBreakdown } from '../../domain/admin.types';
@@ -39,6 +40,9 @@ export interface FinancialSummary {
   tenderCash: number;
   tenderCard: number;
   tenderDigital: number;
+  tenderGcash: number;
+  tenderBankTransfer: number;
+  tenderDigitalOther: number;
   tenderDelivery: number;
   tenderComp: number;
   totalTender: number;
@@ -95,6 +99,9 @@ export const EMPTY_FINANCIAL_SUMMARY: FinancialSummary = {
   tenderCash: 0,
   tenderCard: 0,
   tenderDigital: 0,
+  tenderGcash: 0,
+  tenderBankTransfer: 0,
+  tenderDigitalOther: 0,
   tenderDelivery: 0,
   tenderComp: 0,
   totalTender: 0,
@@ -282,6 +289,9 @@ function mapFinancialSummary(raw: Record<string, unknown> | null): FinancialSumm
     tenderCash: num(raw.tender_cash),
     tenderCard: num(raw.tender_card),
     tenderDigital: num(raw.tender_digital),
+    tenderGcash: num(raw.tender_gcash),
+    tenderBankTransfer: num(raw.tender_bank_transfer),
+    tenderDigitalOther: num(raw.tender_digital_other),
     tenderDelivery: num(raw.tender_delivery),
     tenderComp: num(raw.tender_comp),
     totalTender: num(raw.total_tender),
@@ -381,9 +391,14 @@ export function aggregatePaymentsIntoSummary(
       case 'CARD':
         summary.tenderCard += amount;
         break;
-      case 'DIGITAL_WALLET':
+      case 'DIGITAL_WALLET': {
         summary.tenderDigital += amount;
+        const bucket = classifyDigitalChannel(row.payment_channel);
+        if (bucket === 'gcash') summary.tenderGcash += amount;
+        else if (bucket === 'bank_transfer') summary.tenderBankTransfer += amount;
+        else summary.tenderDigitalOther += amount;
         break;
+      }
       case 'GRAB_PAY_IN_APP':
       case 'FOODPANDA_IN_APP':
         summary.tenderDelivery += amount;
@@ -501,7 +516,7 @@ async function fetchFallbackSummary(
   mode: string
 ): Promise<FinancialSummary> {
   let query = (supabase.from as any)('payments').select(
-    'id, receipt_number, amount, discount_amount, discount_type, service_charge, corkage_amount, tip_amount, vatable_sales, vat_amount, vat_exempt_sales, payment_method, operating_mode, drawer_target, tab_id, created_at, tabs(order_channel, operating_mode)'
+    'id, receipt_number, amount, discount_amount, discount_type, service_charge, corkage_amount, tip_amount, vatable_sales, vat_amount, vat_exempt_sales, payment_method, payment_channel, operating_mode, drawer_target, tab_id, created_at, tabs(order_channel, operating_mode)'
   );
   if (bounds.startDate) query = query.gte('created_at', bounds.startDate);
   if (bounds.endDate) query = query.lt('created_at', bounds.endDate);

@@ -1,6 +1,10 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { TableItem, CustomerTab, TakeoutOrder } from '@/types/floor';
-import { formatCurrency } from '@monks/shared';
+import {
+  formatCurrency,
+  buildDigitalPaymentChannel,
+  filterQrChannelsForTender,
+} from '@monks/shared';
 import { useAuthStore } from '@/features/auth';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { useVenueStore } from '@/features/shared';
@@ -36,7 +40,15 @@ interface UseBillSettlementParams {
   onConfirmPayment: (
     mode: 'single_tab' | 'entire_table' | 'selected_tabs' | 'takeout',
     tabIndex: number,
-    method: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
+    method:
+      | 'cash'
+      | 'card'
+      | 'gcash'
+      | 'bank_transfer'
+      | 'digital_wallet'
+      | 'platform_prepaid'
+      | 'comp'
+      | 'split',
     tenderedAmount?: number,
     paymentChannel?: string,
     referenceNumber?: string,
@@ -61,9 +73,9 @@ export function useBillSettlementController({
   const [isCrossTablePickerOpen, setIsCrossTablePickerOpen] = useState(false);
   const [serviceChargeChoice, setServiceChargeChoice] = useState<ServiceChargeChoice>(null);
   const [tenderTabMode, setTenderTabMode] = useState<'single' | 'split'>('single');
-  const [selectedMethod, setSelectedMethod] = useState<'cash' | 'card' | 'digital_wallet' | 'comp'>(
-    'cash'
-  );
+  const [selectedMethod, setSelectedMethod] = useState<
+    'cash' | 'card' | 'gcash' | 'bank_transfer' | 'comp'
+  >('cash');
   const [splitTenders, setSplitTenders] = useState<PaymentTender[]>([]);
   const [tenderedCash, setTenderedCash] = useState<string>('');
   const [shouldPrintReceipt, setShouldPrintReceipt] = useState(true);
@@ -378,13 +390,32 @@ export function useBillSettlementController({
       : roundPhp(Math.max(0, numericTendered - grandTotal));
 
   const isRefNumberValid = /^\d{4}$/.test(referenceNumber.trim());
+  const isDigitalMethod = selectedMethod === 'gcash' || selectedMethod === 'bank_transfer';
+
+  const filteredQrChannels = useMemo(() => {
+    if (!isDigitalMethod) return qrChannels;
+    return filterQrChannelsForTender(qrChannels, selectedMethod);
+  }, [qrChannels, isDigitalMethod, selectedMethod]);
+
+  useEffect(() => {
+    if (!isDigitalMethod) return;
+    if (filteredQrChannels.length === 0) {
+      setSelectedQrChannel(null);
+    } else if (
+      !selectedQrChannel ||
+      !filteredQrChannels.some((ch) => ch.id === selectedQrChannel.id)
+    ) {
+      setSelectedQrChannel(filteredQrChannels[0]);
+    }
+  }, [isDigitalMethod, filteredQrChannels]);
+
   const isPaymentValid =
     tenderTabMode === 'split'
       ? splitValidation.isValid
       : selectedMethod === 'cash'
         ? grandTotal === 0 || numericTendered >= grandTotal
-        : selectedMethod === 'digital_wallet'
-          ? selectedQrChannel !== null && isRefNumberValid
+        : isDigitalMethod
+          ? isRefNumberValid
           : true;
 
   const handleAddTender = (tender: PaymentTender) => {
@@ -475,13 +506,11 @@ export function useBillSettlementController({
             : `Tendered amount (${formatCurrency(numericTendered)}) is less than total due (${formatCurrency(grandTotal)})`,
           { title: 'Invalid Cash Input' }
         );
-      } else if (selectedMethod === 'digital_wallet') {
+      } else if (isDigitalMethod) {
         toast.warning(
-          selectedQrChannel === null
-            ? 'No active QR payment method selected.'
-            : referenceNumber.trim().length === 0
-              ? 'Please enter the last 4 digits of the payment reference number.'
-              : `Reference number must be exactly 4 numeric digits (currently ${referenceNumber.trim().length}/4).`,
+          referenceNumber.trim().length === 0
+            ? 'Please enter the last 4 digits of the payment reference number.'
+            : `Reference number must be exactly 4 numeric digits (currently ${referenceNumber.trim().length}/4).`,
           { title: 'Reference Number Required' }
         );
       }
@@ -513,10 +542,10 @@ export function useBillSettlementController({
         resolvedActiveTab?.tabIndex || 1,
         isSplit ? 'split' : selectedMethod,
         isSplit ? cashPortion : selectedMethod === 'cash' ? numericTendered : undefined,
-        !isSplit && selectedMethod === 'digital_wallet'
-          ? selectedQrChannel?.name || 'Digital Wallet'
+        !isSplit && isDigitalMethod
+          ? buildDigitalPaymentChannel(selectedMethod, selectedQrChannel?.name)
           : undefined,
-        !isSplit && selectedMethod === 'digital_wallet' ? referenceNumber.trim() : undefined,
+        !isSplit && isDigitalMethod ? referenceNumber.trim() : undefined,
         {
           ...billing,
           discountType: isComp ? 'COMP' : discountType,
@@ -700,7 +729,8 @@ export function useBillSettlementController({
     setCustomDiscountValue,
     customDiscountMode,
     setCustomDiscountMode,
-    qrChannels,
+    qrChannels: filteredQrChannels,
+    allQrChannels: qrChannels,
     selectedQrChannel,
     setSelectedQrChannel,
     referenceNumber,

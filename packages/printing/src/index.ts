@@ -702,12 +702,18 @@ export class UsbEscPosPrinter implements IPrinterService {
             const tChange = toPesos(t.change ?? tTendered - amt);
             push(padLine('    Change:', `PHP ${formatPhp(tChange)}`, cols));
           }
-        } else if (rawMethod === 'digital_wallet' || rawMethod === 'wallet' || rawMethod === 'qr') {
-          const chan = (
+        } else if (
+          rawMethod === 'gcash' ||
+          rawMethod === 'bank_transfer' ||
+          rawMethod === 'digital_wallet' ||
+          rawMethod === 'wallet' ||
+          rawMethod === 'qr'
+        ) {
+          const chan = String(
             t.channel ||
-            t.paymentChannel ||
-            t.payment_channel ||
-            'Wallet'
+              t.paymentChannel ||
+              t.payment_channel ||
+              (rawMethod === 'bank_transfer' ? 'Bank Transfer (QR)' : 'GCash')
           ).toUpperCase();
           const ref = t.referenceNumber || t.reference_number;
           const refLabel = ref ? ` [Ref: ${ref}]` : '';
@@ -726,7 +732,7 @@ export class UsbEscPosPrinter implements IPrinterService {
       }
     } else {
       const paymentChannel = payload.paymentChannel;
-      const paymentLabel = paymentChannel ? `${paymentChannel.toUpperCase()} QR` : paymentMethod;
+      const paymentLabel = paymentChannel ? paymentChannel.toUpperCase() : paymentMethod;
       push(padLine('PAYMENT METHOD:', paymentLabel, cols));
 
       if (payload.referenceNumber) {

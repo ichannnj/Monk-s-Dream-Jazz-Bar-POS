@@ -26,8 +26,9 @@ function formatTendersSummary(tenders: PaymentTender[]): string {
       if (t.method === 'cash') {
         return `Cash: ${formatCurrency(t.amount)}`;
       }
-      if (t.method === 'digital_wallet') {
-        return `${t.channel || 'Wallet'} [Ref: ${t.referenceNumber}]: ${formatCurrency(t.amount)}`;
+      if (t.method === 'gcash' || t.method === 'bank_transfer' || t.method === 'digital_wallet') {
+        const label = t.channel || (t.method === 'bank_transfer' ? 'Bank Transfer (QR)' : 'GCash');
+        return `${label} [Ref: ${t.referenceNumber}]: ${formatCurrency(t.amount)}`;
       }
       if (t.method === 'card') {
         return `Card (${t.last4Digits ? `ending ${t.last4Digits}` : 'Terminal'}): ${formatCurrency(t.amount)}`;
@@ -54,7 +55,15 @@ export const createSettlementSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
   settleTab: (
     tableId: string,
     tabIndex: number,
-    paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
+    paymentMethod:
+      | 'cash'
+      | 'card'
+      | 'gcash'
+      | 'bank_transfer'
+      | 'digital_wallet'
+      | 'platform_prepaid'
+      | 'comp'
+      | 'split',
     cashierName?: string,
     discountAmount = 0,
     staffId?: string,
@@ -166,7 +175,15 @@ export const createSettlementSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
 
   settleSelectedTabs: (
     selectedTabs: Array<{ tableId: string; tabIndex: number }>,
-    paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
+    paymentMethod:
+      | 'cash'
+      | 'card'
+      | 'gcash'
+      | 'bank_transfer'
+      | 'digital_wallet'
+      | 'platform_prepaid'
+      | 'comp'
+      | 'split',
     cashierName?: string,
     staffId?: string,
     paymentChannel?: string,
@@ -312,7 +329,15 @@ export const createSettlementSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
 
   settleTableGroup: (
     tableId: string,
-    paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
+    paymentMethod:
+      | 'cash'
+      | 'card'
+      | 'gcash'
+      | 'bank_transfer'
+      | 'digital_wallet'
+      | 'platform_prepaid'
+      | 'comp'
+      | 'split',
     cashierName?: string,
     staffId?: string,
     paymentChannel?: string,
@@ -437,7 +462,15 @@ export const createSettlementSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
 
   settleTakeoutOrder: (
     takeoutId: string,
-    paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
+    paymentMethod:
+      | 'cash'
+      | 'card'
+      | 'gcash'
+      | 'bank_transfer'
+      | 'digital_wallet'
+      | 'platform_prepaid'
+      | 'comp'
+      | 'split',
     options?: {
       completeOrder?: boolean;
       cashierName?: string;

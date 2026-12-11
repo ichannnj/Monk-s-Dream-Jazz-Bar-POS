@@ -31,7 +31,7 @@ export const CashlessKpiCardsRow: React.FC<CashlessKpiCardsRowProps> = ({ metric
       </View>
 
       <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
-        <Text className="text-base font-bold text-[#706864]">GCash QR</Text>
+        <Text className="text-base font-bold text-[#706864]">GCash</Text>
         <Text className="mt-1 text-xl font-black text-[#1A1617] tabular-nums">
           {formatCurrency(metrics.gcashTotal)}
         </Text>
@@ -41,22 +41,22 @@ export const CashlessKpiCardsRow: React.FC<CashlessKpiCardsRowProps> = ({ metric
       </View>
 
       <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
-        <Text className="text-base font-bold text-[#706864]">Maya QR</Text>
+        <Text className="text-base font-bold text-[#706864]">Bank Transfer (QR)</Text>
         <Text className="mt-1 text-xl font-black text-[#1A1617] tabular-nums">
-          {formatCurrency(metrics.mayaTotal)}
+          {formatCurrency(metrics.qrphTotal)}
         </Text>
         <Text className="mt-0.5 text-base text-[#706864] tabular-nums">
-          {metrics.mayaCount} checks
+          {metrics.qrphCount} checks
         </Text>
       </View>
 
       <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4">
-        <Text className="text-base font-bold text-[#706864]">QRPH &amp; Card</Text>
+        <Text className="text-base font-bold text-[#706864]">Card &amp; Other</Text>
         <Text className="mt-1 text-xl font-black text-[#1A1617] tabular-nums">
-          {formatCurrency(metrics.qrphTotal + metrics.cardTotal)}
+          {formatCurrency(metrics.cardTotal + metrics.mayaTotal)}
         </Text>
         <Text className="mt-0.5 text-base text-[#706864] tabular-nums">
-          {metrics.qrphCount + metrics.cardCount} checks
+          {metrics.cardCount + metrics.mayaCount} checks
         </Text>
       </View>
     </View>

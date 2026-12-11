@@ -78,7 +78,9 @@ export const ReadingVisualBreakdownRow: React.FC<ReadingVisualBreakdownRowProps>
             <View className="flex-row items-center gap-1.5">
               <View className="w-2.5 h-2.5 rounded-full bg-amber-600" />
               <Text className="text-base font-semibold text-stone-700">
-                QR {formatCurrency(reading.tender_digital || 0)} ({digitalPct}%)
+                {(reading.tender_gcash || 0) > 0 || (reading.tender_bank_transfer || 0) > 0
+                  ? `GCash ${formatCurrency(reading.tender_gcash || 0)} · Bank QR ${formatCurrency(reading.tender_bank_transfer || 0)}`
+                  : `QR ${formatCurrency(reading.tender_digital || 0)} (${digitalPct}%)`}
               </Text>
             </View>
             {(reading.tender_delivery || 0) > 0 && (

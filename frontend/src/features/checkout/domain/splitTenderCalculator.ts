@@ -7,6 +7,7 @@
  * 2. validateSplitTenders: enforces exact allocation, positive non-zero amounts, and strict 4-digit references.
  */
 
+import { buildDigitalPaymentChannel } from '@monks/shared';
 import type {
   PaymentTender,
   SplitTenderBalance,
@@ -112,6 +113,14 @@ export function validateSplitTenders(
           `Tender #${rowNum} (Cash): Tendered amount (₱${tender.tendered.toFixed(2)}) cannot be less than allocated amount (₱${tender.amount.toFixed(2)}).`
         );
       }
+    } else if (tender.method === 'gcash' || tender.method === 'bank_transfer') {
+      const label = tender.method === 'gcash' ? 'GCash' : 'Bank Transfer (QR)';
+      const ref = tender.referenceNumber ? tender.referenceNumber.trim() : '';
+      if (!/^\d{4}$/.test(ref)) {
+        errors.push(
+          `Tender #${rowNum} (${label}): Reference number must be exactly 4 numeric digits (received: "${ref}").`
+        );
+      }
     } else if (tender.method === 'digital_wallet') {
       if (!tender.channel || tender.channel.trim() === '') {
         errors.push(`Tender #${rowNum} (Digital Wallet): Channel is required (e.g. GCash, Maya).`);
@@ -152,6 +161,15 @@ export function mapTendersToDbPayload(tenders: PaymentTender[]): Array<{
         payment_method: 'CASH',
         amount: roundCurrency(t.amount),
         tendered_amount: t.tendered ? roundCurrency(t.tendered) : roundCurrency(t.amount),
+        notes: t.notes,
+      };
+    }
+    if (t.method === 'gcash' || t.method === 'bank_transfer') {
+      return {
+        payment_method: 'DIGITAL_WALLET',
+        amount: roundCurrency(t.amount),
+        payment_channel: buildDigitalPaymentChannel(t.method, t.channel),
+        reference_number: t.referenceNumber,
         notes: t.notes,
       };
     }

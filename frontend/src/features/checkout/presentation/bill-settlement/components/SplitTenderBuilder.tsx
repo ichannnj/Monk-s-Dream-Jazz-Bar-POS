@@ -7,13 +7,14 @@ import {
   Banknote,
   CreditCard,
   QrCode,
+  Building2,
   Gift,
   Sparkles,
   Maximize2,
   AlertTriangle,
   CheckCircle2,
 } from 'lucide-react-native';
-import { formatCurrency } from '@monks/shared';
+import { formatCurrency, filterQrChannelsForTender } from '@monks/shared';
 import type { PaymentTender } from '../../../domain/splitTender.types';
 import type {
   SplitTenderBalance,
@@ -46,7 +47,7 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
   onFillRemaining,
   onOpenFullscreenQr,
 }) => {
-  const addTenderWithMethod = (method: 'cash' | 'card' | 'digital_wallet' | 'comp') => {
+  const addTenderWithMethod = (method: 'cash' | 'card' | 'gcash' | 'bank_transfer' | 'comp') => {
     const id = `tnd-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
     const remaining = Math.max(0, balance.remainingBalance);
 
@@ -57,12 +58,12 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
         amount: remaining,
         tendered: remaining,
       });
-    } else if (method === 'digital_wallet') {
-      const channelName = qrChannels[0]?.name || 'GCash';
+    } else if (method === 'gcash' || method === 'bank_transfer') {
+      const matching = filterQrChannelsForTender(qrChannels, method);
       onAddTender({
         id,
-        method: 'digital_wallet',
-        channel: channelName,
+        method,
+        channel: matching[0]?.name,
         referenceNumber: '',
         amount: remaining,
       });
@@ -158,9 +159,17 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
       {/* Tender List */}
       {tenders.map((tender, index) => {
         const isCash = tender.method === 'cash';
-        const isWallet = tender.method === 'digital_wallet';
+        const isWallet =
+          tender.method === 'gcash' ||
+          tender.method === 'bank_transfer' ||
+          tender.method === 'digital_wallet';
+        const isBankTransfer = tender.method === 'bank_transfer';
         const isCard = tender.method === 'card';
         const isComp = tender.method === 'comp';
+        const matchingChannels =
+          tender.method === 'gcash' || tender.method === 'bank_transfer'
+            ? filterQrChannelsForTender(qrChannels, tender.method)
+            : qrChannels;
 
         return (
           <View
@@ -172,6 +181,8 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
               <View className="flex-row items-center gap-2 flex-1 min-w-0">
                 {isCash ? (
                   <Banknote size={18} color="#810021" />
+                ) : isBankTransfer ? (
+                  <Building2 size={18} color="#810021" />
                 ) : isWallet ? (
                   <QrCode size={18} color="#810021" />
                 ) : isCard ? (
@@ -180,7 +191,10 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
                   <Gift size={18} color="#810021" />
                 )}
                 <Text className="text-pos-base font-extrabold text-ledger-ink" numberOfLines={1}>
-                  Tender #{index + 1}: {tender.method.toUpperCase().replace('_', ' ')}
+                  Tender #{index + 1}:{' '}
+                  {isBankTransfer
+                    ? 'BANK TRANSFER (QR)'
+                    : tender.method.toUpperCase().replace('_', ' ')}
                 </Text>
               </View>
 
@@ -250,10 +264,10 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
             {isWallet && (
               <View className="gap-2">
                 {/* Channel Pill Selector */}
-                {qrChannels.length > 0 && (
+                {matchingChannels.length > 0 && (
                   <View className="flex-row gap-2 flex-wrap">
-                    {qrChannels.map((ch) => {
-                      const isSel = (tender.channel || 'GCash') === ch.name;
+                    {matchingChannels.map((ch) => {
+                      const isSel = (tender.channel || matchingChannels[0]?.name) === ch.name;
                       return (
                         <Pressable
                           key={ch.id}
@@ -280,8 +294,8 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
                 {/* QR Code Action Card & Account Preview */}
                 {(() => {
                   const currentChannel =
-                    qrChannels.find((ch) => ch.name === (tender.channel || 'GCash')) ||
-                    qrChannels[0];
+                    matchingChannels.find((ch) => ch.name === tender.channel) ||
+                    matchingChannels[0];
                   if (!currentChannel) return null;
                   return (
                     <View className="flex-row flex-wrap items-center justify-between bg-ledger-canvas rounded-xl p-2.5 border border-ledger-border gap-2">
@@ -413,11 +427,21 @@ export const SplitTenderBuilder: React.FC<SplitTenderBuilderProps> = ({
           </Pressable>
 
           <Pressable
-            onPress={() => addTenderWithMethod('digital_wallet')}
+            onPress={() => addTenderWithMethod('gcash')}
             className="flex-row items-center gap-1.5 bg-ledger-card px-3.5 py-2.5 rounded-xl border border-ledger-border-strong min-h-touch active:scale-[0.985] active:opacity-90"
           >
             <QrCode size={16} color="#810021" />
-            <Text className="text-pos-base font-extrabold text-ledger-ink">+ QR Wallet</Text>
+            <Text className="text-pos-base font-extrabold text-ledger-ink">+ GCash</Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => addTenderWithMethod('bank_transfer')}
+            className="flex-row items-center gap-1.5 bg-ledger-card px-3.5 py-2.5 rounded-xl border border-ledger-border-strong min-h-touch active:scale-[0.985] active:opacity-90"
+          >
+            <Building2 size={16} color="#810021" />
+            <Text className="text-pos-base font-extrabold text-ledger-ink">
+              + Bank Transfer (QR)
+            </Text>
           </Pressable>
 
           <Pressable

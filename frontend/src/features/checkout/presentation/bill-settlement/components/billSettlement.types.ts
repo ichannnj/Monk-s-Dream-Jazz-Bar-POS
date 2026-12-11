@@ -15,7 +15,15 @@ export interface BillSettlementModalProps {
   onConfirmPayment: (
     mode: 'single_tab' | 'entire_table' | 'selected_tabs' | 'takeout',
     tabIndex: number,
-    method: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
+    method:
+      | 'cash'
+      | 'card'
+      | 'gcash'
+      | 'bank_transfer'
+      | 'digital_wallet'
+      | 'platform_prepaid'
+      | 'comp'
+      | 'split',
     tenderedAmount?: number,
     paymentChannel?: string,
     referenceNumber?: string,
@@ -24,6 +32,13 @@ export interface BillSettlementModalProps {
 }
 
 export type PaymentMethodType =
-  'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split';
+  | 'cash'
+  | 'card'
+  | 'gcash'
+  | 'bank_transfer'
+  | 'digital_wallet'
+  | 'platform_prepaid'
+  | 'comp'
+  | 'split';
 export type SettlementModeType = 'single_tab' | 'entire_table' | 'selected_tabs' | 'takeout';
 export type ServiceChargeChoice = 'with' | 'without' | null;

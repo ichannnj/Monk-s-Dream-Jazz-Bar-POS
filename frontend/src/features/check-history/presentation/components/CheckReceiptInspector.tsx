@@ -1,7 +1,12 @@
 import React from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { Printer, CheckCircle2, ShieldCheck } from 'lucide-react-native';
-import { ACCOUNTING_LABELS, VENUE_BRAND, formatCurrency } from '@monks/shared';
+import {
+  ACCOUNTING_LABELS,
+  VENUE_BRAND,
+  formatCurrency,
+  formatPaymentTenderLabel,
+} from '@monks/shared';
 import { computeRowVatSegregation } from '@/features/admin/data/api/financialSummary.api';
 import type { SettledCheckItem } from '../../domain/check.types';
 
@@ -161,8 +166,18 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
                   const m = (t.method || '').toLowerCase();
                   let label = m.toUpperCase();
                   if (m === 'cash') label = 'Cash';
-                  else if (m === 'digital_wallet' || m === 'wallet') {
-                    label = `${t.channel || 'Wallet'}${t.referenceNumber ? ` (#${t.referenceNumber})` : ''}`;
+                  else if (
+                    m === 'gcash' ||
+                    m === 'bank_transfer' ||
+                    m === 'digital_wallet' ||
+                    m === 'wallet'
+                  ) {
+                    const chLabel = formatPaymentTenderLabel({
+                      paymentMethod: m,
+                      paymentChannel: t.channel,
+                      uppercase: false,
+                    });
+                    label = `${chLabel}${t.referenceNumber ? ` (#${t.referenceNumber})` : ''}`;
                   } else if (m === 'card') {
                     label = t.last4Digits ? `Card (**** ${t.last4Digits})` : 'Card';
                   } else if (m === 'comp') {
@@ -180,9 +195,10 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
               </View>
             ) : (
               <Text className="text-base font-bold text-[#810021] mt-0.5 tabular-nums">
-                {(
-                  selectedCheck.paymentChannel || selectedCheck.paymentMethod.replace('_', ' ')
-                ).toUpperCase()}
+                {formatPaymentTenderLabel({
+                  paymentMethod: selectedCheck.paymentMethod,
+                  paymentChannel: selectedCheck.paymentChannel,
+                })}
                 {selectedCheck.referenceNumber ? ` · REF #${selectedCheck.referenceNumber}` : ''}
               </Text>
             )}

@@ -61,6 +61,9 @@ export const extractEnrichedReadingTelemetry = (
     door_charge_band_share: toNum(pick('door_charge_band_share')),
     door_charge_venue_share: toNum(pick('door_charge_venue_share')),
     door_charge_tickets: toNum(pick('door_charge_tickets')),
+    tender_gcash: toNum(pick('tender_gcash')),
+    tender_bank_transfer: toNum(pick('tender_bank_transfer')),
+    tender_digital_other: toNum(pick('tender_digital_other')),
   };
 };
 

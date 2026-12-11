@@ -26,10 +26,10 @@ type ChannelFilter = 'ALL' | 'GCash' | 'Maya' | 'Bank Transfer' | 'QRPH' | 'CARD
 
 const channelOptions: PosDropdownOption<ChannelFilter>[] = [
   { value: 'ALL', label: 'All Channels' },
-  { value: 'GCash', label: 'GCash QR' },
-  { value: 'Maya', label: 'Maya QR' },
+  { value: 'GCash', label: 'GCash' },
+  { value: 'Bank Transfer', label: 'Bank Transfer (QR)' },
   { value: 'QRPH', label: 'BPI / QRPH' },
-  { value: 'Bank Transfer', label: 'Bank Transfer' },
+  { value: 'Maya', label: 'Maya / Other' },
   { value: 'CARD', label: 'Credit / Debit Card' },
   { value: 'COMP', label: 'House / VIP Comp' },
 ];

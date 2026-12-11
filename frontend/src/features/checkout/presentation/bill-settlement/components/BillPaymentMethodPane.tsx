@@ -5,6 +5,7 @@ import {
   Banknote,
   CreditCard,
   QrCode,
+  Building2,
   Gift,
   Maximize2,
   AlertCircle,
@@ -26,8 +27,8 @@ import type {
 interface BillPaymentMethodPaneProps {
   tenderTabMode: 'single' | 'split';
   setTenderTabMode: (mode: 'single' | 'split') => void;
-  selectedMethod: 'cash' | 'card' | 'digital_wallet' | 'comp';
-  setSelectedMethod: (method: 'cash' | 'card' | 'digital_wallet' | 'comp') => void;
+  selectedMethod: 'cash' | 'card' | 'gcash' | 'bank_transfer' | 'comp';
+  setSelectedMethod: (method: 'cash' | 'card' | 'gcash' | 'bank_transfer' | 'comp') => void;
   splitTenders: PaymentTender[];
   splitBalance: SplitTenderBalance;
   splitValidation: SplitTenderValidationResult;
@@ -44,6 +45,7 @@ interface BillPaymentMethodPaneProps {
   changeDue: number;
   isLoadingQrChannels: boolean;
   qrChannels: QrPaymentChannel[];
+  allQrChannels?: QrPaymentChannel[];
   selectedQrChannel: QrPaymentChannel | null;
   setSelectedQrChannel: (channel: QrPaymentChannel | null) => void;
   setIsFullscreenQrOpen: (open: boolean) => void;
@@ -76,6 +78,7 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
   changeDue,
   isLoadingQrChannels,
   qrChannels,
+  allQrChannels,
   selectedQrChannel,
   setSelectedQrChannel,
   setIsFullscreenQrOpen,
@@ -86,7 +89,9 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
   shouldPrintReceipt,
   setShouldPrintReceipt,
 }) => {
-  const paymentMethodOptions: PosDropdownOption<'cash' | 'card' | 'digital_wallet' | 'comp'>[] = [
+  const paymentMethodOptions: PosDropdownOption<
+    'cash' | 'card' | 'gcash' | 'bank_transfer' | 'comp'
+  >[] = [
     {
       value: 'cash',
       label: 'Cash Tender',
@@ -98,9 +103,14 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
       icon: CreditCard,
     },
     {
-      value: 'digital_wallet',
-      label: 'QR Wallet (GCash/Maya)',
+      value: 'gcash',
+      label: 'GCash',
       icon: QrCode,
+    },
+    {
+      value: 'bank_transfer',
+      label: 'Bank Transfer (QR)',
+      icon: Building2,
     },
     {
       value: 'comp',
@@ -140,12 +150,12 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
                   amount: grandTotal,
                   tendered: Math.max(numericTendered || 0, grandTotal),
                 });
-              } else if (selectedMethod === 'digital_wallet') {
+              } else if (selectedMethod === 'gcash' || selectedMethod === 'bank_transfer') {
                 onAddTender({
                   id,
-                  method: 'digital_wallet',
+                  method: selectedMethod,
                   amount: grandTotal,
-                  channel: selectedQrChannel?.name || 'GCash',
+                  channel: selectedQrChannel?.name,
                   referenceNumber: referenceNumber || '',
                 });
               } else if (selectedMethod === 'card') {
@@ -186,7 +196,7 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
           grandTotal={grandTotal}
           balance={splitBalance}
           validation={splitValidation}
-          qrChannels={qrChannels}
+          qrChannels={allQrChannels || qrChannels}
           onAddTender={onAddTender}
           onUpdateTender={onUpdateTender}
           onRemoveTender={onRemoveTender}
@@ -274,8 +284,8 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
             </View>
           ) : null}
 
-          {/* Digital Wallet (QR) Section */}
-          {selectedMethod === 'digital_wallet' ? (
+          {/* GCash / Bank Transfer (QR) Section */}
+          {selectedMethod === 'gcash' || selectedMethod === 'bank_transfer' ? (
             <View className="bg-ledger-surface rounded-2xl p-3.5 border border-ledger-border mb-3.5 gap-3">
               {isLoadingQrChannels ? (
                 <View className="py-3 items-center">
@@ -284,7 +294,9 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
               ) : qrChannels.length > 0 ? (
                 <>
                   <Text className="text-pos-base font-bold text-ledger-ink">
-                    Select Digital Wallet / Bank:
+                    {selectedMethod === 'gcash'
+                      ? 'GCash QR Channel:'
+                      : 'Select Bank / QRPH Channel:'}
                   </Text>
                   <View className="flex-row flex-wrap gap-2">
                     {qrChannels.map((ch) => {
@@ -351,10 +363,11 @@ export const BillPaymentMethodPane: React.FC<BillPaymentMethodPaneProps> = ({
                   ) : null}
                 </>
               ) : (
-                <View className="p-3 bg-status-error-subtle rounded-xl border border-status-error">
-                  <Text className="text-pos-base text-status-error font-semibold">
-                    No active QR payment methods configured in Admin Settings. Please ask Admin to
-                    upload a QR code.
+                <View className="p-3 bg-ledger-canvas rounded-xl border border-ledger-border">
+                  <Text className="text-pos-base text-ledger-muted font-semibold">
+                    No {selectedMethod === 'gcash' ? 'GCash' : 'Bank Transfer / QRPH'} QR image
+                    uploaded in Admin Settings. You can still confirm payment with the 4-digit
+                    Reference #.
                   </Text>
                 </View>
               )}

@@ -1,6 +1,6 @@
 import type { SalesAnalyticsOverview } from '../../data/admin.api';
 import type { SettledCheckItem } from '@/features/check-history/domain/check.types';
-import { ACCOUNTING_LABELS, VENUE_BRAND } from '@monks/shared';
+import { ACCOUNTING_LABELS, VENUE_BRAND, formatPaymentTenderLabel } from '@monks/shared';
 import { FEATURE_FLAGS } from '@/features/shared/config/featureFlags';
 import {
   EXCEL_NUM_FORMATS,
@@ -394,7 +394,12 @@ export async function exportChecksRegisterToExcel(
       sanitizeExcelText(chk.tableOrRef),
       sanitizeExcelText(chk.guestName),
       sanitizeExcelText(chk.cashierName),
-      sanitizeExcelText(chk.paymentMethod),
+      sanitizeExcelText(
+        formatPaymentTenderLabel({
+          paymentMethod: chk.paymentMethod,
+          paymentChannel: chk.paymentChannel,
+        })
+      ),
       nums[11],
       nums[12],
       nums[13],
