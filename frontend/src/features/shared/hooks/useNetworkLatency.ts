@@ -42,6 +42,9 @@ export function useNetworkLatency(pingIntervalMs = 20000): NetworkLatencyState {
     }
 
     const checkLatency = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        return;
+      }
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         if (isMountedRef.current) {
           setState({ isSlow: true, isOffline: true, latencyMs: null, status: 'offline' });

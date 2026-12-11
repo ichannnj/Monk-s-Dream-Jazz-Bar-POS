@@ -88,41 +88,45 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
     timeframeRef.current = timeframe;
   }, [timeframe]);
 
+  const currentRouteRef = useRef<AdminRoute>(currentRoute);
+  useEffect(() => {
+    currentRouteRef.current = currentRoute;
+  }, [currentRoute]);
+
   const loadData = useCallback(
     async (tf?: TimeframeFilter, silent: boolean = false, ignoreReset?: boolean) => {
       if (!silent) setIsLoading(true);
       const activeTimeframe = tf ?? timeframeRef.current;
       const shouldIgnoreReset = ignoreReset ?? isShowingFullDayRef.current;
+      const route = currentRouteRef.current;
+      const needsTelemetry = route === 'dashboard' || route === 'stations';
+      const needsInventory = !isAccountant && route === 'inventory';
+      const needsProducts = !isAccountant && route === 'menu';
+
       try {
-        const [settingsRes, invRes, prodRes, analRes, telemRes] = await Promise.allSettled([
-          adminApi.getVenueSettings(),
-          isAccountant ? Promise.resolve([]) : adminApi.getInventoryItems(),
-          isAccountant ? Promise.resolve([]) : adminApi.getProductsWithBOM(),
-          adminApi.getSalesOverview(),
-          adminTelemetryService.fetchDashboardTelemetry(activeTimeframe, {
-            ignoreResetBaseline: shouldIgnoreReset,
-          }),
+        const [invRes, prodRes, telemRes] = await Promise.allSettled([
+          needsInventory ? adminApi.getInventoryItems() : Promise.resolve(null),
+          needsProducts ? adminApi.getProductsWithBOM() : Promise.resolve(null),
+          needsTelemetry
+            ? adminTelemetryService.fetchDashboardTelemetry(activeTimeframe, {
+                ignoreResetBaseline: shouldIgnoreReset,
+              })
+            : Promise.resolve(null),
         ]);
 
-        if (settingsRes.status === 'fulfilled') {
-          useVenueStore.getState().fetchVenueSettings();
-        }
-        if (invRes.status === 'fulfilled') {
+        if (invRes.status === 'fulfilled' && invRes.value !== null) {
           setInventory(invRes.value);
-        } else {
+        } else if (invRes.status === 'rejected') {
           console.warn('[AdminBackOfficeScreen] Failed to load inventory:', invRes.reason);
         }
-        if (prodRes.status === 'fulfilled') {
+        if (prodRes.status === 'fulfilled' && prodRes.value !== null) {
           setProducts(prodRes.value);
-        } else {
+        } else if (prodRes.status === 'rejected') {
           console.warn('[AdminBackOfficeScreen] Failed to load products:', prodRes.reason);
         }
-        if (analRes.status === 'fulfilled') {
-          setAnalytics(analRes.value);
-        }
-        if (telemRes.status === 'fulfilled') {
+        if (telemRes.status === 'fulfilled' && telemRes.value !== null) {
           setTelemetry(telemRes.value);
-        } else {
+        } else if (telemRes.status === 'rejected') {
           console.warn('[AdminBackOfficeScreen] Failed to load telemetry:', telemRes.reason);
         }
       } catch (err) {
@@ -134,8 +138,12 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
         if (!silent) setIsLoading(false);
       }
     },
-    []
+    [isAccountant]
   );
+
+  useEffect(() => {
+    loadData(timeframeRef.current, true);
+  }, [currentRoute, loadData]);
 
   useEffect(() => {
     loadData();
@@ -146,11 +154,14 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
     loadData(timeframeRef.current, true);
   });
 
-  // 10-Second Silent Background Self-Healing Heartbeat
+  // 60-Second Silent Background Self-Healing Heartbeat (skips when tab is hidden)
   useEffect(() => {
     const heartbeat = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        return;
+      }
       loadData(timeframeRef.current, true);
-    }, 10000);
+    }, 60000);
     return () => clearInterval(heartbeat);
   }, [loadData]);
 
@@ -163,7 +174,7 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
     }
     debounceTimerRef.current = setTimeout(() => {
       loadData(timeframeRef.current, true);
-    }, 350);
+    }, 1000);
   }, [loadData]);
 
   useEffect(() => {
@@ -174,7 +185,6 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
       onOrderItemChange: () => triggerQuietRefresh(),
       onProductChange: () => triggerQuietRefresh(),
       onCategoryChange: () => triggerQuietRefresh(),
-      onUserChange: () => triggerQuietRefresh(),
       onPaymentChange: () => triggerQuietRefresh(),
       onInventoryChange: () => triggerQuietRefresh(),
       onStockMovementChange: () => triggerQuietRefresh(),

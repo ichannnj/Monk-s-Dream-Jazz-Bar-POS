@@ -1,6 +1,11 @@
 import { TableItem, TakeoutOrder, OnlineDeliveryOrder } from '@/types/floor';
 import { BarTicket, StockInventoryItem } from '../../barista/types';
-import { getElapsedSeconds, formatElapsedTimer } from '@/features/shared/utils/elapsedTime';
+import {
+  getElapsedSeconds,
+  formatElapsedTimer,
+  pickEarliestIso,
+  pickLatestIso,
+} from '@/features/shared/utils/elapsedTime';
 
 export function mapDineInTableTickets(
   tables: TableItem[],
@@ -82,29 +87,18 @@ export function mapDineInTableTickets(
             : undefined;
 
         const roundCreatedAt =
-          activeRoundItems
-            .map((i) => i.createdAt)
-            .filter((ts): ts is string => Boolean(ts))
-            .sort()[0] ||
-          roundItems
-            .map((i) => i.createdAt)
-            .filter((ts): ts is string => Boolean(ts))
-            .sort()[0] ||
+          pickEarliestIso(activeRoundItems.map((i) => i.createdAt)) ||
+          pickEarliestIso(roundItems.map((i) => i.createdAt)) ||
           tab.openedAtIso ||
           table.occupiedSinceIso;
 
         const stageTimestamp =
           stage === 'ready'
-            ? activeRoundItems
-                .map((i) => i.readyAt || i.stateChangedAt)
-                .filter(Boolean)
-                .sort()
-                .reverse()[0] || roundCreatedAt
+            ? pickLatestIso(activeRoundItems.map((i) => i.readyAt || i.stateChangedAt)) ||
+              roundCreatedAt
             : stage === 'preparing'
-              ? activeRoundItems
-                  .map((i) => i.preparingAt || i.stateChangedAt)
-                  .filter(Boolean)
-                  .sort()[0] || roundCreatedAt
+              ? pickEarliestIso(activeRoundItems.map((i) => i.preparingAt || i.stateChangedAt)) ||
+                roundCreatedAt
               : roundCreatedAt;
 
         const elapsedSecs = getElapsedSeconds(roundCreatedAt, undefined);

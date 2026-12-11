@@ -1,15 +1,29 @@
 import { useState, useEffect } from 'react';
+import { supabase } from '../infrastructure/supabase';
 
 type TickListener = (nowMs: number) => void;
 
 const listeners = new Set<TickListener>();
-let globalIntervalId: ReturnType<typeof setInterval> | null = null;
+let globalTickTimerId: ReturnType<typeof setTimeout> | null = null;
 let serverClockOffsetMs = 0;
 let lastClockSyncMs = 0;
-let lastPostgresCalibrationMs = 0;
 let clockSyncInFlight = false;
+let hasMonotonicAnchor = false;
+let anchorServerMs = 0;
+let anchorPerfMs = 0;
+let lastEmittedSecond = -1;
+
+function getPerfNowMs(): number {
+  if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+    return performance.now();
+  }
+  return Date.now();
+}
 
 export function getServerNowMs(): number {
+  if (hasMonotonicAnchor) {
+    return Math.round(anchorServerMs + (getPerfNowMs() - anchorPerfMs));
+  }
   return Date.now() + serverClockOffsetMs;
 }
 
@@ -19,7 +33,35 @@ export function getServerClockOffsetMs(): number {
 
 export function setServerClockOffsetMs(offsetMs: number): void {
   if (!Number.isFinite(offsetMs)) return;
-  serverClockOffsetMs = Math.abs(offsetMs) > 3000 ? offsetMs : 0;
+  hasMonotonicAnchor = false;
+  serverClockOffsetMs = offsetMs;
+  latestNowMs = getServerNowMs();
+}
+
+function applyMonotonicAnchor(
+  targetServerMs: number,
+  reqEndMs: number,
+  isHighPrecision: boolean
+): void {
+  const perfNow = getPerfNowMs();
+  if (!hasMonotonicAnchor) {
+    anchorServerMs = targetServerMs;
+    anchorPerfMs = perfNow;
+    hasMonotonicAnchor = true;
+    serverClockOffsetMs = targetServerMs - reqEndMs;
+  } else {
+    const currentEstimated = anchorServerMs + (perfNow - anchorPerfMs);
+    const delta = targetServerMs - currentEstimated;
+    // Smooth small drift (< 1000ms) so live timers never jump backward; snap only on large drift
+    if (Math.abs(delta) > 1000 || !isHighPrecision) {
+      anchorServerMs = targetServerMs;
+      anchorPerfMs = perfNow;
+    } else {
+      anchorServerMs = currentEstimated + delta * 0.25;
+      anchorPerfMs = perfNow;
+    }
+    serverClockOffsetMs = Math.round(anchorServerMs - reqEndMs);
+  }
   latestNowMs = getServerNowMs();
 }
 
@@ -37,42 +79,37 @@ export function calibrateClockFromServerIso(
   if (!Number.isFinite(serverMs) || serverMs <= 0) return;
   const end = reqEndMs ?? Date.now();
   const start = reqStartMs ?? end;
-  const clientMidMs = (start + end) / 2;
-  lastPostgresCalibrationMs = end;
+  const rtt = Math.max(0, end - start);
+  // Ignore high-latency responses once already calibrated so slow network never skews timers
+  if (hasMonotonicAnchor && rtt > 2500) return;
+
+  const halfRtt = rtt / 2;
+  const targetServerMsAtEnd = serverMs + halfRtt;
   lastClockSyncMs = end;
-  setServerClockOffsetMs(serverMs - clientMidMs);
-  listeners.forEach((listener) => listener(latestNowMs));
+  applyMonotonicAnchor(targetServerMsAtEnd, end, true);
 }
 
 /**
- * Syncs local browser clock drift against the same-origin server Date header
- * so elapsed timers start at 00:00 even if the counter PC's Windows clock is off.
+ * Syncs local browser clock drift against authoritative PostgreSQL now() via get_server_time().
+ * Runs on boot, WebSocket reconnect, tab wake-up, and every 15 minutes.
  */
-export async function syncServerClockOffset(): Promise<void> {
+export async function syncServerClockOffset(force = false): Promise<void> {
   if (clockSyncInFlight) return;
-  if (typeof window === 'undefined' || typeof fetch !== 'function') return;
-  const origin = window.location?.origin;
-  if (!origin || !origin.startsWith('http')) return;
-  // Don't overwrite a recent direct PostgreSQL calibration with an HTTP Date header
-  if (Date.now() - lastPostgresCalibrationMs < 60 * 1000) return;
+  if (!force && lastClockSyncMs > 0 && Date.now() - lastClockSyncMs < 15 * 60 * 1000) return;
 
   clockSyncInFlight = true;
   try {
-    const reqStart = Date.now();
-    const res = await fetch(`${origin}/?__clock_sync=${reqStart}`, {
-      method: 'HEAD',
-      cache: 'no-store',
-    });
-    const reqEnd = Date.now();
-    const dateHeader = res.headers?.get?.('date');
-    if (!dateHeader) return;
-    const serverMs = new Date(dateHeader).getTime();
+    const reqStart = getPerfNowMs();
+    const { data, error } = await (supabase.rpc as any)('get_server_time');
+    const reqEnd = getPerfNowMs();
+    if (error || typeof data !== 'string') return;
+    const serverMs = new Date(data).getTime();
     if (!Number.isFinite(serverMs) || serverMs <= 0) return;
-    if (Date.now() - lastPostgresCalibrationMs < 60 * 1000) return;
-    const clientMidMs = (reqStart + reqEnd) / 2;
-    setServerClockOffsetMs(serverMs - clientMidMs);
-    lastClockSyncMs = reqEnd;
-    listeners.forEach((listener) => listener(latestNowMs));
+    const rtt = Math.max(0, reqEnd - reqStart);
+    if (hasMonotonicAnchor && rtt > 2500) return;
+    const nowWall = Date.now();
+    lastClockSyncMs = nowWall;
+    applyMonotonicAnchor(serverMs + rtt / 2, nowWall, true);
   } catch {
     // Ignore network errors during background clock sync
   } finally {
@@ -82,21 +119,38 @@ export async function syncServerClockOffset(): Promise<void> {
 
 let latestNowMs = getServerNowMs();
 
+function scheduleNextSecondTick() {
+  if (listeners.size === 0) {
+    globalTickTimerId = null;
+    return;
+  }
+  const nowMs = getServerNowMs();
+  const msUntilNextSecond = 1000 - (nowMs % 1000) + 15;
+  globalTickTimerId = setTimeout(() => {
+    const tickMs = getServerNowMs();
+    const currentSecond = Math.floor(tickMs / 1000);
+    if (currentSecond !== lastEmittedSecond) {
+      lastEmittedSecond = currentSecond;
+      latestNowMs = tickMs;
+      listeners.forEach((listener) => listener(latestNowMs));
+    }
+    scheduleNextSecondTick();
+  }, msUntilNextSecond);
+}
+
 function startGlobalTicker() {
-  if (Date.now() - lastClockSyncMs > 15 * 60 * 1000) {
+  if (lastClockSyncMs === 0 || Date.now() - lastClockSyncMs > 15 * 60 * 1000) {
     void syncServerClockOffset();
   }
-  if (globalIntervalId !== null) return;
-  globalIntervalId = setInterval(() => {
-    latestNowMs = getServerNowMs();
-    listeners.forEach((listener) => listener(latestNowMs));
-  }, 1000);
+  if (globalTickTimerId !== null) return;
+  lastEmittedSecond = Math.floor(getServerNowMs() / 1000);
+  scheduleNextSecondTick();
 }
 
 function stopGlobalTickerIfIdle() {
-  if (listeners.size === 0 && globalIntervalId !== null) {
-    clearInterval(globalIntervalId);
-    globalIntervalId = null;
+  if (listeners.size === 0 && globalTickTimerId !== null) {
+    clearTimeout(globalTickTimerId);
+    globalTickTimerId = null;
   }
 }
 
@@ -159,7 +213,7 @@ export function getElapsedSeconds(
   if (isoTimestamp) {
     const parsedMs = new Date(isoTimestamp).getTime();
     if (Number.isFinite(parsedMs) && parsedMs > 0) {
-      return Math.max(1, Math.floor((nowMs - parsedMs) / 1000));
+      return Math.max(0, Math.floor((nowMs - parsedMs) / 1000));
     }
   }
   return parseFallbackDurationSeconds(fallbackText);
@@ -321,6 +375,34 @@ export function getItemStateTimestamp(item: {
   return item.stateChangedAt || item.createdAt;
 }
 
+export function pickEarliestIso(timestamps: Array<string | undefined | null>): string | undefined {
+  let bestIso: string | undefined;
+  let bestMs = Infinity;
+  for (const ts of timestamps) {
+    if (!ts) continue;
+    const ms = Date.parse(ts);
+    if (Number.isFinite(ms) && ms < bestMs) {
+      bestMs = ms;
+      bestIso = ts;
+    }
+  }
+  return bestIso;
+}
+
+export function pickLatestIso(timestamps: Array<string | undefined | null>): string | undefined {
+  let bestIso: string | undefined;
+  let bestMs = -Infinity;
+  for (const ts of timestamps) {
+    if (!ts) continue;
+    const ms = Date.parse(ts);
+    if (Number.isFinite(ms) && ms > bestMs) {
+      bestMs = ms;
+      bestIso = ts;
+    }
+  }
+  return bestIso;
+}
+
 /**
  * Computes exact duration breakdown per stage and total wait time.
  */
@@ -350,23 +432,10 @@ export function formatStageBreakdown(
     };
   }
 
-  const firstCreatedAt = items
-    .map((i) => i.createdAt)
-    .filter(Boolean)
-    .sort()[0];
-  const earliestPrep = items
-    .map((i) => i.preparingAt)
-    .filter(Boolean)
-    .sort()[0];
-  const earliestReady = items
-    .map((i) => i.readyAt)
-    .filter(Boolean)
-    .sort()[0];
-  const latestServed = items
-    .map((i) => i.servedAt)
-    .filter(Boolean)
-    .sort()
-    .reverse()[0];
+  const firstCreatedAt = pickEarliestIso(items.map((i) => i.createdAt));
+  const earliestPrep = pickEarliestIso(items.map((i) => i.preparingAt));
+  const earliestReady = pickEarliestIso(items.map((i) => i.readyAt));
+  const latestServed = pickLatestIso(items.map((i) => i.servedAt));
 
   const createdMs = firstCreatedAt ? new Date(firstCreatedAt).getTime() : nowMs;
   const prepMs = earliestPrep ? new Date(earliestPrep).getTime() : undefined;

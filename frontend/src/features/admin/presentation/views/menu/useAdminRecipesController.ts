@@ -80,9 +80,10 @@ export const useAdminRecipesController = (products: ProductAdmin[], onRefresh: (
     loadProducts();
 
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       loadSupportingData();
       loadProducts();
-    }, 10000);
+    }, 60000);
 
     const unsub = realtimeGateway.subscribeGlobalPOSRealtime({
       onProductChange: () => loadProducts(),

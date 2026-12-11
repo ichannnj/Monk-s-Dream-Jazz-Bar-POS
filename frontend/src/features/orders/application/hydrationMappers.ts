@@ -6,7 +6,12 @@ import type {
   OrderLineItem,
 } from '../../../types/floor';
 import { deriveTableStatus, deriveTableStateTimestamp } from './order.helpers';
-import { getElapsedSeconds, formatElapsedTimer } from '../../shared/utils/elapsedTime';
+import {
+  getElapsedSeconds,
+  formatElapsedTimer,
+  pickEarliestIso,
+  pickLatestIso,
+} from '../../shared/utils/elapsedTime';
 import { hasPendingTabWrite } from './tabWriteTracker';
 import {
   applyPendingStatusOverlayToItem,
@@ -178,10 +183,7 @@ export const mapHydratedTables = (
     const tableStatus = deriveTableStatus(hasActiveTabs, combinedTabs);
     const isBar = dbt.zone === 'BAR_AREA' || dbt.table_number.toLowerCase().includes('bar');
 
-    const earliestTabIso = combinedTabs
-      .map((tb) => tb.openedAtIso)
-      .filter(Boolean)
-      .sort()[0];
+    const earliestTabIso = pickEarliestIso(combinedTabs.map((tb) => tb.openedAtIso));
 
     const stateChangedAtIso = deriveTableStateTimestamp(tableStatus, combinedTabs, earliestTabIso);
 
@@ -302,15 +304,9 @@ export const mapHydratedOffPremiseTabs = (
     const createdAtIso = t.created_at || rawOrders[0]?.created_at || new Date().toISOString();
     const stateChangedAtIso =
       orderStatus === 'ready'
-        ? activeItems
-            .map((i) => i.readyAt || i.stateChangedAt)
-            .filter(Boolean)
-            .sort()
-            .reverse()[0] || createdAtIso
-        : activeItems
-            .map((i) => i.preparingAt || i.stateChangedAt)
-            .filter(Boolean)
-            .sort()[0] || createdAtIso;
+        ? pickLatestIso(activeItems.map((i) => i.readyAt || i.stateChangedAt)) || createdAtIso
+        : pickEarliestIso(activeItems.map((i) => i.preparingAt || i.stateChangedAt)) ||
+          createdAtIso;
     const liveElapsed = formatElapsedTimer(getElapsedSeconds(stateChangedAtIso, undefined, nowMs));
 
     if (t.order_type === 'TAKEOUT') {

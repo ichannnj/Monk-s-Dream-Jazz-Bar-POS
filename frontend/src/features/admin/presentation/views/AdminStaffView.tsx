@@ -79,8 +79,9 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
     loadStaff();
 
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       loadStaff();
-    }, 10000);
+    }, 60000);
 
     const unsub = realtimeGateway.subscribeGlobalPOSRealtime({
       onUserChange: () => loadStaff(),

@@ -30,6 +30,10 @@ export class RealtimeGateway {
   private globalPosListeners: Set<GlobalRealtimeCallbacks> = new Set();
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
+  isGlobalRealtimeConnected(): boolean {
+    return this.channels.get('pos_global_sync')?.state === 'joined';
+  }
+
   private scheduleChannelReconnect(channelName: string) {
     if (this.reconnectTimer) return;
     this.reconnectTimer = setTimeout(() => {

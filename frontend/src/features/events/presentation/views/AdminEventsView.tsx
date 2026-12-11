@@ -54,8 +54,9 @@ export const AdminEventsView: React.FC = () => {
   useEffect(() => {
     loadEvents();
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       loadEvents();
-    }, 10000);
+    }, 60000);
     const unsub = initRealtimeSubscription();
     return () => {
       clearInterval(interval);

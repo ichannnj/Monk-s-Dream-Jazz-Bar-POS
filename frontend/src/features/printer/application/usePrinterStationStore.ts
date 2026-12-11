@@ -922,11 +922,14 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
 
     get().addLog('info', 'Listening to live store orders and payment settlements');
 
-    // 4. Background polling watchdog: checks every 2 seconds
-    // Guarantees chits print in real time even if CDC websocket is throttled or drops packets
+    // 4. Background polling watchdog: 15s safety-net when Realtime CDC is joined, 4s fallback if disconnected
     let bridgeHealthTick = 0;
+    let printPollTick = 0;
     const pollingInterval = setInterval(() => {
-      if (get().isLeader && get().autoPrintEnabled) {
+      printPollTick++;
+      const cdcJoined = channel?.state === 'joined';
+      const shouldDrain = !cdcJoined || printPollTick % 4 === 0;
+      if (shouldDrain && get().isLeader && get().autoPrintEnabled) {
         get().drainPendingJobsQueue();
       }
       if (
@@ -949,7 +952,7 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
           }
         });
       }
-    }, 2000);
+    }, 4000);
 
     // 5. Global POS Realtime subscription: triggers instant queue drain on order dispatch or settlement
     const unsubGlobal = realtimeGateway.subscribeGlobalPOSRealtime({

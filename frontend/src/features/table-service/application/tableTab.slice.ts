@@ -9,7 +9,12 @@ import {
   clearMutationInFlight,
   ensureUuid,
 } from '../../orders/data/durableQueue';
-import { posHlc, deriveTabTotal, deriveTableStatus } from '../../orders/application/order.helpers';
+import {
+  posHlc,
+  deriveTabTotal,
+  deriveTableStatus,
+  deriveTableStateTimestamp,
+} from '../../orders/application/order.helpers';
 import type { OrderStoreSet, OrderStoreGet } from '../../orders/domain/order.types';
 import { useAuthStore } from '../../auth/application/useAuthStore';
 import { useVenueStore } from '../../shared/stores/useVenueStore';
@@ -161,10 +166,17 @@ export const createTableTabSlice = (set: OrderStoreSet, get: OrderStoreGet) => (
         });
 
         const tableTotal = updatedTabs.reduce((acc, cur) => acc + (cur.totalAmount || 0), 0);
+        const nextStatus = deriveTableStatus(table.activeTabs.length > 0, updatedTabs);
+        const nextStateChangedAt = deriveTableStateTimestamp(
+          nextStatus,
+          updatedTabs,
+          table.occupiedSinceIso
+        );
 
         return {
           ...table,
-          status: deriveTableStatus(table.activeTabs.length > 0, updatedTabs),
+          status: nextStatus,
+          stateChangedAt: nextStateChangedAt,
           totalAmount: tableTotal,
           tabs: updatedTabs,
         };

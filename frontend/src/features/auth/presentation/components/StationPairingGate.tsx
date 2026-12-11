@@ -1,9 +1,11 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { KeyRound, ShieldCheck } from 'lucide-react-native';
+import { supabase } from '@/features/shared/infrastructure/supabase';
 import {
   StationType,
   PersistedStationSession,
+  getPersistedStationSession,
   redeemStationPairingCode,
   validatePersistedStationCredential,
 } from '../../services/stationCredential.service';
@@ -25,24 +27,41 @@ export const StationPairingGate: React.FC<StationPairingGateProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const checkCredential = useCallback(async () => {
-    try {
-      const res = await validatePersistedStationCredential(stationType);
-      if (res.valid && res.session) {
-        setSession(res.session);
-      } else {
+  const checkCredential = useCallback(
+    async (forceServerCheck = false) => {
+      try {
+        if (!forceServerCheck) {
+          const persisted = getPersistedStationSession(stationType);
+          if (persisted) {
+            const { data } = await supabase.auth.getSession();
+            const expiresAtSec = data?.session?.expires_at ?? 0;
+            const nowSec = Math.floor(Date.now() / 1000);
+            if (data?.session && expiresAtSec - nowSec > 300) {
+              setSession(persisted);
+              return;
+            }
+          }
+        }
+        const res = await validatePersistedStationCredential(stationType);
+        if (res.valid && res.session) {
+          setSession(res.session);
+        } else {
+          setSession(null);
+        }
+      } catch {
         setSession(null);
+      } finally {
+        setIsChecking(false);
       }
-    } catch {
-      setSession(null);
-    } finally {
-      setIsChecking(false);
-    }
-  }, [stationType]);
+    },
+    [stationType]
+  );
 
   useEffect(() => {
-    checkCredential();
-    const interval = setInterval(checkCredential, 30000);
+    checkCredential(true);
+    const interval = setInterval(() => {
+      void checkCredential(false);
+    }, 60000);
     return () => clearInterval(interval);
   }, [checkCredential]);
 

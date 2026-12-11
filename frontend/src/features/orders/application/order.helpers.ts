@@ -1,6 +1,6 @@
 import { HybridLogicalClock } from '@monks/shared';
 import type { CustomerTab, TableItem } from '../../../types/floor';
-import { getServerNowMs } from '../../shared/utils/elapsedTime';
+import { getServerNowMs, pickEarliestIso, pickLatestIso } from '../../shared/utils/elapsedTime';
 
 export const posHlc = new HybridLogicalClock(
   `pos-node-${Math.random().toString(36).substring(2, 7)}`
@@ -77,41 +77,36 @@ export function deriveTableStateTimestamp(
 
   if (status === 'occupied' || activeKitchenBarItems.length === 0) {
     if (occupiedSinceIso) return occupiedSinceIso;
-    const earliestTab = tabs
-      .map((t) => t.openedAtIso)
-      .filter(Boolean)
-      .sort()[0];
-    return earliestTab;
+    return pickEarliestIso(tabs.map((t) => t.openedAtIso));
   }
 
   if (status === 'preparing') {
     const prepItems = activeKitchenBarItems.filter(
       (i) => i.status === 'preparing' || i.status === 'pending'
     );
-    const earliestPrep = prepItems
-      .map((i) => pickSafeStageTimestamp(i.preparingAt, i.stateChangedAt, i.createdAt, nowMs))
-      .filter(Boolean)
-      .sort()[0];
+    const earliestPrep = pickEarliestIso(
+      prepItems.map((i) =>
+        pickSafeStageTimestamp(i.preparingAt, i.stateChangedAt, i.createdAt, nowMs)
+      )
+    );
     return earliestPrep || occupiedSinceIso;
   }
 
   if (status === 'ready') {
     const readyItems = activeKitchenBarItems.filter((i) => i.status === 'ready');
-    const latestReady = readyItems
-      .map((i) => pickSafeStageTimestamp(i.readyAt, i.stateChangedAt, i.createdAt, nowMs))
-      .filter(Boolean)
-      .sort()
-      .reverse()[0];
+    const latestReady = pickLatestIso(
+      readyItems.map((i) => pickSafeStageTimestamp(i.readyAt, i.stateChangedAt, i.createdAt, nowMs))
+    );
     return latestReady || occupiedSinceIso;
   }
 
   if (status === 'served') {
     const servedItems = activeKitchenBarItems.filter((i) => i.status === 'served');
-    const latestServed = servedItems
-      .map((i) => pickSafeStageTimestamp(i.servedAt, i.stateChangedAt, i.createdAt, nowMs))
-      .filter(Boolean)
-      .sort()
-      .reverse()[0];
+    const latestServed = pickLatestIso(
+      servedItems.map((i) =>
+        pickSafeStageTimestamp(i.servedAt, i.stateChangedAt, i.createdAt, nowMs)
+      )
+    );
     return latestServed || occupiedSinceIso;
   }
 
