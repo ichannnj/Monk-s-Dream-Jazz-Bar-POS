@@ -131,9 +131,29 @@ export const PaymentTenderMixBar: React.FC<PaymentTenderMixBarProps> = ({
         {ACCOUNTING_LABELS.tenderTotalsIncludeScNote}
       </Text>
       {bandDoorChargeShare > 0 && (
-        <Text className="mt-1 text-base text-[#810021] font-medium">
-          {ACCOUNTING_LABELS.tenderIncludesBandDcNote} ({formatCurrency(bandDoorChargeShare)})
-        </Text>
+        <View className="mt-2 pt-2.5 border-t border-[#E2DED6] space-y-1">
+          <View className="flex-row items-center justify-between gap-3">
+            <Text className="text-base font-semibold text-[#810021] flex-1">
+              Less: Owed to Band (Door Charge)
+            </Text>
+            <Text className="text-base font-bold text-[#810021] tabular-nums shrink-0">
+              -{formatCurrency(bandDoorChargeShare)}
+            </Text>
+          </View>
+          <View className="flex-row items-center justify-between gap-3">
+            <Text className="text-base font-bold text-[#1A1617] flex-1">
+              {ACCOUNTING_LABELS.totalAmountDue}
+            </Text>
+            <Text className="text-base font-bold text-[#1A1617] tabular-nums shrink-0">
+              {formatCurrency(Math.max(0, total - bandDoorChargeShare))}
+            </Text>
+          </View>
+          <Text className="text-base text-[#706864] pt-0.5">
+            Note: Tender totals show all guest payments; band share (-
+            {formatCurrency(bandDoorChargeShare)}) is deducted for{' '}
+            {ACCOUNTING_LABELS.totalAmountDue}.
+          </Text>
+        </View>
       )}
     </View>
   );
