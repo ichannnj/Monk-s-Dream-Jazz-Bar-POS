@@ -4,69 +4,110 @@ import { mapRawPaymentToCheck, filterSettledChecks } from './checkMapper';
 
 export * from './checkMapper';
 
+const PAYMENTS_PAGE_SIZE = 500;
+const UNBOUNDED_FLOOR_LIMIT = 250;
+const TAB_ID_IN_BATCH_SIZE = 100;
+
+export function chunkIds<T>(items: T[], size: number = TAB_ID_IN_BATCH_SIZE): T[][] {
+  if (size <= 0 || items.length === 0) return [];
+  const batches: T[][] = [];
+  for (let i = 0; i < items.length; i += size) {
+    batches.push(items.slice(i, i + size));
+  }
+  return batches;
+}
+
+const PAYMENTS_SELECT_COLUMNS = `
+  id,
+  receipt_number,
+  tab_id,
+  staff_id,
+  payment_method,
+  payment_channel,
+  reference_number,
+  amount,
+  corkage_amount,
+  discount_amount,
+  tip_amount,
+  service_charge,
+  vatable_sales,
+  vat_amount,
+  vat_exempt_sales,
+  discount_type,
+  senior_pwd_id,
+  senior_pwd_name,
+  operating_mode,
+  notes,
+  drawer_target,
+  group_tab_ids,
+  created_at,
+  tabs:tab_id (
+    id,
+    bill_number,
+    customer_name,
+    table_id,
+    order_channel,
+    operating_mode,
+    corkage_amount,
+    tables:table_id (table_number),
+    opened_by:opened_by_id (display_name)
+  ),
+  users:staff_id (display_name)
+`;
+
 export const checksApi = {
   /**
    * Fetches settled checks directly from live PostgreSQL database
    * joining payments, tabs, tables, staff, and line items.
+   * Uses range pagination for date-scoped queries and batches `.in('tab_id', ...)`
+   * to avoid PostgREST's 1,000-row cap and HTTP 414 URI-length failures.
    */
   async fetchSettledChecks(filter: CheckFilterParams = {}): Promise<SettledCheckItem[]> {
     try {
-      let paymentsQuery = (supabase.from as any)('payments')
-        .select(
-          `
-          id,
-          receipt_number,
-          tab_id,
-          staff_id,
-          payment_method,
-          payment_channel,
-          reference_number,
-          amount,
-          corkage_amount,
-          discount_amount,
-          tip_amount,
-          service_charge,
-          vatable_sales,
-          vat_amount,
-          vat_exempt_sales,
-          discount_type,
-          senior_pwd_id,
-          senior_pwd_name,
-          notes,
-          drawer_target,
-          group_tab_ids,
-          created_at,
-          tabs:tab_id (
-            id,
-            bill_number,
-            customer_name,
-            table_id,
-            order_channel,
-            operating_mode,
-            corkage_amount,
-            tables:table_id (table_number),
-            opened_by:opened_by_id (display_name)
-          ),
-          users:staff_id (display_name)
-        `
-        )
-        .order('created_at', { ascending: false });
+      const hasDateBounds = Boolean(filter.startDate || filter.endDate);
+      const paymentsData: any[] = [];
 
-      if (filter.startDate) {
-        paymentsQuery = paymentsQuery.gte('created_at', filter.startDate);
-      }
-      if (filter.endDate) {
-        paymentsQuery = paymentsQuery.lt('created_at', filter.endDate);
+      if (hasDateBounds) {
+        let offset = 0;
+        while (true) {
+          let paymentsQuery = (supabase.from as any)('payments')
+            .select(PAYMENTS_SELECT_COLUMNS)
+            .order('created_at', { ascending: false })
+            .range(offset, offset + PAYMENTS_PAGE_SIZE - 1);
+
+          if (filter.startDate) {
+            paymentsQuery = paymentsQuery.gte('created_at', filter.startDate);
+          }
+          if (filter.endDate) {
+            paymentsQuery = paymentsQuery.lt('created_at', filter.endDate);
+          }
+
+          const { data: page, error: paymentsError } = await paymentsQuery;
+          if (paymentsError) {
+            console.error('[checksApi] Error fetching payments:', paymentsError);
+            throw paymentsError;
+          }
+          if (!page || page.length === 0) break;
+          paymentsData.push(...page);
+          if (page.length < PAYMENTS_PAGE_SIZE) break;
+          offset += PAYMENTS_PAGE_SIZE;
+        }
+      } else {
+        const { data: page, error: paymentsError } = await (supabase.from as any)('payments')
+          .select(PAYMENTS_SELECT_COLUMNS)
+          .order('created_at', { ascending: false })
+          .limit(UNBOUNDED_FLOOR_LIMIT);
+
+        if (paymentsError) {
+          console.error('[checksApi] Error fetching payments:', paymentsError);
+          throw paymentsError;
+        }
+        if (page && page.length > 0) {
+          paymentsData.push(...page);
+        }
       }
 
-      const { data: paymentsData, error: paymentsError } = await paymentsQuery;
-
-      if (paymentsError) {
-        console.error('[checksApi] Error fetching payments:', paymentsError);
-        throw paymentsError;
-      }
-
-      if (!paymentsData || paymentsData.length === 0) {
+      if (paymentsData.length === 0) {
         return [];
       }
 
@@ -92,31 +133,43 @@ export const checksApi = {
 
       if (tabIds.length > 0) {
         try {
-          const { data: ordersData, error: ordersError } = await (supabase.from as any)('orders')
-            .select(
-              `
-              id,
-              tab_id,
-              order_items (
+          const batches = chunkIds(tabIds, TAB_ID_IN_BATCH_SIZE);
+          const ordersData: any[] = [];
+          for (const batch of batches) {
+            const { data: batchOrders, error: ordersError } = await (supabase.from as any)('orders')
+              .select(
+                `
                 id,
-                product_id,
-                temperature,
-                size_label,
-                quantity,
-                unit_price,
-                modifiers,
-                notes,
-                status,
-                order_item_variant_selections (
-                  option_name_snapshot
-                ),
-                products:product_id (name)
+                tab_id,
+                order_items (
+                  id,
+                  product_id,
+                  temperature,
+                  size_label,
+                  quantity,
+                  unit_price,
+                  modifiers,
+                  notes,
+                  status,
+                  order_item_variant_selections (
+                    option_name_snapshot
+                  ),
+                  products:product_id (name)
+                )
+              `
               )
-            `
-            )
-            .in('tab_id', tabIds);
+              .in('tab_id', batch);
 
-          if (!ordersError && ordersData) {
+            if (ordersError) {
+              console.warn('[checksApi] Batch order items query warning:', ordersError);
+              continue;
+            }
+            if (batchOrders && batchOrders.length > 0) {
+              ordersData.push(...batchOrders);
+            }
+          }
+
+          if (ordersData.length > 0) {
             for (const order of ordersData) {
               const currentList = itemsByTab.get(order.tab_id) || [];
               const rawItems = order.order_items || [];

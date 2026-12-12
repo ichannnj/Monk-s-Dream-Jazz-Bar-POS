@@ -4,6 +4,7 @@ import { adminApi, type SalesAnalyticsOverview } from '../../../data/admin.api';
 import { exportFinancialOverviewToExcel } from '../../../utils/readingExcelExport';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { printHtmlElement } from '@/features/shared';
+import { addBusinessDays, toBusinessDate } from '@/features/shared/utils/businessDay';
 import {
   type StationFilter,
   type ModeFilter,
@@ -32,8 +33,8 @@ export function useTransactionsOverviewController(
   const [datePickerMode, setDatePickerMode] = useState<'day' | 'week' | 'month'>('day');
   const [selectedMonthYear, setSelectedMonthYear] = useState<{ year: number; month: number }>(
     () => {
-      const today = new Date();
-      return { year: today.getFullYear(), month: today.getMonth() };
+      const [y, m] = toBusinessDate().split('-').map(Number);
+      return { year: y, month: m - 1 };
     }
   );
 
@@ -42,13 +43,14 @@ export function useTransactionsOverviewController(
     endStr: string;
   } | null>(null);
 
-  const [specificDate, setSpecificDate] = useState<string>(() => {
-    const today = new Date();
-    return today.toISOString().split('T')[0];
-  });
+  const [specificDate, setSpecificDate] = useState<string>(() => toBusinessDate());
 
-  const [calendarYear, setCalendarYear] = useState<number>(() => new Date().getFullYear());
-  const [calendarMonth, setCalendarMonth] = useState<number>(() => new Date().getMonth());
+  const [calendarYear, setCalendarYear] = useState<number>(() =>
+    Number(toBusinessDate().split('-')[0])
+  );
+  const [calendarMonth, setCalendarMonth] = useState<number>(
+    () => Number(toBusinessDate().split('-')[1]) - 1
+  );
 
   const [liveAnalytics, setLiveAnalytics] = useState<SalesAnalyticsOverview | null>(
     initialAnalytics
@@ -205,28 +207,22 @@ export function useTransactionsOverviewController(
     const dd = String(day).padStart(2, '0');
     const dateStr = `${yyyy}-${mm}-${dd}`;
 
-    const now = new Date();
-    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const todayStr = toBusinessDate();
     if (dateStr > todayStr) {
       toast.warning('Future days cannot be selected.', { title: 'Invalid Selection' });
       return;
     }
 
     if (datePickerMode === 'week') {
-      const targetDate = new Date(yyyy, calendarMonth, day);
-      const currentDay = targetDate.getDay();
-      const distanceToMonday = (currentDay + 6) % 7;
-      const startWeek = new Date(yyyy, calendarMonth, day - distanceToMonday, 0, 0, 0);
-      const endWeek = new Date(yyyy, calendarMonth, day - distanceToMonday + 6, 23, 59, 59, 999);
-
-      const cappedEndWeek =
-        endWeek > now
-          ? new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
-          : endWeek;
+      const weekday = new Date(Date.UTC(yyyy, calendarMonth, day)).getUTCDay();
+      const distanceToMonday = (weekday + 6) % 7;
+      const startBusinessDate = addBusinessDays(dateStr, -distanceToMonday);
+      const rawEndBusinessDate = addBusinessDays(startBusinessDate, 6);
+      const cappedEndBusinessDate = rawEndBusinessDate > todayStr ? todayStr : rawEndBusinessDate;
 
       setSelectedWeekRange({
-        startStr: startWeek.toISOString(),
-        endStr: cappedEndWeek.toISOString(),
+        startStr: startBusinessDate,
+        endStr: cappedEndBusinessDate,
       });
       setSelectedPeriod('select_week');
       setIsDatePickerModalOpen(false);

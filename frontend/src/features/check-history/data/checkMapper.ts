@@ -166,6 +166,14 @@ export function filterSettledChecks(
       const matchChannel = chk.paymentChannel
         ? chk.paymentChannel.toLowerCase().includes(q)
         : false;
+      const matchSplitTender = Array.isArray(chk.tenders)
+        ? chk.tenders.some(
+            (t) =>
+              (t.referenceNumber && t.referenceNumber.toLowerCase().includes(q)) ||
+              (t.channel && t.channel.toLowerCase().includes(q)) ||
+              (t.method && t.method.toLowerCase().includes(q))
+          )
+        : false;
       return (
         matchCheck ||
         matchBill ||
@@ -174,7 +182,8 @@ export function filterSettledChecks(
         matchCashier ||
         matchItem ||
         matchPaymentRef ||
-        matchChannel
+        matchChannel ||
+        matchSplitTender
       );
     }
 

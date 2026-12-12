@@ -86,6 +86,41 @@ export const computeCashlessMetrics = (transactions: SettledCheckItem[]): Cashle
   };
 };
 
+const matchesCashlessChannel = (
+  method: string | undefined,
+  channel: string | undefined,
+  selectedChannel: string
+): boolean => {
+  const chName = (channel || method || '').toLowerCase();
+  const upperMethod = String(method || '').toUpperCase();
+  if (selectedChannel === 'GCash') {
+    return chName.includes('gcash') || classifyDigitalChannel(channel || method) === 'gcash';
+  }
+  if (selectedChannel === 'Maya') {
+    return (
+      chName.includes('maya') ||
+      (upperMethod === 'DIGITAL' && classifyDigitalChannel(channel || method) === 'other')
+    );
+  }
+  if (selectedChannel === 'Bank Transfer') {
+    return (
+      chName.includes('bank') ||
+      chName.includes('transfer') ||
+      classifyDigitalChannel(channel || method) === 'bank_transfer'
+    );
+  }
+  if (selectedChannel === 'QRPH') {
+    return chName.includes('qrph') || chName.includes('qr') || chName.includes('bpi');
+  }
+  if (selectedChannel === 'CARD') {
+    return upperMethod === 'CARD' || chName.includes('card');
+  }
+  if (selectedChannel === 'COMP') {
+    return upperMethod === 'COMP' || chName.includes('comp');
+  }
+  return true;
+};
+
 export const filterCashlessTransactions = (
   transactions: SettledCheckItem[],
   selectedChannel: string,
@@ -94,20 +129,17 @@ export const filterCashlessTransactions = (
   const q = searchQuery.trim().toLowerCase();
 
   return transactions.filter((tx) => {
+    const hasTenders = Array.isArray(tx.tenders) && tx.tenders.length > 0;
+
     if (selectedChannel !== 'ALL') {
-      const chName = (tx.paymentChannel || tx.paymentMethod || '').toLowerCase();
-      if (selectedChannel === 'GCash' && !chName.includes('gcash')) return false;
-      if (selectedChannel === 'Maya' && !chName.includes('maya')) return false;
-      if (
-        selectedChannel === 'Bank Transfer' &&
-        !chName.includes('bank') &&
-        !chName.includes('transfer')
-      )
+      if (hasTenders) {
+        const anyLegMatches = tx.tenders!.some((leg) =>
+          matchesCashlessChannel(leg.method, leg.channel, selectedChannel)
+        );
+        if (!anyLegMatches) return false;
+      } else if (!matchesCashlessChannel(tx.paymentMethod, tx.paymentChannel, selectedChannel)) {
         return false;
-      if (selectedChannel === 'QRPH' && !chName.includes('qrph') && !chName.includes('qr'))
-        return false;
-      if (selectedChannel === 'CARD' && !chName.includes('card')) return false;
-      if (selectedChannel === 'COMP' && !chName.includes('comp')) return false;
+      }
     }
 
     if (q) {
@@ -117,8 +149,22 @@ export const filterCashlessTransactions = (
       const tableMatch = tx.tableOrRef.toLowerCase().includes(q);
       const cashierMatch = tx.cashierName.toLowerCase().includes(q);
       const channelMatch = (tx.paymentChannel || tx.paymentMethod || '').toLowerCase().includes(q);
+      const tenderLegMatch =
+        hasTenders &&
+        tx.tenders!.some(
+          (leg) =>
+            leg.referenceNumber?.toLowerCase().includes(q) ||
+            (leg.channel || '').toLowerCase().includes(q) ||
+            (leg.method || '').toLowerCase().includes(q)
+        );
       return (
-        Boolean(refMatch) || checkMatch || guestMatch || tableMatch || cashierMatch || channelMatch
+        Boolean(refMatch) ||
+        checkMatch ||
+        guestMatch ||
+        tableMatch ||
+        cashierMatch ||
+        channelMatch ||
+        Boolean(tenderLegMatch)
       );
     }
 

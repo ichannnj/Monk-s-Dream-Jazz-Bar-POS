@@ -15,12 +15,14 @@ interface ReadingReportModalProps {
   visible: boolean;
   reading: ReadingData | null;
   onClose: () => void;
+  isReadOnly?: boolean;
 }
 
 export const ReadingReportModal: React.FC<ReadingReportModalProps> = ({
   visible,
   reading,
   onClose,
+  isReadOnly = false,
 }) => {
   const [viewMode, setViewMode] = useState<'document' | 'thermal'>('document');
   const [isSendingToThermal, setIsSendingToThermal] = useState(false);
@@ -152,16 +154,18 @@ ${reading.counted_cash !== undefined ? `COUNTED CASH:     ${reading.counted_cash
               </Text>
             </Pressable>
 
-            <Pressable
-              onPress={handleSendToThermal}
-              disabled={isSendingToThermal}
-              className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 rounded-xl bg-[#810021] active:opacity-90 min-h-[48px]"
-            >
-              <Receipt size={18} color="#F5F3EB" />
-              <Text className="text-base font-bold text-white">
-                {isSendingToThermal ? 'Sending...' : `Thermal ${activeRollWidth}`}
-              </Text>
-            </Pressable>
+            {!isReadOnly ? (
+              <Pressable
+                onPress={handleSendToThermal}
+                disabled={isSendingToThermal}
+                className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 rounded-xl bg-[#810021] active:opacity-90 min-h-[48px]"
+              >
+                <Receipt size={18} color="#F5F3EB" />
+                <Text className="text-base font-bold text-white">
+                  {isSendingToThermal ? 'Sending...' : `Thermal ${activeRollWidth}`}
+                </Text>
+              </Pressable>
+            ) : null}
           </View>
 
           <View className="flex-row items-center gap-2 flex-wrap">

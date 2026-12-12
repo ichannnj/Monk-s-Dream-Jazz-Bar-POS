@@ -17,6 +17,7 @@ export interface CheckReceiptInspectorProps {
   onBrowserPrint: () => void;
   onReprintThermal: () => void;
   showInternalAuditBreakdown?: boolean;
+  isReadOnly?: boolean;
 }
 
 export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
@@ -26,6 +27,7 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
   onBrowserPrint,
   onReprintThermal,
   showInternalAuditBreakdown = false,
+  isReadOnly = false,
 }) => {
   const netSalesVatInc = Math.max(0, selectedCheck.total - selectedCheck.serviceCharge);
   const fnbNet = Math.max(0, netSalesVatInc - selectedCheck.corkageFee);
@@ -97,19 +99,42 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
             </Text>
           </View>
 
-          <View className="flex-row items-center gap-2 shrink-0 w-full sm:w-auto">
-            <Pressable
-              onPress={onReprintThermal}
-              disabled={isReprinting}
-              className="flex-1 sm:flex-initial min-h-[48px] px-5 rounded-xl bg-[#810021] active:opacity-90 flex-row items-center justify-center gap-2"
-              accessibilityRole="button"
-              accessibilityLabel="Reprint receipt"
-            >
-              <Printer size={18} color="#F7F5F2" />
-              <Text className="text-base font-bold text-white">
-                {isReprinting ? 'Printing...' : 'Reprint Receipt'}
-              </Text>
-            </Pressable>
+          <View className="flex-row items-center gap-2 shrink-0 w-full sm:w-auto flex-wrap">
+            {isReadOnly ? (
+              <Pressable
+                onPress={onBrowserPrint}
+                className="flex-1 sm:flex-initial min-h-[48px] px-5 rounded-xl bg-[#810021] active:opacity-90 flex-row items-center justify-center gap-2"
+                accessibilityRole="button"
+                accessibilityLabel="Print or save check receipt as PDF"
+              >
+                <Printer size={18} color="#F7F5F2" />
+                <Text className="text-base font-bold text-white">Print / Save PDF</Text>
+              </Pressable>
+            ) : (
+              <>
+                <Pressable
+                  onPress={onBrowserPrint}
+                  className="flex-1 sm:flex-initial min-h-[48px] px-4 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85 flex-row items-center justify-center gap-2"
+                  accessibilityRole="button"
+                  accessibilityLabel="Print or save check receipt as PDF"
+                >
+                  <Printer size={18} color="#1A1617" />
+                  <Text className="text-base font-bold text-[#1A1617]">Print PDF</Text>
+                </Pressable>
+                <Pressable
+                  onPress={onReprintThermal}
+                  disabled={isReprinting}
+                  className="flex-1 sm:flex-initial min-h-[48px] px-5 rounded-xl bg-[#810021] active:opacity-90 flex-row items-center justify-center gap-2"
+                  accessibilityRole="button"
+                  accessibilityLabel="Reprint thermal receipt"
+                >
+                  <Printer size={18} color="#F7F5F2" />
+                  <Text className="text-base font-bold text-white">
+                    {isReprinting ? 'Printing...' : 'Reprint Receipt'}
+                  </Text>
+                </Pressable>
+              </>
+            )}
           </View>
         </View>
 

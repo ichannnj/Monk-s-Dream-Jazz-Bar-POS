@@ -175,4 +175,39 @@ describe('BIR Accounting Labels & Waterfall Reconciliation', () => {
       )
     ).toBe(breakdown.totalCollected);
   });
+
+  it('reconciles mixed legacy corkage (ex-VAT pass-through) and itemized corkage (VAT-inclusive) without double-counting', () => {
+    // F&B ₱1,120 + Itemized Corkage ₱560 (VAT-inc -> ₱1,500 VATable + ₱180 VAT)
+    // + Legacy Corkage ₱250 (not in VAT base) + SC ₱100 = ₱2,030 Total Collected
+    const breakdown = buildSalesTaxAndScBreakdown({
+      ...EMPTY_FINANCIAL_SUMMARY,
+      grossSales: 1930.0,
+      discountTotal: 0,
+      netSales: 1930.0,
+      fnbNetSales: 1120.0,
+      corkageTotal: 810.0,
+      legacyCorkageTotal: 250.0,
+      itemizedCorkageTotal: 560.0,
+      estimatedVatableSales: 1500.0,
+      estimatedVatAmount: 180.0,
+      estimatedVatExemptSales: 0,
+      netSalesExVat: 1500.0,
+      serviceCharge: 100.0,
+      totalTender: 2030.0,
+    });
+
+    expect(breakdown.legacyCorkageTotal).toBe(250.0);
+    expect(breakdown.itemizedCorkageTotal).toBe(560.0);
+    expect(breakdown.corkageTotal).toBe(810.0);
+    expect(
+      Number(
+        (
+          breakdown.netSalesExVat +
+          breakdown.vatAmount +
+          (breakdown.legacyCorkageTotal ?? 0) +
+          breakdown.serviceChargeTotal
+        ).toFixed(2)
+      )
+    ).toBe(breakdown.totalCollected);
+  });
 });
