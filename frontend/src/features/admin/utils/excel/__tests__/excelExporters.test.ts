@@ -122,7 +122,7 @@ describe('Back-office .xlsx Exporters Round-Trip Suite', () => {
     });
   });
 
-  it('exportReadingsArchiveToExcel produces 21-column sheet with fixed banner and =SUM totals', async () => {
+  it('exportReadingsArchiveToExcel produces 28-column accounting sheet with Receipt Range, VAT-Exempt, GCash/Bank, Door Charge & =SUM totals', async () => {
     const records: ZReadingRecord[] = [
       {
         id: 'z1',
@@ -144,7 +144,12 @@ describe('Back-office .xlsx Exporters Round-Trip Suite', () => {
         tender_cash: 2000,
         tender_card: 1500,
         tender_digital: 1401.79,
+        tender_gcash: 900,
+        tender_bank_transfer: 501.79,
+        tender_digital_other: 0,
         tender_delivery: 0,
+        door_charge_band_share: 350,
+        door_charge_venue_share: 150,
         total_tender: 4901.79,
         opening_float: 2000,
         cash_in: 0,
@@ -166,9 +171,14 @@ describe('Back-office .xlsx Exporters Round-Trip Suite', () => {
 
     const wb = await loadXlsx(bytes);
     const sheet = wb.getWorksheet('Readings Archive')!;
-    expect(sheet.getRow(4).actualCellCount).toBe(21);
-    expect(sheet.getRow(5).actualCellCount).toBe(21);
-    expect(sheet.getRow(6).getCell(6).value).toEqual({ formula: 'SUM(F5:F5)', result: 5000 });
+    expect(sheet.getRow(4).actualCellCount).toBe(28);
+    expect(sheet.getRow(5).actualCellCount).toBe(28);
+    expect(sheet.getRow(5).getCell(6).value).toBe('MD-000001 – MD-000010');
+    expect(sheet.getRow(5).getCell(16).value).toBe(350);
+    expect(sheet.getRow(5).getCell(17).value).toBe(150);
+    expect(sheet.getRow(5).getCell(20).value).toBe(900);
+    expect(sheet.getRow(5).getCell(21).value).toBe(501.79);
+    expect(sheet.getRow(6).getCell(7).value).toEqual({ formula: 'SUM(G5:G5)', result: 5000 });
   });
 
   it('exportDailyTimeRecordToExcel emits multi-sheet DTR workbook without Payroll labels', async () => {
@@ -290,49 +300,69 @@ describe('Back-office .xlsx Exporters Round-Trip Suite', () => {
     expect(punchSheet.getRow(7).getCell(11).value).toEqual({ formula: 'SUM(K5:K6)', result: 11 });
   });
 
-  it('exportFinancialOverviewToExcel & exportCashlessRegisterToExcel produce valid .xlsx with =SUM', async () => {
+  it('exportFinancialOverviewToExcel & exportCashlessRegisterToExcel produce reconciled .xlsx without corkage double-count', async () => {
     const analytics: SalesAnalyticsOverview = {
-      grossSales: 11200,
-      netSales: 11200,
-      totalTender: 12200,
+      grossSales: 11760,
+      netSales: 11760,
+      totalTender: 13260,
       orderCount: 10,
-      averageTicket: 1120,
+      averageTicket: 1176,
       totalCogs: 3000,
-      estimatedNetProfit: 7000,
+      estimatedNetProfit: 8760,
       channelBreakdown: {
-        CAFE_AREA: { count: 6, sales: 6000 },
-        EVENT_TABLE: { count: 4, sales: 5200 },
+        CAFE_AREA: { count: 6, sales: 6560 },
+        BAR_AREA: { count: 4, sales: 5200 },
       },
+      tenderBreakdown: {
+        cash: 6000,
+        card: 2000,
+        digital: 5260,
+        gcash: 3260,
+        bankTransfer: 2000,
+        digitalOther: 0,
+        delivery: 0,
+        total: 13260,
+      },
+      hourlySales: [],
       modeBreakdown: {
         cafeOrderCount: 6,
-        cafeSales: 6000,
-        cafePercent: 54,
+        cafeSales: 6560,
+        cafePercent: 56,
         eventOrderCount: 4,
         eventSales: 5200,
-        eventPercent: 46,
-        totalSales: 11200,
+        eventPercent: 44,
+        totalSales: 11760,
       },
       financialBreakdown: {
-        grossSales: 11200,
+        grossSales: 11760,
         discountTotal: 0,
         discountSeniorPwd: 0,
         discountPromoCustom: 0,
         discountComp: 0,
-        netSalesVatInc: 11200,
-        netSalesExVat: 10000,
-        vatableSales: 10000,
-        vatAmount: 1200,
+        discountOther: 0,
+        netSalesVatInc: 11760, // 11,200 F&B + 560 itemized corkage
+        fnbNetSales: 11200,
+        netSalesExVat: 10500,
+        vatableSales: 10500,
+        vatAmount: 1260,
         vatExemptSales: 0,
-        corkageTotal: 0,
+        isVatEstimated: false,
+        corkageTotal: 560,
+        legacyCorkageTotal: 0,
+        itemizedCorkageTotal: 560,
         tipTotal: 0,
         serviceChargeTotal: 1000,
         cafeServiceCharge: 500,
         eventServiceCharge: 500,
-        totalCollected: 12200,
-        doorChargeGross: 0,
-        doorChargeBandShare: 0,
-        doorChargeVenueShare: 0,
-        doorChargeTickets: 0,
+        scAppliedOrderCount: 10,
+        scWaivedOrderCount: 0,
+        totalCollected: 12910, // 13,260 tender - 350 band share = 10,500 + 1,260 + 1,000 + 150 venue DC
+        doorChargeGross: 500,
+        doorChargeBandShare: 350,
+        doorChargeVenueShare: 150,
+        doorChargeTickets: 1,
+        doorChargeBandPaid: 0,
+        doorChargeBandUnsettled: 350,
       },
     };
 
@@ -343,8 +373,39 @@ describe('Back-office .xlsx Exporters Round-Trip Suite', () => {
       'Mode & Channel Mix',
     ]);
 
+    const wfSheet = finWb.getWorksheet('Financial Waterfall')!;
+    const labels: string[] = [];
+    let totalDueFormula: ExcelJS.CellFormulaValue | null = null;
+    let totalTenderFormula: ExcelJS.CellFormulaValue | null = null;
+    let netVenueTenderFormula: ExcelJS.CellFormulaValue | null = null;
+
+    wfSheet.eachRow((row) => {
+      const label = String(row.getCell(1).value || '');
+      labels.push(label);
+      if (label === 'Total Amount Due') {
+        totalDueFormula = row.getCell(2).value as ExcelJS.CellFormulaValue;
+      } else if (label === 'Total Register Tender Collected') {
+        totalTenderFormula = row.getCell(2).value as ExcelJS.CellFormulaValue;
+      } else if (label.startsWith('Net Venue Collections')) {
+        netVenueTenderFormula = row.getCell(2).value as ExcelJS.CellFormulaValue;
+      }
+    });
+
+    // Itemized corkage must appear only as non-additive memo, never added twice
+    expect(labels).toContain('Memo: Itemized Corkage (Included in VATable Sales)');
+    expect(labels).not.toContain('Add: Corkage Fees (Non-SC)');
+    expect(labels).toContain('GCash');
+    expect(labels).toContain('Bank Transfer (QR)');
+    expect(totalDueFormula).not.toBeNull();
+    expect((totalDueFormula as any).result).toBe(12910);
+    // Formula adds Net Ex-VAT + Add VAT + SC + Venue DC (4 terms, no corkage double-count)
+    expect((totalDueFormula as any).formula.split('+')).toHaveLength(4);
+    expect((totalTenderFormula as any).result).toBe(13260);
+    expect((netVenueTenderFormula as any).result).toBe(12910);
+
     const check: SettledCheckItem = {
       id: 'c1',
+      paymentId: 'p1',
       tabId: 't1',
       checkNumber: 'MD-000001',
       billNumber: 'BILL-000001',
@@ -355,9 +416,12 @@ describe('Back-office .xlsx Exporters Round-Trip Suite', () => {
       tableOrRef: 'T1',
       guestName: 'Miles',
       cashierName: 'Cashier',
-      paymentMethod: 'DIGITAL_WALLET',
+      paymentMethod: 'SPLIT',
       paymentChannel: 'GCash',
-      referenceNumber: 'REF123',
+      referenceNumber: undefined,
+      discountType: 'SENIOR_CITIZEN',
+      seniorPwdId: 'OSCA-1234',
+      seniorPwdName: 'Miles Davis',
       subtotal: 1000,
       discountAmount: 0,
       corkageFee: 0,
@@ -368,23 +432,42 @@ describe('Back-office .xlsx Exporters Round-Trip Suite', () => {
       total: 1089.29,
       itemsCount: 3,
       items: [],
+      tenders: [
+        { id: 'leg1', method: 'cash', amount: 400 },
+        {
+          id: 'leg2',
+          method: 'digital_wallet',
+          channel: 'GCash',
+          amount: 689.29,
+          referenceNumber: '8921',
+        },
+      ],
     };
 
+    // Cashless register must export ONLY the 689.29 cashless leg, not the 400 cash leg
     const cashlessBytes = await exportCashlessRegisterToExcel([check], 'Today');
     const cashlessWb = await loadXlsx(cashlessBytes);
     const cashlessSheet = cashlessWb.getWorksheet('Cashless Payments')!;
     expect(cashlessSheet.getRow(4).actualCellCount).toBe(11);
+    expect(cashlessSheet.getRow(5).getCell(1).value).toBe('#8921');
+    expect(cashlessSheet.getRow(5).getCell(3).value).toBe(689.29);
     expect(cashlessSheet.getRow(6).getCell(3).value).toEqual({
       formula: 'SUM(C5:C5)',
-      result: 1089.29,
+      result: 689.29,
     });
 
+    // Checks register now emits 23 accounting columns including Ref #, Discount Type, Senior ID/Name, VAT-Exempt
     const checksBytes = await exportChecksRegisterToExcel([check], 'Today');
     const checksWb = await loadXlsx(checksBytes);
     const checksSheet = checksWb.getWorksheet('Checks Register')!;
-    expect(checksSheet.getRow(4).actualCellCount).toBe(18);
-    expect(checksSheet.getRow(6).getCell(17).value).toEqual({
-      formula: 'SUM(Q5:Q5)',
+    expect(checksSheet.getRow(4).actualCellCount).toBe(23);
+    expect(checksSheet.getRow(5).getCell(10).value).toContain('CASH ₱400.00');
+    expect(checksSheet.getRow(5).getCell(10).value).toContain('GCash ₱689.29 (#8921)');
+    expect(checksSheet.getRow(5).getCell(11).value).toBe('#8921');
+    expect(checksSheet.getRow(5).getCell(12).value).toBe('SENIOR_CITIZEN');
+    expect(checksSheet.getRow(5).getCell(13).value).toBe('OSCA-1234');
+    expect(checksSheet.getRow(6).getCell(22).value).toEqual({
+      formula: 'SUM(V5:V5)',
       result: 1089.29,
     });
   });

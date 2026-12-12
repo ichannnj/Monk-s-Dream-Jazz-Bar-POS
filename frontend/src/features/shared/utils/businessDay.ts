@@ -260,8 +260,13 @@ export function getReportBounds(
       if (!selectedWeekRange) {
         return { label: 'Specific Week', benchmarkLabel: 'Historical' };
       }
-      const startBusinessDate = toBusinessDate(selectedWeekRange.startStr);
-      const endBusinessDate = toBusinessDate(selectedWeekRange.endStr);
+      const isoDateOnly = /^\d{4}-\d{2}-\d{2}$/;
+      const startBusinessDate = isoDateOnly.test(selectedWeekRange.startStr)
+        ? selectedWeekRange.startStr
+        : toBusinessDate(selectedWeekRange.startStr);
+      const endBusinessDate = isoDateOnly.test(selectedWeekRange.endStr)
+        ? selectedWeekRange.endStr
+        : toBusinessDate(selectedWeekRange.endStr);
       const startMs = businessDateStartMs(startBusinessDate);
       return {
         startDate: iso(startMs),

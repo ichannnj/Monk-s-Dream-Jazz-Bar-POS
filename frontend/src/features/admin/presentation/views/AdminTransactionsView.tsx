@@ -1,9 +1,18 @@
 import React from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
-import { BarChart3, Receipt, TrendingUp, Coffee, Sparkles, FileText } from 'lucide-react-native';
+import {
+  BarChart3,
+  Receipt,
+  TrendingUp,
+  Coffee,
+  Sparkles,
+  FileText,
+  QrCode,
+} from 'lucide-react-native';
 import { ChecksHistoryView } from '@/features/check-history/presentation/ChecksHistoryView';
 import { AdminTrendsReportView } from './trends/AdminTrendsReportView';
 import { AdminReadingsView } from './readings/AdminReadingsView';
+import { AdminCashlessTransactionsView } from './transactions/AdminCashlessTransactionsView';
 import { type PosDropdownOption } from '@/features/shared';
 import {
   type AdminTransactionsViewProps,
@@ -72,7 +81,9 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
     fetchAnalyticsData,
   } = useTransactionsOverviewController(initialAnalytics, onRefresh);
 
-  const subTabOptions: PosDropdownOption<'analytics' | 'trends' | 'checks' | 'readings'>[] = [
+  const subTabOptions: PosDropdownOption<
+    'analytics' | 'trends' | 'checks' | 'cashless' | 'readings'
+  >[] = [
     {
       value: 'analytics',
       label: 'Financial Overview',
@@ -87,6 +98,11 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
       value: 'checks',
       label: 'Checks & Reprints',
       icon: Receipt,
+    },
+    {
+      value: 'cashless',
+      label: 'Cashless & QR',
+      icon: QrCode,
     },
     {
       value: 'readings',
@@ -143,8 +159,53 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
       {subTab === 'readings' ? (
         <AdminReadingsView isReadOnly={isReadOnly} />
       ) : subTab === 'checks' ? (
-        <View className="flex-1 w-full max-w-[1440px] mx-auto">
-          <ChecksHistoryView showInternalAuditBreakdown />
+        <View className="flex-1">
+          <TrendsFilterToolbar
+            activeTimeframeOption={activeTimeframeOption}
+            activeStationOption={activeStationOption}
+            selectedPeriod={selectedPeriod}
+            timeframeDisplayLabel={timeframeDisplayLabel}
+            selectedMode={selectedMode}
+            setSelectedMode={setSelectedMode}
+            modeFilterOptions={modeFilterOptions}
+            setIsTimeframeModalOpen={setIsTimeframeModalOpen}
+            setIsStationModalOpen={setIsStationModalOpen}
+            setIsDatePickerModalOpen={setIsDatePickerModalOpen}
+          />
+          <View className="flex-1 w-full max-w-[1440px] mx-auto">
+            <ChecksHistoryView
+              startDate={dateBounds.startDate}
+              endDate={dateBounds.endDate}
+              station={selectedStation}
+              mode={selectedMode}
+              timeframeLabel={timeframeDisplayLabel}
+              showInternalAuditBreakdown
+              isReadOnly={isReadOnly}
+            />
+          </View>
+        </View>
+      ) : subTab === 'cashless' ? (
+        <View className="flex-1">
+          <TrendsFilterToolbar
+            activeTimeframeOption={activeTimeframeOption}
+            activeStationOption={activeStationOption}
+            selectedPeriod={selectedPeriod}
+            timeframeDisplayLabel={timeframeDisplayLabel}
+            selectedMode={selectedMode}
+            setSelectedMode={setSelectedMode}
+            modeFilterOptions={modeFilterOptions}
+            setIsTimeframeModalOpen={setIsTimeframeModalOpen}
+            setIsStationModalOpen={setIsStationModalOpen}
+            setIsDatePickerModalOpen={setIsDatePickerModalOpen}
+          />
+          <AdminCashlessTransactionsView
+            startDate={dateBounds.startDate}
+            endDate={dateBounds.endDate}
+            station={selectedStation}
+            timeframeLabel={timeframeDisplayLabel}
+            mode={selectedMode}
+            isReadOnly={isReadOnly}
+          />
         </View>
       ) : subTab === 'trends' ? (
         <View className="flex-1">
@@ -197,6 +258,7 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
               handleExportFinancialExcel={handleExportFinancialExcel}
               handlePrintReport={handlePrintReport}
               fetchAnalyticsData={fetchAnalyticsData}
+              isReadOnly={isReadOnly}
             />
           </View>
         </ScrollView>

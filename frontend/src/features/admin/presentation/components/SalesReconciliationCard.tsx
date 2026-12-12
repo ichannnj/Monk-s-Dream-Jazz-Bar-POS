@@ -67,6 +67,9 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
       : 0;
 
   const legacyCorkage = b.legacyCorkageTotal ?? 0;
+  const itemizedCorkage =
+    b.itemizedCorkageTotal ??
+    Math.max(0, Number(((b.corkageTotal ?? 0) - legacyCorkage).toFixed(2)));
   const venueDcShare = b.doorChargeVenueShare ?? 0;
   const reconciledCheckSum =
     b.netSalesExVat + b.vatAmount + legacyCorkage + b.serviceChargeTotal + venueDcShare;
@@ -246,14 +249,14 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
               </Text>
             </View>
 
-            {/* Add Corkage */}
-            {b.corkageTotal > 0 && (
+            {/* Add Corkage (Legacy Non-VAT/Non-SC only; Itemized Corkage is already inside VATable Sales) */}
+            {legacyCorkage > 0 && (
               <View className="flex-row items-center justify-between py-2.5 gap-3">
                 <Text className="text-base text-[#706864] flex-1 min-w-0">
                   {ACCOUNTING_LABELS.addCorkage}
                 </Text>
                 <Text className="text-base font-bold text-[#1A1617] tabular-nums shrink-0">
-                  +{fmtPhp(b.corkageTotal)}
+                  +{fmtPhp(legacyCorkage)}
                 </Text>
               </View>
             )}
@@ -327,6 +330,16 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
                 {fmtPhp(0)}
               </Text>
             </View>
+            {itemizedCorkage > 0 && (
+              <View className="flex-row items-center justify-between pt-2 border-t border-[#E2DED6] gap-2">
+                <Text className="text-base text-[#706864] flex-1">
+                  Memo: Itemized Corkage (Included in VATable Sales)
+                </Text>
+                <Text className="text-base font-bold text-[#1A1617] tabular-nums shrink-0">
+                  {fmtPhp(itemizedCorkage)}
+                </Text>
+              </View>
+            )}
             {b.tipTotal > 0 && (
               <View className="flex-row items-center justify-between pt-2 border-t border-[#E2DED6] gap-2">
                 <Text className="text-base text-[#706864] flex-1">

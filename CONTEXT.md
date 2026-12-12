@@ -101,6 +101,11 @@ Item preparation destination is determined solely by product category, **never**
   Fixed 20% surcharge toggle applied to customer tabs when outside wine/liquor is consumed.
 - **Split Billing by Customer Name:**  
   Tables support multiple independent customer tabs (e.g., Table 4 $\rightarrow$ `Tab: Alice`, `Tab: Bob`). Guests can transfer or settle their own tabs independently.
+- **Accountant Back-Office Reconciliation, Multi-Tab Door Charge & Single Store Till Invariant:**
+  - **Multi-Tab & Corkage Precision:** PostgreSQL reporting RPCs (`get_financial_summary`, `get_door_charge_ledger`, `get_current_x_reading`, `get_event_door_charge_summary`) expand `ARRAY[tab_id] || COALESCE(group_tab_ids, '{}')` so grouped table settlements attribute Event Door Charges (Band vs. Venue share) and itemized corkage (`c0000001-...`) accurately. Itemized corkage is already inside VATable sales (displayed as a memo line), while only legacy ex-VAT `payments.corkage_amount` adds to the reconciliation waterfall—preventing corkage double-counting in UI and Excel.
+  - **Single Store Till & Cutoffs:** Floor checkout, Floor Cash Drawer, and Admin X/Y/Z Readings operate on a unified Store Till (`'main'`), sourcing `opening_float` from `venue_settings.opening_cash_float` and aligning `'main'`/`'consolidated'` Z and Y cutoffs.
+  - **Digital Tender Split & Post-Midnight Velocity:** GCash vs. Bank Transfer (QR) are tracked distinctly across PostgreSQL, Dashboard, Financial Overview, Readings, and Excel; `get_channel_and_hourly_sales` emits 24-hour Manila velocity (dynamically rendering `00:00–05:00` jazz service hours) and excludes Door Charge pass-throughs.
+  - **Read-Only Accountant Enforcement & Full-Scale Bookkeeping Exports:** Accountant (`Nette`, `role = 'accountant'`) has strictly read-only access to `dashboard`, `sales` (all 5 sub-tabs including `Cashless & QR` and date-scoped `Checks & Reprints`), and `attendance`, enforced at both UI (A4/PDF print and `.xlsx` export only, hiding thermal `print_jobs` writes and Band Payout buttons) and PostgreSQL (`security.assert_pos_admin()` on band payout RPCs). All historical check, trend, and cashless queries paginate past PostgREST's 1,000-row cap and chunk `.in('tab_id', ...)` into 100-UUID batches.
 
 ### 5. Inventory Depletion, Supply Chain & Recipe BOM Engine
 

@@ -23,6 +23,7 @@ export interface FinancialSummary {
   fnbNetSales: number;
   corkageTotal: number;
   legacyCorkageTotal?: number;
+  itemizedCorkageTotal?: number;
   tipTotal: number;
   vatableSales: number;
   vatAmount: number;
@@ -71,6 +72,31 @@ export interface ActualCogsSummary {
   isComplete: boolean;
 }
 
+export interface ChannelAndHourlySales {
+  channels: Record<string, { sales: number; count: number }>;
+  hourly: Array<{ hour: number; sales: number; count: number }>;
+}
+
+/**
+ * Builds the ordered list of Manila hours to plot on Hourly Sales Velocity charts.
+ * Always includes daytime/evening service (08:00–23:00), and appends late-night
+ * jazz hours (00:00 through the latest active pre-6 AM hour) whenever after-midnight
+ * sales exist so post-midnight checks are never dropped.
+ */
+export function getActiveOperationalHours(hourlySalesByHour: Map<number, number>): number[] {
+  const hours = Array.from({ length: 16 }, (_, i) => i + 8); // 08..23
+  let latestLateNightHour = -1;
+  for (let h = 0; h <= 5; h++) {
+    if ((hourlySalesByHour.get(h) || 0) > 0) {
+      latestLateNightHour = h;
+    }
+  }
+  for (let h = 0; h <= latestLateNightHour; h++) {
+    hours.push(h);
+  }
+  return hours;
+}
+
 export const EMPTY_FINANCIAL_SUMMARY: FinancialSummary = {
   grossSales: 0,
   discountTotal: 0,
@@ -81,7 +107,8 @@ export const EMPTY_FINANCIAL_SUMMARY: FinancialSummary = {
   netSales: 0,
   fnbNetSales: 0,
   corkageTotal: 0,
-  legacyCorkageTotal: 0,
+  legacyCorkageTotal: undefined,
+  itemizedCorkageTotal: 0,
   tipTotal: 0,
   vatableSales: 0,
   vatAmount: 0,
@@ -215,6 +242,14 @@ export function buildSalesTaxAndScBreakdown(summary: FinancialSummary): SalesTax
     netSalesExVat = round2(vatableSales + vatExemptSales);
   }
 
+  const itemizedCorkage = round2(summary.itemizedCorkageTotal ?? 0);
+  const hasExplicitLegacy =
+    summary.legacyCorkageTotal !== undefined &&
+    (summary.legacyCorkageTotal > 0 || itemizedCorkage > 0 || summary.corkageTotal === 0);
+  const legacyCorkage = hasExplicitLegacy
+    ? round2(summary.legacyCorkageTotal!)
+    : round2(Math.max(0, summary.corkageTotal - itemizedCorkage));
+
   return {
     grossSales: round2(summary.grossSales),
     discountTotal: round2(summary.discountTotal),
@@ -225,7 +260,8 @@ export function buildSalesTaxAndScBreakdown(summary: FinancialSummary): SalesTax
     netSalesVatInc: round2(summary.netSales),
     fnbNetSales: round2(fnbNet),
     corkageTotal: round2(summary.corkageTotal),
-    legacyCorkageTotal: round2(summary.legacyCorkageTotal ?? summary.corkageTotal),
+    legacyCorkageTotal: legacyCorkage,
+    itemizedCorkageTotal: itemizedCorkage,
     tipTotal: round2(summary.tipTotal),
     vatableSales: round2(vatableSales),
     vatAmount: round2(vatAmount),
@@ -272,6 +308,8 @@ function mapFinancialSummary(raw: Record<string, unknown> | null): FinancialSumm
     corkageTotal,
     legacyCorkageTotal:
       raw.legacy_corkage_total !== undefined ? num(raw.legacy_corkage_total) : corkageTotal,
+    itemizedCorkageTotal:
+      raw.itemized_corkage_total !== undefined ? num(raw.itemized_corkage_total) : 0,
     tipTotal: num(raw.tip_total),
     vatableSales: num(raw.vatable_sales),
     vatAmount: num(raw.vat_amount),
@@ -590,6 +628,51 @@ export const financialSummaryApi = {
         uncostedLineCount: 0,
         isComplete: false,
       };
+    }
+  },
+
+  /**
+   * Authoritative door-charge-excluded Channel & 24-hour Manila Hourly breakdown
+   * computed server-side (immune to the PostgREST 1,000-row limit).
+   * Returns null if the RPC is not yet deployed so callers can fall back.
+   */
+  async getChannelAndHourlySales(
+    bounds: DateBounds,
+    station: string = 'ALL',
+    mode: string = 'ALL'
+  ): Promise<ChannelAndHourlySales | null> {
+    try {
+      const { data, error } = await (supabase.rpc as any)('get_channel_and_hourly_sales', {
+        p_start: bounds.startDate ?? null,
+        p_end: bounds.endDate ?? null,
+        p_station: station,
+        p_mode: mode,
+      });
+      if (error || !data) return null;
+      const raw = data as {
+        channels?: Record<string, { sales?: unknown; count?: unknown }>;
+        hourly?: Array<{ hour?: unknown; sales?: unknown; count?: unknown }>;
+      };
+      const channels: Record<string, { sales: number; count: number }> = {};
+      if (raw.channels && typeof raw.channels === 'object') {
+        for (const [k, v] of Object.entries(raw.channels)) {
+          channels[k] = { sales: num(v?.sales), count: num(v?.count) };
+        }
+      }
+      const hourly = Array.isArray(raw.hourly)
+        ? raw.hourly.map((pt) => ({
+            hour: num(pt?.hour),
+            sales: num(pt?.sales),
+            count: num(pt?.count),
+          }))
+        : [];
+      return { channels, hourly };
+    } catch (error) {
+      console.warn(
+        '[financialSummaryApi] get_channel_and_hourly_sales unavailable, using client fallback:',
+        error
+      );
+      return null;
     }
   },
 };

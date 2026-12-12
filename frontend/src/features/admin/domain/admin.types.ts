@@ -98,6 +98,7 @@ export interface SalesTaxAndScBreakdown {
   fnbNetSales: number;
   corkageTotal: number;
   legacyCorkageTotal?: number;
+  itemizedCorkageTotal?: number;
   tipTotal: number;
   vatableSales: number;
   vatAmount: number;
@@ -143,6 +144,9 @@ export interface DashboardTelemetry {
   // Operational Floor & Payment Mix (Direct from DB)
   cashSales: number;
   digitalSales: number;
+  gcashSales?: number;
+  bankTransferSales?: number;
+  digitalOtherSales?: number;
   cardSales: number;
   deliverySales?: number;
 

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import ExcelJS from 'exceljs';
 import { mapRawPaymentToCheck, filterSettledChecks } from '../checkMapper';
+import { chunkIds } from '../checks.api';
 import { exportChecksRegisterToExcel } from '@/features/admin/utils/excel/exportFinancialAndChecks';
 import * as downloadHelpers from '@/features/shared/utils/downloadHelpers';
 
@@ -89,6 +90,43 @@ describe('Sequential Receipt & Bill Serial Numbers', () => {
     expect(filterSettledChecks(items, { searchQuery: 'BILL-000005' })[0]?.checkNumber).toBe(
       'MD-000001'
     );
+  });
+
+  it('finds split-tender checks by leg reference number and payment channel', () => {
+    const splitCheck = mapRawPaymentToCheck(
+      {
+        id: '33333333-3333-3333-3333-333333333333',
+        tab_id: 't-split',
+        receipt_number: 'MD-000088',
+        amount: 1200,
+        payment_method: 'SPLIT',
+        created_at: '2026-12-10T14:00:00Z',
+        tabs: { bill_number: 'BILL-000088', customer_name: 'Bill Evans' },
+      },
+      new Map()
+    );
+    splitCheck.tenders = [
+      { method: 'CASH', amount: 500 },
+      { method: 'DIGITAL', channel: 'GCash', referenceNumber: '8921', amount: 400 },
+      {
+        method: 'DIGITAL',
+        channel: 'Bank Transfer (QR)',
+        referenceNumber: '4421',
+        amount: 300,
+      },
+    ];
+
+    expect(filterSettledChecks([splitCheck], { searchQuery: '8921' })).toHaveLength(1);
+    expect(filterSettledChecks([splitCheck], { searchQuery: '4421' })).toHaveLength(1);
+    expect(filterSettledChecks([splitCheck], { searchQuery: 'bank transfer' })).toHaveLength(1);
+    expect(filterSettledChecks([splitCheck], { searchQuery: '9999' })).toHaveLength(0);
+  });
+
+  it('chunks large tab_id arrays into <=100-UUID batches to prevent HTTP 414', () => {
+    const ids = Array.from({ length: 250 }, (_, idx) => `tab-${idx}`);
+    const batches = chunkIds(ids);
+    expect(batches.map((b) => b.length)).toEqual([100, 100, 50]);
+    expect(chunkIds([])).toEqual([]);
   });
 
   describe('exportChecksRegisterToExcel', () => {

@@ -18,8 +18,10 @@ import {
 interface AdminCashlessTransactionsViewProps {
   startDate?: string;
   endDate?: string;
+  station?: string;
   timeframeLabel?: string;
   mode?: 'ALL' | 'CAFE' | 'EVENT';
+  isReadOnly?: boolean;
 }
 
 type ChannelFilter = 'ALL' | 'GCash' | 'Maya' | 'Bank Transfer' | 'QRPH' | 'CARD' | 'COMP';
@@ -37,8 +39,10 @@ const channelOptions: PosDropdownOption<ChannelFilter>[] = [
 export const AdminCashlessTransactionsView: React.FC<AdminCashlessTransactionsViewProps> = ({
   startDate,
   endDate,
+  station = 'ALL',
   timeframeLabel = 'Selected Period',
   mode = 'ALL',
+  isReadOnly = false,
 }) => {
   const [transactions, setTransactions] = useState<SettledCheckItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -60,10 +64,14 @@ export const AdminCashlessTransactionsView: React.FC<AdminCashlessTransactionsVi
       const data = await checksApi.fetchSettledChecks({
         startDate,
         endDate,
+        station: station === 'ALL' ? undefined : station,
         mode: modeParam,
       });
 
       const cashlessOnly = data.filter((chk) => {
+        if (Array.isArray(chk.tenders) && chk.tenders.length > 0) {
+          return chk.tenders.some((leg) => String(leg.method || '').toUpperCase() !== 'CASH');
+        }
         const method = (chk.paymentMethod || '').toUpperCase();
         const hasChannel = Boolean(chk.paymentChannel);
         const hasRef = Boolean(chk.referenceNumber);
@@ -78,7 +86,7 @@ export const AdminCashlessTransactionsView: React.FC<AdminCashlessTransactionsVi
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, [startDate, endDate, selectedMode]);
+  }, [startDate, endDate, station, selectedMode]);
 
   useEffect(() => {
     fetchTransactions();
@@ -213,6 +221,7 @@ export const AdminCashlessTransactionsView: React.FC<AdminCashlessTransactionsVi
                   isExpanded={expandedCheckId === item.id}
                   copiedRef={copiedRef}
                   reprintingId={reprintingId}
+                  isReadOnly={isReadOnly}
                   onToggleExpand={() =>
                     setExpandedCheckId(expandedCheckId === item.id ? null : item.id)
                   }

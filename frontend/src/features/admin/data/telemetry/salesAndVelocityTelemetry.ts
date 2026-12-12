@@ -9,30 +9,31 @@ import { formatHour } from './timeframeBounds';
 import {
   buildSalesTaxAndScBreakdown,
   EMPTY_FINANCIAL_SUMMARY,
+  getActiveOperationalHours,
   type FinancialSummary,
 } from '../api/financialSummary.api';
 import { toManilaHour } from '@/features/shared/utils/businessDay';
-
-/**
- * Hourly operational window shown on the velocity chart. Every hour from
- * 08:00 through 23:00 inclusive is emitted so the curve is continuous.
- */
-const OPERATIONAL_HOURS = Array.from({ length: 16 }, (_, index) => index + 8);
+import { isDoorChargeItem } from '@/features/checkout/utils/taxAndDiscountCalculator';
 
 export function computeSalesBreakdownAndVelocity(
   payments: any[],
   benchmarkPayments: any[],
   summary: FinancialSummary = EMPTY_FINANCIAL_SUMMARY,
-  benchmarkSummary?: FinancialSummary
+  benchmarkSummary?: FinancialSummary,
+  serverHourly?: Array<{ hour: number; sales: number; count: number }>
 ) {
   const hourlyBucket = new Map<number, number>();
 
-  for (const p of payments) {
-    const amt = (Number(p.amount) || 0) - (Number(p.service_charge) || 0);
-    hourlyBucket.set(
-      toManilaHour(p.created_at),
-      (hourlyBucket.get(toManilaHour(p.created_at)) || 0) + amt
-    );
+  if (serverHourly && serverHourly.length > 0) {
+    for (const pt of serverHourly) {
+      hourlyBucket.set(pt.hour, (hourlyBucket.get(pt.hour) || 0) + (Number(pt.sales) || 0));
+    }
+  } else {
+    for (const p of payments) {
+      const amt = (Number(p.amount) || 0) - (Number(p.service_charge) || 0);
+      const hr = toManilaHour(p.created_at);
+      hourlyBucket.set(hr, (hourlyBucket.get(hr) || 0) + amt);
+    }
   }
 
   // Authoritative money totals come from get_financial_summary (mirrors the
@@ -45,6 +46,9 @@ export function computeSalesBreakdownAndVelocity(
 
   const cashSales = summary.tenderCash;
   const digitalSales = summary.tenderDigital;
+  const gcashSales = summary.tenderGcash;
+  const bankTransferSales = summary.tenderBankTransfer;
+  const digitalOtherSales = summary.tenderDigitalOther;
   const cardSales = summary.tenderCard;
 
   const cafeSales = summary.cafeNetSales;
@@ -110,9 +114,10 @@ export function computeSalesBreakdownAndVelocity(
     }
   }
 
+  const operationalHours = getActiveOperationalHours(hourlyBucket);
   let peakHour: number | null = null;
   let maxHourSales = 0;
-  for (const h of OPERATIONAL_HOURS) {
+  for (const h of operationalHours) {
     const s = hourlyBucket.get(h) || 0;
     if (s > maxHourSales) {
       maxHourSales = s;
@@ -120,7 +125,7 @@ export function computeSalesBreakdownAndVelocity(
     }
   }
 
-  const hourlySales: HourlySalesPoint[] = OPERATIONAL_HOURS.map((h) => ({
+  const hourlySales: HourlySalesPoint[] = operationalHours.map((h) => ({
     hourLabel: formatHour(h),
     sales: hourlyBucket.get(h) || 0,
     isPeak: peakHour !== null && h === peakHour,
@@ -136,6 +141,9 @@ export function computeSalesBreakdownAndVelocity(
     financialBreakdown: buildSalesTaxAndScBreakdown(summary),
     cashSales,
     digitalSales,
+    gcashSales,
+    bankTransferSales,
+    digitalOtherSales,
     cardSales,
     deliverySales: summary.tenderDelivery,
     compSales: summary.tenderComp,
@@ -166,17 +174,34 @@ export async function fetchOrderItemsAndAlertsTelemetry(bounds: {
   startDate?: string;
   endDate?: string;
 }) {
-  let orderItemsQuery = (supabase.from as any)('order_items')
-    .select(
-      'product_id, quantity, unit_price, status, created_at, orders(status, tabs(status, order_channel)), products(name, category_id, categories(name))'
-    )
-    .neq('status', 'CANCELLED');
+  const PAGE_SIZE = 1000;
+  const fetchPaginatedOrderItems = async (): Promise<any[]> => {
+    const rows: any[] = [];
+    let offset = 0;
+    while (true) {
+      let q = (supabase.from as any)('order_items')
+        .select(
+          'id, product_id, quantity, unit_price, status, created_at, orders(status, tabs(status, order_channel)), products(name, category_id, categories(name, slug))'
+        )
+        .neq('status', 'CANCELLED')
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(offset, offset + PAGE_SIZE - 1);
 
-  if (bounds.startDate) orderItemsQuery = orderItemsQuery.gte('created_at', bounds.startDate);
-  if (bounds.endDate) orderItemsQuery = orderItemsQuery.lt('created_at', bounds.endDate);
+      if (bounds.startDate) q = q.gte('created_at', bounds.startDate);
+      if (bounds.endDate) q = q.lt('created_at', bounds.endDate);
 
-  const [orderItemsRes, inventoryRes, wasteRes, cancelledRes] = await Promise.all([
-    orderItemsQuery,
+      const { data, error } = await q;
+      if (error || !data || data.length === 0) break;
+      rows.push(...data);
+      if (data.length < PAGE_SIZE) break;
+      offset += PAGE_SIZE;
+    }
+    return rows;
+  };
+
+  const [rawOrderItems, inventoryRes, wasteRes, cancelledRes] = await Promise.all([
+    fetchPaginatedOrderItems(),
     supabase.from('inventory_items').select('id, name, current_stock, min_alert_level, unit'),
     (supabase.from as any)('waste_logs')
       .select('id, quantity, cost_lost, reason, created_at, inventory_items(name)')
@@ -189,12 +214,19 @@ export async function fetchOrderItemsAndAlertsTelemetry(bounds: {
       .limit(2),
   ]);
 
-  // Only items on settled tabs count as sold. Open/unpaid tabs must not appear
-  // in best sellers or category revenue.
-  const orderItems = (orderItemsRes.data || []).filter((item: any) => {
+  // Only items on settled tabs count as sold. Open/unpaid tabs and Event Door
+  // Charge pass-through items must not appear in F&B best sellers or categories.
+  const orderItems = rawOrderItems.filter((item: any) => {
     const tabStatus = String(item.orders?.tabs?.status || '').toUpperCase();
     const orderStatus = String(item.orders?.status || '').toUpperCase();
-    return tabStatus === 'BILLED' || tabStatus === 'CLOSED' || orderStatus === 'COMPLETED';
+    if (tabStatus !== 'BILLED' && tabStatus !== 'CLOSED' && orderStatus !== 'COMPLETED') {
+      return false;
+    }
+    return !isDoorChargeItem({
+      productId: item.product_id,
+      categorySlug: item.products?.categories?.slug,
+      productName: item.products?.name,
+    });
   });
 
   const productMap = new Map<

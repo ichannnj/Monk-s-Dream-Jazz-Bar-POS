@@ -4,9 +4,13 @@ import {
   buildSalesTaxAndScBreakdown,
   computeRowVatSegregation,
   EMPTY_FINANCIAL_SUMMARY,
+  getActiveOperationalHours,
   stationMatches,
 } from '../data/api/financialSummary.api';
 import { isRouteAllowedForRole } from '../domain/admin.types';
+import { getReportBounds } from '@/features/shared/utils/businessDay';
+import { filterCashlessTransactions } from '../presentation/views/transactions/cashless/cashlessUtils';
+import type { SettledCheckItem } from '@/features/check-history/domain/check.types';
 
 describe('Financial, VAT & Service Charge Reconciliation', () => {
   it('extracts 12% VAT from VAT-inclusive regular F&B sales', () => {
@@ -252,5 +256,126 @@ describe('Financial, VAT & Service Charge Reconciliation', () => {
     expect(isRouteAllowedForRole('settings', 'accountant')).toBe(false);
     expect(isRouteAllowedForRole('inventory', 'accountant')).toBe(false);
     expect(isRouteAllowedForRole('settings', 'admin')).toBe(true);
+  });
+
+  it('separates itemized corkage (already VAT-inclusive) from legacy corkage so waterfall never double-counts', () => {
+    const breakdown = buildSalesTaxAndScBreakdown({
+      ...EMPTY_FINANCIAL_SUMMARY,
+      grossSales: 1680,
+      netSales: 1680,
+      fnbNetSales: 1120,
+      corkageTotal: 560,
+      legacyCorkageTotal: 0,
+      itemizedCorkageTotal: 560,
+      estimatedVatableSales: 1500,
+      estimatedVatAmount: 180,
+      estimatedVatExemptSales: 0,
+      netSalesExVat: 1500,
+      serviceCharge: 0,
+      totalTender: 1680,
+    });
+
+    expect(breakdown.legacyCorkageTotal).toBe(0);
+    expect(breakdown.itemizedCorkageTotal).toBe(560);
+    expect(
+      breakdown.netSalesExVat +
+        breakdown.vatAmount +
+        (breakdown.legacyCorkageTotal ?? 0) +
+        breakdown.serviceChargeTotal
+    ).toBe(breakdown.totalCollected);
+  });
+
+  it('appends post-midnight jazz hours (00:00–05:00) dynamically when after-midnight sales exist', () => {
+    const daytimeOnly = new Map<number, number>([[14, 500]]);
+    expect(getActiveOperationalHours(daytimeOnly)).toEqual([
+      8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+    ]);
+
+    const lateNightJazz = new Map<number, number>([
+      [22, 4200],
+      [1, 1850],
+    ]);
+    expect(getActiveOperationalHours(lateNightJazz)).toEqual([
+      8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 0, 1,
+    ]);
+  });
+
+  it('keeps Select Week (Mon–Sun) strictly at 7 Manila business days without shifting Monday into Sunday', () => {
+    const bounds = getReportBounds(
+      'select_week',
+      '2026-12-07',
+      { startStr: '2026-12-07', endStr: '2026-12-13' },
+      '2026-12'
+    );
+
+    // 2026-12-07 06:00 Manila = 2026-12-06T22:00:00.000Z
+    // 2026-12-14 06:00 Manila = 2026-12-13T22:00:00.000Z (exact 7-day span)
+    expect(bounds.startDate).toBe('2026-12-06T22:00:00.000Z');
+    expect(bounds.endDate).toBe('2026-12-13T22:00:00.000Z');
+    const spanDays =
+      (new Date(bounds.endDate!).getTime() - new Date(bounds.startDate!).getTime()) / 86_400_000;
+    expect(spanDays).toBe(7);
+  });
+
+  it('filters split-tender cashless transactions by tender leg channel and 4-digit reference number', () => {
+    const splitGcash: SettledCheckItem = {
+      id: 'chk-split-1',
+      paymentId: 'pay-split-1',
+      tabId: 'tab-split-1',
+      checkNumber: 'MD-000201',
+      orderType: 'dine_in',
+      tableOrRef: 'Table 4',
+      guestName: 'Nina Simone',
+      orderChannel: 'BAR_AREA',
+      operatingMode: 'EVENT',
+      drawerTarget: 'main',
+      cashierName: 'Cashier 1',
+      settledAt: '2026-12-12T15:00:00.000Z',
+      timestamp: '11:00 PM',
+      subtotal: 1000,
+      discountAmount: 0,
+      corkageFee: 0,
+      serviceCharge: 0,
+      vatableSales: 892.86,
+      vatAmount: 107.14,
+      total: 1000,
+      paymentMethod: 'SPLIT',
+      itemsCount: 2,
+      items: [],
+      tenders: [
+        { method: 'CASH', amount: 400 },
+        { method: 'DIGITAL', channel: 'GCash', referenceNumber: '8921', amount: 600 },
+      ],
+    };
+
+    const splitBank: SettledCheckItem = {
+      ...splitGcash,
+      id: 'chk-split-2',
+      paymentId: 'pay-split-2',
+      tabId: 'tab-split-2',
+      checkNumber: 'MD-000202',
+      tenders: [
+        { method: 'CASH', amount: 200 },
+        {
+          method: 'DIGITAL',
+          channel: 'Bank Transfer (QR)',
+          referenceNumber: '4421',
+          amount: 800,
+        },
+      ],
+    };
+
+    const list = [splitGcash, splitBank];
+
+    expect(filterCashlessTransactions(list, 'GCash', '').map((x) => x.id)).toEqual(['chk-split-1']);
+    expect(filterCashlessTransactions(list, 'Bank Transfer', '').map((x) => x.id)).toEqual([
+      'chk-split-2',
+    ]);
+    expect(filterCashlessTransactions(list, 'ALL', '8921').map((x) => x.id)).toEqual([
+      'chk-split-1',
+    ]);
+    expect(filterCashlessTransactions(list, 'ALL', '4421').map((x) => x.id)).toEqual([
+      'chk-split-2',
+    ]);
   });
 });
