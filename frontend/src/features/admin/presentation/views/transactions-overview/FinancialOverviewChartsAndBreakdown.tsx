@@ -64,6 +64,15 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
     };
   };
 
+  const totalChannelSales = channelEntries.reduce(
+    (sum, [, data]) => sum + Number(data?.sales || 0),
+    0
+  );
+  const channelPercentBase =
+    totalChannelSales > 0
+      ? totalChannelSales
+      : Number(effectiveAnalytics?.netSales ?? grossSales ?? 0);
+
   return (
     <>
       {/* Visual Analytics Suite: Hourly Pacing & Payment Tender Mix */}
@@ -115,7 +124,8 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
           {channelEntries.map(([channel, data]) => {
             const meta = getChannelMeta(channel);
             const salesValue = Number(data.sales || 0);
-            const percentOfTotal = grossSales > 0 ? Math.round((salesValue / grossSales) * 100) : 0;
+            const percentOfTotal =
+              channelPercentBase > 0 ? Math.round((salesValue / channelPercentBase) * 100) : 0;
 
             return (
               <View key={channel} className="py-3.5 justify-between">
