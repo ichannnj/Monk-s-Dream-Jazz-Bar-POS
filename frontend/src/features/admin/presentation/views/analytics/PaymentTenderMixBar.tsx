@@ -7,6 +7,9 @@ interface TenderBreakdownData {
   cash: number;
   card: number;
   digital: number;
+  gcash?: number;
+  bankTransfer?: number;
+  digitalOther?: number;
   delivery: number;
   total?: number;
 }
@@ -21,10 +24,17 @@ export const PaymentTenderMixBar: React.FC<PaymentTenderMixBarProps> = ({
   bandDoorChargeShare = 0,
 }) => {
   const total = data.total || data.cash + data.card + data.digital + data.delivery;
+  const gcashAmt = Number(data.gcash || 0);
+  const bankAmt = Number(data.bankTransfer || 0);
+  const digitalOtherAmt = Number(data.digitalOther || 0);
+  const hasDigitalSplit = gcashAmt > 0 || bankAmt > 0;
 
   const cashPct = total > 0 ? (data.cash / total) * 100 : 0;
   const cardPct = total > 0 ? (data.card / total) * 100 : 0;
   const digitalPct = total > 0 ? (data.digital / total) * 100 : 0;
+  const gcashPct = total > 0 ? (gcashAmt / total) * 100 : 0;
+  const bankPct = total > 0 ? (bankAmt / total) * 100 : 0;
+  const digitalOtherPct = total > 0 ? (digitalOtherAmt / total) * 100 : 0;
   const deliveryPct = total > 0 ? (data.delivery / total) * 100 : 0;
 
   const rows = [
@@ -35,13 +45,43 @@ export const PaymentTenderMixBar: React.FC<PaymentTenderMixBarProps> = ({
       dotClass: 'bg-[#1A1617]',
       pctClass: 'text-[#1A1617]',
     },
-    {
-      label: 'Digital / QR',
-      amount: data.digital,
-      pct: digitalPct,
-      dotClass: 'bg-[#810021]',
-      pctClass: 'text-[#810021]',
-    },
+    ...(hasDigitalSplit
+      ? [
+          {
+            label: 'GCash',
+            amount: gcashAmt,
+            pct: gcashPct,
+            dotClass: 'bg-[#810021]',
+            pctClass: 'text-[#810021]',
+          },
+          {
+            label: 'Bank Transfer (QR)',
+            amount: bankAmt,
+            pct: bankPct,
+            dotClass: 'bg-[#431721]',
+            pctClass: 'text-[#1A1617]',
+          },
+          ...(digitalOtherAmt > 0
+            ? [
+                {
+                  label: 'Other / Legacy Digital',
+                  amount: digitalOtherAmt,
+                  pct: digitalOtherPct,
+                  dotClass: 'bg-[#706864]',
+                  pctClass: 'text-[#706864]',
+                },
+              ]
+            : []),
+        ]
+      : [
+          {
+            label: 'Digital / QR',
+            amount: data.digital,
+            pct: digitalPct,
+            dotClass: 'bg-[#810021]',
+            pctClass: 'text-[#810021]',
+          },
+        ]),
     {
       label: 'Card',
       amount: data.card,
@@ -80,12 +120,38 @@ export const PaymentTenderMixBar: React.FC<PaymentTenderMixBarProps> = ({
             accessibilityLabel={`Cash: ${cashPct.toFixed(1)}%`}
           />
         )}
-        {digitalPct > 0 && (
-          <AnimatedProgressBar
-            percent={digitalPct}
-            className="h-full bg-[#810021]"
-            accessibilityLabel={`Digital: ${digitalPct.toFixed(1)}%`}
-          />
+        {hasDigitalSplit ? (
+          <>
+            {gcashPct > 0 && (
+              <AnimatedProgressBar
+                percent={gcashPct}
+                className="h-full bg-[#810021]"
+                accessibilityLabel={`GCash: ${gcashPct.toFixed(1)}%`}
+              />
+            )}
+            {bankPct > 0 && (
+              <AnimatedProgressBar
+                percent={bankPct}
+                className="h-full bg-[#431721]"
+                accessibilityLabel={`Bank Transfer: ${bankPct.toFixed(1)}%`}
+              />
+            )}
+            {digitalOtherPct > 0 && (
+              <AnimatedProgressBar
+                percent={digitalOtherPct}
+                className="h-full bg-[#706864]"
+                accessibilityLabel={`Other Digital: ${digitalOtherPct.toFixed(1)}%`}
+              />
+            )}
+          </>
+        ) : (
+          digitalPct > 0 && (
+            <AnimatedProgressBar
+              percent={digitalPct}
+              className="h-full bg-[#810021]"
+              accessibilityLabel={`Digital: ${digitalPct.toFixed(1)}%`}
+            />
+          )
         )}
         {cardPct > 0 && (
           <AnimatedProgressBar

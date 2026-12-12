@@ -4,6 +4,7 @@ import {
   buildSalesTaxAndScBreakdown,
   computeRowVatSegregation,
   EMPTY_FINANCIAL_SUMMARY,
+  getActiveOperationalHours,
   stationMatches,
 } from '../data/api/financialSummary.api';
 import { isRouteAllowedForRole } from '../domain/admin.types';
@@ -252,5 +253,47 @@ describe('Financial, VAT & Service Charge Reconciliation', () => {
     expect(isRouteAllowedForRole('settings', 'accountant')).toBe(false);
     expect(isRouteAllowedForRole('inventory', 'accountant')).toBe(false);
     expect(isRouteAllowedForRole('settings', 'admin')).toBe(true);
+  });
+
+  it('separates itemized corkage (already VAT-inclusive) from legacy corkage so waterfall never double-counts', () => {
+    const breakdown = buildSalesTaxAndScBreakdown({
+      ...EMPTY_FINANCIAL_SUMMARY,
+      grossSales: 1680,
+      netSales: 1680,
+      fnbNetSales: 1120,
+      corkageTotal: 560,
+      legacyCorkageTotal: 0,
+      itemizedCorkageTotal: 560,
+      estimatedVatableSales: 1500,
+      estimatedVatAmount: 180,
+      estimatedVatExemptSales: 0,
+      netSalesExVat: 1500,
+      serviceCharge: 0,
+      totalTender: 1680,
+    });
+
+    expect(breakdown.legacyCorkageTotal).toBe(0);
+    expect(breakdown.itemizedCorkageTotal).toBe(560);
+    expect(
+      breakdown.netSalesExVat +
+        breakdown.vatAmount +
+        (breakdown.legacyCorkageTotal ?? 0) +
+        breakdown.serviceChargeTotal
+    ).toBe(breakdown.totalCollected);
+  });
+
+  it('appends post-midnight jazz hours (00:00–05:00) dynamically when after-midnight sales exist', () => {
+    const daytimeOnly = new Map<number, number>([[14, 500]]);
+    expect(getActiveOperationalHours(daytimeOnly)).toEqual([
+      8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+    ]);
+
+    const lateNightJazz = new Map<number, number>([
+      [22, 4200],
+      [1, 1850],
+    ]);
+    expect(getActiveOperationalHours(lateNightJazz)).toEqual([
+      8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 0, 1,
+    ]);
   });
 });

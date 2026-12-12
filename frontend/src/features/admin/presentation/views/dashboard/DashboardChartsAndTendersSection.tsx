@@ -33,6 +33,9 @@ export const DashboardChartsAndTendersSection: React.FC<DashboardChartsAndTender
             cash: telemetry.cashSales || 0,
             card: telemetry.cardSales || 0,
             digital: telemetry.digitalSales || 0,
+            gcash: telemetry.gcashSales || 0,
+            bankTransfer: telemetry.bankTransferSales || 0,
+            digitalOther: telemetry.digitalOtherSales || 0,
             delivery: telemetry.deliverySales || 0,
             total:
               telemetry.totalTender ??
