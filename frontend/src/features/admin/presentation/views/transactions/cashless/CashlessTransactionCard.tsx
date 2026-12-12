@@ -22,6 +22,7 @@ export interface CashlessTransactionCardProps {
   isExpanded: boolean;
   copiedRef: string | null;
   reprintingId: string | null;
+  isReadOnly?: boolean;
   onToggleExpand: () => void;
   onCopyRef: (ref: string) => void;
   onReprint: (item: SettledCheckItem) => void;
@@ -32,18 +33,41 @@ export const CashlessTransactionCard: React.FC<CashlessTransactionCardProps> = (
   isExpanded,
   copiedRef,
   reprintingId,
+  isReadOnly = false,
   onToggleExpand,
   onCopyRef,
   onReprint,
 }) => {
-  const hasRef = Boolean(item.referenceNumber);
   const isEvent = item.operatingMode === 'EVENT';
+  const hasTenders = Array.isArray(item.tenders) && item.tenders.length > 0;
+  const cashlessLegs = hasTenders
+    ? item.tenders!.filter((t) => String(t.method || '').toUpperCase() !== 'CASH')
+    : [];
+  const isSplitTender =
+    (hasTenders && item.tenders!.length > 1) ||
+    String(item.paymentMethod || '').toUpperCase() === 'SPLIT';
 
-  const getChannelBadge = (channel?: string, method?: string) => {
+  const cashlessTotalAmount =
+    isSplitTender && cashlessLegs.length > 0
+      ? cashlessLegs.reduce((sum, leg) => sum + (Number(leg.amount) || 0), 0)
+      : item.total;
+
+  const refChips: Array<{ ref: string; label?: string }> = [];
+  if (cashlessLegs.length > 0) {
+    for (const leg of cashlessLegs) {
+      if (leg.referenceNumber) {
+        refChips.push({ ref: leg.referenceNumber, label: leg.channel || leg.method });
+      }
+    }
+  } else if (item.referenceNumber) {
+    refChips.push({ ref: item.referenceNumber });
+  }
+
+  const getChannelBadge = (channel?: string, method?: string, key?: string) => {
     const label = channel || method || 'ONLINE';
     const upper = label.toUpperCase();
 
-    let icon = <QrCode size={12} color="#1A1617" />;
+    let icon = <QrCode size={14} color="#1A1617" />;
     let text = label;
 
     if (upper.includes('GCASH')) {
@@ -54,14 +78,17 @@ export const CashlessTransactionCard: React.FC<CashlessTransactionCardProps> = (
       text = 'QRPH';
     } else if (upper.includes('BANK')) {
       text = 'Bank Transfer';
-      icon = <Building2 size={12} color="#1A1617" />;
+      icon = <Building2 size={14} color="#1A1617" />;
     } else if (upper.includes('CARD')) {
       text = 'Card';
-      icon = <CreditCard size={12} color="#1A1617" />;
+      icon = <CreditCard size={14} color="#1A1617" />;
     }
 
     return (
-      <View className="flex-row items-center rounded-lg bg-[#F5F3EB] border border-[#E2DED6] px-2.5 py-1">
+      <View
+        key={key}
+        className="flex-row items-center rounded-lg bg-[#F5F3EB] border border-[#E2DED6] px-2.5 py-1"
+      >
         {icon}
         <Text className="ml-1.5 text-base font-bold text-[#1A1617]">{text}</Text>
       </View>
@@ -73,28 +100,39 @@ export const CashlessTransactionCard: React.FC<CashlessTransactionCardProps> = (
       {/* Top Row: Ref #, Channel, Amount, Mode */}
       <View className="flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <View className="flex-row flex-wrap items-center gap-2">
-          {hasRef ? (
-            <Pressable
-              onPress={() => onCopyRef(item.referenceNumber!)}
-              className="min-h-[48px] flex-row items-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] px-3 active:opacity-85"
-              accessibilityLabel={`Reference Number ${item.referenceNumber}. Tap to copy.`}
-            >
-              <Text className="text-base font-bold text-[#1A1617] tracking-wider font-mono tabular-nums">
-                REF #{item.referenceNumber}
-              </Text>
-              {copiedRef === item.referenceNumber ? (
-                <Check size={16} color="#810021" className="ml-2" />
-              ) : (
-                <Copy size={16} color="#706864" className="ml-2" />
-              )}
-            </Pressable>
+          {refChips.length > 0 ? (
+            refChips.map((chip, idx) => (
+              <Pressable
+                key={`${chip.ref}-${idx}`}
+                onPress={() => onCopyRef(chip.ref)}
+                className="min-h-[48px] flex-row items-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] px-3 active:opacity-85"
+                accessibilityLabel={`Reference Number ${chip.ref}. Tap to copy.`}
+              >
+                <Text className="text-base font-bold text-[#1A1617] tracking-wider font-mono tabular-nums">
+                  REF #{chip.ref}
+                </Text>
+                {copiedRef === chip.ref ? (
+                  <Check size={16} color="#810021" className="ml-2" />
+                ) : (
+                  <Copy size={16} color="#706864" className="ml-2" />
+                )}
+              </Pressable>
+            ))
           ) : (
             <View className="rounded-lg bg-[#F5F3EB] border border-[#E2DED6] px-2.5 py-1">
               <Text className="text-base font-bold text-[#706864]">NO REF #</Text>
             </View>
           )}
 
-          {getChannelBadge(item.paymentChannel, item.paymentMethod)}
+          {isSplitTender && cashlessLegs.length > 0
+            ? cashlessLegs.map((leg, idx) => getChannelBadge(leg.channel, leg.method, `leg-${idx}`))
+            : getChannelBadge(item.paymentChannel, item.paymentMethod, 'single')}
+
+          {isSplitTender ? (
+            <View className="rounded-lg px-2.5 py-1 border border-[#810021]/30 bg-[#810021]/10">
+              <Text className="text-base font-bold text-[#810021]">Split</Text>
+            </View>
+          ) : null}
 
           <View className="rounded-lg px-2.5 py-1 flex-row items-center border border-[#E2DED6] bg-[#F5F3EB]">
             {isEvent ? (
@@ -108,9 +146,16 @@ export const CashlessTransactionCard: React.FC<CashlessTransactionCardProps> = (
           </View>
         </View>
 
-        <Text className="text-xl font-black text-[#1A1617] tabular-nums">
-          {formatCurrency(item.total)}
-        </Text>
+        <View className="items-start sm:items-end">
+          <Text className="text-xl font-black text-[#1A1617] tabular-nums">
+            {formatCurrency(cashlessTotalAmount)}
+          </Text>
+          {isSplitTender && Math.abs(cashlessTotalAmount - item.total) > 0.005 ? (
+            <Text className="text-base font-medium text-[#706864] tabular-nums">
+              of {formatCurrency(item.total)} check
+            </Text>
+          ) : null}
+        </View>
       </View>
 
       {/* Middle Row: Check Metadata */}
@@ -175,18 +220,20 @@ export const CashlessTransactionCard: React.FC<CashlessTransactionCardProps> = (
           )}
         </Pressable>
 
-        <Pressable
-          onPress={() => onReprint(item)}
-          disabled={reprintingId === item.id}
-          className="min-h-[48px] flex-row items-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] px-4 active:bg-[#F5F3EB]"
-        >
-          {reprintingId === item.id ? (
-            <ActivityIndicator size="small" color="#810021" />
-          ) : (
-            <RotateCw size={16} color="#810021" />
-          )}
-          <Text className="ml-2 text-base font-bold text-[#1A1617]">Reprint Receipt</Text>
-        </Pressable>
+        {!isReadOnly ? (
+          <Pressable
+            onPress={() => onReprint(item)}
+            disabled={reprintingId === item.id}
+            className="min-h-[48px] flex-row items-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] px-4 active:bg-[#F5F3EB]"
+          >
+            {reprintingId === item.id ? (
+              <ActivityIndicator size="small" color="#810021" />
+            ) : (
+              <RotateCw size={16} color="#810021" />
+            )}
+            <Text className="ml-2 text-base font-bold text-[#1A1617]">Reprint Receipt</Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );

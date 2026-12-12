@@ -13,6 +13,7 @@ import {
   type FinancialSummary,
 } from '../api/financialSummary.api';
 import { toManilaHour } from '@/features/shared/utils/businessDay';
+import { isDoorChargeItem } from '@/features/checkout/utils/taxAndDiscountCalculator';
 
 export function computeSalesBreakdownAndVelocity(
   payments: any[],
@@ -173,17 +174,34 @@ export async function fetchOrderItemsAndAlertsTelemetry(bounds: {
   startDate?: string;
   endDate?: string;
 }) {
-  let orderItemsQuery = (supabase.from as any)('order_items')
-    .select(
-      'product_id, quantity, unit_price, status, created_at, orders(status, tabs(status, order_channel)), products(name, category_id, categories(name))'
-    )
-    .neq('status', 'CANCELLED');
+  const PAGE_SIZE = 1000;
+  const fetchPaginatedOrderItems = async (): Promise<any[]> => {
+    const rows: any[] = [];
+    let offset = 0;
+    while (true) {
+      let q = (supabase.from as any)('order_items')
+        .select(
+          'id, product_id, quantity, unit_price, status, created_at, orders(status, tabs(status, order_channel)), products(name, category_id, categories(name, slug))'
+        )
+        .neq('status', 'CANCELLED')
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(offset, offset + PAGE_SIZE - 1);
 
-  if (bounds.startDate) orderItemsQuery = orderItemsQuery.gte('created_at', bounds.startDate);
-  if (bounds.endDate) orderItemsQuery = orderItemsQuery.lt('created_at', bounds.endDate);
+      if (bounds.startDate) q = q.gte('created_at', bounds.startDate);
+      if (bounds.endDate) q = q.lt('created_at', bounds.endDate);
 
-  const [orderItemsRes, inventoryRes, wasteRes, cancelledRes] = await Promise.all([
-    orderItemsQuery,
+      const { data, error } = await q;
+      if (error || !data || data.length === 0) break;
+      rows.push(...data);
+      if (data.length < PAGE_SIZE) break;
+      offset += PAGE_SIZE;
+    }
+    return rows;
+  };
+
+  const [rawOrderItems, inventoryRes, wasteRes, cancelledRes] = await Promise.all([
+    fetchPaginatedOrderItems(),
     supabase.from('inventory_items').select('id, name, current_stock, min_alert_level, unit'),
     (supabase.from as any)('waste_logs')
       .select('id, quantity, cost_lost, reason, created_at, inventory_items(name)')
@@ -196,12 +214,19 @@ export async function fetchOrderItemsAndAlertsTelemetry(bounds: {
       .limit(2),
   ]);
 
-  // Only items on settled tabs count as sold. Open/unpaid tabs must not appear
-  // in best sellers or category revenue.
-  const orderItems = (orderItemsRes.data || []).filter((item: any) => {
+  // Only items on settled tabs count as sold. Open/unpaid tabs and Event Door
+  // Charge pass-through items must not appear in F&B best sellers or categories.
+  const orderItems = rawOrderItems.filter((item: any) => {
     const tabStatus = String(item.orders?.tabs?.status || '').toUpperCase();
     const orderStatus = String(item.orders?.status || '').toUpperCase();
-    return tabStatus === 'BILLED' || tabStatus === 'CLOSED' || orderStatus === 'COMPLETED';
+    if (tabStatus !== 'BILLED' && tabStatus !== 'CLOSED' && orderStatus !== 'COMPLETED') {
+      return false;
+    }
+    return !isDoorChargeItem({
+      productId: item.product_id,
+      categorySlug: item.products?.categories?.slug,
+      productName: item.products?.name,
+    });
   });
 
   const productMap = new Map<
