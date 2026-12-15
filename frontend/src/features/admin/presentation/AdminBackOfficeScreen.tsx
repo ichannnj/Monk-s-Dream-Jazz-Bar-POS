@@ -105,8 +105,8 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
       const shouldIgnoreReset = ignoreReset ?? isShowingFullDayRef.current;
       const route = currentRouteRef.current;
       const needsTelemetry = route === 'dashboard' || route === 'stations';
-      const needsInventory = !isAccountant && route === 'inventory';
-      const needsProducts = !isAccountant && route === 'menu';
+      const needsInventory = !isReadOnlyAudit && route === 'inventory';
+      const needsProducts = !isReadOnlyAudit && route === 'menu';
 
       try {
         const [invRes, prodRes, telemRes] = await Promise.allSettled([
@@ -143,7 +143,7 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
         if (!silent) setIsLoading(false);
       }
     },
-    [isAccountant]
+    [isReadOnlyAudit]
   );
 
   useEffect(() => {
