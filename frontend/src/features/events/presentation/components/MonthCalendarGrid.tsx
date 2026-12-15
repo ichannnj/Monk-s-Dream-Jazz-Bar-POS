@@ -115,12 +115,12 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
 
     return (
       <View className="space-y-4">
-        <View className="overflow-hidden rounded-2xl border border-stone-200/90 bg-[#F5F3EB] p-2.5 sm:p-3 shadow-xs">
+        <View className="overflow-hidden rounded-2xl border border-ledger-border bg-ledger-surface p-2.5 sm:p-3">
           {/* Weekday labels */}
-          <View className="flex-row items-center justify-between mb-1.5 pb-1.5 border-b border-stone-100">
+          <View className="flex-row items-center justify-between mb-1.5 pb-1.5 border-b border-ledger-border">
             {WEEKDAYS.map((day) => (
               <View key={day} className="flex-1 items-center">
-                <Text className="text-[10px] font-bold text-stone-500 uppercase">
+                <Text className="text-base font-bold text-ledger-muted uppercase">
                   {day.slice(0, 1)}
                 </Text>
               </View>
@@ -170,23 +170,23 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                     {/* Day number */}
                     <View className="z-10 flex-row items-center justify-between w-full">
                       <Text
-                        className={`text-[10px] sm:text-base font-bold leading-tight ${
+                        className={`text-base font-bold leading-tight tabular-nums ${
                           posterUrl
-                            ? 'text-white drop-shadow-sm'
+                            ? 'text-ledger-surface'
                             : isSelected
-                              ? 'text-[#810021]'
+                              ? 'text-velvet'
                               : cell.isToday
-                                ? 'text-[#810021]'
+                                ? 'text-velvet'
                                 : cell.isCurrentMonth
-                                  ? 'text-stone-800'
-                                  : 'text-stone-400'
+                                  ? 'text-ledger-ink'
+                                  : 'text-ledger-subtle'
                         }`}
                       >
                         {cell.dayOfMonth}
                       </Text>
 
                       {hasEvents && !posterUrl ? (
-                        <View className="h-1.5 w-1.5 rounded-full bg-[#810021]" />
+                        <View className="h-2 w-2 rounded-full bg-velvet" />
                       ) : null}
                     </View>
 
@@ -270,17 +270,12 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
 
   // Tablet & Desktop (>=768px): Full 7-column calendar with event poster thumbnails inside boxes
   return (
-    <View className="overflow-hidden rounded-2xl border border-stone-200/90 bg-[#F5F3EB] shadow-xs">
+    <View className="overflow-hidden rounded-2xl border border-ledger-border bg-ledger-surface">
       {/* Weekday Header */}
-      <View className="flex-row border-b border-stone-200 bg-stone-50/90">
-        {WEEKDAYS.map((day, idx) => (
-          <View
-            key={day}
-            className={`flex-1 py-2.5 sm:py-3 text-center items-center justify-center ${
-              idx === 0 || idx === 6 ? 'bg-stone-100/40' : ''
-            }`}
-          >
-            <Text className="text-[11px] sm:text-base font-bold tracking-wider text-stone-600 uppercase">
+      <View className="flex-row border-b border-ledger-border bg-ledger-canvas">
+        {WEEKDAYS.map((day) => (
+          <View key={day} className="flex-1 py-2.5 sm:py-3 items-center justify-center">
+            <Text className="text-base font-bold tracking-wider text-ledger-muted uppercase">
               {day}
             </Text>
           </View>

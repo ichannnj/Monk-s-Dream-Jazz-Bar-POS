@@ -29,6 +29,8 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
     setSearchQuery,
     selectedDate,
     setSelectedDate,
+    selectedWeekRange,
+    setSelectedWeekRange,
     isDatePickerModalOpen,
     setIsDatePickerModalOpen,
     datePickerMode,
@@ -43,11 +45,13 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
     isLoading,
     editingRecord,
     setEditingRecord,
+    isSavingRecord,
     isReportModalOpen,
     setIsReportModalOpen,
     isOtPolicyModalOpen,
     setIsOtPolicyModalOpen,
     overtimePolicy,
+    venueShiftStartTime,
     todayStr,
     dateRange,
     loadData,
@@ -112,9 +116,10 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
           setCalendarYear={setCalendarYear}
           calendarMonth={calendarMonth}
           setCalendarMonth={setCalendarMonth}
-          calendarDays={calendarDays}
           todayStr={todayStr}
           selectedDate={selectedDate}
+          selectedWeekRange={selectedWeekRange}
+          setSelectedWeekRange={setSelectedWeekRange}
           period={period}
           setSelectedDate={setSelectedDate}
           setPeriod={setPeriod}
@@ -128,8 +133,9 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
               editingRecord={editingRecord}
               setEditingRecord={setEditingRecord}
               handleSaveRecord={handleSaveRecord}
-              staffRoster={staffRoster}
               overtimePolicy={overtimePolicy}
+              venueShiftStartTime={venueShiftStartTime}
+              isSaving={isSavingRecord}
             />
 
             <OvertimePolicyQuickModal

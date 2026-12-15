@@ -103,8 +103,7 @@ export const ResponsiveModal: React.FC<ResponsiveModalProps> = ({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
-      <Pressable
-        onPress={handleBackdropPress}
+      <View
         className={`flex-1 bg-black/55 ${backdropPositionClass}`}
         style={{
           paddingTop: isFullscreenPhone ? insets.top : 0,
@@ -115,14 +114,14 @@ export const ResponsiveModal: React.FC<ResponsiveModalProps> = ({
                 ? insets.bottom
                 : 0,
         }}
-        accessibilityRole="button"
-        accessibilityLabel="Dismiss modal backdrop"
       >
         <Pressable
-          onPress={(e) => {
-            e.stopPropagation?.();
-          }}
-          accessible={false}
+          onPress={handleBackdropPress}
+          className="absolute inset-0"
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss modal backdrop"
+        />
+        <View
           className={`bg-ledger-surface overflow-hidden ${dialogShapeClass}`}
           style={{
             maxHeight: computedMaxHeight,
@@ -198,8 +197,8 @@ export const ResponsiveModal: React.FC<ResponsiveModalProps> = ({
               {footer}
             </View>
           ) : null}
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 };

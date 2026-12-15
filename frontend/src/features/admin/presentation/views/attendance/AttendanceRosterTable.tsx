@@ -286,6 +286,8 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                         {/* Adjust / OT Dialog */}
                         <Pressable
                           onPress={() => {
+                            const clockInLocal = toManilaDateTimeLocal(item.clockInAt);
+                            const clockOutLocal = toManilaDateTimeLocal(item.clockOutAt);
                             setEditingRecord({
                               userId: item.staff.id,
                               displayName: item.staff.display_name,
@@ -294,8 +296,11 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                               date: dateRange.start,
                               isPresent: item.isPresent,
                               shiftStatus: item.shiftStatus,
-                              clockInLocal: toManilaDateTimeLocal(item.clockInAt),
-                              clockOutLocal: toManilaDateTimeLocal(item.clockOutAt),
+                              clockInLocal,
+                              clockOutLocal,
+                              originalClockInLocal: clockInLocal,
+                              originalClockOutLocal: clockOutLocal,
+                              originalShiftStatus: item.shiftStatus,
                               notes: item.notes,
                               editReason: item.editReason || '',
                               needsReview: item.needsReview,

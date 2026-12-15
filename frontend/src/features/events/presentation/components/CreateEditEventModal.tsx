@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Image } from 'expo-image';
-import { useBackOverlay } from '@/features/shared';
+import { useBackOverlay, PosDateField, PosTimeInput } from '@/features/shared';
 import {
   View,
   Text,
@@ -410,51 +410,49 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                 </View>
 
                 {/* Date & Showtime Row */}
-                <View className="flex-col sm:flex-row gap-3">
-                  <View className="w-full sm:flex-1">
-                    <Text className="text-base font-bold text-stone-700 mb-1">
-                      Event date <Text className="text-rose-600">*</Text>
-                    </Text>
-                    <TextInput
-                      value={eventDate}
-                      onChangeText={setEventDate}
-                      placeholder="YYYY-MM-DD"
-                      placeholderTextColor="#706864"
-                      className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
-                      accessibilityLabel="Event date in YYYY-MM-DD format"
-                    />
-                    {errors.eventDate ? (
-                      <Text className="text-base text-rose-600 mt-1">{errors.eventDate}</Text>
-                    ) : null}
-                  </View>
+                <View className="gap-3">
+                  <PosDateField
+                    label="Event date"
+                    value={eventDate}
+                    onChange={setEventDate}
+                    weekStartsOn={0}
+                    required
+                    error={errors.eventDate}
+                    modalTitle="Select Event Date"
+                  />
 
-                  <View className="w-full sm:flex-1">
-                    <Text className="text-base font-bold text-stone-700 mb-1">
-                      Start time <Text className="text-rose-600">*</Text>
-                    </Text>
-                    <TextInput
-                      value={startTime}
-                      onChangeText={setStartTime}
-                      placeholder="HH:MM (e.g. 20:00)"
-                      placeholderTextColor="#706864"
-                      className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
-                      accessibilityLabel="Start time in 24-hour format"
-                    />
-                    {errors.startTime ? (
-                      <Text className="text-base text-rose-600 mt-1">{errors.startTime}</Text>
-                    ) : null}
-                  </View>
+                  <View className="flex-col sm:flex-row gap-3">
+                    <View className="w-full sm:flex-1">
+                      <PosTimeInput
+                        label="Start time"
+                        value={startTime}
+                        onChange={setStartTime}
+                        required
+                        error={errors.startTime}
+                        presets={[
+                          { label: '6:00 PM', time24: '18:00' },
+                          { label: '7:30 PM', time24: '19:30' },
+                          { label: '8:00 PM', time24: '20:00' },
+                          { label: '9:00 PM', time24: '21:00' },
+                          { label: '10:00 PM', time24: '22:00' },
+                        ]}
+                      />
+                    </View>
 
-                  <View className="w-full sm:flex-1">
-                    <Text className="text-base font-bold text-stone-700 mb-1">End time</Text>
-                    <TextInput
-                      value={endTime}
-                      onChangeText={setEndTime}
-                      placeholder="HH:MM (e.g. 23:30)"
-                      placeholderTextColor="#706864"
-                      className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
-                      accessibilityLabel="End time in 24-hour format"
-                    />
+                    <View className="w-full sm:flex-1">
+                      <PosTimeInput
+                        label="End time"
+                        value={endTime || '23:30'}
+                        onChange={setEndTime}
+                        presets={[
+                          { label: '10:00 PM', time24: '22:00' },
+                          { label: '11:00 PM', time24: '23:00' },
+                          { label: '11:30 PM', time24: '23:30' },
+                          { label: '12:00 AM', time24: '00:00' },
+                          { label: '1:00 AM', time24: '01:00' },
+                        ]}
+                      />
+                    </View>
                   </View>
                 </View>
 
@@ -608,19 +606,17 @@ export const CreateEditEventModal: React.FC<CreateEditEventModalProps> = ({
                 </Text>
 
                 {/* Sound check time */}
-                <View>
-                  <Text className="text-base font-bold text-stone-700 mb-1">
-                    Sound check call time
-                  </Text>
-                  <TextInput
-                    value={soundCheckTime}
-                    onChangeText={setSoundCheckTime}
-                    placeholder="HH:MM (e.g. 18:00)"
-                    placeholderTextColor="#706864"
-                    className="w-full rounded-xl border border-stone-300 bg-[#F5F3EB] px-3.5 py-2.5 text-base text-stone-900 focus:border-[#810021]"
-                    accessibilityLabel="Sound check time"
-                  />
-                </View>
+                <PosTimeInput
+                  label="Sound check call time"
+                  value={soundCheckTime || '18:00'}
+                  onChange={setSoundCheckTime}
+                  presets={[
+                    { label: '4:00 PM', time24: '16:00' },
+                    { label: '5:00 PM', time24: '17:00' },
+                    { label: '6:00 PM', time24: '18:00' },
+                    { label: '7:00 PM', time24: '19:00' },
+                  ]}
+                />
 
                 {/* Gear / Backline */}
                 <View>
