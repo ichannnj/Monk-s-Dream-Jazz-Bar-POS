@@ -240,7 +240,7 @@ export function isOperationalWorkstationUser(user: {
   if (isWorkflowStaff === false) {
     return { ok: false, reason: 'Support personnel cannot log into POS workstations' };
   }
-  if (user.role === 'admin' || user.role === 'accountant') {
+  if (user.role === 'admin' || user.role === 'accountant' || user.role === 'owner') {
     return { ok: false, reason: 'Back-office accounts must use Admin Portal login' };
   }
   return { ok: true };

@@ -23,7 +23,8 @@ import {
 } from 'lucide-react-native';
 import { useAuthStore } from '@/features/auth';
 import { useDeviceSafeArea } from '@/features/shared';
-import type { AdminRoute } from '../../domain/admin.types';
+import { isReadOnlyAuditRole, type AdminRoute } from '../../domain/admin.types';
+import { getStaffRoleLabel } from '@/features/shared/utils/staffHelpers';
 
 interface AdminMobileDrawerProps {
   visible: boolean;
@@ -56,7 +57,7 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
   useBackOverlay(visible, onClose, { label: 'AdminMobileDrawer' });
   const { currentUser, logout } = useAuthStore();
   const insets = useDeviceSafeArea();
-  const isAccountant = (currentUser?.role || '').toLowerCase() === 'accountant';
+  const isReadOnlyAudit = isReadOnlyAuditRole(currentUser?.role);
   const staffName = currentUser?.displayName || 'Dana Cruz';
   const staffInitials =
     staffName
@@ -66,9 +67,7 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
       .join('')
       .toUpperCase()
       .slice(0, 2) || 'DC';
-  const staffRole = currentUser?.role
-    ? currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)
-    : 'Admin / Manager';
+  const staffRole = currentUser?.role ? getStaffRoleLabel(currentUser.role) : 'Admin / Manager';
 
   const operationsItems: NavItem[] = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
@@ -84,7 +83,7 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
     { id: 'staff', label: 'Staff Roster', icon: Users },
   ];
 
-  const reportItems: NavItem[] = isAccountant
+  const reportItems: NavItem[] = isReadOnlyAudit
     ? [
         { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
         { id: 'sales', label: 'Sales & Transactions', icon: Receipt },
@@ -198,12 +197,14 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
 
             {/* Staff Card (Clickable to Profile for Admin only) */}
             <Pressable
-              onPress={isAccountant ? undefined : () => handleSelectRoute('profile')}
-              disabled={isAccountant}
+              onPress={isReadOnlyAudit ? undefined : () => handleSelectRoute('profile')}
+              disabled={isReadOnlyAudit}
               className={`mb-5 flex-row items-center rounded-xl bg-[#F5F3EB]/10 p-3 border border-[#F5F3EB]/15 ${
-                isAccountant ? '' : 'active:bg-[#F5F3EB]/20'
+                isReadOnlyAudit ? '' : 'active:bg-[#F5F3EB]/20'
               }`}
-              accessibilityLabel={isAccountant ? 'Accountant Profile' : 'View Profile & Security'}
+              accessibilityLabel={
+                isReadOnlyAudit ? `${staffRole} Profile` : 'View Profile & Security'
+              }
             >
               <View className="h-12 w-12 items-center justify-center rounded-full bg-[#810021] flex-shrink-0">
                 <Text className="text-base font-bold text-[#F5F3EB]">{staffInitials}</Text>
@@ -220,8 +221,8 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
 
             {/* Scrollable Nav Items */}
             <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-              {!isAccountant && renderNavGroup('Operations', operationsItems)}
-              {!isAccountant && renderNavGroup('Manage', manageItems)}
+              {!isReadOnlyAudit && renderNavGroup('Operations', operationsItems)}
+              {!isReadOnlyAudit && renderNavGroup('Manage', manageItems)}
               {renderNavGroup('Reports', reportItems)}
             </ScrollView>
           </View>

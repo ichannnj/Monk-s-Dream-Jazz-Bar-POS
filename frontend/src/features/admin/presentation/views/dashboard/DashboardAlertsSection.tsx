@@ -1,17 +1,23 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
-import type { AttentionAlert, AdminRoute } from '../../../domain/admin.types';
+import {
+  isRouteAllowedForRole,
+  type AttentionAlert,
+  type AdminRoute,
+} from '../../../domain/admin.types';
 
 interface DashboardAlertsSectionProps {
   alerts: AttentionAlert[];
   onClearAlerts: () => void;
   onNavigateRoute: (route: AdminRoute) => void;
+  userRole?: string | null;
 }
 
 export const DashboardAlertsSection: React.FC<DashboardAlertsSectionProps> = ({
   alerts,
   onClearAlerts,
   onNavigateRoute,
+  userRole,
 }) => {
   return (
     <View className="flex-1 min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-5 overflow-hidden">
@@ -60,13 +66,15 @@ export const DashboardAlertsSection: React.FC<DashboardAlertsSectionProps> = ({
                 </Text>
               </View>
 
-              <Pressable
-                onPress={() => onNavigateRoute(alert.targetRoute)}
-                accessibilityRole="button"
-                className="min-h-[48px] min-w-[48px] px-3 items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85 shrink-0"
-              >
-                <Text className="text-base font-bold text-[#810021]">View</Text>
-              </Pressable>
+              {isRouteAllowedForRole(alert.targetRoute, userRole) && (
+                <Pressable
+                  onPress={() => onNavigateRoute(alert.targetRoute)}
+                  accessibilityRole="button"
+                  className="min-h-[48px] min-w-[48px] px-3 items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85 shrink-0"
+                >
+                  <Text className="text-base font-bold text-[#810021]">View</Text>
+                </Pressable>
+              )}
             </View>
           ))}
         </View>

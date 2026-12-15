@@ -36,6 +36,7 @@ type DirectoryFilter = 'all' | 'pos_users' | 'non_users' | 'inactive';
 const ROLE_LABELS: Record<string, string> = {
   admin: 'Admin / Manager',
   accountant: 'Accountant',
+  owner: 'Owner',
   cashier: 'Cashier',
   waiter: 'Waiter',
   station_bar: 'Bar Station',
@@ -254,7 +255,10 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
             <View className="space-y-3">
               {filteredStaff.map((member) => {
                 const isPosUser = member.is_workflow_staff;
-                const isBackOffice = member.role === 'admin' || member.role === 'accountant';
+                const isBackOffice =
+                  member.role === 'admin' ||
+                  member.role === 'accountant' ||
+                  member.role === 'owner';
                 const isAdmin = member.role === 'admin';
                 const roleDisplay = isPosUser
                   ? ROLE_LABELS[member.role] || member.role
@@ -355,7 +359,7 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
                         <Text className="ml-1.5 text-base font-semibold text-[#1A1617]">Edit</Text>
                       </Pressable>
 
-                      {member.role !== 'accountant' && (
+                      {member.role !== 'accountant' && member.role !== 'owner' && (
                         <Pressable
                           onPress={() => setResetPinStaff(member)}
                           className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"

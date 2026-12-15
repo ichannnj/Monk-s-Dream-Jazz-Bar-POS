@@ -48,7 +48,8 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
 
   const isAdmin = staff?.role === 'admin';
   const isAccountant = staff?.role === 'accountant';
-  const isPasswordRole = isAdmin || isAccountant;
+  const isOwner = staff?.role === 'owner';
+  const isPasswordRole = isAdmin || isAccountant || isOwner;
 
   useEffect(() => {
     if (staff && visible) {
@@ -194,13 +195,19 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
               <Shield size={16} color="#810021" />
               <Text className="text-base font-bold text-[#810021]">
                 Back-Office Account:{' '}
-                {isAccountant ? 'Accountant (Read-Only Audit)' : 'Administrator / Manager'}
+                {isOwner
+                  ? 'Owner (Read-Only Overview)'
+                  : isAccountant
+                    ? 'Accountant (Read-Only Audit)'
+                    : 'Administrator / Manager'}
               </Text>
             </View>
             <Text className="mt-1 text-base text-[#706864]">
-              {isAccountant
-                ? 'Scoped Back-Office Account for Sales, Receipts, and Daily Time Record (DTR) audit. Role is locked.'
-                : 'Privileged Back-Office Account with management and supervisor oversight. Role is locked.'}
+              {isOwner
+                ? 'Scoped Back-Office Account for read-only Sales, Receipts, and Daily Time Record (DTR) overview. Role is locked.'
+                : isAccountant
+                  ? 'Scoped Back-Office Account for Sales, Receipts, and Daily Time Record (DTR) audit. Role is locked.'
+                  : 'Privileged Back-Office Account with management and supervisor oversight. Role is locked.'}
             </Text>
           </View>
         ) : staff.is_workflow_staff ? (
@@ -213,7 +220,8 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
             </View>
             <View className="flex-row flex-wrap gap-2">
               {POS_SYSTEM_ROLES.filter(
-                (item) => item.value !== 'admin' && item.value !== 'accountant'
+                (item) =>
+                  item.value !== 'admin' && item.value !== 'accountant' && item.value !== 'owner'
               ).map((item) => {
                 const isSelected = role === item.value;
                 return (
@@ -284,7 +292,8 @@ export const EditStaffModal: React.FC<EditStaffModalProps> = ({
             <View className="flex-row items-center gap-2">
               <Lock size={16} color="#810021" />
               <Text className="text-base font-bold text-[#1A1617]">
-                Reset {isAccountant ? 'Accountant' : 'Administrator'} Password (Optional)
+                Reset {isOwner ? 'Owner' : isAccountant ? 'Accountant' : 'Administrator'} Password
+                (Optional)
               </Text>
             </View>
             <View className="flex-row items-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] px-3.5 min-h-[48px]">

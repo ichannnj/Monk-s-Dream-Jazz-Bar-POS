@@ -96,7 +96,10 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
         adminApi.getAttendancePunchesForRange(dateRange.start, dateRange.end).catch(() => []),
         adminApi.getVenueSettings().catch(() => null),
       ]);
-      const floorRoster = roster.filter((s) => (s.role || '').toLowerCase() !== 'accountant');
+      const floorRoster = roster.filter((s) => {
+        const r = (s.role || '').toLowerCase();
+        return r !== 'accountant' && r !== 'owner';
+      });
       const floorUserIds = new Set(floorRoster.map((s) => s.id));
       setStaffRoster(floorRoster);
       setAttendanceRecords(records.filter((r) => floorUserIds.has(r.user_id)));

@@ -126,15 +126,21 @@ export const LoginScreen: React.FC = () => {
               );
             }
 
-            const isAccountant = (result.user.role || '').toLowerCase() === 'accountant';
+            const normalizedRole = (result.user.role || '').toLowerCase();
+            const isAccountant = normalizedRole === 'accountant';
+            const isOwner = normalizedRole === 'owner';
             toast.success(
-              isAccountant
-                ? `Accountant session verified: ${result.user.displayName}`
-                : `Administrator session verified: ${result.user.displayName} (Manager)`,
+              isOwner
+                ? `Owner session verified: ${result.user.displayName}`
+                : isAccountant
+                  ? `Accountant session verified: ${result.user.displayName}`
+                  : `Administrator session verified: ${result.user.displayName} (Manager)`,
               {
-                title: isAccountant
-                  ? 'Accountant Portal Access Granted'
-                  : 'Admin Console Access Granted',
+                title: isOwner
+                  ? 'Owner Portal Access Granted'
+                  : isAccountant
+                    ? 'Accountant Portal Access Granted'
+                    : 'Admin Console Access Granted',
               }
             );
             return;

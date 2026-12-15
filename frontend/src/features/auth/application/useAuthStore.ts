@@ -9,6 +9,7 @@ export interface User {
   role:
     | 'admin'
     | 'accountant'
+    | 'owner'
     | 'waiter'
     | 'cashier'
     | 'barista'

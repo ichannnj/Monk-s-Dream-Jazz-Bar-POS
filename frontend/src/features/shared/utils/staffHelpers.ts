@@ -36,6 +36,8 @@ export function getStaffRoleLabel(role?: string | null): string {
       return 'Manager';
     case 'accountant':
       return 'Accountant';
+    case 'owner':
+      return 'Owner';
     case 'cashier':
       return 'Cashier';
     case 'waiter':
