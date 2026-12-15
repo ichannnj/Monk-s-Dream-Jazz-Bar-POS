@@ -3,7 +3,12 @@ import { Platform } from 'react-native';
 import { adminApi, type SalesAnalyticsOverview } from '../../../data/admin.api';
 import { exportFinancialOverviewToExcel } from '../../../utils/readingExcelExport';
 import { toast } from '@/features/shared/toast/useToastStore';
-import { addBusinessDays, printHtmlElement, toBusinessDate } from '@/features/shared';
+import {
+  printHtmlElement,
+  type PosDatePickerSelection,
+  toBusinessDate,
+  addBusinessDays,
+} from '@/features/shared';
 import {
   type StationFilter,
   type ModeFilter,
@@ -42,14 +47,16 @@ export function useTransactionsOverviewController(
     endStr: string;
   } | null>(null);
 
-  const [specificDate, setSpecificDate] = useState<string>(() => toBusinessDate());
+  const [customRange, setCustomRange] = useState<{ startDate: string; endDate: string } | null>(
+    null
+  );
+  const [specificDate, setSpecificDate] = useState<string>(() => {
+    const today = new Date();
+    return today.toISOString().split('T')[0];
+  });
 
-  const [calendarYear, setCalendarYear] = useState<number>(() =>
-    Number(toBusinessDate().slice(0, 4))
-  );
-  const [calendarMonth, setCalendarMonth] = useState<number>(
-    () => Number(toBusinessDate().slice(5, 7)) - 1
-  );
+  const [calendarYear, setCalendarYear] = useState<number>(() => new Date().getFullYear());
+  const [calendarMonth, setCalendarMonth] = useState<number>(() => new Date().getMonth());
 
   const [liveAnalytics, setLiveAnalytics] = useState<SalesAnalyticsOverview | null>(
     initialAnalytics
@@ -57,8 +64,14 @@ export function useTransactionsOverviewController(
   const [isFetchingAnalytics, setIsFetchingAnalytics] = useState(false);
 
   const dateBounds = useMemo(() => {
-    return calculateDateBounds(selectedPeriod, specificDate, selectedWeekRange, selectedMonthYear);
-  }, [selectedPeriod, specificDate, selectedWeekRange, selectedMonthYear]);
+    return calculateDateBounds(
+      selectedPeriod,
+      specificDate,
+      selectedWeekRange,
+      selectedMonthYear,
+      customRange
+    );
+  }, [selectedPeriod, specificDate, selectedWeekRange, selectedMonthYear, customRange]);
 
   const fetchAnalyticsData = useCallback(async () => {
     setIsFetchingAnalytics(true);
@@ -122,9 +135,10 @@ export function useTransactionsOverviewController(
       selectedPeriod,
       specificDate,
       selectedWeekRange,
-      selectedMonthYear
+      selectedMonthYear,
+      customRange
     );
-  }, [selectedPeriod, specificDate, selectedWeekRange, selectedMonthYear]);
+  }, [selectedPeriod, specificDate, selectedWeekRange, selectedMonthYear, customRange]);
 
   const handlePrintReport = () => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
@@ -205,22 +219,30 @@ export function useTransactionsOverviewController(
     const mm = String(calendarMonth + 1).padStart(2, '0');
     const dd = String(day).padStart(2, '0');
     const dateStr = `${yyyy}-${mm}-${dd}`;
-    const todayStr = toBusinessDate();
 
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     if (dateStr > todayStr) {
       toast.warning('Future days cannot be selected.', { title: 'Invalid Selection' });
       return;
     }
 
     if (datePickerMode === 'week') {
-      const targetDate = new Date(Date.UTC(yyyy, calendarMonth, day));
-      const currentDay = targetDate.getUTCDay();
+      const targetDate = new Date(yyyy, calendarMonth, day);
+      const currentDay = targetDate.getDay();
       const distanceToMonday = (currentDay + 6) % 7;
-      const startStr = addBusinessDays(dateStr, -distanceToMonday);
-      const rawEndStr = addBusinessDays(startStr, 6);
-      const endStr = rawEndStr > todayStr ? todayStr : rawEndStr;
+      const startWeek = new Date(yyyy, calendarMonth, day - distanceToMonday, 0, 0, 0);
+      const endWeek = new Date(yyyy, calendarMonth, day - distanceToMonday + 6, 23, 59, 59, 999);
 
-      setSelectedWeekRange({ startStr, endStr });
+      const cappedEndWeek =
+        endWeek > now
+          ? new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
+          : endWeek;
+
+      setSelectedWeekRange({
+        startStr: startWeek.toISOString(),
+        endStr: cappedEndWeek.toISOString(),
+      });
       setSelectedPeriod('select_week');
       setIsDatePickerModalOpen(false);
       return;
@@ -265,6 +287,41 @@ export function useTransactionsOverviewController(
     }
   };
 
+  const handleApplyDatePicker = (selection: PosDatePickerSelection) => {
+    const todayStr = toBusinessDate();
+    if (selection.mode === 'day' && selection.date) {
+      setSpecificDate(selection.date);
+      setSelectedPeriod(selection.date === todayStr ? 'daily' : 'custom');
+    } else if (selection.mode === 'week' && selection.startDate && selection.endDate) {
+      setSelectedWeekRange({ startStr: selection.startDate, endStr: selection.endDate });
+      setSelectedPeriod('select_week');
+    } else if (
+      selection.mode === 'month' &&
+      selection.year !== undefined &&
+      selection.month !== undefined
+    ) {
+      setSelectedMonthYear({ year: selection.year, month: selection.month });
+      setSelectedPeriod('select_month');
+    } else if (selection.mode === 'range' && selection.startDate && selection.endDate) {
+      setCustomRange({ startDate: selection.startDate, endDate: selection.endDate });
+      setSelectedPeriod('custom_range');
+    }
+  };
+
+  const handleStepDay = (step: -1 | 1) => {
+    const todayStr = toBusinessDate();
+    const base =
+      selectedPeriod === 'yesterday'
+        ? addBusinessDays(todayStr, -1)
+        : selectedPeriod === 'custom'
+          ? specificDate
+          : todayStr;
+    const next = addBusinessDays(base, step);
+    if (next > todayStr) return;
+    setSpecificDate(next);
+    setSelectedPeriod(next === todayStr ? 'daily' : 'custom');
+  };
+
   return {
     subTab,
     setSubTab,
@@ -286,6 +343,9 @@ export function useTransactionsOverviewController(
     setSelectedMonthYear,
     selectedWeekRange,
     specificDate,
+    customRange,
+    handleApplyDatePicker,
+    handleStepDay,
     calendarYear,
     setCalendarYear,
     calendarMonth,
