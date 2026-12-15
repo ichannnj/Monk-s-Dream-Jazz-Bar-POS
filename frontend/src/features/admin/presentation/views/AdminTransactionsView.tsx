@@ -4,7 +4,7 @@ import { BarChart3, Receipt, TrendingUp, Coffee, Sparkles, FileText } from 'luci
 import { ChecksHistoryView } from '@/features/check-history/presentation/ChecksHistoryView';
 import { AdminTrendsReportView } from './trends/AdminTrendsReportView';
 import { AdminReadingsView } from './readings/AdminReadingsView';
-import { type PosDropdownOption } from '@/features/shared';
+import { PosDropdown, type PosDropdownOption } from '@/features/shared';
 import {
   type AdminTransactionsViewProps,
   type ModeFilter,
@@ -108,7 +108,19 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
           <Text className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
             Reports &amp; Fiscal Hub
           </Text>
-          <View className="flex-row flex-wrap items-center gap-2">
+          {/* Phone (< 640px): Compact PosDropdown sub-view switcher */}
+          <View className="sm:hidden">
+            <PosDropdown
+              options={subTabOptions}
+              value={subTab}
+              onChange={setSubTab}
+              prefixLabel="View:"
+              sheetTitle="Select Report View"
+            />
+          </View>
+
+          {/* Tablet & Desktop (>= 640px): Instant pill tabs */}
+          <View className="hidden sm:flex flex-row flex-wrap items-center gap-2">
             {subTabOptions.map((tab) => {
               const isActive = subTab === tab.value;
               const IconComp = tab.icon;
@@ -144,7 +156,7 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
         <AdminReadingsView isReadOnly={isReadOnly} />
       ) : subTab === 'checks' ? (
         <View className="flex-1 w-full max-w-[1440px] mx-auto">
-          <ChecksHistoryView showInternalAuditBreakdown />
+          <ChecksHistoryView showInternalAuditBreakdown isReadOnly={isReadOnly} />
         </View>
       ) : subTab === 'trends' ? (
         <View className="flex-1">

@@ -36,12 +36,13 @@ export const staffRosterApi = {
     const cleanUsername = payload.username.trim().toLowerCase().replace(/\s+/g, '_');
     const cleanPin = payload.pin.trim();
 
-    const isPasswordRole = payload.role === 'admin' || payload.role === 'accountant';
+    const isPasswordRole =
+      payload.role === 'admin' || payload.role === 'accountant' || payload.role === 'owner';
 
     if (!cleanUsername) {
       throw new Error('Staff ID / Username is required.');
     }
-    if (payload.role !== 'accountant' && !/^\d{4}$/.test(cleanPin)) {
+    if (payload.role !== 'accountant' && payload.role !== 'owner' && !/^\d{4}$/.test(cleanPin)) {
       throw new Error('A 4-digit numeric PIN is required for POS user accounts.');
     }
 
@@ -189,7 +190,7 @@ export const staffRosterApi = {
     }
     if (payload.role !== undefined) updateData.role = payload.role;
     if (payload.job_title !== undefined) updateData.job_title = payload.job_title?.trim() || null;
-    if (payload.role === 'admin' || payload.role === 'accountant') {
+    if (payload.role === 'admin' || payload.role === 'accountant' || payload.role === 'owner') {
       updateData.base_daily_rate = 0;
       updateData.overtime_hourly_rate_override = null;
     } else {

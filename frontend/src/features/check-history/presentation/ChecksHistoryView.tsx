@@ -25,6 +25,7 @@ export interface ChecksHistoryViewProps {
   timeframeLabel?: string;
   mode?: 'all' | 'ALL' | 'CAFE' | 'EVENT';
   showInternalAuditBreakdown?: boolean;
+  isReadOnly?: boolean;
 }
 
 export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({

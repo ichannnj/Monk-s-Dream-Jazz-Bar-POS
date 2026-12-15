@@ -294,8 +294,8 @@ export default function App() {
       );
     }
 
-    // Accountant role: strictly isolated to Back-Office Sales & Attendance (no Floor POS switch)
-    if (role === 'accountant') {
+    // Accountant & Owner roles: strictly isolated to Back-Office Sales & Attendance (no Floor POS switch)
+    if (role === 'accountant' || role === 'owner') {
       return <AdminBackOfficeScreen />;
     }
 

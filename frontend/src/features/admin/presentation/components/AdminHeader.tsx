@@ -2,9 +2,13 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Sun, Flame, Layers, LogOut, Clock, Menu, WifiOff } from 'lucide-react-native';
 import { useAuthStore } from '@/features/auth';
-import { getStaffFirstName, getStaffInitials } from '@/features/shared/utils/staffHelpers';
+import {
+  getStaffFirstName,
+  getStaffInitials,
+  getStaffRoleLabel,
+} from '@/features/shared/utils/staffHelpers';
 import { useNetworkLatency } from '@/features/shared/hooks/useNetworkLatency';
-import type { AdminRoute } from '../../domain/admin.types';
+import { isReadOnlyAuditRole, type AdminRoute } from '../../domain/admin.types';
 
 interface AdminHeaderProps {
   currentRoute: AdminRoute;
@@ -51,6 +55,8 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   const staffFullName = currentUser?.displayName || 'Dana Cruz';
   const staffFirstName = useMemo(() => getStaffFirstName(staffFullName), [staffFullName]);
   const staffInitials = useMemo(() => getStaffInitials(staffFullName), [staffFullName]);
+  const isReadOnlyAudit = isReadOnlyAuditRole(currentUser?.role);
+  const roleLabel = getStaffRoleLabel(currentUser?.role);
 
   return (
     <View className="relative w-full flex-row items-center justify-center border-b border-[#D8D2C5] bg-[#F5F3EB] px-3 sm:px-6 py-2.5 min-h-[68px]">
@@ -148,6 +154,13 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           >
             {staffFirstName}
           </Text>
+          {isReadOnlyAudit && (
+            <View className="ml-2 rounded-full bg-[#810021]/10 border border-[#810021]/25 px-2.5 py-0.5">
+              <Text className="text-base font-bold text-[#810021] whitespace-nowrap">
+                {roleLabel} · View-Only
+              </Text>
+            </View>
+          )}
         </Pressable>
 
         {/* Logout Button */}

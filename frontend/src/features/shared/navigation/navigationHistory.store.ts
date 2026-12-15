@@ -73,7 +73,8 @@ function getInitialEntryForUser(
     normalizedRole === 'admin' ||
     normalizedRole === 'manager' ||
     normalizedRole === 'administrator' ||
-    normalizedRole === 'accountant'
+    normalizedRole === 'accountant' ||
+    normalizedRole === 'owner'
   ) {
     return { scope: 'admin', route: 'dashboard' };
   }

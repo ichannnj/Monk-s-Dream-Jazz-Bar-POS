@@ -39,6 +39,11 @@ export const POS_SYSTEM_ROLES: { value: StaffRoleType; label: string; desc: stri
     label: 'Accountant',
     desc: 'Read-only sales, receipts & DTR attendance audit',
   },
+  {
+    value: 'owner',
+    label: 'Owner',
+    desc: 'Read-only sales, receipts & DTR attendance overview',
+  },
   { value: 'admin', label: 'Manager / Admin', desc: 'Full back-office & POS oversight' },
 ];
 
@@ -108,8 +113,8 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
       toast.error('Staff ID / Username is required for POS login', { title: 'Validation Error' });
       return;
     }
-    const isPasswordRole = role === 'admin' || role === 'accountant';
-    if (role !== 'accountant' && !/^\d{4}$/.test(pin.trim())) {
+    const isPasswordRole = role === 'admin' || role === 'accountant' || role === 'owner';
+    if (role !== 'accountant' && role !== 'owner' && !/^\d{4}$/.test(pin.trim())) {
       toast.error('A 4-digit numeric PIN is required for POS login', {
         title: 'Invalid PIN',
       });
@@ -134,11 +139,17 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
       await adminApi.createStaffUser({
         display_name: displayName.trim(),
         username: username.trim(),
-        pin: role === 'accountant' ? '' : pin.trim(),
+        pin: role === 'accountant' || role === 'owner' ? '' : pin.trim(),
         role,
         job_title:
           jobTitle.trim() ||
-          (role === 'admin' ? 'Administrator' : role === 'accountant' ? 'Accountant' : null),
+          (role === 'admin'
+            ? 'Administrator'
+            : role === 'accountant'
+              ? 'Accountant'
+              : role === 'owner'
+                ? 'Owner'
+                : null),
         base_daily_rate: isPasswordRole ? 0 : parsedRate,
         phone: phone.trim() || null,
         email: email.trim() || null,
@@ -229,7 +240,7 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
         </View>
 
         <View className="flex-col sm:flex-row gap-4">
-          {role !== 'accountant' && (
+          {role !== 'accountant' && role !== 'owner' && (
             <View className="w-full sm:flex-1">
               <AdminInput
                 label={
@@ -260,14 +271,16 @@ export const CreateUserAccountModal: React.FC<CreateUserAccountModalProps> = ({
           </View>
         </View>
 
-        {(role === 'admin' || role === 'accountant') && (
+        {(role === 'admin' || role === 'accountant' || role === 'owner') && (
           <View className="rounded-xl border border-[#810021]/30 bg-[#F5F3EB] p-3.5 space-y-2">
             <View className="flex-row items-center gap-2">
               <Lock size={16} color="#810021" />
               <Text className="text-base font-bold text-[#1A1617]">
-                {role === 'accountant'
-                  ? 'Initial Accountant Password'
-                  : 'Initial Administrator Password'}{' '}
+                {role === 'owner'
+                  ? 'Initial Owner Password'
+                  : role === 'accountant'
+                    ? 'Initial Accountant Password'
+                    : 'Initial Administrator Password'}{' '}
                 <Text className="text-[#9F1239] font-bold">*</Text>
               </Text>
             </View>

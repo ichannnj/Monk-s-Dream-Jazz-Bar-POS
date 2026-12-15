@@ -8,11 +8,12 @@ interface DashboardBestSellersAndStationsSectionProps {
   telemetry: DashboardTelemetry;
   nowMs: number;
   onNavigateRoute: (route: AdminRoute) => void;
+  isReadOnly?: boolean;
 }
 
 export const DashboardBestSellersAndStationsSection: React.FC<
   DashboardBestSellersAndStationsSectionProps
-> = ({ telemetry, nowMs, onNavigateRoute }) => {
+> = ({ telemetry, nowMs, onNavigateRoute, isReadOnly = false }) => {
   const stations = telemetry.stations || [];
 
   return (
@@ -20,14 +21,16 @@ export const DashboardBestSellersAndStationsSection: React.FC<
       <View>
         <View className="flex-row items-center justify-between mb-3 flex-wrap gap-2">
           <Text className="text-pos-lg font-bold text-[#1A1617]">Live Stations</Text>
-          <Pressable
-            onPress={() => onNavigateRoute('stations')}
-            accessibilityRole="button"
-            className="min-h-[48px] min-w-[48px] px-3 flex-row items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85"
-          >
-            <Text className="text-base font-bold text-[#810021]">Stations</Text>
-            <ArrowRight size={16} color="#810021" className="ml-1.5" />
-          </Pressable>
+          {!isReadOnly && (
+            <Pressable
+              onPress={() => onNavigateRoute('stations')}
+              accessibilityRole="button"
+              className="min-h-[48px] min-w-[48px] px-3 flex-row items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85"
+            >
+              <Text className="text-base font-bold text-[#810021]">Stations</Text>
+              <ArrowRight size={16} color="#810021" className="ml-1.5" />
+            </Pressable>
+          )}
         </View>
 
         {stations.length === 0 ? (

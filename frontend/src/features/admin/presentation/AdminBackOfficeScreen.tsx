@@ -13,7 +13,12 @@ import {
 } from '@/features/shared';
 import { useAuthStore } from '@/features/auth';
 import { isRouteAllowedForRole } from './components/adminNavigation.config';
-import type { AdminRoute, DashboardTelemetry, TimeframeFilter } from '../domain/admin.types';
+import {
+  isReadOnlyAuditRole,
+  type AdminRoute,
+  type DashboardTelemetry,
+  type TimeframeFilter,
+} from '../domain/admin.types';
 import {
   adminApi,
   type InventoryItemAdmin,
@@ -41,9 +46,9 @@ import { ManagerModeSwitchModal } from '@/features/floor/presentation/ManagerMod
 export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> = ({
   onSwitchToFloor,
 }) => {
-  const { isMobile } = useResponsive();
+  const { isMobile, isTablet } = useResponsive();
   const currentUser = useAuthStore((s) => s.currentUser);
-  const isAccountant = (currentUser?.role || '').toLowerCase() === 'accountant';
+  const isReadOnlyAudit = isReadOnlyAuditRole(currentUser?.role);
   const currentRoute = useNavigationHistoryStore((s) => s.adminRoute);
   const navigateTo = useNavigationHistoryStore((s) => s.navigateTo);
 
@@ -58,10 +63,10 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
   );
 
   useEffect(() => {
-    if (isAccountant && !isRouteAllowedForRole(currentRoute, 'accountant')) {
+    if (isReadOnlyAudit && !isRouteAllowedForRole(currentRoute, currentUser?.role)) {
       navigateTo({ scope: 'admin', route: 'dashboard' });
     }
-  }, [isAccountant, currentRoute, navigateTo]);
+  }, [isReadOnlyAudit, currentUser?.role, currentRoute, navigateTo]);
   const { operatingMode, setOperatingMode } = useVenueStore();
   const unreadChatCount = useChatStore((state) =>
     state.conversations.reduce((sum, c) => sum + (c.unreadCount || 0), 0)
@@ -96,8 +101,8 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
       try {
         const [settingsRes, invRes, prodRes, analRes, telemRes] = await Promise.allSettled([
           adminApi.getVenueSettings(),
-          isAccountant ? Promise.resolve([]) : adminApi.getInventoryItems(),
-          isAccountant ? Promise.resolve([]) : adminApi.getProductsWithBOM(),
+          isReadOnlyAudit ? Promise.resolve([]) : adminApi.getInventoryItems(),
+          isReadOnlyAudit ? Promise.resolve([]) : adminApi.getProductsWithBOM(),
           adminApi.getSalesOverview(),
           adminTelemetryService.fetchDashboardTelemetry(activeTimeframe, {
             ignoreResetBaseline: shouldIgnoreReset,
@@ -226,7 +231,8 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
           onRefresh={() => loadData(timeframe)}
           onNavigateRoute={handleRouteChange}
           isLoading={isLoading}
-          isReadOnly={isAccountant}
+          isReadOnly={isReadOnlyAudit}
+          userRole={currentUser?.role}
           timeframe={timeframe}
           onChangeTimeframe={(tf) => {
             setTimeframe(tf);
@@ -244,7 +250,8 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
             onRefresh={() => loadData(timeframe)}
             onNavigateRoute={handleRouteChange}
             isLoading={isLoading}
-            isReadOnly={isAccountant}
+            isReadOnly={isReadOnlyAudit}
+            userRole={currentUser?.role}
             timeframe={timeframe}
             onChangeTimeframe={(tf) => {
               setTimeframe(tf);
@@ -269,8 +276,8 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
         return (
           <AdminAttendancePayrollView
             onRefresh={loadData}
-            onNavigateToRoster={isAccountant ? undefined : () => handleRouteChange('staff')}
-            isReadOnly={isAccountant}
+            onNavigateToRoster={isReadOnlyAudit ? undefined : () => handleRouteChange('staff')}
+            isReadOnly={isReadOnlyAudit}
           />
         );
       case 'stations':
@@ -296,7 +303,7 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
           <AdminTransactionsView
             analytics={analytics}
             onRefresh={loadData}
-            isReadOnly={isAccountant}
+            isReadOnly={isReadOnlyAudit}
           />
         );
       case 'tables':
@@ -323,7 +330,7 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
         currentRoute={currentRoute}
         onRouteChange={handleRouteChange}
         unreadChatCount={unreadChatCount}
-        onSwitchToFloor={isAccountant ? undefined : onSwitchToFloor}
+        onSwitchToFloor={isReadOnlyAudit ? undefined : onSwitchToFloor}
       />
 
       {/* Main Content Workspace */}
@@ -332,10 +339,10 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
         <AdminHeader
           currentRoute={currentRoute}
           operatingMode={operatingMode}
-          onToggleOperatingMode={isAccountant ? undefined : handleToggleMode}
-          onSwitchToFloor={isAccountant ? undefined : onSwitchToFloor}
+          onToggleOperatingMode={isReadOnlyAudit ? undefined : handleToggleMode}
+          onSwitchToFloor={isReadOnlyAudit ? undefined : onSwitchToFloor}
           onOpenDrawer={() => setIsDrawerOpen(true)}
-          onNavigateProfile={isAccountant ? undefined : () => handleRouteChange('profile')}
+          onNavigateProfile={isReadOnlyAudit ? undefined : () => handleRouteChange('profile')}
         />
 
         {/* Dynamic Route Body */}
@@ -345,8 +352,8 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
           </AnimatedFadeTransition>
         </View>
 
-        {/* Mobile Bottom Navigation Bar (< 768px) */}
-        {isMobile && (
+        {/* Mobile & Read-Only Tablet Bottom Navigation Bar */}
+        {(isMobile || (isTablet && isReadOnlyAudit)) && (
           <AdminBottomNav
             currentRoute={currentRoute}
             onRouteChange={handleRouteChange}
@@ -364,8 +371,8 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
         onRouteChange={handleRouteChange}
         unreadChatCount={unreadChatCount}
         operatingMode={operatingMode}
-        onToggleOperatingMode={isAccountant ? undefined : handleToggleMode}
-        onSwitchToFloor={isAccountant ? undefined : onSwitchToFloor}
+        onToggleOperatingMode={isReadOnlyAudit ? undefined : handleToggleMode}
+        onSwitchToFloor={isReadOnlyAudit ? undefined : onSwitchToFloor}
       />
 
       {/* Operating Mode Switch Confirmation Modal */}

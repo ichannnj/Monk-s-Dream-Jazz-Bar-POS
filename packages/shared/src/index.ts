@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const RoleEnum = z.enum([
   'admin',
   'accountant',
+  'owner',
   'cashier',
   'waiter',
   'station_bar',
