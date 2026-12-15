@@ -57,12 +57,16 @@ export interface AttendanceDailyLogEntry {
   role: string;
   isPosUser: boolean;
   date: string;
+  dayName?: string;
   status: string;
   firstIn: string | null;
   lastOut: string | null;
   splitPunches: string;
   regularHours: number;
   overtimeHours: number;
+  nightDiffHours?: number;
+  lateMinutes?: number;
+  undertimeMinutes?: number;
   hoursWorked: number;
   needsReview?: boolean;
   notes?: string | null;

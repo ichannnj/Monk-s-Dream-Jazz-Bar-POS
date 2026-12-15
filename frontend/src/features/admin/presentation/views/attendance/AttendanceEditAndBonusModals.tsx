@@ -180,7 +180,7 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
       headerIcon={<Award size={20} color="#810021" />}
       size="md"
       footer={
-        <>
+        <View className="w-full flex-row items-center justify-end gap-3">
           <Pressable
             onPress={() => setEditingRecord(null)}
             disabled={isSaving}
@@ -203,7 +203,7 @@ export const AttendanceEditAndBonusModals: React.FC<AttendanceEditAndBonusModals
               {isSaving ? 'Saving…' : 'Save Shift'}
             </Text>
           </Pressable>
-        </>
+        </View>
       }
     >
       {editingRecord && (

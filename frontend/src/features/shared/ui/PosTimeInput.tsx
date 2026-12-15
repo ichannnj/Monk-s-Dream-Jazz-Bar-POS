@@ -233,7 +233,7 @@ export const PosTimeInput: React.FC<PosTimeInputProps> = ({
         </View>
 
         {/* -15m / +15m Nudge & Quick Sheet Trigger */}
-        <View className="flex-row items-center gap-1 ml-auto">
+        <View className="flex-row items-center gap-2 ml-auto">
           <Pressable
             onPress={() => handleNudge(-15)}
             disabled={disabled}

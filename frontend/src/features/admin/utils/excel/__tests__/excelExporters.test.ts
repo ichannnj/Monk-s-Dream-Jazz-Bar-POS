@@ -220,15 +220,25 @@ describe('Back-office .xlsx Exporters Round-Trip Suite', () => {
       'DTR Summary',
       'Daily Punch Logs',
       'Daily Hours Matrix',
+      'Per-Employee DTR',
     ]);
 
     const summary = wb.getWorksheet('DTR Summary')!;
     expect(String(summary.getCell('A1').value)).not.toMatch(/payroll/i);
-    expect(summary.getRow(5).getCell(8).value).toEqual({ formula: 'SUM(F5:G5)', result: 9 });
-    expect(summary.getRow(6).getCell(8).value).toEqual({ formula: 'SUM(H5:H5)', result: 9 });
+    // Cols: Name(1), User(2), Role(3), Type(4), Days(5), Absent(6), Wk1(7), Reg(8), OT(9), ND(10), Late(11), UT(12), Total(13)
+    expect(summary.getRow(5).getCell(13).value).toEqual({ formula: 'SUM(H5:I5)', result: 9 });
+    expect(summary.getRow(6).getCell(13).value).toEqual({
+      formula: 'SUM(M5:M5)',
+      result: undefined,
+    });
 
     const matrix = wb.getWorksheet('Daily Hours Matrix')!;
-    expect(matrix.getRow(5).getCell(6).value).toEqual({ formula: 'SUM(D5:E5)', result: 9 });
+    // Row 5 headers include Mon/Tue day names; Row 6 data has Dec 1 (D6), Dec 2 (E6), Wk1 Total (F6)
+    expect(String(matrix.getRow(5).getCell(4).value)).toMatch(/Tue\nDec 1/);
+    expect(matrix.getRow(6).getCell(6).value).toEqual({ formula: 'SUM(D6:E6)', result: undefined });
+
+    const perEmp = wb.getWorksheet('Per-Employee DTR')!;
+    expect(perEmp.getRow(5).getCell(2).value).toBe('Day');
   });
 
   it('exportDailyTimeRecordToExcel populates Sheet 2 (Daily Punch Logs) when dailyLogs is passed', async () => {
@@ -294,10 +304,11 @@ describe('Back-office .xlsx Exporters Round-Trip Suite', () => {
     const wb = await loadXlsx(bytes);
     const punchSheet = wb.getWorksheet('Daily Punch Logs')!;
     expect(punchSheet.getRow(5).getCell(1).value).toBe('2026-12-08');
-    expect(punchSheet.getRow(5).getCell(8).value).toBe('04:00 PM -> 12:00 AM');
-    expect(punchSheet.getRow(5).getCell(11).value).toEqual({ formula: 'SUM(I5:J5)', result: 8 });
-    expect(punchSheet.getRow(6).getCell(8).value).toBe('04:00 PM -> Active');
-    expect(punchSheet.getRow(7).getCell(11).value).toEqual({ formula: 'SUM(K5:K6)', result: 11 });
+    expect(punchSheet.getRow(5).getCell(2).value).toBe('Tue');
+    expect(punchSheet.getRow(5).getCell(9).value).toBe('04:00 PM -> 12:00 AM');
+    expect(punchSheet.getRow(5).getCell(15).value).toEqual({ formula: 'SUM(J5:K5)', result: 8 });
+    expect(punchSheet.getRow(6).getCell(9).value).toBe('04:00 PM -> Active');
+    expect(punchSheet.getRow(8).getCell(15).value).toEqual({ formula: 'SUM(O7)', result: 11 });
   });
 
   it('exportFinancialOverviewToExcel & exportCashlessRegisterToExcel produce reconciled .xlsx without corkage double-count', async () => {

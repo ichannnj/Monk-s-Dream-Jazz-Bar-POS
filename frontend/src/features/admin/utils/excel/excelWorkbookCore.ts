@@ -21,6 +21,7 @@ export const EXCEL_NUM_FORMATS = {
   PERCENT: '0.00%',
   INTEGER: '#,##0',
   DECIMAL: '#,##0.00',
+  MINUTES: '#,##0" m"',
 } as const;
 
 /**
@@ -46,6 +47,7 @@ export function createBrandedWorkbook(creator = "Monk's Dream Jazz Bar POS"): Ex
 
 export interface BrandedSheetOptions {
   freezeRow?: number;
+  freezeCol?: number;
   autoFilter?:
     string | { from: { row: number; column: number }; to: { row: number; column: number } };
   landscape?: boolean;
@@ -65,7 +67,16 @@ export function addBrandedSheet(
       fitToWidth: 1,
       fitToHeight: 0,
     },
-    views: options.freezeRow ? [{ state: 'frozen', ySplit: options.freezeRow }] : undefined,
+    views:
+      options.freezeRow || options.freezeCol
+        ? [
+            {
+              state: 'frozen',
+              ySplit: options.freezeRow || 0,
+              xSplit: options.freezeCol || 0,
+            },
+          ]
+        : undefined,
   });
 
   if (options.autoFilter) {
@@ -240,6 +251,78 @@ export function styleTotalRow(row: ExcelJS.Row, colCount: number): void {
       bottom: { style: 'double', color: { argb: EXCEL_BRAND_COLORS.velvetWine } },
     };
   }
+}
+
+export function styleSubtotalRow(row: ExcelJS.Row, colCount: number): void {
+  row.height = 21;
+  for (let c = 1; c <= colCount; c++) {
+    const cell = row.getCell(c);
+    cell.font = {
+      name: 'Calibri',
+      size: 10,
+      bold: true,
+      color: { argb: EXCEL_BRAND_COLORS.stoneText },
+    };
+    cell.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FFEFECE4' },
+    };
+    cell.alignment = { vertical: 'middle' };
+    cell.border = {
+      top: { style: 'thin', color: { argb: EXCEL_BRAND_COLORS.borderMedium } },
+      bottom: { style: 'thin', color: { argb: EXCEL_BRAND_COLORS.borderMedium } },
+    };
+  }
+}
+
+export function styleWeekendDataRow(row: ExcelJS.Row, colCount: number): void {
+  row.height = 20;
+  for (let c = 1; c <= colCount; c++) {
+    const cell = row.getCell(c);
+    cell.font = {
+      name: 'Calibri',
+      size: 10,
+      color: { argb: EXCEL_BRAND_COLORS.mutedText },
+    };
+    cell.fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FFF3F1EB' },
+    };
+    cell.alignment = { vertical: 'middle' };
+    cell.border = {
+      bottom: { style: 'thin', color: { argb: EXCEL_BRAND_COLORS.borderLight } },
+      left: { style: 'thin', color: { argb: EXCEL_BRAND_COLORS.borderLight } },
+      right: { style: 'thin', color: { argb: EXCEL_BRAND_COLORS.borderLight } },
+    };
+  }
+}
+
+export function styleSuperHeaderCell(
+  cell: ExcelJS.Cell,
+  label: string,
+  fillArgb: string = EXCEL_BRAND_COLORS.deepWine
+): void {
+  cell.value = sanitizeExcelText(label);
+  cell.font = {
+    name: 'Calibri',
+    size: 10,
+    bold: true,
+    color: { argb: EXCEL_BRAND_COLORS.white },
+  };
+  cell.fill = {
+    type: 'pattern',
+    pattern: 'solid',
+    fgColor: { argb: fillArgb },
+  };
+  cell.alignment = { horizontal: 'center', vertical: 'middle' };
+  cell.border = {
+    top: { style: 'thin', color: { argb: 'FF000000' } },
+    bottom: { style: 'thin', color: { argb: 'FF000000' } },
+    left: { style: 'thin', color: { argb: 'FF44403C' } },
+    right: { style: 'thin', color: { argb: 'FF44403C' } },
+  };
 }
 
 export function styleMetaLabelCell(cell: ExcelJS.Cell): void {

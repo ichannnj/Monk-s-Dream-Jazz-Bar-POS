@@ -12,6 +12,11 @@ import type {
 } from './attendance.types';
 import { enumerateDatesInRange } from './attendanceDateUtils';
 import { getServerNowMs } from '../../../../shared/utils/elapsedTime';
+import {
+  computeShiftTardinessMinutes,
+  computeShiftUndertimeMinutes,
+} from './attendanceOvertimeUtils';
+import { computeNightDiffHours, getManilaDayInfo } from './dtrReportMetrics';
 
 const roundHours = (val: number): number => Math.round(val * 10) / 10;
 
@@ -237,6 +242,25 @@ export function computeMultiDayAggregates(
   return Array.from(map.values()).filter((item) => {
     if (statusFilter === 'pos_only' && !item.staff.is_workflow_staff) return false;
     if (statusFilter === 'support_only' && item.staff.is_workflow_staff) return false;
+    if (statusFilter === 'absent' && item.shiftsWorked > 0) return false;
+    if (
+      statusFilter === 'clocked_in' &&
+      !attendanceRecords.some((r) => r.user_id === item.staff.id && r.shift_status === 'CLOCKED_IN')
+    ) {
+      return false;
+    }
+    if (
+      statusFilter === 'completed' &&
+      !attendanceRecords.some((r) => r.user_id === item.staff.id && r.shift_status === 'COMPLETED')
+    ) {
+      return false;
+    }
+    if (
+      statusFilter === 'needs_review' &&
+      !attendanceRecords.some((r) => r.user_id === item.staff.id && Boolean(r.needs_review))
+    ) {
+      return false;
+    }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       return (
@@ -323,6 +347,9 @@ export function buildDailyLogs(params: {
   multiDayAggregates: MultiDayAggregateItem[];
   attendanceRecords: AttendanceRecordAdmin[];
   punches: AttendancePunchLog[];
+  shiftStartTime?: string;
+  standardShiftHours?: number;
+  lateGraceMinutes?: number;
   nowMs?: number;
 }): AttendanceDailyLogEntry[] {
   const {
@@ -332,6 +359,9 @@ export function buildDailyLogs(params: {
     multiDayAggregates,
     attendanceRecords,
     punches,
+    shiftStartTime = '16:00',
+    standardShiftHours = 9,
+    lateGraceMinutes = 15,
     nowMs = getServerNowMs(),
   } = params;
 
@@ -357,6 +387,7 @@ export function buildDailyLogs(params: {
         role: item.staff.job_title || item.staff.role,
         isPosUser: item.staff.is_workflow_staff,
         date,
+        dayName: getManilaDayInfo(date).dayShort,
         status:
           item.shiftStatus === 'CLOCKED_IN'
             ? 'Clocked In'
@@ -368,6 +399,28 @@ export function buildDailyLogs(params: {
         splitPunches,
         regularHours: item.regularHours,
         overtimeHours: item.overtimeHours,
+        nightDiffHours: computeNightDiffHours({
+          clockInAt: item.firstClockInAt || item.clockInAt,
+          clockOutAt: item.clockOutAt,
+          punches: userPunches,
+          isPresent: item.isPresent,
+          shiftStatus: item.shiftStatus,
+          nowMs,
+        }),
+        lateMinutes: item.isPresent
+          ? computeShiftTardinessMinutes({
+              clockInIso: item.firstClockInAt || item.clockInAt,
+              shiftStartTime,
+              lateGraceMinutes,
+            })
+          : 0,
+        undertimeMinutes:
+          item.shiftStatus === 'COMPLETED'
+            ? computeShiftUndertimeMinutes({
+                hoursWorked: item.hoursWorked,
+                standardShiftHours,
+              })
+            : 0,
         hoursWorked: item.hoursWorked,
         needsReview: item.needsReview,
         notes: item.notes || null,
@@ -394,6 +447,7 @@ export function buildDailyLogs(params: {
       role: staff.job_title || staff.role,
       isPosUser: staff.is_workflow_staff,
       date: rec.date,
+      dayName: getManilaDayInfo(rec.date).dayShort,
       status:
         shiftStatus === 'CLOCKED_IN'
           ? 'Clocked In'
@@ -405,6 +459,26 @@ export function buildDailyLogs(params: {
       splitPunches: formatSplitShiftPunches(userPunches, shiftStatus),
       regularHours,
       overtimeHours,
+      nightDiffHours: computeNightDiffHours({
+        clockInAt: rec.first_clock_in_at || rec.clock_in_at,
+        clockOutAt: rec.clock_out_at,
+        punches: userPunches,
+        isPresent: rec.is_present,
+        shiftStatus,
+        nowMs,
+      }),
+      lateMinutes: computeShiftTardinessMinutes({
+        clockInIso: rec.first_clock_in_at || rec.clock_in_at,
+        shiftStartTime,
+        lateGraceMinutes,
+      }),
+      undertimeMinutes:
+        shiftStatus === 'COMPLETED'
+          ? computeShiftUndertimeMinutes({
+              hoursWorked,
+              standardShiftHours,
+            })
+          : 0,
       hoursWorked,
       needsReview: Boolean(rec.needs_review),
       notes: rec.notes || null,

@@ -11,11 +11,15 @@ import {
   type AttendanceExportTotals,
 } from '../../../utils/readingExcelExport';
 import type { AttendanceDailyLogEntry } from './attendance.types';
+import { enumerateDatesInRange } from './attendanceDateUtils';
+import { buildEmployeeDtrTimeline, getManilaDayInfo } from './dtrReportMetrics';
 
 export interface AttendanceReportModalProps {
   visible: boolean;
   onClose: () => void;
   dateRangeLabel: string;
+  startDate?: string;
+  endDate?: string;
   isSingleDay: boolean;
   items: AttendanceExportItem[];
   dailyLogs?: AttendanceDailyLogEntry[];
@@ -44,6 +48,8 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
   visible,
   onClose,
   dateRangeLabel,
+  startDate,
+  endDate,
   isSingleDay,
   items,
   dailyLogs = [],
@@ -51,6 +57,23 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
 }) => {
   useBackOverlay(visible, onClose, { label: 'AttendanceReportModal' });
   const [reportMode, setReportMode] = useState<DtrReportMode>('consolidated');
+
+  const calendarDates = useMemo(() => {
+    if (!isSingleDay && startDate && endDate) {
+      return enumerateDatesInRange(startDate, endDate, 31);
+    }
+    if (!isSingleDay && items[0]?.dailyHours) {
+      return items[0].dailyHours.map((d) => d.date);
+    }
+    return startDate ? [startDate] : [];
+  }, [isSingleDay, startDate, endDate, items]);
+
+  const showCutoffs = useMemo(() => {
+    if (isSingleDay || calendarDates.length <= 1) return false;
+    const has1st = calendarDates.some((d) => getManilaDayInfo(d).halfMonth === '1st');
+    const has2nd = calendarDates.some((d) => getManilaDayInfo(d).halfMonth === '2nd');
+    return has1st && has2nd;
+  }, [isSingleDay, calendarDates]);
 
   const employeeGroups = useMemo(() => {
     const map = new Map<
@@ -110,6 +133,8 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
     try {
       await exportDailyTimeRecordToExcel({
         dateRangeLabel,
+        startDate,
+        endDate,
         isSingleDay,
         items,
         totals,
@@ -452,121 +477,175 @@ export const AttendanceReportModal: React.FC<AttendanceReportModalProps> = ({
                       </Text>
                     </View>
                   ) : (
-                    employeeGroups.map((emp) => (
-                      <View
-                        key={emp.key}
-                        className="print-avoid-break rounded-xl border border-stone-300 bg-white p-4 mb-4"
-                      >
-                        {/* Employee Header */}
-                        <View className="flex-row items-center justify-between border-b border-stone-200 pb-2.5 mb-3">
-                          <View>
-                            <Text className="text-lg font-black text-[#1A1617]">{emp.name}</Text>
-                            <Text className="text-xs font-medium text-stone-600">
-                              @{emp.username} · {emp.role} (
-                              {emp.isPosUser ? 'POS User' : 'Support Staff'})
-                            </Text>
+                    employeeGroups.map((emp) => {
+                      const timeline = buildEmployeeDtrTimeline({
+                        dates: calendarDates,
+                        logs: emp.logs,
+                      });
+                      return (
+                        <View
+                          key={emp.key}
+                          className="print-avoid-break rounded-xl border border-stone-300 bg-white p-4 mb-4"
+                        >
+                          {/* Employee Header */}
+                          <View className="flex-row items-center justify-between border-b border-stone-200 pb-2.5 mb-3">
+                            <View>
+                              <Text className="text-lg font-black text-[#1A1617]">{emp.name}</Text>
+                              <Text className="text-xs font-medium text-stone-600">
+                                @{emp.username} · {emp.role} (
+                                {emp.isPosUser ? 'POS User' : 'Support Staff'})
+                              </Text>
+                            </View>
+                            <View className="items-end">
+                              <Text
+                                className="text-base font-black text-[#810021]"
+                                style={{ fontVariant: ['tabular-nums'] }}
+                              >
+                                Total: {timeline.grandTotal.totalHours.toFixed(1)}h
+                              </Text>
+                              <Text
+                                className="text-xs font-semibold text-stone-600"
+                                style={{ fontVariant: ['tabular-nums'] }}
+                              >
+                                Reg: {timeline.grandTotal.regularHours.toFixed(1)}h · OT:{' '}
+                                {timeline.grandTotal.overtimeHours.toFixed(1)}h · ND:{' '}
+                                {timeline.grandTotal.nightDiffHours.toFixed(1)}h
+                              </Text>
+                            </View>
                           </View>
-                          <View className="items-end">
-                            <Text
-                              className="text-base font-black text-[#810021]"
-                              style={{ fontVariant: ['tabular-nums'] }}
-                            >
-                              Total: {emp.hoursWorked.toFixed(1)}h
-                            </Text>
-                            <Text
-                              className="text-xs font-semibold text-stone-600"
-                              style={{ fontVariant: ['tabular-nums'] }}
-                            >
-                              Reg: {emp.regularHours.toFixed(1)}h · OT:{' '}
-                              {emp.overtimeHours.toFixed(1)}h
-                            </Text>
-                          </View>
-                        </View>
 
-                        {/* Date-by-date Punch Table */}
-                        {Platform.OS === 'web' && (
-                          <HtmlTable className="monks-print-table w-full border-collapse text-left mb-4">
-                            <HtmlThead>
-                              <HtmlTr className="bg-stone-100 border-b border-stone-300">
-                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700">
-                                  Date
-                                </HtmlTh>
-                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700 text-center">
-                                  First In
-                                </HtmlTh>
-                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700 text-center">
-                                  Last Out
-                                </HtmlTh>
-                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700">
-                                  Split Punches
-                                </HtmlTh>
-                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700 text-right">
-                                  Reg
-                                </HtmlTh>
-                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700 text-right">
-                                  OT
-                                </HtmlTh>
-                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-[#810021] text-right">
-                                  Total
-                                </HtmlTh>
-                                <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700">
-                                  Notes
-                                </HtmlTh>
-                              </HtmlTr>
-                            </HtmlThead>
-                            <HtmlTbody>
-                              {emp.logs.map((log, lIdx) => (
-                                <HtmlTr
-                                  key={`${log.date}-${lIdx}`}
-                                  className="border-b border-stone-100"
-                                >
-                                  <HtmlTd className="px-2 py-1.5 text-xs font-semibold text-[#1A1617] tabular-nums">
-                                    {log.date}
-                                  </HtmlTd>
-                                  <HtmlTd className="px-2 py-1.5 text-xs text-stone-700 text-center tabular-nums">
-                                    {log.firstIn || '—'}
-                                  </HtmlTd>
-                                  <HtmlTd className="px-2 py-1.5 text-xs text-stone-700 text-center tabular-nums">
-                                    {log.lastOut || '—'}
-                                  </HtmlTd>
-                                  <HtmlTd className="px-2 py-1.5 text-xs text-stone-600">
-                                    {log.splitPunches || '—'}
-                                  </HtmlTd>
-                                  <HtmlTd className="px-2 py-1.5 text-xs text-stone-700 text-right tabular-nums">
-                                    {log.regularHours.toFixed(1)}h
-                                  </HtmlTd>
-                                  <HtmlTd className="px-2 py-1.5 text-xs text-[#810021] font-semibold text-right tabular-nums">
-                                    {log.overtimeHours.toFixed(1)}h
-                                  </HtmlTd>
-                                  <HtmlTd className="px-2 py-1.5 text-xs font-bold text-[#1A1617] text-right tabular-nums">
-                                    {log.hoursWorked.toFixed(1)}h
-                                  </HtmlTd>
-                                  <HtmlTd className="px-2 py-1.5 text-xs text-stone-600">
-                                    {log.notes || '—'}
-                                  </HtmlTd>
+                          {/* Date-by-date Mon-Sun Punch Table */}
+                          {Platform.OS === 'web' && (
+                            <HtmlTable className="monks-print-table w-full border-collapse text-left mb-4">
+                              <HtmlThead>
+                                <HtmlTr className="bg-stone-100 border-b border-stone-300">
+                                  <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700">
+                                    Date
+                                  </HtmlTh>
+                                  <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700">
+                                    Day
+                                  </HtmlTh>
+                                  <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700 text-center">
+                                    In
+                                  </HtmlTh>
+                                  <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700 text-center">
+                                    Out
+                                  </HtmlTh>
+                                  <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700">
+                                    Split Punches
+                                  </HtmlTh>
+                                  <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700 text-right">
+                                    Reg
+                                  </HtmlTh>
+                                  <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700 text-right">
+                                    OT
+                                  </HtmlTh>
+                                  <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-stone-700 text-right">
+                                    ND
+                                  </HtmlTh>
+                                  <HtmlTh className="px-2 py-1.5 text-[11px] font-bold uppercase text-[#810021] text-right">
+                                    Total
+                                  </HtmlTh>
                                 </HtmlTr>
-                              ))}
-                            </HtmlTbody>
-                          </HtmlTable>
-                        )}
+                              </HtmlThead>
+                              <HtmlTbody>
+                                {timeline.rows.map((tRow, rIdx) => {
+                                  if (tRow.kind === 'day') {
+                                    const log = tRow.log;
+                                    return (
+                                      <HtmlTr
+                                        key={`${tRow.dayInfo.isoDate}-${rIdx}`}
+                                        className={`border-b border-stone-100 ${
+                                          tRow.isWeekend || !tRow.isPresent ? 'bg-stone-50/70' : ''
+                                        }`}
+                                      >
+                                        <HtmlTd className="px-2 py-1.5 text-xs font-semibold text-[#1A1617] tabular-nums">
+                                          {tRow.dayInfo.isoDate}
+                                        </HtmlTd>
+                                        <HtmlTd
+                                          className={`px-2 py-1.5 text-xs font-bold ${
+                                            tRow.isWeekend ? 'text-[#810021]' : 'text-stone-600'
+                                          }`}
+                                        >
+                                          {tRow.dayInfo.dayShort}
+                                        </HtmlTd>
+                                        <HtmlTd className="px-2 py-1.5 text-xs text-stone-700 text-center tabular-nums">
+                                          {log?.firstIn || '—'}
+                                        </HtmlTd>
+                                        <HtmlTd className="px-2 py-1.5 text-xs text-stone-700 text-center tabular-nums">
+                                          {log?.lastOut || '—'}
+                                        </HtmlTd>
+                                        <HtmlTd className="px-2 py-1.5 text-xs text-stone-600">
+                                          {log?.splitPunches ||
+                                            (tRow.isPresent ? '—' : 'OFF / Absent')}
+                                        </HtmlTd>
+                                        <HtmlTd className="px-2 py-1.5 text-xs text-stone-700 text-right tabular-nums">
+                                          {log ? `${log.regularHours.toFixed(1)}h` : '—'}
+                                        </HtmlTd>
+                                        <HtmlTd className="px-2 py-1.5 text-xs text-[#810021] font-semibold text-right tabular-nums">
+                                          {log && log.overtimeHours > 0
+                                            ? `${log.overtimeHours.toFixed(1)}h`
+                                            : '—'}
+                                        </HtmlTd>
+                                        <HtmlTd className="px-2 py-1.5 text-xs text-stone-600 text-right tabular-nums">
+                                          {log && (log.nightDiffHours || 0) > 0
+                                            ? `${(log.nightDiffHours || 0).toFixed(1)}h`
+                                            : '—'}
+                                        </HtmlTd>
+                                        <HtmlTd className="px-2 py-1.5 text-xs font-bold text-[#1A1617] text-right tabular-nums">
+                                          {log ? `${log.hoursWorked.toFixed(1)}h` : '—'}
+                                        </HtmlTd>
+                                      </HtmlTr>
+                                    );
+                                  }
+                                  return (
+                                    <HtmlTr
+                                      key={`sub-${tRow.label}-${rIdx}`}
+                                      className="bg-stone-100/90 border-y border-stone-300"
+                                    >
+                                      <HtmlTd
+                                        colSpan={5}
+                                        className="px-2 py-1.5 text-xs font-extrabold text-[#1A1617]"
+                                      >
+                                        {tRow.label} ({tRow.daysWorked}d)
+                                      </HtmlTd>
+                                      <HtmlTd className="px-2 py-1.5 text-xs font-bold text-[#1A1617] text-right tabular-nums">
+                                        {tRow.regularHours.toFixed(1)}h
+                                      </HtmlTd>
+                                      <HtmlTd className="px-2 py-1.5 text-xs font-bold text-[#810021] text-right tabular-nums">
+                                        {tRow.overtimeHours.toFixed(1)}h
+                                      </HtmlTd>
+                                      <HtmlTd className="px-2 py-1.5 text-xs font-bold text-stone-700 text-right tabular-nums">
+                                        {tRow.nightDiffHours.toFixed(1)}h
+                                      </HtmlTd>
+                                      <HtmlTd className="px-2 py-1.5 text-xs font-black text-[#810021] text-right tabular-nums">
+                                        {tRow.totalHours.toFixed(1)}h
+                                      </HtmlTd>
+                                    </HtmlTr>
+                                  );
+                                })}
+                              </HtmlTbody>
+                            </HtmlTable>
+                          )}
 
-                        {/* Employee + Supervisor Signature Lines */}
-                        <View className="mt-4 pt-3 border-t border-stone-200 flex-row justify-between">
-                          <View className="items-center">
-                            <View className="w-40 border-b border-stone-400 mb-1" />
-                            <Text className="text-xs text-stone-500 font-medium">
-                              Employee Signature
-                            </Text>
-                          </View>
-                          <View className="items-center">
-                            <View className="w-40 border-b border-stone-400 mb-1" />
-                            <Text className="text-xs text-stone-500 font-medium">
-                              Supervisor / Manager Signature
-                            </Text>
+                          {/* Employee + Supervisor Signature Lines */}
+                          <View className="mt-4 pt-3 border-t border-stone-200 flex-row justify-between">
+                            <View className="items-center">
+                              <View className="w-40 border-b border-stone-400 mb-1" />
+                              <Text className="text-xs text-stone-500 font-medium">
+                                Employee Signature
+                              </Text>
+                            </View>
+                            <View className="items-center">
+                              <View className="w-40 border-b border-stone-400 mb-1" />
+                              <Text className="text-xs text-stone-500 font-medium">
+                                Supervisor / Manager Signature
+                              </Text>
+                            </View>
                           </View>
                         </View>
-                      </View>
-                    ))
+                      );
+                    })
                   )}
                 </View>
               )}

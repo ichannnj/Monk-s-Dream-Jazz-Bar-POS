@@ -84,15 +84,15 @@ export const attendancePayrollApi = {
       p_shift_status: params.shiftStatus,
       p_base_daily_pay: 0,
       p_addon_pay: 0,
-      p_notes: params.notes || undefined,
-      p_clock_in_at: params.clockInAt || undefined,
-      p_clock_out_at: params.clockOutAt || undefined,
-      p_hours_worked: params.hoursWorked ?? undefined,
+      p_notes: params.notes ?? null,
+      p_clock_in_at: params.clockInAt ?? null,
+      p_clock_out_at: params.clockOutAt ?? null,
+      p_hours_worked: params.hoursWorked ?? null,
       p_overtime_pay: 0,
       p_overtime_override: false,
       p_clear_review: params.clearReview ?? true,
-      p_edited_by: params.editedBy || undefined,
-      p_edit_reason: params.editReason || undefined,
+      p_edited_by: params.editedBy ?? null,
+      p_edit_reason: params.editReason ?? null,
     });
 
     if (error) throw error;

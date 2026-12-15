@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, Platform } from 'react-native';
 import { Users, FileText, CheckCircle2, Clock, Edit3 } from 'lucide-react-native';
-import { adminApi } from '../../../data/admin.api';
+import { adminApi, type AttendanceRecordAdmin } from '../../../data/admin.api';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { SingleDayStaffItem, MultiDayAggregateItem, EditingRecordState } from './attendance.types';
 import { DateRangeResult } from './attendanceDateUtils';
@@ -47,6 +47,7 @@ interface AttendanceRosterTableProps {
   dateRange: DateRangeResult;
   filteredSingleDayList: SingleDayStaffItem[];
   multiDayAggregates: MultiDayAggregateItem[];
+  attendanceRecords?: AttendanceRecordAdmin[];
   loadData: () => void;
   setEditingRecord: (rec: EditingRecordState | null) => void;
   isReadOnly?: boolean;
@@ -56,6 +57,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
   dateRange,
   filteredSingleDayList,
   multiDayAggregates,
+  attendanceRecords = [],
   loadData,
   setEditingRecord,
   isReadOnly = false,
@@ -401,34 +403,91 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
 
                 {item.dailyBreakdown.length > 0 && (
                   <View className="flex-row flex-wrap gap-2">
-                    {item.dailyBreakdown.map((d) => (
-                      <View
-                        key={d.date}
-                        className={`rounded-xl border px-3 py-1.5 ${
-                          d.isPresent
-                            ? d.overtimeHours > 0
-                              ? 'border-[#810021]/40 bg-[#EAE6DA]'
-                              : 'border-[#E2DED6] bg-[#F5F3EB]'
-                            : 'border-[#E2DED6] bg-[#F5F3EB] opacity-60'
-                        }`}
-                      >
-                        <Text className="text-base font-semibold text-[#706864]">
-                          {d.shortLabel}
-                        </Text>
-                        <Text
-                          className={`text-base font-bold ${
-                            d.isPresent
-                              ? d.overtimeHours > 0
-                                ? 'text-[#810021]'
-                                : 'text-[#1A1617]'
-                              : 'text-[#706864]'
-                          }`}
-                          style={{ fontVariant: ['tabular-nums'] }}
+                    {item.dailyBreakdown.map((d) => {
+                      const handleEditDay = () => {
+                        if (isReadOnly) return;
+                        const rec = attendanceRecords.find(
+                          (r) => r.user_id === item.staff.id && r.date === d.date
+                        );
+                        const isPresent = rec ? rec.is_present : false;
+                        const shiftStatus: 'CLOCKED_IN' | 'COMPLETED' | 'ABSENT' = rec
+                          ? (rec.shift_status as any) || (rec.is_present ? 'CLOCKED_IN' : 'ABSENT')
+                          : 'ABSENT';
+                        const clockInLocal = toManilaDateTimeLocal(rec?.clock_in_at);
+                        const clockOutLocal = toManilaDateTimeLocal(rec?.clock_out_at);
+
+                        setEditingRecord({
+                          userId: item.staff.id,
+                          displayName: item.staff.display_name,
+                          roleOrTitle: item.staff.job_title || item.staff.role,
+                          isPosUser: item.staff.is_workflow_staff,
+                          date: d.date,
+                          isPresent,
+                          shiftStatus,
+                          clockInLocal,
+                          clockOutLocal,
+                          originalClockInLocal: clockInLocal,
+                          originalClockOutLocal: clockOutLocal,
+                          originalShiftStatus: shiftStatus,
+                          notes: rec?.notes || '',
+                          editReason: rec?.edit_reason || '',
+                          needsReview: Boolean(rec?.needs_review),
+                        });
+                      };
+
+                      const pillClass = `min-h-[48px] justify-center rounded-xl border px-3 py-1.5 ${
+                        d.isPresent
+                          ? d.overtimeHours > 0
+                            ? 'border-[#810021]/40 bg-[#EAE6DA]'
+                            : 'border-[#E2DED6] bg-[#F5F3EB]'
+                          : 'border-[#E2DED6] bg-[#F5F3EB] opacity-70'
+                      } ${!isReadOnly ? 'active:opacity-80' : ''}`;
+
+                      const content = (
+                        <>
+                          <Text className="text-base font-semibold text-[#706864]">
+                            {d.shortLabel}
+                          </Text>
+                          <Text
+                            className={`text-base font-bold ${
+                              d.isPresent
+                                ? d.overtimeHours > 0
+                                  ? 'text-[#810021]'
+                                  : 'text-[#1A1617]'
+                                : 'text-[#706864]'
+                            }`}
+                            style={{ fontVariant: ['tabular-nums'] }}
+                          >
+                            {d.isPresent ? `${d.hoursWorked.toFixed(1)}h` : '—'}
+                          </Text>
+                        </>
+                      );
+
+                      if (isReadOnly) {
+                        return (
+                          <View key={d.date} className={pillClass}>
+                            {content}
+                          </View>
+                        );
+                      }
+
+                      return (
+                        <Pressable
+                          key={d.date}
+                          onPress={handleEditDay}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Edit ${item.staff.display_name} attendance for ${d.shortLabel}`}
+                          style={
+                            Platform.OS === 'web'
+                              ? ({ touchAction: 'manipulation' } as any)
+                              : undefined
+                          }
+                          className={pillClass}
                         >
-                          {d.isPresent ? `${d.hoursWorked.toFixed(1)}h` : '—'}
-                        </Text>
-                      </View>
-                    ))}
+                          {content}
+                        </Pressable>
+                      );
+                    })}
                   </View>
                 )}
               </View>

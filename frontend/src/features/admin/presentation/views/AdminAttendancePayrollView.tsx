@@ -40,6 +40,7 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
     calendarMonth,
     setCalendarMonth,
     staffRoster,
+    attendanceRecords,
     includeAdmins,
     setIncludeAdmins,
     isLoading,
@@ -95,12 +96,18 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
         />
 
         <View className="space-y-4">
-          <AttendanceSummaryKpiRow periodTotals={periodTotals} dateRange={dateRange} />
+          <AttendanceSummaryKpiRow
+            periodTotals={periodTotals}
+            dateRange={dateRange}
+            statusFilter={statusFilter}
+            onSelectStatusFilter={setStatusFilter}
+          />
 
           <AttendanceRosterTable
             dateRange={dateRange}
             filteredSingleDayList={filteredSingleDayList}
             multiDayAggregates={multiDayAggregates}
+            attendanceRecords={attendanceRecords}
             loadData={loadData}
             setEditingRecord={setEditingRecord}
             isReadOnly={isReadOnly}
@@ -151,6 +158,8 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
           visible={isReportModalOpen}
           onClose={() => setIsReportModalOpen(false)}
           dateRangeLabel={dateRange.label}
+          startDate={dateRange.start}
+          endDate={dateRange.end}
           isSingleDay={dateRange.isSingleDay}
           items={exportItems}
           dailyLogs={dailyLogs}

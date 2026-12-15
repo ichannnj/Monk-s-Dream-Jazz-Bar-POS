@@ -192,6 +192,9 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
       multiDayAggregates,
       attendanceRecords,
       punches: attendancePunches,
+      shiftStartTime: venueShiftStartTime,
+      standardShiftHours: overtimePolicy.standardShiftHours,
+      lateGraceMinutes: overtimePolicy.graceMinutes,
     });
   }, [
     dateRange.isSingleDay,
@@ -200,6 +203,9 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     multiDayAggregates,
     attendanceRecords,
     attendancePunches,
+    venueShiftStartTime,
+    overtimePolicy.standardShiftHours,
+    overtimePolicy.graceMinutes,
   ]);
 
   const handleStepDay = (step: -1 | 1) => {
@@ -358,6 +364,8 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     try {
       await exportDailyTimeRecordToExcel({
         dateRangeLabel: dateRange.label,
+        startDate: dateRange.start,
+        endDate: dateRange.end,
         isSingleDay: dateRange.isSingleDay,
         items: exportItems,
         totals: periodTotals,
@@ -394,6 +402,7 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     calendarMonth,
     setCalendarMonth,
     staffRoster,
+    attendanceRecords,
     includeAdmins,
     setIncludeAdmins,
     isLoading,
