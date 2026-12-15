@@ -1,10 +1,19 @@
 import React from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
-import { BarChart3, Receipt, TrendingUp, Coffee, Sparkles, FileText } from 'lucide-react-native';
+import {
+  BarChart3,
+  Receipt,
+  TrendingUp,
+  Coffee,
+  Sparkles,
+  FileText,
+  QrCode,
+} from 'lucide-react-native';
 import { ChecksHistoryView } from '@/features/check-history/presentation/ChecksHistoryView';
 import { AdminTrendsReportView } from './trends/AdminTrendsReportView';
 import { AdminReadingsView } from './readings/AdminReadingsView';
-import { type PosDropdownOption, PosDatePickerModal } from '@/features/shared';
+import { AdminCashlessTransactionsView } from './transactions/AdminCashlessTransactionsView';
+import { PosDropdown, type PosDropdownOption } from '@/features/shared';
 import {
   type AdminTransactionsViewProps,
   type ModeFilter,
@@ -13,6 +22,7 @@ import { useTransactionsOverviewController } from './transactions-overview/useTr
 import { FinancialOverviewSubTab } from './transactions-overview/FinancialOverviewSubTab';
 import { TrendsFilterToolbar } from './transactions-overview/TrendsFilterToolbar';
 import { TransactionsTimeframeStationModals } from './transactions-overview/TransactionsTimeframeStationModals';
+import { TransactionsDatePickerModal } from './transactions-overview/TransactionsDatePickerModal';
 
 export * from './transactions-overview/transactionsOverview.types';
 
@@ -39,11 +49,7 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
     datePickerMode,
     setDatePickerMode,
     selectedMonthYear,
-    selectedWeekRange,
     specificDate,
-    customRange,
-    handleApplyDatePicker,
-    handleStepDay,
     calendarYear,
     setCalendarYear,
     calendarMonth,
@@ -75,7 +81,9 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
     fetchAnalyticsData,
   } = useTransactionsOverviewController(initialAnalytics, onRefresh);
 
-  const subTabOptions: PosDropdownOption<'analytics' | 'trends' | 'checks' | 'readings'>[] = [
+  const subTabOptions: PosDropdownOption<
+    'analytics' | 'trends' | 'checks' | 'cashless' | 'readings'
+  >[] = [
     {
       value: 'analytics',
       label: 'Financial Overview',
@@ -90,6 +98,11 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
       value: 'checks',
       label: 'Checks & Reprints',
       icon: Receipt,
+    },
+    {
+      value: 'cashless',
+      label: 'Cashless & QR',
+      icon: QrCode,
     },
     {
       value: 'readings',
@@ -111,7 +124,19 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
           <Text className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
             Reports &amp; Fiscal Hub
           </Text>
-          <View className="flex-row flex-wrap items-center gap-2">
+          {/* Phone (< 640px): Compact PosDropdown sub-view switcher */}
+          <View className="sm:hidden">
+            <PosDropdown
+              options={subTabOptions}
+              value={subTab}
+              onChange={setSubTab}
+              prefixLabel="View:"
+              sheetTitle="Select Report View"
+            />
+          </View>
+
+          {/* Tablet & Desktop (>= 640px): Instant pill tabs */}
+          <View className="hidden sm:flex flex-row flex-wrap items-center gap-2">
             {subTabOptions.map((tab) => {
               const isActive = subTab === tab.value;
               const IconComp = tab.icon;
@@ -146,8 +171,53 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
       {subTab === 'readings' ? (
         <AdminReadingsView isReadOnly={isReadOnly} />
       ) : subTab === 'checks' ? (
-        <View className="flex-1 w-full max-w-[1440px] mx-auto">
-          <ChecksHistoryView showInternalAuditBreakdown />
+        <View className="flex-1">
+          <TrendsFilterToolbar
+            activeTimeframeOption={activeTimeframeOption}
+            activeStationOption={activeStationOption}
+            selectedPeriod={selectedPeriod}
+            timeframeDisplayLabel={timeframeDisplayLabel}
+            selectedMode={selectedMode}
+            setSelectedMode={setSelectedMode}
+            modeFilterOptions={modeFilterOptions}
+            setIsTimeframeModalOpen={setIsTimeframeModalOpen}
+            setIsStationModalOpen={setIsStationModalOpen}
+            setIsDatePickerModalOpen={setIsDatePickerModalOpen}
+          />
+          <View className="flex-1 w-full max-w-[1440px] mx-auto">
+            <ChecksHistoryView
+              startDate={dateBounds.startDate}
+              endDate={dateBounds.endDate}
+              station={selectedStation}
+              mode={selectedMode}
+              timeframeLabel={timeframeDisplayLabel}
+              showInternalAuditBreakdown
+              isReadOnly={isReadOnly}
+            />
+          </View>
+        </View>
+      ) : subTab === 'cashless' ? (
+        <View className="flex-1">
+          <TrendsFilterToolbar
+            activeTimeframeOption={activeTimeframeOption}
+            activeStationOption={activeStationOption}
+            selectedPeriod={selectedPeriod}
+            timeframeDisplayLabel={timeframeDisplayLabel}
+            selectedMode={selectedMode}
+            setSelectedMode={setSelectedMode}
+            modeFilterOptions={modeFilterOptions}
+            setIsTimeframeModalOpen={setIsTimeframeModalOpen}
+            setIsStationModalOpen={setIsStationModalOpen}
+            setIsDatePickerModalOpen={setIsDatePickerModalOpen}
+          />
+          <AdminCashlessTransactionsView
+            startDate={dateBounds.startDate}
+            endDate={dateBounds.endDate}
+            station={selectedStation}
+            timeframeLabel={timeframeDisplayLabel}
+            mode={selectedMode}
+            isReadOnly={isReadOnly}
+          />
         </View>
       ) : subTab === 'trends' ? (
         <View className="flex-1">
@@ -200,6 +270,7 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
               handleExportFinancialExcel={handleExportFinancialExcel}
               handlePrintReport={handlePrintReport}
               fetchAnalyticsData={fetchAnalyticsData}
+              isReadOnly={isReadOnly}
             />
           </View>
         </ScrollView>
@@ -218,43 +289,26 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
         setDatePickerMode={setDatePickerMode}
       />
 
-      <PosDatePickerModal
-        visible={isDatePickerModalOpen}
-        onClose={() => setIsDatePickerModalOpen(false)}
-        title="Select Report Timeframe"
-        subtitle="Pick a day, week, month, or custom date range (6:00 AM Manila)"
-        allowedModes={['day', 'week', 'month', 'range']}
-        initialMode={
-          selectedPeriod === 'custom_range'
-            ? 'range'
-            : selectedPeriod === 'select_week' || selectedPeriod === 'weekly'
-              ? 'week'
-              : selectedPeriod === 'select_month' || selectedPeriod === 'monthly'
-                ? 'month'
-                : 'day'
-        }
-        selectedDate={dateBounds.businessStartDate}
-        selectedRange={
-          selectedPeriod === 'custom_range' && customRange
-            ? customRange
-            : selectedPeriod === 'select_week' && selectedWeekRange
-              ? { startDate: selectedWeekRange.startStr, endDate: selectedWeekRange.endStr }
-              : null
-        }
+      <TransactionsDatePickerModal
+        isDatePickerModalOpen={isDatePickerModalOpen}
+        setIsDatePickerModalOpen={setIsDatePickerModalOpen}
+        datePickerMode={datePickerMode}
+        setDatePickerMode={setDatePickerMode}
+        selectedPeriod={selectedPeriod}
+        calendarMonth={calendarMonth}
+        calendarYear={calendarYear}
+        setCalendarYear={setCalendarYear}
+        setCalendarMonth={setCalendarMonth}
+        monthNames={monthNames}
+        calendarDays={calendarDays}
+        isCurrentOrFutureMonth={isCurrentOrFutureMonth}
+        isDayInSelectedWeek={isDayInSelectedWeek}
         selectedMonthYear={selectedMonthYear}
-        presets={[
-          { key: 'daily', label: 'Today' },
-          { key: 'yesterday', label: 'Yesterday' },
-          { key: 'last_7_days', label: 'Last 7 Days' },
-          { key: 'weekly', label: 'This Week' },
-          { key: 'monthly', label: 'This Month' },
-          { key: 'yearly', label: 'This Year' },
-        ]}
-        activePresetKey={selectedPeriod}
-        onSelectPreset={(key) => {
-          setSelectedPeriod(key as any);
-        }}
-        onApply={handleApplyDatePicker}
+        specificDate={specificDate}
+        handlePrevMonth={handlePrevMonth}
+        handleNextMonth={handleNextMonth}
+        handleSelectDay={handleSelectDay}
+        handleSelectMonth={handleSelectMonth}
       />
     </View>
   );

@@ -15,7 +15,8 @@ import {
   Shield,
 } from 'lucide-react-native';
 import { useAuthStore } from '@/features/auth';
-import type { AdminRoute } from '../../domain/admin.types';
+import { isReadOnlyAuditRole, type AdminRoute } from '../../domain/admin.types';
+import { getStaffRoleLabel } from '@/features/shared/utils/staffHelpers';
 
 interface AdminSidebarProps {
   currentRoute: AdminRoute;
@@ -38,7 +39,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   onSwitchToFloor,
 }) => {
   const { currentUser } = useAuthStore();
-  const isAccountant = (currentUser?.role || '').toLowerCase() === 'accountant';
+  const isReadOnlyAudit = isReadOnlyAuditRole(currentUser?.role);
   const staffName = currentUser?.displayName || 'Dana Cruz';
   const staffInitials =
     staffName
@@ -48,9 +49,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       .join('')
       .toUpperCase()
       .slice(0, 2) || 'DC';
-  const staffRole = currentUser?.role
-    ? currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)
-    : 'Admin / Manager';
+  const staffRole = currentUser?.role ? getStaffRoleLabel(currentUser.role) : 'Admin / Manager';
 
   const logoScaleAnim = useRef(new Animated.Value(1)).current;
 
@@ -90,7 +89,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     { id: 'staff', label: 'Staff Roster', icon: Users },
   ];
 
-  const reportItems: NavItem[] = isAccountant
+  const reportItems: NavItem[] = isReadOnlyAudit
     ? [
         { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
         { id: 'sales', label: 'Sales & Transactions', icon: Receipt },
@@ -181,20 +180,20 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 8 }}
       >
-        {!isAccountant && renderNavGroup('Operations', operationsItems)}
-        {!isAccountant && renderNavGroup('Manage', manageItems)}
+        {!isReadOnlyAudit && renderNavGroup('Operations', operationsItems)}
+        {!isReadOnlyAudit && renderNavGroup('Manage', manageItems)}
         {renderNavGroup('Reports', reportItems)}
       </ScrollView>
 
       {/* Dynamic Staff Profile Footer - strictly pinned and fixed */}
       <Pressable
-        onPress={isAccountant ? undefined : () => onRouteChange('profile')}
-        disabled={isAccountant}
+        onPress={isReadOnlyAudit ? undefined : () => onRouteChange('profile')}
+        disabled={isReadOnlyAudit}
         className={`border-t border-[#F5F3EB]/15 pt-3 pb-1 mt-2 flex-shrink-0 ${
-          isAccountant ? '' : 'active:opacity-85'
+          isReadOnlyAudit ? '' : 'active:opacity-85'
         }`}
         accessibilityLabel={
-          isAccountant ? 'Accountant Profile' : 'Navigate to My Profile & Security'
+          isReadOnlyAudit ? `${staffRole} Profile` : 'Navigate to My Profile & Security'
         }
       >
         <View className="flex-row items-center px-1 py-1 min-h-[48px]">

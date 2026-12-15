@@ -88,9 +88,10 @@ export function getRealtimeSubscriptionPlan(
     };
   }
 
-  // 4. Accountant Sessions (Read-Only Sales & Attendance Audit)
+  // 4. Accountant & Owner Sessions (Read-Only Sales & Attendance Audit)
   // Subscribe to orders/payments/attendance & venue settings, but disable chat, presence, and events.
-  if (context.currentUser.role?.toLowerCase() === 'accountant') {
+  const normalizedRole = context.currentUser.role?.toLowerCase();
+  if (normalizedRole === 'accountant' || normalizedRole === 'owner') {
     return {
       subscribeOrders: true,
       subscribeChat: false,

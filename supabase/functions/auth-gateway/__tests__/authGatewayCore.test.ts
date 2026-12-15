@@ -79,6 +79,7 @@ describe('authGatewayCore', () => {
     expect(isOperationalWorkstationUser({ role: 'waiter', is_workflow_staff: false, is_active: true }).ok).toBe(false);
     expect(isOperationalWorkstationUser({ role: 'admin', is_workflow_staff: true, is_active: true }).ok).toBe(false);
     expect(isOperationalWorkstationUser({ role: 'accountant', is_workflow_staff: true, is_active: true }).ok).toBe(false);
+    expect(isOperationalWorkstationUser({ role: 'owner', is_workflow_staff: true, is_active: true }).ok).toBe(false);
     expect(isOperationalWorkstationUser({ role: 'waiter', is_workflow_staff: true, is_active: false }).ok).toBe(false);
     expect(isOperationalWorkstationUser({ role: 'waiter', is_workflow_staff: true, is_active: true }).ok).toBe(true);
   });

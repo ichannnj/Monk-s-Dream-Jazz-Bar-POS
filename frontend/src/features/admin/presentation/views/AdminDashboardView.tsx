@@ -22,6 +22,7 @@ export interface AdminDashboardViewProps {
   onNavigateRoute: (route: AdminRoute) => void;
   isLoading?: boolean;
   isReadOnly?: boolean;
+  userRole?: string | null;
   timeframe?: TimeframeFilter;
   onChangeTimeframe?: (timeframe: TimeframeFilter) => void;
 }
@@ -32,6 +33,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   onNavigateRoute,
   isLoading = false,
   isReadOnly = false,
+  userRole,
   timeframe = 'today',
   onChangeTimeframe,
 }) => {
@@ -117,12 +119,14 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                 telemetry={telemetry}
                 nowMs={ctrl.nowMs}
                 onNavigateRoute={onNavigateRoute}
+                isReadOnly={isReadOnly}
               />
 
               <DashboardAlertsSection
                 alerts={ctrl.alerts}
                 onClearAlerts={ctrl.handleClearAlerts}
                 onNavigateRoute={onNavigateRoute}
+                userRole={userRole}
               />
 
               <DashboardLaborAndPayrollSection

@@ -14,11 +14,17 @@ export type AdminRoute =
   | 'settings'
   | 'profile';
 
-export const ACCOUNTANT_ALLOWED_ROUTES: AdminRoute[] = ['dashboard', 'sales', 'attendance'];
+export const READ_ONLY_AUDIT_ROUTES: AdminRoute[] = ['dashboard', 'sales', 'attendance'];
+export const ACCOUNTANT_ALLOWED_ROUTES: AdminRoute[] = READ_ONLY_AUDIT_ROUTES;
+
+export function isReadOnlyAuditRole(role?: string | null): boolean {
+  const normalized = (role || '').toLowerCase();
+  return normalized === 'accountant' || normalized === 'owner';
+}
 
 export function isRouteAllowedForRole(route: AdminRoute, role?: string | null): boolean {
-  if ((role || '').toLowerCase() === 'accountant') {
-    return ACCOUNTANT_ALLOWED_ROUTES.includes(route);
+  if (isReadOnlyAuditRole(role)) {
+    return READ_ONLY_AUDIT_ROUTES.includes(route);
   }
   return true;
 }
