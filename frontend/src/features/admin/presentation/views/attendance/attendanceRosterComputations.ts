@@ -11,6 +11,7 @@ import type {
   SingleDayStaffItem,
 } from './attendance.types';
 import { enumerateDatesInRange } from './attendanceDateUtils';
+import { getServerNowMs } from '../../../../shared/utils/elapsedTime';
 
 const roundHours = (val: number): number => Math.round(val * 10) / 10;
 
@@ -31,7 +32,7 @@ export function formatManilaPunchTime(iso: string | null | undefined): string | 
  */
 export function computeRecordLiveHours(
   rec: AttendanceRecordAdmin | undefined,
-  nowMs: number = Date.now()
+  nowMs: number = getServerNowMs()
 ): { hoursWorked: number; regularHours: number; overtimeHours: number } {
   if (!rec || !rec.is_present) {
     return { hoursWorked: 0, regularHours: 0, overtimeHours: 0 };
@@ -105,7 +106,7 @@ export function computeSingleDayStaffList(
   staffRoster: StaffMemberAdmin[],
   attendanceRecords: AttendanceRecordAdmin[],
   punches: AttendancePunchLog[] = [],
-  nowMs: number = Date.now()
+  nowMs: number = getServerNowMs()
 ): SingleDayStaffItem[] {
   const recordByUserId = new Map<string, AttendanceRecordAdmin>();
   attendanceRecords.forEach((r) => {
@@ -185,7 +186,7 @@ export function computeMultiDayAggregates(
   searchQuery: string,
   startDate?: string,
   endDate?: string,
-  nowMs: number = Date.now()
+  nowMs: number = getServerNowMs()
 ): MultiDayAggregateItem[] {
   const dates = startDate && endDate ? enumerateDatesInRange(startDate, endDate, 31) : [];
   const recByUserDate = new Map<string, AttendanceRecordAdmin>();
@@ -331,7 +332,7 @@ export function buildDailyLogs(params: {
     multiDayAggregates,
     attendanceRecords,
     punches,
-    nowMs = Date.now(),
+    nowMs = getServerNowMs(),
   } = params;
 
   const punchesByUserDate = new Map<string, AttendancePunchLog[]>();

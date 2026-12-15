@@ -17,7 +17,7 @@ const TERMS: {
     term: '1. Gross Sales (VAT-Inclusive)',
     formula: 'Gross Sales = Total Sales (VAT-Inc) + Discounts + Comps',
     description:
-      'Total menu value of all settled food, beverage, door charge, and corkage items before any discounts or complimentary deductions. All menu prices are VAT-Inclusive.',
+      'Total menu value of all settled food, beverage, and corkage items before any discounts or complimentary deductions. Door Charge is tracked separately below. All menu prices are VAT-Inclusive.',
   },
   {
     term: '2. Less: Senior/PWD/Promo Discounts & Complimentary (House Comps)',
@@ -50,9 +50,10 @@ const TERMS: {
   },
   {
     term: '7. Total Amount Due',
-    formula: 'Total Amount Due = Net of VAT + VAT (12%) + Service Charge (+ Corkage)',
+    formula:
+      'Total Amount Due = Net of VAT + VAT (12%) + Service Charge + Venue Door Charge (+ Corkage)',
     description:
-      'The exact cash, card, e-wallet, and delivery platform tender received from guests. Always reconciles to the centavo with the payment tender mix.',
+      'Total revenue belonging to the venue and staff service charge pool. Band Door Charge pass-through owed to performers is excluded from Total Amount Due.',
   },
 ];
 

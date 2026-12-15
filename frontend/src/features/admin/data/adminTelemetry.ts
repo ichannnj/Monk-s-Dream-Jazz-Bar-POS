@@ -96,6 +96,7 @@ export const adminTelemetryService = {
       };
 
       const [
+        channelHourlyRpc,
         paymentsRes,
         settingsRes,
         attendanceRes,
@@ -105,6 +106,7 @@ export const adminTelemetryService = {
         cogsSummary,
         doorChargeLedger,
       ] = await Promise.all([
+        financialSummaryApi.getChannelAndHourlySales(bounds, 'ALL', 'ALL'),
         paymentsQuery,
         supabase
           .from('venue_settings')
@@ -182,7 +184,8 @@ export const adminTelemetryService = {
         payments,
         [],
         summary,
-        benchmarkSummary
+        benchmarkSummary,
+        channelHourlyRpc?.hourly
       );
       const { totalTables, occupiedTables, activeOpenTabs, occupancyPercent } =
         await fetchFloorTableOccupancy();
@@ -227,6 +230,9 @@ export const adminTelemetryService = {
 
         cashSales: salesMetrics.cashSales,
         digitalSales: salesMetrics.digitalSales,
+        gcashSales: salesMetrics.gcashSales,
+        bankTransferSales: salesMetrics.bankTransferSales,
+        digitalOtherSales: salesMetrics.digitalOtherSales,
         cardSales: salesMetrics.cardSales,
         deliverySales: salesMetrics.deliverySales || 0,
 

@@ -11,6 +11,7 @@ import type {
 import {
   buildSalesTaxAndScBreakdown,
   financialSummaryApi,
+  getActiveOperationalHours,
   stationMatches,
 } from './financialSummary.api';
 import { eventsApi } from '@/features/events/data/events.api';
@@ -32,19 +33,8 @@ export const salesAndTablesApi = {
     const station = filterOptions.station || 'ALL';
     const mode = filterOptions.filterMode || 'ALL';
 
-    let query = (supabase.from as any)('payments').select(
-      'id, amount, service_charge, payment_method, operating_mode, created_at, drawer_target, tab_id, tabs(order_channel, operating_mode)'
-    );
-
-    if (filterOptions.startDate) {
-      query = query.gte('created_at', filterOptions.startDate);
-    }
-    if (filterOptions.endDate) {
-      query = query.lt('created_at', filterOptions.endDate);
-    }
-
-    const [paymentsRes, summary, cogsSummary, doorChargeLedger] = await Promise.all([
-      query,
+    const [channelHourlyRpc, summary, cogsSummary, doorChargeLedger] = await Promise.all([
+      financialSummaryApi.getChannelAndHourlySales(bounds, station, mode),
       financialSummaryApi.getFinancialSummary(bounds, station, mode),
       FEATURE_FLAGS.COSTING_ENABLED
         ? financialSummaryApi.getActualCogs(bounds, station, mode)
@@ -57,11 +47,6 @@ export const salesAndTablesApi = {
       eventsApi.getDoorChargeLedger(bounds, station, mode),
     ]);
 
-    if (paymentsRes.error) {
-      console.error('[salesAndTablesApi.getSalesOverview] DB query error:', paymentsRes.error);
-      throw paymentsRes.error;
-    }
-
     const channelBreakdown: Record<string, { sales: number; count: number }> = {
       CAFE_AREA: { sales: 0, count: 0 },
       BAR_AREA: { sales: 0, count: 0 },
@@ -69,43 +54,63 @@ export const salesAndTablesApi = {
       GRAB_FOOD: { sales: 0, count: 0 },
       FOODPANDA: { sales: 0, count: 0 },
     };
-    const channelTabs = new Map<string, Set<string>>();
-
     const hourlyBucket = new Map<number, { sales: number; count: number }>();
-    for (let h = 8; h <= 23; h++) {
-      hourlyBucket.set(h, { sales: 0, count: 0 });
+
+    if (channelHourlyRpc) {
+      for (const [channel, entry] of Object.entries(channelHourlyRpc.channels)) {
+        channelBreakdown[channel] = { sales: entry.sales, count: entry.count };
+      }
+      for (const pt of channelHourlyRpc.hourly) {
+        hourlyBucket.set(pt.hour, { sales: pt.sales, count: pt.count });
+      }
+    } else {
+      let query = (supabase.from as any)('payments').select(
+        'id, amount, service_charge, payment_method, operating_mode, created_at, drawer_target, tab_id, tabs(order_channel, operating_mode)'
+      );
+      if (filterOptions.startDate) query = query.gte('created_at', filterOptions.startDate);
+      if (filterOptions.endDate) query = query.lt('created_at', filterOptions.endDate);
+
+      const paymentsRes = await query;
+      if (paymentsRes.error) {
+        console.error('[salesAndTablesApi.getSalesOverview] DB query error:', paymentsRes.error);
+        throw paymentsRes.error;
+      }
+
+      const channelTabs = new Map<string, Set<string>>();
+      const filtered = ((paymentsRes.data || []) as any[]).filter((p: any) => {
+        const itemMode = (p.operating_mode || p.tabs?.operating_mode || 'CAFE').toUpperCase();
+        if (mode !== 'ALL' && itemMode !== mode) return false;
+        return stationMatches(station, p.tabs?.order_channel, p.drawer_target);
+      });
+
+      for (const p of filtered) {
+        const amt = (Number(p.amount) || 0) - (Number(p.service_charge) || 0);
+        const channel = p.tabs?.order_channel || 'CAFE_AREA';
+        if (!channelBreakdown[channel]) {
+          channelBreakdown[channel] = { sales: 0, count: 0 };
+        }
+        channelBreakdown[channel].sales += amt;
+        let tabSet = channelTabs.get(channel);
+        if (!tabSet) {
+          tabSet = new Set<string>();
+          channelTabs.set(channel, tabSet);
+        }
+        tabSet.add(String(p.tab_id || p.id));
+        channelBreakdown[channel].count = tabSet.size;
+
+        const hour = toManilaHour(p.created_at);
+        const currentH = hourlyBucket.get(hour) || { sales: 0, count: 0 };
+        hourlyBucket.set(hour, { sales: currentH.sales + amt, count: currentH.count + 1 });
+      }
     }
 
-    const filtered = ((paymentsRes.data || []) as any[]).filter((p: any) => {
-      const itemMode = (p.operating_mode || p.tabs?.operating_mode || 'CAFE').toUpperCase();
-      if (mode !== 'ALL' && itemMode !== mode) return false;
-      return stationMatches(station, p.tabs?.order_channel, p.drawer_target);
-    });
-
-    for (const p of filtered) {
-      const amt = (Number(p.amount) || 0) - (Number(p.service_charge) || 0);
-      const channel = p.tabs?.order_channel || 'CAFE_AREA';
-      if (!channelBreakdown[channel]) {
-        channelBreakdown[channel] = { sales: 0, count: 0 };
-      }
-      channelBreakdown[channel].sales += amt;
-      let tabSet = channelTabs.get(channel);
-      if (!tabSet) {
-        tabSet = new Set<string>();
-        channelTabs.set(channel, tabSet);
-      }
-      tabSet.add(String(p.tab_id || p.id));
-      channelBreakdown[channel].count = tabSet.size;
-
-      const hour = toManilaHour(p.created_at);
-      const currentH = hourlyBucket.get(hour) || { sales: 0, count: 0 };
-      hourlyBucket.set(hour, { sales: currentH.sales + amt, count: currentH.count + 1 });
-    }
+    const salesByHour = new Map<number, number>();
+    hourlyBucket.forEach((v, k) => salesByHour.set(k, v.sales));
+    const operationalHours = getActiveOperationalHours(salesByHour);
 
     let maxHourSales = 0;
     let peakHourStr = '';
-    const hourlySales = Array.from({ length: 16 }, (_, i) => {
-      const hourNum = i + 8;
+    const hourlySales = operationalHours.map((hourNum) => {
       const label = `${hourNum.toString().padStart(2, '0')}:00`;
       const bucket = hourlyBucket.get(hourNum) || { sales: 0, count: 0 };
       if (bucket.sales > maxHourSales) {
@@ -140,6 +145,9 @@ export const salesAndTablesApi = {
         cash: summary.tenderCash,
         card: summary.tenderCard,
         digital: summary.tenderDigital,
+        gcash: summary.tenderGcash,
+        bankTransfer: summary.tenderBankTransfer,
+        digitalOther: summary.tenderDigitalOther,
         delivery: summary.tenderDelivery,
         total: summary.totalTender,
       },

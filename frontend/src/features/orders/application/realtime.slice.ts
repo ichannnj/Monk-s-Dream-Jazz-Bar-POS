@@ -26,13 +26,31 @@ export const createRealtimeSlice = (set: OrderStoreSet, get: OrderStoreGet) => {
       get().hydrateFromSupabase();
       get().drainOfflineQueue();
 
+      let tickCount = 0;
       const heartbeatInterval = setInterval(() => {
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+          return;
+        }
+        tickCount++;
+        const wsConnected =
+          typeof (realtimeGateway as any).isGlobalRealtimeConnected === 'function' &&
+          realtimeGateway.isGlobalRealtimeConnected();
+        // When WebSocket CDC is healthy, only run a 60s safety-net hydration (every 4th 15s tick)
+        if (wsConnected && tickCount % 4 !== 0) {
+          get().drainOfflineQueue();
+          return;
+        }
         get().hydrateFromSupabase();
         get().drainOfflineQueue();
-      }, 10000);
+      }, 15000);
 
       let removeVisibilityListeners = () => {};
-      if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      if (
+        typeof window !== 'undefined' &&
+        typeof document !== 'undefined' &&
+        typeof window.addEventListener === 'function' &&
+        typeof document.addEventListener === 'function'
+      ) {
         const handleVisibilityOrFocus = () => {
           if (document.visibilityState === 'visible') {
             scheduleHydration(100);
@@ -177,10 +195,11 @@ export const createRealtimeSlice = (set: OrderStoreSet, get: OrderStoreGet) => {
                 (acc, cur) => acc + (cur.totalAmount || 0),
                 0
               );
-              const nextStateChangedAt =
-                nextStatus !== table.status
-                  ? deriveTableStateTimestamp(nextStatus, updatedTabs, table.occupiedSinceIso)
-                  : table.stateChangedAt;
+              const nextStateChangedAt = deriveTableStateTimestamp(
+                nextStatus,
+                updatedTabs,
+                table.occupiedSinceIso
+              );
 
               return {
                 ...table,

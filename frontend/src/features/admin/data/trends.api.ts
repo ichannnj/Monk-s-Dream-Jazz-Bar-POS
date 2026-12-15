@@ -1,5 +1,6 @@
 import { supabase } from '@/features/shared/infrastructure/supabase';
 import { toBusinessDate } from '@/features/shared/utils/businessDay';
+import { isDoorChargeItem } from '@/features/checkout/utils/taxAndDiscountCalculator';
 import { stationMatches } from './api/financialSummary.api';
 import type {
   SalesTrendsReport,
@@ -8,6 +9,26 @@ import type {
   TimelineDataPoint,
   BestSellerTrendItem,
 } from '../domain/trends.types';
+
+const PAGE_SIZE = 1000;
+
+async function fetchAllPages<T>(
+  fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: any }>
+): Promise<{ data: T[]; error: any }> {
+  const rows: T[] = [];
+  let offset = 0;
+  while (true) {
+    const { data, error } = await fetchPage(offset, offset + PAGE_SIZE - 1);
+    if (error) {
+      return { data: rows, error };
+    }
+    const batch = data || [];
+    rows.push(...batch);
+    if (batch.length < PAGE_SIZE) break;
+    offset += PAGE_SIZE;
+  }
+  return { data: rows, error: null };
+}
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -48,34 +69,36 @@ export const trendsApi = {
   async getSalesTrendsReport(params?: SalesTrendsFilterParams): Promise<SalesTrendsReport> {
     const filterOptions = params || {};
 
-    // 1. Build Payments Query for Financial Trends
-    let paymentsQuery = (supabase.from as any)('payments').select(
-      'id, amount, service_charge, discount_amount, payment_method, operating_mode, created_at, drawer_target, tab_id, tabs(order_channel, operating_mode)'
-    );
-
-    if (filterOptions.startDate) {
-      paymentsQuery = paymentsQuery.gte('created_at', filterOptions.startDate);
-    }
-    if (filterOptions.endDate) {
-      paymentsQuery = paymentsQuery.lt('created_at', filterOptions.endDate);
-    }
-
-    // 2. Build Order Items Query for Best Sellers & Product Demand
-    let orderItemsQuery = (supabase.from as any)('order_items').select(
-      'id, product_id, quantity, unit_price, status, created_at, orders(status, tabs(status, order_channel, operating_mode)), products(id, name, base_price, categories(id, name))'
-    );
-
-    if (filterOptions.startDate) {
-      orderItemsQuery = orderItemsQuery.gte('created_at', filterOptions.startDate);
-    }
-    if (filterOptions.endDate) {
-      orderItemsQuery = orderItemsQuery.lt('created_at', filterOptions.endDate);
-    }
-
-    // Execute queries in parallel
+    // 1 & 2. Paginate payments and non-cancelled order items in parallel so
+    // Monthly / YTD trends are never silently clipped at PostgREST's 1,000-row cap.
     const [paymentsRes, orderItemsRes] = await Promise.all([
-      paymentsQuery,
-      orderItemsQuery.neq('status', 'CANCELLED'),
+      fetchAllPages<any>((from, to) => {
+        let q = (supabase.from as any)('payments')
+          .select(
+            'id, amount, service_charge, discount_amount, payment_method, operating_mode, created_at, drawer_target, tab_id, group_tab_ids, tabs(order_channel, operating_mode)'
+          )
+          .order('created_at', { ascending: true })
+          .order('id', { ascending: true })
+          .range(from, to);
+
+        if (filterOptions.startDate) q = q.gte('created_at', filterOptions.startDate);
+        if (filterOptions.endDate) q = q.lt('created_at', filterOptions.endDate);
+        return q;
+      }),
+      fetchAllPages<any>((from, to) => {
+        let q = (supabase.from as any)('order_items')
+          .select(
+            'id, product_id, quantity, unit_price, status, created_at, orders(id, tab_id, status, tabs(id, status, order_channel, operating_mode)), products(id, name, base_price, categories(id, name, slug))'
+          )
+          .neq('status', 'CANCELLED')
+          .order('created_at', { ascending: true })
+          .order('id', { ascending: true })
+          .range(from, to);
+
+        if (filterOptions.startDate) q = q.gte('created_at', filterOptions.startDate);
+        if (filterOptions.endDate) q = q.lt('created_at', filterOptions.endDate);
+        return q;
+      }),
     ]);
 
     if (paymentsRes.error) {
@@ -90,8 +113,30 @@ export const trendsApi = {
       );
     }
 
-    const rawPayments = (paymentsRes.data || []) as any[];
-    const rawOrderItems = (orderItemsRes.data || []) as any[];
+    const rawPayments = paymentsRes.data;
+    const rawOrderItems = orderItemsRes.data;
+
+    // Build per-tab Door Charge gross map so Event Door Charges (pass-through
+    // artist cover charges) are excluded from F&B trends just like get_financial_summary.
+    const dcByTab = new Map<string, number>();
+    for (const item of rawOrderItems) {
+      if (
+        !isDoorChargeItem({
+          productId: item.product_id,
+          categorySlug: item.products?.categories?.slug,
+          productName: item.products?.name,
+        })
+      ) {
+        continue;
+      }
+      const tabId = item.orders?.tab_id || item.orders?.tabs?.id;
+      if (!tabId) continue;
+      const qty = Number(item.quantity) || 0;
+      const price = Number(item.unit_price || item.products?.base_price || 0);
+      if (qty > 0 && price > 0) {
+        dcByTab.set(tabId, (dcByTab.get(tabId) || 0) + qty * price);
+      }
+    }
 
     // Filter payments by operating mode and station if specified
     const filteredPayments = rawPayments.filter((p) => {
@@ -106,11 +151,53 @@ export const trendsApi = {
       return stationMatches(filterOptions.station || 'ALL', p.tabs?.order_channel, p.drawer_target);
     });
 
-    // Compute Totals — gross includes discounts, and a tab split across
-    // multiple tenders counts once (distinct tab_id).
+    // Group split-tender payment legs by check (tab_id || id) so multi-tender
+    // checks deduct per-tab Door Charge exactly once and count as a single order.
+    const groupedChecks = new Map<
+      string,
+      {
+        createdAt: string;
+        netAmt: number;
+        grossAmt: number;
+        hasNonComp: boolean;
+        coveredTabs: Set<string>;
+      }
+    >();
+
+    for (const p of filteredPayments) {
+      const orderKey = p.tab_id || p.id;
+      const amt = Number(p.amount) || 0;
+      const sc = Number(p.service_charge) || 0;
+      const netAmt = amt - sc;
+      const grossAmt = netAmt + (Number(p.discount_amount) || 0);
+      const isNonComp = String(p.payment_method || '').toUpperCase() !== 'COMP';
+
+      const existing = groupedChecks.get(orderKey) || {
+        createdAt: p.created_at,
+        netAmt: 0,
+        grossAmt: 0,
+        hasNonComp: false,
+        coveredTabs: new Set<string>(),
+      };
+
+      existing.netAmt += netAmt;
+      existing.grossAmt += grossAmt;
+      if (isNonComp) existing.hasNonComp = true;
+      if (p.tab_id) existing.coveredTabs.add(p.tab_id);
+      if (Array.isArray(p.group_tab_ids)) {
+        for (const gid of p.group_tab_ids) {
+          if (gid) existing.coveredTabs.add(gid);
+        }
+      }
+      groupedChecks.set(orderKey, existing);
+    }
+
+    // Compute Totals — gross includes discounts, excludes Door Charge pass-through,
+    // and counts split-tender checks once per tab_id.
     let totalGrossSales = 0;
     let totalNetSales = 0;
     const orderTabs = new Set<string>();
+    const deductedDcTabs = new Set<string>();
 
     // Day of Week Accumulators: index 0 to 6
     const dayOfWeekData = Array.from({ length: 7 }, () => ({
@@ -130,18 +217,25 @@ export const trendsApi = {
       { label: string; shortLabel: string; date: Date; sales: number; tabs: Set<string> }
     >();
 
-    for (const p of filteredPayments) {
-      const amt = Number(p.amount) || 0;
-      const sc = Number(p.service_charge) || 0;
-      const netAmt = amt - sc;
-      const grossAmt = netAmt + (Number(p.discount_amount) || 0);
-      totalGrossSales += grossAmt;
-      totalNetSales += netAmt;
-      const orderKey = p.tab_id || p.id;
+    for (const [orderKey, check] of groupedChecks.entries()) {
+      let checkDc = 0;
+      if (check.hasNonComp) {
+        for (const tid of check.coveredTabs) {
+          if (!deductedDcTabs.has(tid)) {
+            checkDc += dcByTab.get(tid) || 0;
+            deductedDcTabs.add(tid);
+          }
+        }
+      }
+
+      const adjNet = Math.max(0, check.netAmt - checkDc);
+      const adjGross = Math.max(0, check.grossAmt - checkDc);
+      totalGrossSales += adjGross;
+      totalNetSales += adjNet;
       if (orderKey) orderTabs.add(orderKey);
 
       // Attribute to the Manila 6:00 AM business date, never the device day.
-      const dateKey = toBusinessDate(p.created_at);
+      const dateKey = toBusinessDate(check.createdAt);
       const pDate = new Date(`${dateKey}T12:00:00`);
       if (isNaN(pDate.getTime())) continue;
 
@@ -150,7 +244,7 @@ export const trendsApi = {
       const weekInfo = getIsoWeekLabel(pDate);
 
       // Accumulate Day of Week
-      dayOfWeekData[dayIdx].sales += grossAmt;
+      dayOfWeekData[dayIdx].sales += adjGross;
       if (orderKey) dayOfWeekData[dayIdx].tabs.add(orderKey);
       dayOfWeekData[dayIdx].datesSeen.add(dateKey);
 
@@ -160,7 +254,7 @@ export const trendsApi = {
         sales: 0,
         tabs: new Set<string>(),
       };
-      curDaily.sales += grossAmt;
+      curDaily.sales += adjGross;
       if (orderKey) curDaily.tabs.add(orderKey);
       dailyMap.set(dateKey, curDaily);
 
@@ -172,7 +266,7 @@ export const trendsApi = {
         sales: 0,
         tabs: new Set<string>(),
       };
-      curWeekly.sales += grossAmt;
+      curWeekly.sales += adjGross;
       if (orderKey) curWeekly.tabs.add(orderKey);
       weeklyMap.set(weekInfo.key, curWeekly);
 
@@ -186,7 +280,7 @@ export const trendsApi = {
         sales: 0,
         tabs: new Set<string>(),
       };
-      curMonthly.sales += grossAmt;
+      curMonthly.sales += adjGross;
       if (orderKey) curMonthly.tabs.add(orderKey);
       monthlyMap.set(monthKey, curMonthly);
     }
@@ -328,6 +422,16 @@ export const trendsApi = {
     });
 
     for (const item of settledOrderItems) {
+      if (
+        isDoorChargeItem({
+          productId: item.product_id,
+          categorySlug: item.products?.categories?.slug,
+          productName: item.products?.name,
+        })
+      ) {
+        continue;
+      }
+
       const pid = item.product_id;
       const prodName = item.products?.name || 'Menu Item';
       const catName = item.products?.categories?.name || 'General';

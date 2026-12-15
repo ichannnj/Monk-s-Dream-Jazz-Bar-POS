@@ -1,4 +1,5 @@
 import { supabase } from '../../shared/infrastructure/supabase';
+import { calibrateClockFromServerIso } from '../../shared/utils/elapsedTime';
 import { dispatchOrderWithDepletion } from './depletion.api';
 import type { DispatchOrderResult } from './depletion.api';
 import {
@@ -137,6 +138,7 @@ export async function createOrderWithItems(params: {
         const generatedOrderNumber =
           params.orderNumber || `#ORD-${Date.now().toString().slice(-6)}`;
 
+        const orderReqStart = Date.now();
         const { data: newOrder, error: orderError } = await supabase
           .from('orders')
           .insert({
@@ -150,8 +152,12 @@ export async function createOrderWithItems(params: {
           })
           .select('id, order_number, status, tab_id, created_at')
           .single();
+        const orderReqEnd = Date.now();
 
         if (orderError) throw orderError;
+        if (newOrder?.created_at) {
+          calibrateClockFromServerIso(newOrder.created_at, orderReqStart, orderReqEnd);
+        }
         orderData = newOrder;
       }
 
@@ -306,34 +312,39 @@ export async function createOrderWithItems(params: {
 export async function updateOrderItemsStatusBatch(
   orderItemIds: string[],
   status: 'pending' | 'preparing' | 'ready' | 'served' | 'cancelled'
-): Promise<void> {
+): Promise<
+  Array<{
+    id: string;
+    status: string;
+    preparing_at?: string | null;
+    ready_at?: string | null;
+    delivered_at?: string | null;
+    state_changed_at?: string | null;
+  }>
+> {
   const validUuids = Array.from(new Set(orderItemIds)).filter((id) =>
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
   );
-  if (validUuids.length === 0) return;
+  if (validUuids.length === 0) return [];
 
   const dbStatus = status.toUpperCase() as any;
-  const nowIso = new Date().toISOString();
-  const updatePayload: Record<string, any> = {
-    status: dbStatus,
-    state_changed_at: nowIso,
-    updated_at: nowIso,
-  };
-  if (status === 'preparing') {
-    updatePayload.preparing_at = nowIso;
-  } else if (status === 'ready') {
-    updatePayload.ready_at = nowIso;
-  } else if (status === 'served') {
-    updatePayload.delivered_at = nowIso;
-  }
-
-  const { error } = await (supabase.from as any)('order_items')
-    .update(updatePayload)
-    .in('id', validUuids);
+  const reqStart = Date.now();
+  const { data, error } = await (supabase.from as any)('order_items')
+    .update({ status: dbStatus })
+    .in('id', validUuids)
+    .select('id, status, preparing_at, ready_at, delivered_at, state_changed_at');
+  const reqEnd = Date.now();
 
   if (error) {
     throw new Error(error.message || 'Failed to update order item statuses');
   }
+
+  const rows = Array.isArray(data) ? data : [];
+  const serverTs = rows[0]?.state_changed_at;
+  if (serverTs) {
+    calibrateClockFromServerIso(serverTs, reqStart, reqEnd);
+  }
+  return rows;
 }
 
 /**
@@ -344,7 +355,7 @@ export async function updateOrderItemStatus(
   orderItemId: string,
   status: 'pending' | 'preparing' | 'ready' | 'served' | 'cancelled'
 ): Promise<void> {
-  return updateOrderItemsStatusBatch([orderItemId], status);
+  await updateOrderItemsStatusBatch([orderItemId], status);
 }
 
 /**

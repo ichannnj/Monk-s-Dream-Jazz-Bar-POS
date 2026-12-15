@@ -37,6 +37,7 @@ interface FinancialOverviewSubTabProps {
   handleExportFinancialExcel: () => void;
   handlePrintReport: () => void;
   fetchAnalyticsData: () => void;
+  isReadOnly?: boolean;
 }
 
 export const FinancialOverviewSubTab: React.FC<FinancialOverviewSubTabProps> = ({
@@ -64,6 +65,7 @@ export const FinancialOverviewSubTab: React.FC<FinancialOverviewSubTabProps> = (
   handleExportFinancialExcel,
   handlePrintReport,
   fetchAnalyticsData,
+  isReadOnly = false,
 }) => {
   return (
     <View {...({ id: 'monks-sales-report-printable' } as any)} className="flex-1">
@@ -94,6 +96,7 @@ export const FinancialOverviewSubTab: React.FC<FinancialOverviewSubTabProps> = (
         timeframeDisplayLabel={timeframeDisplayLabel}
         activeStationOption={activeStationOption}
         selectedMode={selectedMode}
+        isReadOnly={isReadOnly}
         onPayoutSettled={fetchAnalyticsData}
       />
       <FinancialOverviewChartsAndBreakdown

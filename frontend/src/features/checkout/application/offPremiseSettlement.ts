@@ -36,7 +36,15 @@ export async function backgroundSettleTakeoutDb({
 }: {
   takeoutId: string;
   targetOrderRef?: TakeoutOrder;
-  paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split';
+  paymentMethod:
+    | 'cash'
+    | 'card'
+    | 'gcash'
+    | 'bank_transfer'
+    | 'digital_wallet'
+    | 'platform_prepaid'
+    | 'comp'
+    | 'split';
   grandTotalPaid: number;
   discountAmount: number;
   effectiveStaffId?: string;

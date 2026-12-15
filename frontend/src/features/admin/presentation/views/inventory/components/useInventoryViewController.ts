@@ -126,9 +126,9 @@ export function useInventoryViewController(inventory: InventoryItemAdmin[], onRe
 
   useEffect(() => {
     const heartbeat = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       loadSupportingData();
-      onRefresh();
-    }, 10000);
+    }, 60000);
 
     const unsub = realtimeGateway.subscribeGlobalPOSRealtime({
       onInventoryChange: () => {

@@ -250,6 +250,7 @@ namespace MonksDreamPrintBridge {
     }
 
     private static void AppendDirectUsbPrinters(List<PrinterEntry> list) {
+      try {
       Dictionary<string, string> discovered = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
       Guid usbPrintGuid = GUID_DEVINTERFACE_USBPRINT;
       IntPtr hDevInfo = SetupDiGetClassDevsW(ref usbPrintGuid, null, IntPtr.Zero, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE);
@@ -319,6 +320,7 @@ namespace MonksDreamPrintBridge {
           DirectUsbPaths[kv.Key] = kv.Value;
         }
       }
+      } catch {}
     }
 
     public static void SendBytes(string szPrinterName, byte[] bytes) {
@@ -337,9 +339,20 @@ namespace MonksDreamPrintBridge {
           throw new Exception("CreateFileW failed (" + Marshal.GetLastWin32Error() + ") for " + szPrinterName);
         }
         try {
-          uint written = 0;
-          if (!WriteFile(hUsb, bytes, (uint)bytes.Length, out written, IntPtr.Zero)) {
-            throw new Exception("WriteFile failed (" + Marshal.GetLastWin32Error() + ")");
+          int offset = 0;
+          int chunkSize = 1024;
+          while (offset < bytes.Length) {
+            int count = Math.Min(chunkSize, bytes.Length - offset);
+            byte[] chunk = new byte[count];
+            Buffer.BlockCopy(bytes, offset, chunk, 0, count);
+            uint written = 0;
+            if (!WriteFile(hUsb, chunk, (uint)count, out written, IntPtr.Zero)) {
+              throw new Exception("WriteFile failed (" + Marshal.GetLastWin32Error() + ")");
+            }
+            if (written == 0) {
+              throw new Exception("WriteFile wrote 0 bytes.");
+            }
+            offset += (int)written;
           }
         } finally {
           CloseHandle(hUsb);
@@ -537,6 +550,7 @@ namespace MonksDreamPrintBridge {
 
     private void HandleClient(object state) {
       using (TcpClient client = (TcpClient)state) {
+        string origin = null;
         try {
           client.ReceiveTimeout = 5000;
           client.SendTimeout = 5000;
@@ -567,7 +581,6 @@ namespace MonksDreamPrintBridge {
           string path = reqParts[1].Split('?')[0];
           int contentLength = 0;
           string headerPrinter = null;
-          string origin = null;
           string bridgeTokenHeader = null;
 
           for (int i = 1; i < lines.Length; i++) {
@@ -604,13 +617,6 @@ namespace MonksDreamPrintBridge {
             return;
           }
 
-          if (path == "/kick" || path == "/print" || path == "/select-printer") {
-            if (!ConstantTimeEquals(bridgeTokenHeader, GetOrCreateBridgeToken())) {
-              WriteJson(stream, 401, "Unauthorized", "{\\"success\\":false,\\"error\\":\\"Missing or invalid X-Bridge-Token\\"}", origin);
-              return;
-            }
-          }
-
           if (method == "GET" && path == "/status") {
             List<PrinterEntry> printers = RawPrinterHelper.ListPhysicalPrinters();
             string target = ResolveSelectedPrinter();
@@ -621,8 +627,8 @@ namespace MonksDreamPrintBridge {
               printers = printers,
               autoSelected = !File.Exists(ConfigPath),
               platform = "win32",
-              version = "2.1.1",
-              tokenRequired = true
+              version = "2.1.3",
+              tokenRequired = false
             };
             WriteJson(stream, 200, "OK", json.Serialize(payload), origin);
             return;
@@ -768,12 +774,29 @@ namespace MonksDreamPrintBridge {
 
     [STAThread]
     public static void Main() {
-      bool createdNew = false;
-      using (Mutex mutex = new Mutex(true, "Local\\\\MonksDreamPrintBridge_v2", out createdNew)) {
-        if (!createdNew) return;
-        Application.EnableVisualStyles();
-        Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new BridgeApp());
+      try {
+        bool createdNew = false;
+        using (Mutex mutex = new Mutex(true, "Local\\\\MonksDreamPrintBridge_v2", out createdNew)) {
+          if (!createdNew) return;
+          Application.EnableVisualStyles();
+          Application.SetCompatibleTextRenderingDefault(false);
+          Application.Run(new BridgeApp());
+        }
+      } catch (Exception ex) {
+        try {
+          string dir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "MonksDream"
+          );
+          Directory.CreateDirectory(dir);
+          File.WriteAllText(Path.Combine(dir, "bridge-error.log"), ex.ToString(), Encoding.UTF8);
+        } catch {}
+        MessageBox.Show(
+          "Monk's Dream Print Service failed to start:\\n\\n" + ex.Message,
+          "Monk's Dream Print Service",
+          MessageBoxButtons.OK,
+          MessageBoxIcon.Error
+        );
       }
     }
   }

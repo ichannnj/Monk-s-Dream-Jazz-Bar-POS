@@ -16,7 +16,13 @@ const MONKS_NAV_ACTIVE = 'active';
  */
 export function useSystemBackBridge(): void {
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (
+      Platform.OS !== 'web' ||
+      typeof window === 'undefined' ||
+      typeof window.addEventListener !== 'function'
+    ) {
+      return;
+    }
 
     const handleAndroidSystemBack = () => {
       useNavigationHistoryStore.getState().handleSystemBack();

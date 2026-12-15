@@ -1,5 +1,6 @@
 import { HybridLogicalClock } from '@monks/shared';
 import type { CustomerTab, TableItem } from '../../../types/floor';
+import { getServerNowMs, pickEarliestIso, pickLatestIso } from '../../shared/utils/elapsedTime';
 
 export const posHlc = new HybridLogicalClock(
   `pos-node-${Math.random().toString(36).substring(2, 7)}`
@@ -37,6 +38,23 @@ export function deriveTableStatus(
   return 'occupied';
 }
 
+function pickSafeStageTimestamp(
+  primaryIso: string | undefined,
+  stateChangedAtIso: string | undefined,
+  createdAtIso: string | undefined,
+  nowMs: number
+): string | undefined {
+  const isFutureSkewed = (iso?: string) => {
+    if (!iso) return false;
+    const ms = new Date(iso).getTime();
+    return Number.isFinite(ms) && ms > nowMs + 5000;
+  };
+  if (primaryIso && !isFutureSkewed(primaryIso)) return primaryIso;
+  if (stateChangedAtIso && !isFutureSkewed(stateChangedAtIso)) return stateChangedAtIso;
+  if (createdAtIso && !isFutureSkewed(createdAtIso)) return createdAtIso;
+  return stateChangedAtIso || primaryIso || createdAtIso;
+}
+
 /**
  * Returns the authoritative ISO timestamp representing when the table entered its current state,
  * allowing live timers to reset to 00:00 per state (Occupied -> Prep -> Ready -> Served).
@@ -44,7 +62,8 @@ export function deriveTableStatus(
 export function deriveTableStateTimestamp(
   status: TableItem['status'],
   tabs: CustomerTab[] = [],
-  occupiedSinceIso?: string
+  occupiedSinceIso?: string,
+  nowMs: number = getServerNowMs()
 ): string | undefined {
   if (status === 'empty') return undefined;
 
@@ -58,41 +77,36 @@ export function deriveTableStateTimestamp(
 
   if (status === 'occupied' || activeKitchenBarItems.length === 0) {
     if (occupiedSinceIso) return occupiedSinceIso;
-    const earliestTab = tabs
-      .map((t) => t.openedAtIso)
-      .filter(Boolean)
-      .sort()[0];
-    return earliestTab;
+    return pickEarliestIso(tabs.map((t) => t.openedAtIso));
   }
 
   if (status === 'preparing') {
     const prepItems = activeKitchenBarItems.filter(
       (i) => i.status === 'preparing' || i.status === 'pending'
     );
-    const earliestPrep = prepItems
-      .map((i) => i.preparingAt || i.stateChangedAt || i.createdAt)
-      .filter(Boolean)
-      .sort()[0];
+    const earliestPrep = pickEarliestIso(
+      prepItems.map((i) =>
+        pickSafeStageTimestamp(i.preparingAt, i.stateChangedAt, i.createdAt, nowMs)
+      )
+    );
     return earliestPrep || occupiedSinceIso;
   }
 
   if (status === 'ready') {
     const readyItems = activeKitchenBarItems.filter((i) => i.status === 'ready');
-    const latestReady = readyItems
-      .map((i) => i.readyAt || i.stateChangedAt || i.createdAt)
-      .filter(Boolean)
-      .sort()
-      .reverse()[0];
+    const latestReady = pickLatestIso(
+      readyItems.map((i) => pickSafeStageTimestamp(i.readyAt, i.stateChangedAt, i.createdAt, nowMs))
+    );
     return latestReady || occupiedSinceIso;
   }
 
   if (status === 'served') {
     const servedItems = activeKitchenBarItems.filter((i) => i.status === 'served');
-    const latestServed = servedItems
-      .map((i) => i.servedAt || i.stateChangedAt || i.createdAt)
-      .filter(Boolean)
-      .sort()
-      .reverse()[0];
+    const latestServed = pickLatestIso(
+      servedItems.map((i) =>
+        pickSafeStageTimestamp(i.servedAt, i.stateChangedAt, i.createdAt, nowMs)
+      )
+    );
     return latestServed || occupiedSinceIso;
   }
 

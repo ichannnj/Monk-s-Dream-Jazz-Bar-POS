@@ -16,20 +16,13 @@ export const ToastContainer: React.FC = () => {
   const content = (
     <View
       pointerEvents="box-none"
-      className={`z-[999999] max-w-[420px] ${isPhone ? 'items-center' : 'items-end'}`}
+      className="z-[999999] max-w-[420px] items-end"
       style={{
         position: Platform.OS === 'web' ? ('fixed' as any) : 'absolute',
         zIndex: 999999,
-        ...(isPhone
-          ? {
-              bottom: 20 + insets.bottom,
-              right: 16 + insets.right,
-              left: 16 + insets.left,
-            }
-          : {
-              top: 20 + insets.top,
-              right: 20 + insets.right,
-            }),
+        top: 20 + insets.top,
+        right: 20 + insets.right,
+        ...(isPhone ? { maxWidth: '90%' } : {}),
       }}
     >
       {toasts.map((toast) => (

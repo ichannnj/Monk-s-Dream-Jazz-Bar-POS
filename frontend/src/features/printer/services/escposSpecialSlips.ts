@@ -352,7 +352,15 @@ export function buildReadingSlipBytes(
   builder.line(fit('PAYMENT TENDERS:'));
   builder.text(fitPad('  Cash:', money(reading.tender_cash)));
   builder.text(fitPad('  Card:', money(reading.tender_card)));
-  builder.text(fitPad('  Digital QR:', money(reading.tender_digital)));
+  if (toPesos(reading.tender_gcash ?? 0) > 0 || toPesos(reading.tender_bank_transfer ?? 0) > 0) {
+    builder.text(fitPad('  GCash:', money(reading.tender_gcash ?? 0)));
+    builder.text(fitPad('  Bank Transfer QR:', money(reading.tender_bank_transfer ?? 0)));
+    if (toPesos(reading.tender_digital_other ?? 0) > 0) {
+      builder.text(fitPad('  Other Digital:', money(reading.tender_digital_other ?? 0)));
+    }
+  } else {
+    builder.text(fitPad('  Digital QR:', money(reading.tender_digital)));
+  }
   builder.text(fitPad('  Delivery:', money(reading.tender_delivery)));
   builder.line(divider('-', cols));
   builder.bold(true);

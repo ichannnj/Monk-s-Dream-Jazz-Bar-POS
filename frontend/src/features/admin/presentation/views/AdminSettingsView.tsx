@@ -110,8 +110,9 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
     fetchSettings();
 
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       fetchSettings();
-    }, 15000);
+    }, 60000);
 
     const unsub = realtimeGateway.subscribeGlobalPOSRealtime({
       onPosSyncNeeded: () => fetchSettings(),

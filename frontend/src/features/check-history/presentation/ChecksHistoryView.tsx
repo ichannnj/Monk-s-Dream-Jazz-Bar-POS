@@ -9,7 +9,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Receipt, Coffee, ShoppingBag, Bike, ArrowLeft } from 'lucide-react-native';
-import { formatCurrency } from '@monks/shared';
+import { formatCurrency, formatPaymentTenderLabel } from '@monks/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { checksApi } from '../data/checks.api';
 import type { SettledCheckItem, CheckOrderType } from '../domain/check.types';
@@ -37,6 +37,7 @@ export interface ChecksHistoryViewProps {
   timeframeLabel?: string;
   mode?: 'all' | 'ALL' | 'CAFE' | 'EVENT';
   showInternalAuditBreakdown?: boolean;
+  isReadOnly?: boolean;
 }
 
 export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
@@ -46,6 +47,7 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
   timeframeLabel,
   mode: propMode = 'all',
   showInternalAuditBreakdown = false,
+  isReadOnly = false,
 }) => {
   const { width: windowWidth } = useWindowDimensions();
   const isWideScreen = windowWidth >= 900;
@@ -331,6 +333,7 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
                   onBrowserPrint={handleBrowserPrintReceipt}
                   onReprintThermal={handleReprintThermal}
                   showInternalAuditBreakdown={showInternalAuditBreakdown}
+                  isReadOnly={isReadOnly}
                 />
               </View>
             </View>
@@ -442,7 +445,10 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
                               ) : (
                                 <View className="mt-1 bg-[#EFECE6] px-2 py-0.5 rounded-md flex-row items-center gap-1">
                                   <Text className="text-base font-semibold text-[#57534E] uppercase">
-                                    {chk.paymentChannel || chk.paymentMethod.replace('_', ' ')}
+                                    {formatPaymentTenderLabel({
+                                      paymentMethod: chk.paymentMethod,
+                                      paymentChannel: chk.paymentChannel,
+                                    })}
                                   </Text>
                                   {chk.referenceNumber ? (
                                     <Text className="text-base font-semibold text-[#810021] font-mono">
@@ -470,6 +476,7 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
                     onBrowserPrint={handleBrowserPrintReceipt}
                     onReprintThermal={handleReprintThermal}
                     showInternalAuditBreakdown={showInternalAuditBreakdown}
+                    isReadOnly={isReadOnly}
                   />
                 ) : (
                   <View className="flex-1 items-center justify-center p-8">
