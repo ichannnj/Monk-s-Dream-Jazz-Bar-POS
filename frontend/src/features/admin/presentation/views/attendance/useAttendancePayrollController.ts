@@ -1,12 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { toast } from '@/features/shared/toast/useToastStore';
-import {
-  realtimeGateway,
-  useWindowVisibilitySync,
-  addBusinessDays,
-  getWeekRangeForDate,
-  type PosDatePickerSelection,
-} from '@/features/shared';
+import { addBusinessDays, realtimeGateway, useWindowVisibilitySync } from '@/features/shared';
 import { useAuthStore } from '@/features/auth';
 import {
   adminApi,
@@ -52,7 +46,6 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
   const [selectedWeekRange, setSelectedWeekRange] = useState<{ start: string; end: string } | null>(
     null
   );
-  const [customRange, setCustomRange] = useState<{ start: string; end: string } | null>(null);
   const [selectedMonthYear, setSelectedMonthYear] = useState<{ year: number; month: number }>(
     () => {
       const bDateStr = getManilaBusinessDateString();
@@ -78,9 +71,11 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
 
   const currentUser = useAuthStore((s) => s.currentUser);
   const [editingRecord, setEditingRecord] = useState<EditingRecordState | null>(null);
+  const [isSavingRecord, setIsSavingRecord] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isOtPolicyModalOpen, setIsOtPolicyModalOpen] = useState(false);
   const [overtimePolicy, setOvertimePolicy] = useState<OvertimePolicy>(DEFAULT_OVERTIME_POLICY);
+  const [venueShiftStartTime, setVenueShiftStartTime] = useState<string>('16:00');
 
   const todayStr = useMemo(() => getManilaBusinessDateString(), []);
 
@@ -90,10 +85,9 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
       todayStr,
       selectedDate,
       selectedWeekRange,
-      selectedMonthYear,
-      customRange
+      selectedMonthYear
     );
-  }, [period, selectedDate, selectedWeekRange, selectedMonthYear, customRange, todayStr]);
+  }, [period, selectedDate, selectedWeekRange, selectedMonthYear, todayStr]);
 
   const loadData = async () => {
     setIsLoading(true);
@@ -109,7 +103,13 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
       setStaffRoster(floorRoster);
       setAttendanceRecords(records.filter((r) => floorUserIds.has(r.user_id)));
       setAttendancePunches(punches.filter((p) => floorUserIds.has(p.user_id)));
-      if (settings) setOvertimePolicy(extractOvertimePolicy(settings));
+      if (settings) {
+        setOvertimePolicy(extractOvertimePolicy(settings));
+        const shiftStart = (settings as any)?.shift_start_time;
+        if (typeof shiftStart === 'string' && /^\d{2}:\d{2}$/.test(shiftStart)) {
+          setVenueShiftStartTime(shiftStart);
+        }
+      }
     } catch (e) {
       console.warn('Failed to load attendance records:', e);
       toast.error('Failed to load attendance records', { title: 'Network Notice' });
@@ -124,9 +124,8 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     loadData();
 
     const interval = setInterval(() => {
-      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       loadData();
-    }, 60000);
+    }, 10000);
 
     const unsub = realtimeGateway.subscribeGlobalPOSRealtime({
       onAttendanceChange: () => loadData(),
@@ -212,27 +211,7 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     }
 
     setSelectedDate(nextStr);
-    setPeriod(nextStr === todayStr ? 'today' : 'specific_day');
-  };
-
-  const handleApplyDatePicker = (selection: PosDatePickerSelection) => {
-    if (selection.mode === 'day' && selection.date) {
-      setSelectedDate(selection.date);
-      setPeriod(selection.date === todayStr ? 'today' : 'specific_day');
-    } else if (selection.mode === 'week' && selection.startDate && selection.endDate) {
-      setSelectedWeekRange({ start: selection.startDate, end: selection.endDate });
-      setPeriod('select_week');
-    } else if (
-      selection.mode === 'month' &&
-      selection.year !== undefined &&
-      selection.month !== undefined
-    ) {
-      setSelectedMonthYear({ year: selection.year, month: selection.month });
-      setPeriod('select_month');
-    } else if (selection.mode === 'range' && selection.startDate && selection.endDate) {
-      setCustomRange({ start: selection.startDate, end: selection.endDate });
-      setPeriod('custom_range');
-    }
+    setPeriod('specific_day');
   };
 
   const calendarDays = useMemo(() => {
@@ -251,8 +230,12 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     }
 
     if (datePickerMode === 'week') {
-      const week = getWeekRangeForDate(dateStr, true);
-      setSelectedWeekRange({ start: week.start, end: week.end });
+      const targetDate = new Date(Date.UTC(yyyy, calendarMonth, day));
+      const currentDay = targetDate.getUTCDay();
+      const dist = (currentDay + 6) % 7;
+      const startW = addBusinessDays(dateStr, -dist);
+      const endW = addBusinessDays(startW, 6);
+      setSelectedWeekRange({ start: startW, end: endW > todayStr ? todayStr : endW });
       setPeriod('select_week');
       setIsDatePickerModalOpen(false);
       return;
@@ -275,7 +258,7 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
   };
 
   const handleSaveRecord = async () => {
-    if (!editingRecord) return;
+    if (!editingRecord || isSavingRecord) return;
     const clockInIso = editingRecord.isPresent
       ? manilaDateTimeLocalToIso(editingRecord.clockInLocal)
       : null;
@@ -284,17 +267,28 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
         ? manilaDateTimeLocalToIso(editingRecord.clockOutLocal)
         : null;
 
+    if (editingRecord.isPresent && !clockInIso) {
+      toast.error('Please enter a valid Clock-In time.', { title: 'Invalid Clock-In' });
+      return;
+    }
+
+    if (editingRecord.isPresent && editingRecord.shiftStatus === 'COMPLETED' && !clockOutIso) {
+      toast.error('Please enter a valid Clock-Out time.', { title: 'Invalid Clock-Out' });
+      return;
+    }
+
     if (
       clockInIso &&
       clockOutIso &&
-      new Date(clockOutIso).getTime() < new Date(clockInIso).getTime()
+      new Date(clockOutIso).getTime() <= new Date(clockInIso).getTime()
     ) {
-      toast.error('Clock-out time cannot be earlier than clock-in time.', {
+      toast.error('Clock-out time must be later than clock-in time.', {
         title: 'Invalid Shift Times',
       });
       return;
     }
 
+    setIsSavingRecord(true);
     try {
       await adminApi.adminUpsertAttendance({
         userId: editingRecord.userId,
@@ -317,6 +311,8 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
       onRefresh?.();
     } catch (err: any) {
       toast.error(err?.message || 'Failed to update attendance record', { title: 'Error Saving' });
+    } finally {
+      setIsSavingRecord(false);
     }
   };
 
@@ -385,11 +381,10 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     searchQuery,
     setSearchQuery,
     selectedDate,
-    selectedWeekRange,
-    selectedMonthYear,
-    customRange,
-    handleApplyDatePicker,
     setSelectedDate,
+    selectedWeekRange,
+    setSelectedWeekRange,
+    selectedMonthYear,
     isDatePickerModalOpen,
     setIsDatePickerModalOpen,
     datePickerMode,
@@ -404,11 +399,13 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     isLoading,
     editingRecord,
     setEditingRecord,
+    isSavingRecord,
     isReportModalOpen,
     setIsReportModalOpen,
     isOtPolicyModalOpen,
     setIsOtPolicyModalOpen,
     overtimePolicy,
+    venueShiftStartTime,
     todayStr,
     dateRange,
     loadData,

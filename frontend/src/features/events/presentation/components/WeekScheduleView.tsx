@@ -93,8 +93,10 @@ export const WeekScheduleView: React.FC<WeekScheduleViewProps> = ({
                     {formatShortDate(col.dateString)}
                   </Text>
                   {col.isToday && (
-                    <View className="bg-[#810021] rounded-md px-1.5 py-0.2">
-                      <Text className="text-[10px] font-bold text-white uppercase">Today</Text>
+                    <View className="bg-velvet rounded-md px-2 py-0.5">
+                      <Text className="text-base font-bold text-ledger-surface uppercase">
+                        Today
+                      </Text>
                     </View>
                   )}
                 </View>

@@ -95,6 +95,9 @@ export interface EditingRecordState {
   shiftStatus: 'CLOCKED_IN' | 'COMPLETED' | 'ABSENT';
   clockInLocal: string;
   clockOutLocal: string;
+  originalClockInLocal?: string;
+  originalClockOutLocal?: string;
+  originalShiftStatus?: 'CLOCKED_IN' | 'COMPLETED' | 'ABSENT';
   notes: string;
   editReason: string;
   needsReview?: boolean;

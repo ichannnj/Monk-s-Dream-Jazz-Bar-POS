@@ -4,7 +4,7 @@ import { useAttendancePayrollController } from './attendance/useAttendancePayrol
 import { AttendanceToolbarAndPickers } from './attendance/AttendanceToolbarAndPickers';
 import { AttendanceSummaryKpiRow } from './attendance/AttendanceSummaryKpiRow';
 import { AttendanceRosterTable } from './attendance/AttendanceRosterTable';
-import { PosDatePickerModal } from '@/features/shared';
+import { AttendanceDatePickerModal } from './attendance/AttendanceDatePickerModal';
 import { AttendanceEditAndBonusModals } from './attendance/AttendanceEditAndBonusModals';
 import { AttendanceReportModal } from './attendance/AttendanceReportModal';
 import { OvertimePolicyQuickModal } from './attendance/OvertimePolicyQuickModal';
@@ -28,11 +28,9 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
     searchQuery,
     setSearchQuery,
     selectedDate,
-    selectedWeekRange,
-    selectedMonthYear,
-    customRange,
-    handleApplyDatePicker,
     setSelectedDate,
+    selectedWeekRange,
+    setSelectedWeekRange,
     isDatePickerModalOpen,
     setIsDatePickerModalOpen,
     datePickerMode,
@@ -47,11 +45,13 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
     isLoading,
     editingRecord,
     setEditingRecord,
+    isSavingRecord,
     isReportModalOpen,
     setIsReportModalOpen,
     isOtPolicyModalOpen,
     setIsOtPolicyModalOpen,
     overtimePolicy,
+    venueShiftStartTime,
     todayStr,
     dateRange,
     loadData,
@@ -107,36 +107,24 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
           />
         </View>
 
-        <PosDatePickerModal
+        <AttendanceDatePickerModal
           visible={isDatePickerModalOpen}
           onClose={() => setIsDatePickerModalOpen(false)}
-          title="Select Attendance Date"
-          subtitle="Choose a business day, week, month, or custom range"
-          allowedModes={['day', 'week', 'month', 'range']}
-          initialMode={period === 'custom_range' ? 'range' : datePickerMode}
+          datePickerMode={datePickerMode}
+          setDatePickerMode={setDatePickerMode}
+          calendarYear={calendarYear}
+          setCalendarYear={setCalendarYear}
+          calendarMonth={calendarMonth}
+          setCalendarMonth={setCalendarMonth}
+          todayStr={todayStr}
           selectedDate={selectedDate}
-          selectedRange={
-            period === 'custom_range' && customRange
-              ? { startDate: customRange.start, endDate: customRange.end }
-              : period === 'select_week' && selectedWeekRange
-                ? { startDate: selectedWeekRange.start, endDate: selectedWeekRange.end }
-                : null
-          }
-          selectedMonthYear={selectedMonthYear}
-          presets={[
-            { key: 'today', label: 'Today' },
-            { key: 'yesterday', label: 'Yesterday' },
-            { key: 'this_week', label: 'This Week' },
-            { key: '1st_half', label: '1st–15th' },
-            { key: '2nd_half', label: '16th–End' },
-            { key: 'this_month', label: 'This Month' },
-            { key: 'all', label: 'All-Time' },
-          ]}
-          activePresetKey={period}
-          onSelectPreset={(key) => {
-            setPeriod(key as any);
-          }}
-          onApply={handleApplyDatePicker}
+          selectedWeekRange={selectedWeekRange}
+          setSelectedWeekRange={setSelectedWeekRange}
+          period={period}
+          setSelectedDate={setSelectedDate}
+          setPeriod={setPeriod}
+          handleSelectDay={handleSelectDay}
+          handleSelectMonth={handleSelectMonth}
         />
 
         {!isReadOnly && (
@@ -145,8 +133,9 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
               editingRecord={editingRecord}
               setEditingRecord={setEditingRecord}
               handleSaveRecord={handleSaveRecord}
-              staffRoster={staffRoster}
               overtimePolicy={overtimePolicy}
+              venueShiftStartTime={venueShiftStartTime}
+              isSaving={isSavingRecord}
             />
 
             <OvertimePolicyQuickModal
