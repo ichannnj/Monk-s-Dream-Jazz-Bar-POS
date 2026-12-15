@@ -11,7 +11,7 @@ import {
   Receipt,
 } from 'lucide-react-native';
 import { Text } from 'react-native';
-import { PosDropdown, PosDropdownOption } from '@/features/shared';
+import { PosDropdown, PosDropdownOption, PosDateTriggerBar } from '@/features/shared';
 
 interface ReadingsArchiveFilterToolbarProps {
   historyTab: 'z_readings' | 'y_handovers';
@@ -22,6 +22,9 @@ interface ReadingsArchiveFilterToolbarProps {
   onArchiveDrawerChange: (drawer: 'all' | 'consolidated' | 'main' | 'bar') => void;
   archiveSearch: string;
   onArchiveSearchChange: (search: string) => void;
+  archiveDateLabel: string;
+  isArchiveDateFiltered: boolean;
+  onOpenArchiveDatePicker: () => void;
   onExportArchive: () => void;
 }
 
@@ -34,6 +37,9 @@ export const ReadingsArchiveFilterToolbar: React.FC<ReadingsArchiveFilterToolbar
   onArchiveDrawerChange,
   archiveSearch,
   onArchiveSearchChange,
+  archiveDateLabel,
+  isArchiveDateFiltered,
+  onOpenArchiveDatePicker,
   onExportArchive,
 }) => {
   const historyTabOptions: PosDropdownOption<'z_readings' | 'y_handovers'>[] = [
@@ -61,6 +67,12 @@ export const ReadingsArchiveFilterToolbar: React.FC<ReadingsArchiveFilterToolbar
           prefixLabel="Archive:"
           sheetTitle="Select Historical Readings Archive"
           className="w-full sm:w-64"
+        />
+
+        <PosDateTriggerBar
+          label={archiveDateLabel}
+          onPress={onOpenArchiveDatePicker}
+          isHighlighted={isArchiveDateFiltered}
         />
 
         <View className="flex-row items-center bg-[#F5F3EB] border border-[#E2DED6] rounded-xl px-3.5 w-full sm:flex-1 min-h-[48px]">

@@ -203,19 +203,22 @@ export function getAnalyticsBounds(
 export type ReportPeriod =
   | 'daily'
   | 'yesterday'
+  | 'last_7_days'
   | 'weekly'
   | 'select_week'
   | 'monthly'
   | 'select_month'
   | 'yearly'
-  | 'custom';
+  | 'custom'
+  | 'custom_range';
 
 export function getReportBounds(
   period: ReportPeriod,
   specificDate: string,
   selectedWeekRange: { startStr: string; endStr: string } | null,
   selectedMonthYear: { year: number; month: number },
-  now: Date = new Date()
+  now: Date = new Date(),
+  customRange?: { startDate: string; endDate: string } | null
 ): DateBounds {
   const nowMs = now.getTime();
   const todayOpen = getBusinessDayStartMs(nowMs);
@@ -241,6 +244,18 @@ export function getReportBounds(
         businessEndDate: toBusinessDate(startMs),
         label: 'Yesterday',
         benchmarkLabel: 'vs Day Before',
+      };
+    }
+
+    case 'last_7_days': {
+      const startBusinessDate = addBusinessDays(todayBusinessDate, -6);
+      return {
+        startDate: iso(businessDateStartMs(startBusinessDate)),
+        endDate: iso(todayOpen + DAY_MS),
+        businessStartDate: startBusinessDate,
+        businessEndDate: todayBusinessDate,
+        label: 'Last 7 Days',
+        benchmarkLabel: 'vs Prior 7 Days',
       };
     }
 
@@ -330,6 +345,24 @@ export function getReportBounds(
       };
     }
 
+    case 'custom_range': {
+      if (!customRange?.startDate || !customRange?.endDate) {
+        return { label: 'Custom Range', benchmarkLabel: 'Historical' };
+      }
+      const start =
+        customRange.startDate <= customRange.endDate ? customRange.startDate : customRange.endDate;
+      const end =
+        customRange.startDate <= customRange.endDate ? customRange.endDate : customRange.startDate;
+      return {
+        startDate: iso(businessDateStartMs(start)),
+        endDate: iso(businessDateStartMs(end) + DAY_MS),
+        businessStartDate: start,
+        businessEndDate: end,
+        label: formatHumanRangeLabel(start, end),
+        benchmarkLabel: 'Historical',
+      };
+    }
+
     default:
       return { label: 'Today (Daily)', benchmarkLabel: 'vs Previous Day' };
   }
@@ -356,4 +389,71 @@ export function toManilaHour(instant: Date | string | number): number {
 export function elapsedBusinessHours(now: Date = new Date()): number {
   const elapsedMs = now.getTime() - getBusinessDayStartMs(now);
   return Math.max(1, elapsedMs / (60 * 60 * 1000));
+}
+
+const SHORT_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/** Builds a 7-column Sunday-first calendar grid of day numbers (or null padding). */
+export function getMonthGridCells(year: number, monthIndex: number): (number | null)[] {
+  const firstDay = new Date(Date.UTC(year, monthIndex, 1)).getUTCDay();
+  const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+  const cells: (number | null)[] = [];
+  for (let i = 0; i < firstDay; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+  return cells;
+}
+
+/**
+ * Returns the Monday–Sunday Manila business week containing `businessDate`,
+ * optionally clamped to today's business date. Zero local-timezone drift.
+ */
+export function getWeekRangeForDate(
+  businessDate: string,
+  clampToToday: boolean = true,
+  now: Date = new Date()
+): { start: string; end: string } {
+  const [y, m, d] = businessDate.split('-').map(Number);
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  const distanceToMonday = (weekday + 6) % 7;
+  const start = addBusinessDays(businessDate, -distanceToMonday);
+  const rawEnd = addBusinessDays(start, 6);
+  const todayStr = toBusinessDate(now);
+  const end = clampToToday && rawEnd > todayStr ? todayStr : rawEnd;
+  return { start, end };
+}
+
+/** Formats `YYYY-MM-DD` as `Dec 16, 2026` without local-timezone shifting. */
+export function formatHumanDateLabel(businessDate: string): string {
+  const [y, m, d] = businessDate.split('-').map(Number);
+  if (!y || !m || !d) return businessDate;
+  return `${SHORT_MONTHS[m - 1] || ''} ${d}, ${y}`;
+}
+
+/** Formats a `YYYY-MM-DD` range as `Dec 10 – Dec 16, 2026` (or `Dec 16, 2026` if same day). */
+export function formatHumanRangeLabel(startDate: string, endDate: string): string {
+  if (!startDate || !endDate) return 'Custom Range';
+  if (startDate === endDate) return formatHumanDateLabel(startDate);
+  const [sy, sm, sd] = startDate.split('-').map(Number);
+  const [ey, em, ed] = endDate.split('-').map(Number);
+  if (!sy || !sm || !sd || !ey || !em || !ed) return `${startDate} – ${endDate}`;
+  if (sy === ey) {
+    if (sm === em) {
+      return `${SHORT_MONTHS[sm - 1]} ${sd}–${ed}, ${sy}`;
+    }
+    return `${SHORT_MONTHS[sm - 1]} ${sd} – ${SHORT_MONTHS[em - 1]} ${ed}, ${sy}`;
+  }
+  return `${SHORT_MONTHS[sm - 1]} ${sd}, ${sy} – ${SHORT_MONTHS[em - 1]} ${ed}, ${ey}`;
 }

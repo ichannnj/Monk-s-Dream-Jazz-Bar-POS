@@ -3,7 +3,12 @@ import { Platform } from 'react-native';
 import { adminApi, type SalesAnalyticsOverview } from '../../../data/admin.api';
 import { exportFinancialOverviewToExcel } from '../../../utils/readingExcelExport';
 import { toast } from '@/features/shared/toast/useToastStore';
-import { printHtmlElement } from '@/features/shared';
+import {
+  printHtmlElement,
+  type PosDatePickerSelection,
+  toBusinessDate,
+  addBusinessDays,
+} from '@/features/shared';
 import {
   type StationFilter,
   type ModeFilter,
@@ -42,6 +47,9 @@ export function useTransactionsOverviewController(
     endStr: string;
   } | null>(null);
 
+  const [customRange, setCustomRange] = useState<{ startDate: string; endDate: string } | null>(
+    null
+  );
   const [specificDate, setSpecificDate] = useState<string>(() => {
     const today = new Date();
     return today.toISOString().split('T')[0];
@@ -56,8 +64,14 @@ export function useTransactionsOverviewController(
   const [isFetchingAnalytics, setIsFetchingAnalytics] = useState(false);
 
   const dateBounds = useMemo(() => {
-    return calculateDateBounds(selectedPeriod, specificDate, selectedWeekRange, selectedMonthYear);
-  }, [selectedPeriod, specificDate, selectedWeekRange, selectedMonthYear]);
+    return calculateDateBounds(
+      selectedPeriod,
+      specificDate,
+      selectedWeekRange,
+      selectedMonthYear,
+      customRange
+    );
+  }, [selectedPeriod, specificDate, selectedWeekRange, selectedMonthYear, customRange]);
 
   const fetchAnalyticsData = useCallback(async () => {
     setIsFetchingAnalytics(true);
@@ -121,9 +135,10 @@ export function useTransactionsOverviewController(
       selectedPeriod,
       specificDate,
       selectedWeekRange,
-      selectedMonthYear
+      selectedMonthYear,
+      customRange
     );
-  }, [selectedPeriod, specificDate, selectedWeekRange, selectedMonthYear]);
+  }, [selectedPeriod, specificDate, selectedWeekRange, selectedMonthYear, customRange]);
 
   const handlePrintReport = () => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
@@ -272,6 +287,41 @@ export function useTransactionsOverviewController(
     }
   };
 
+  const handleApplyDatePicker = (selection: PosDatePickerSelection) => {
+    const todayStr = toBusinessDate();
+    if (selection.mode === 'day' && selection.date) {
+      setSpecificDate(selection.date);
+      setSelectedPeriod(selection.date === todayStr ? 'daily' : 'custom');
+    } else if (selection.mode === 'week' && selection.startDate && selection.endDate) {
+      setSelectedWeekRange({ startStr: selection.startDate, endStr: selection.endDate });
+      setSelectedPeriod('select_week');
+    } else if (
+      selection.mode === 'month' &&
+      selection.year !== undefined &&
+      selection.month !== undefined
+    ) {
+      setSelectedMonthYear({ year: selection.year, month: selection.month });
+      setSelectedPeriod('select_month');
+    } else if (selection.mode === 'range' && selection.startDate && selection.endDate) {
+      setCustomRange({ startDate: selection.startDate, endDate: selection.endDate });
+      setSelectedPeriod('custom_range');
+    }
+  };
+
+  const handleStepDay = (step: -1 | 1) => {
+    const todayStr = toBusinessDate();
+    const base =
+      selectedPeriod === 'yesterday'
+        ? addBusinessDays(todayStr, -1)
+        : selectedPeriod === 'custom'
+          ? specificDate
+          : todayStr;
+    const next = addBusinessDays(base, step);
+    if (next > todayStr) return;
+    setSpecificDate(next);
+    setSelectedPeriod(next === todayStr ? 'daily' : 'custom');
+  };
+
   return {
     subTab,
     setSubTab,
@@ -293,6 +343,9 @@ export function useTransactionsOverviewController(
     setSelectedMonthYear,
     selectedWeekRange,
     specificDate,
+    customRange,
+    handleApplyDatePicker,
+    handleStepDay,
     calendarYear,
     setCalendarYear,
     calendarMonth,

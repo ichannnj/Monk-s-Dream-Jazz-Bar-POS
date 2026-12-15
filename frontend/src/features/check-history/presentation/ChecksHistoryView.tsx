@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -13,7 +13,19 @@ import { formatCurrency } from '@monks/shared';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { checksApi } from '../data/checks.api';
 import type { SettledCheckItem, CheckOrderType } from '../domain/check.types';
-import { printHtmlElement, useBackOverlay } from '@/features/shared';
+import {
+  printHtmlElement,
+  useBackOverlay,
+  PosDatePickerModal,
+  type PosDatePickerSelection,
+} from '@/features/shared';
+import {
+  toBusinessDate,
+  addBusinessDays,
+  getReportBounds,
+  formatHumanDateLabel,
+  formatHumanRangeLabel,
+} from '@/features/shared/utils/businessDay';
 import { dedupeInFlight } from '@/features/shared/utils/inFlightDedupe';
 import { ChecksFilterToolbar } from './components/ChecksFilterToolbar';
 import { CheckReceiptInspector } from './components/CheckReceiptInspector';
@@ -37,6 +49,98 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
 }) => {
   const { width: windowWidth } = useWindowDimensions();
   const isWideScreen = windowWidth >= 900;
+
+  const isStandalone = startDate === undefined && endDate === undefined;
+  const todayBusinessStr = useMemo(() => toBusinessDate(), []);
+  const [standalonePreset, setStandalonePreset] = useState<
+    'today' | 'yesterday' | 'last_7_days' | 'specific_day' | 'custom_range' | 'recent_250'
+  >('today');
+  const [standaloneDate, setStandaloneDate] = useState<string>(todayBusinessStr);
+  const [standaloneRange, setStandaloneRange] = useState<{
+    startDate: string;
+    endDate: string;
+  } | null>(null);
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+
+  const standaloneBounds = useMemo(() => {
+    if (!isStandalone || standalonePreset === 'recent_250') {
+      return { startDate: undefined, endDate: undefined, label: 'Recent 250' };
+    }
+    const periodMap = {
+      today: 'daily',
+      yesterday: 'yesterday',
+      last_7_days: 'last_7_days',
+      specific_day: 'custom',
+      custom_range: 'custom_range',
+    } as const;
+    return getReportBounds(
+      periodMap[standalonePreset],
+      standaloneDate,
+      null,
+      {
+        year: Number(todayBusinessStr.slice(0, 4)),
+        month: Number(todayBusinessStr.slice(5, 7)) - 1,
+      },
+      new Date(),
+      standaloneRange
+    );
+  }, [isStandalone, standalonePreset, standaloneDate, standaloneRange, todayBusinessStr]);
+
+  const effectiveStartDate = isStandalone ? standaloneBounds.startDate : startDate;
+  const effectiveEndDate = isStandalone ? standaloneBounds.endDate : endDate;
+
+  const standaloneDateLabel = useMemo(() => {
+    switch (standalonePreset) {
+      case 'today':
+        return `Today · ${formatHumanDateLabel(todayBusinessStr)}`;
+      case 'yesterday':
+        return `Yesterday · ${formatHumanDateLabel(addBusinessDays(todayBusinessStr, -1))}`;
+      case 'last_7_days':
+        return 'Last 7 Days';
+      case 'specific_day':
+        return formatHumanDateLabel(standaloneDate);
+      case 'custom_range':
+        return standaloneRange
+          ? formatHumanRangeLabel(standaloneRange.startDate, standaloneRange.endDate)
+          : 'Custom Range';
+      case 'recent_250':
+        return 'Recent 250 (All)';
+    }
+  }, [standalonePreset, standaloneDate, standaloneRange, todayBusinessStr]);
+
+  const handleStandaloneDateApply = (selection: PosDatePickerSelection) => {
+    if (selection.mode === 'day' && selection.date) {
+      setStandaloneDate(selection.date);
+      setStandalonePreset(selection.date === todayBusinessStr ? 'today' : 'specific_day');
+    } else if (selection.mode === 'range' && selection.startDate && selection.endDate) {
+      setStandaloneRange({ startDate: selection.startDate, endDate: selection.endDate });
+      setStandalonePreset('custom_range');
+    }
+  };
+
+  const handleStandaloneStepDay = (step: -1 | 1) => {
+    const base =
+      standalonePreset === 'yesterday'
+        ? addBusinessDays(todayBusinessStr, -1)
+        : standalonePreset === 'specific_day'
+          ? standaloneDate
+          : todayBusinessStr;
+    const next = addBusinessDays(base, step);
+    if (next > todayBusinessStr) return;
+    setStandaloneDate(next);
+    setStandalonePreset(next === todayBusinessStr ? 'today' : 'specific_day');
+  };
+
+  const isSingleDayStandalone =
+    standalonePreset === 'today' ||
+    standalonePreset === 'yesterday' ||
+    standalonePreset === 'specific_day';
+  const currentSingleDayStr =
+    standalonePreset === 'yesterday'
+      ? addBusinessDays(todayBusinessStr, -1)
+      : standalonePreset === 'specific_day'
+        ? standaloneDate
+        : todayBusinessStr;
 
   const [checks, setChecks] = useState<SettledCheckItem[]>([]);
   const [selectedChannel, setSelectedChannel] = useState<'all' | CheckOrderType>('all');
@@ -66,8 +170,8 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
   const loadChecks = useCallback(async () => {
     try {
       const data = await checksApi.fetchSettledChecks({
-        startDate,
-        endDate,
+        startDate: effectiveStartDate,
+        endDate: effectiveEndDate,
         station,
         channel: selectedChannel,
         searchQuery,
@@ -90,7 +194,7 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, [startDate, endDate, station, selectedChannel, searchQuery, selectedMode]);
+  }, [effectiveStartDate, effectiveEndDate, station, selectedChannel, searchQuery, selectedMode]);
 
   useEffect(() => {
     setIsLoading(true);
@@ -144,7 +248,8 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
       await dedupeInFlight('checks:export-excel', async () => {
         const { lazyExportChecksRegister } =
           await import('@/features/admin/utils/readingExcelExport');
-        const label = timeframeLabel ? `${timeframeLabel} · ${station}` : station;
+        const effectiveLabel = timeframeLabel || (isStandalone ? standaloneDateLabel : '');
+        const label = effectiveLabel ? `${effectiveLabel} · ${station}` : station;
         await lazyExportChecksRegister(checks, label);
       });
       toast.success(`Exported ${checks.length} checks to Excel (.xlsx)`, {
@@ -168,6 +273,19 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
         isRefreshing={isRefreshing}
         isExporting={isExporting}
         checksCount={checks.length}
+        dateFilter={
+          isStandalone
+            ? {
+                label: standaloneDateLabel,
+                onOpenPicker: () => setIsDatePickerOpen(true),
+                showSteppers: isSingleDayStandalone,
+                onPrevDay: () => handleStandaloneStepDay(-1),
+                onNextDay: () => handleStandaloneStepDay(1),
+                disableNextDay: currentSingleDayStr >= todayBusinessStr,
+                isHighlighted: standalonePreset !== 'today',
+              }
+            : undefined
+        }
         onModeChange={setSelectedMode}
         onChannelChange={setSelectedChannel}
         onSearchChange={setSearchQuery}
@@ -365,6 +483,36 @@ export const ChecksHistoryView: React.FC<ChecksHistoryViewProps> = ({
             </>
           )}
         </View>
+      )}
+      {isStandalone && (
+        <PosDatePickerModal
+          visible={isDatePickerOpen}
+          onClose={() => setIsDatePickerOpen(false)}
+          title="Filter Receipts by Date"
+          subtitle="Select a business day (6:00 AM Manila) or date range"
+          allowedModes={['day', 'range']}
+          initialMode={standalonePreset === 'custom_range' ? 'range' : 'day'}
+          selectedDate={currentSingleDayStr}
+          selectedRange={standaloneRange}
+          presets={[
+            { key: 'today', label: 'Today' },
+            { key: 'yesterday', label: 'Yesterday' },
+            { key: 'last_7_days', label: 'Last 7 Days' },
+            { key: 'recent_250', label: 'Recent 250 (All)' },
+          ]}
+          activePresetKey={standalonePreset}
+          onSelectPreset={(key) => {
+            if (
+              key === 'today' ||
+              key === 'yesterday' ||
+              key === 'last_7_days' ||
+              key === 'recent_250'
+            ) {
+              setStandalonePreset(key);
+            }
+          }}
+          onApply={handleStandaloneDateApply}
+        />
       )}
     </View>
   );
