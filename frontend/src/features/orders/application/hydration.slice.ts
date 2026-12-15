@@ -17,12 +17,14 @@ import {
 import { saveAuthoritativeSnapshot } from '../data/venueSnapshot';
 import { hasPendingTabWrite } from './tabWriteTracker';
 import { getLatest6AmCutoff } from '../../admin/data/admin.api';
+import { getServerNowMs, syncServerClockOffset } from '../../shared/utils/elapsedTime';
 
 export const createHydrationSlice = (set: OrderStoreSet, get: OrderStoreGet) => {
   let activeDrainPromise: Promise<void> | null = null;
 
   return {
     hydrateFromSupabase: async () => {
+      void syncServerClockOffset();
       try {
         let dbTables: any[] | null = null;
         let error: any = null;
@@ -194,7 +196,7 @@ export const createHydrationSlice = (set: OrderStoreSet, get: OrderStoreGet) => 
           }
         });
 
-        const nowMs = Date.now();
+        const nowMs = getServerNowMs();
         const mappedTables: TableItem[] = mapHydratedTables(
           dbTables,
           get().tables,

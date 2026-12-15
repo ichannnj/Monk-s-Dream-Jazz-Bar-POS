@@ -1,5 +1,12 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { toast } from '@/features/shared/toast/useToastStore';
+import { type PosDatePickerSelection } from '@/features/shared';
+import {
+  toBusinessDate,
+  addBusinessDays,
+  formatHumanDateLabel,
+  formatHumanRangeLabel,
+} from '@/features/shared/utils/businessDay';
 import {
   readingsApi,
   zRecordToReadingData,
@@ -15,7 +22,7 @@ import {
 } from '../../../utils/readingExcelExport';
 
 export const useAdminReadingsController = () => {
-  const [drawerScope, setDrawerScope] = useState<'consolidated' | 'main' | 'bar'>('consolidated');
+  const [drawerScope, setDrawerScope] = useState<'consolidated' | 'main' | 'bar'>('main');
   const [activeReading, setActiveReading] = useState<ReadingData | null>(null);
   const [zHistory, setZHistory] = useState<ZReadingRecord[]>([]);
   const [yHistory, setYHistory] = useState<YReadingRecord[]>([]);
@@ -28,6 +35,16 @@ export const useAdminReadingsController = () => {
   const [archiveDrawer, setArchiveDrawer] = useState<'all' | 'consolidated' | 'main' | 'bar'>(
     'all'
   );
+  const todayStr = useMemo(() => toBusinessDate(), []);
+  const [archiveDatePreset, setArchiveDatePreset] = useState<
+    'all' | 'today' | 'yesterday' | 'last_7_days' | 'this_month' | 'specific_day' | 'custom_range'
+  >('all');
+  const [archiveSpecificDate, setArchiveSpecificDate] = useState<string>(todayStr);
+  const [archiveCustomRange, setArchiveCustomRange] = useState<{
+    startDate: string;
+    endDate: string;
+  } | null>(null);
+  const [isArchiveDatePickerOpen, setIsArchiveDatePickerOpen] = useState(false);
 
   const [reportModalVisible, setReportModalVisible] = useState(false);
   const [selectedReport, setSelectedReport] = useState<ReadingData | null>(null);
@@ -111,9 +128,67 @@ export const useAdminReadingsController = () => {
     }
   };
 
+  const archiveDateBounds = useMemo(() => {
+    switch (archiveDatePreset) {
+      case 'today':
+        return { start: todayStr, end: todayStr };
+      case 'yesterday': {
+        const y = addBusinessDays(todayStr, -1);
+        return { start: y, end: y };
+      }
+      case 'last_7_days':
+        return { start: addBusinessDays(todayStr, -6), end: todayStr };
+      case 'this_month':
+        return { start: `${todayStr.slice(0, 7)}-01`, end: todayStr };
+      case 'specific_day':
+        return { start: archiveSpecificDate, end: archiveSpecificDate };
+      case 'custom_range':
+        return archiveCustomRange
+          ? { start: archiveCustomRange.startDate, end: archiveCustomRange.endDate }
+          : null;
+      default:
+        return null;
+    }
+  }, [archiveDatePreset, archiveSpecificDate, archiveCustomRange, todayStr]);
+
+  const archiveDateLabel = useMemo(() => {
+    switch (archiveDatePreset) {
+      case 'today':
+        return `Today · ${formatHumanDateLabel(todayStr)}`;
+      case 'yesterday':
+        return `Yesterday · ${formatHumanDateLabel(addBusinessDays(todayStr, -1))}`;
+      case 'last_7_days':
+        return 'Last 7 Days';
+      case 'this_month':
+        return 'This Month';
+      case 'specific_day':
+        return formatHumanDateLabel(archiveSpecificDate);
+      case 'custom_range':
+        return archiveCustomRange
+          ? formatHumanRangeLabel(archiveCustomRange.startDate, archiveCustomRange.endDate)
+          : 'Custom Range';
+      default:
+        return 'All Dates';
+    }
+  }, [archiveDatePreset, archiveSpecificDate, archiveCustomRange, todayStr]);
+
+  const handleArchiveDateApply = (selection: PosDatePickerSelection) => {
+    if (selection.mode === 'day' && selection.date) {
+      setArchiveSpecificDate(selection.date);
+      setArchiveDatePreset(selection.date === todayStr ? 'today' : 'specific_day');
+    } else if (selection.mode === 'range' && selection.startDate && selection.endDate) {
+      setArchiveCustomRange({ startDate: selection.startDate, endDate: selection.endDate });
+      setArchiveDatePreset('custom_range');
+    }
+  };
+
   const filteredZHistory = useMemo(() => {
     return zHistory.filter((rec) => {
       if (archiveDrawer !== 'all' && rec.drawer_target !== archiveDrawer) return false;
+      if (archiveDateBounds) {
+        const bDate = toBusinessDate(rec.closed_at);
+        if (bDate < archiveDateBounds.start || bDate > archiveDateBounds.end) return false;
+      }
       if (archiveSearch.trim()) {
         const q = archiveSearch.toLowerCase().trim();
         const matchNum =
@@ -125,11 +200,15 @@ export const useAdminReadingsController = () => {
       }
       return true;
     });
-  }, [zHistory, archiveDrawer, archiveSearch]);
+  }, [zHistory, archiveDrawer, archiveSearch, archiveDateBounds]);
 
   const filteredYHistory = useMemo(() => {
     return yHistory.filter((rec) => {
       if (archiveDrawer !== 'all' && rec.drawer_target !== archiveDrawer) return false;
+      if (archiveDateBounds) {
+        const bDate = toBusinessDate(rec.closed_at);
+        if (bDate < archiveDateBounds.start || bDate > archiveDateBounds.end) return false;
+      }
       if (archiveSearch.trim()) {
         const q = archiveSearch.toLowerCase().trim();
         const matchNum =
@@ -177,6 +256,14 @@ export const useAdminReadingsController = () => {
     setArchiveSearch,
     archiveDrawer,
     setArchiveDrawer,
+    archiveDatePreset,
+    setArchiveDatePreset,
+    archiveSpecificDate,
+    archiveCustomRange,
+    isArchiveDatePickerOpen,
+    setIsArchiveDatePickerOpen,
+    archiveDateLabel,
+    handleArchiveDateApply,
     reportModalVisible,
     setReportModalVisible,
     selectedReport,

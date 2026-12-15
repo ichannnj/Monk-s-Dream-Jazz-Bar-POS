@@ -79,7 +79,13 @@ export function useInactivityWatchdog(enabled: boolean = true) {
 
   // Register global DOM interaction listeners on web
   useEffect(() => {
-    if (!enabled || !currentUser || typeof window === 'undefined') return;
+    if (
+      !enabled ||
+      !currentUser ||
+      typeof window === 'undefined' ||
+      typeof window.addEventListener !== 'function'
+    )
+      return;
 
     const handleDomEvent = () => recordActivity();
 
@@ -129,14 +135,14 @@ export function useInactivityWatchdog(enabled: boolean = true) {
       }
     };
 
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
       window.addEventListener('visibilitychange', handleVisibility);
       window.addEventListener('focus', handleVisibility);
     }
 
     return () => {
       clearInterval(intervalId);
-      if (typeof window !== 'undefined') {
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
         window.removeEventListener('visibilitychange', handleVisibility);
         window.removeEventListener('focus', handleVisibility);
       }

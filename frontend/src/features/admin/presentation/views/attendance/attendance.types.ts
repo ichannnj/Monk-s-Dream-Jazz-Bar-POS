@@ -10,6 +10,7 @@ export type PeriodFilter =
   | '2nd_half'
   | 'this_month'
   | 'select_month'
+  | 'custom_range'
   | 'all';
 
 export type ShiftStatusFilter =

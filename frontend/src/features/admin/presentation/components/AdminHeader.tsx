@@ -25,7 +25,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
 }) => {
   const { logout, currentUser } = useAuthStore();
   const [currentTimeStr, setCurrentTimeStr] = useState('');
-  const { isSlow, isOffline } = useNetworkLatency(15000);
+  const { isSlow, isOffline } = useNetworkLatency(60000);
 
   useEffect(() => {
     const updateTime = () => {

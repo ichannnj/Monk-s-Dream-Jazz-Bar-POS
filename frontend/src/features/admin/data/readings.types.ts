@@ -30,6 +30,9 @@ export interface EnrichedReadingTelemetry {
   door_charge_band_share?: number;
   door_charge_venue_share?: number;
   door_charge_tickets?: number;
+  tender_gcash?: number;
+  tender_bank_transfer?: number;
+  tender_digital_other?: number;
 }
 
 export interface ReadingData extends EnrichedReadingTelemetry {
@@ -57,6 +60,9 @@ export interface ReadingData extends EnrichedReadingTelemetry {
   tender_cash: number;
   tender_card: number;
   tender_digital: number;
+  tender_gcash?: number;
+  tender_bank_transfer?: number;
+  tender_digital_other?: number;
   tender_delivery: number;
   total_tender: number;
   opening_float: number;
@@ -96,6 +102,9 @@ export interface ZReadingRecord extends EnrichedReadingTelemetry {
   tender_cash: number;
   tender_card: number;
   tender_digital: number;
+  tender_gcash?: number;
+  tender_bank_transfer?: number;
+  tender_digital_other?: number;
   tender_delivery: number;
   total_tender: number;
   opening_float: number;
@@ -136,6 +145,9 @@ export interface YReadingRecord extends EnrichedReadingTelemetry {
   tender_cash: number;
   tender_card: number;
   tender_digital: number;
+  tender_gcash?: number;
+  tender_bank_transfer?: number;
+  tender_digital_other?: number;
   tender_delivery: number;
   total_tender: number;
   opening_float: number;

@@ -1,5 +1,7 @@
 import {
   getReportBounds,
+  formatHumanDateLabel,
+  formatHumanRangeLabel,
   type DateBounds,
   type ReportPeriod,
 } from '@/features/shared/utils/businessDay';
@@ -13,13 +15,16 @@ export function calculateDateBounds(
   selectedPeriod: TimeframePeriod,
   specificDate: string,
   selectedWeekRange: { startStr: string; endStr: string } | null,
-  selectedMonthYear: { year: number; month: number }
+  selectedMonthYear: { year: number; month: number },
+  customRange?: { startDate: string; endDate: string } | null
 ): DateBounds {
   return getReportBounds(
     selectedPeriod as ReportPeriod,
     specificDate,
     selectedWeekRange,
-    selectedMonthYear
+    selectedMonthYear,
+    new Date(),
+    customRange
   );
 }
 
@@ -27,27 +32,33 @@ export function formatTimeframeDisplayLabel(
   selectedPeriod: TimeframePeriod,
   specificDate: string,
   selectedWeekRange: { startStr: string; endStr: string } | null,
-  selectedMonthYear: { year: number; month: number }
+  selectedMonthYear: { year: number; month: number },
+  customRange?: { startDate: string; endDate: string } | null
 ): string {
   const bounds = calculateDateBounds(
     selectedPeriod,
     specificDate,
     selectedWeekRange,
-    selectedMonthYear
+    selectedMonthYear,
+    customRange
   );
 
   switch (selectedPeriod) {
     case 'daily':
-      return 'Today (Daily)';
+      return bounds.businessStartDate
+        ? `Today · ${formatHumanDateLabel(bounds.businessStartDate)}`
+        : 'Today (Daily)';
     case 'yesterday':
-      return 'Yesterday';
+      return bounds.businessStartDate
+        ? `Yesterday · ${formatHumanDateLabel(bounds.businessStartDate)}`
+        : 'Yesterday';
+    case 'last_7_days':
+      return 'Last 7 Days';
     case 'weekly':
       return 'This Week (WTD)';
     case 'select_week': {
       if (!bounds.businessStartDate || !bounds.businessEndDate) return 'Specific Week';
-      const start = new Date(`${bounds.businessStartDate}T00:00:00`);
-      const end = new Date(`${bounds.businessEndDate}T00:00:00`);
-      return `${start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
+      return formatHumanRangeLabel(bounds.businessStartDate, bounds.businessEndDate);
     }
     case 'monthly':
       return 'This Month (MTD)';
@@ -58,7 +69,11 @@ export function formatTimeframeDisplayLabel(
     case 'yearly':
       return 'This Year (YTD)';
     case 'custom':
-      return specificDate ? `Specific Date: ${specificDate}` : 'Specific Date';
+      return specificDate ? formatHumanDateLabel(specificDate) : 'Specific Date';
+    case 'custom_range':
+      return customRange
+        ? formatHumanRangeLabel(customRange.startDate, customRange.endDate)
+        : 'Custom Range';
     default:
       return 'Today (Daily)';
   }

@@ -234,6 +234,7 @@ export const BillSettlementModal: React.FC<BillSettlementModalProps> = ({
                     changeDue={ctrl.changeDue}
                     isLoadingQrChannels={ctrl.isLoadingQrChannels}
                     qrChannels={ctrl.qrChannels}
+                    allQrChannels={ctrl.allQrChannels}
                     selectedQrChannel={ctrl.selectedQrChannel}
                     setSelectedQrChannel={ctrl.setSelectedQrChannel}
                     setIsFullscreenQrOpen={ctrl.setIsFullscreenQrOpen}

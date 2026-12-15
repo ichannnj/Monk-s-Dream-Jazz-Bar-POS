@@ -36,12 +36,15 @@ export function useNetworkLatency(pingIntervalMs = 20000): NetworkLatencyState {
       setState((prev) => ({ ...prev, isOffline: true, isSlow: true, status: 'offline' }));
     };
 
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
       window.addEventListener('online', handleOnline);
       window.addEventListener('offline', handleOffline);
     }
 
     const checkLatency = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        return;
+      }
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         if (isMountedRef.current) {
           setState({ isSlow: true, isOffline: true, latencyMs: null, status: 'offline' });
@@ -79,7 +82,7 @@ export function useNetworkLatency(pingIntervalMs = 20000): NetworkLatencyState {
     return () => {
       isMountedRef.current = false;
       clearInterval(interval);
-      if (typeof window !== 'undefined') {
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
         window.removeEventListener('online', handleOnline);
         window.removeEventListener('offline', handleOffline);
       }

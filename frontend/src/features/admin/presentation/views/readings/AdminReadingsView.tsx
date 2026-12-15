@@ -20,7 +20,7 @@ import { ReadingVisualBreakdownRow } from './components/ReadingVisualBreakdownRo
 import { ReadingsArchiveFilterToolbar } from './components/ReadingsArchiveFilterToolbar';
 import { CashDrawerWaterfallCard } from '../analytics/CashDrawerWaterfallCard';
 import { ShiftVarianceTrendChart } from '../analytics/ShiftVarianceTrendChart';
-import { PosDropdown, PosDropdownOption } from '@/features/shared';
+import { PosDropdown, PosDropdownOption, PosDatePickerModal } from '@/features/shared';
 import { useAdminReadingsController } from './useAdminReadingsController';
 
 export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOnly = false }) => {
@@ -38,6 +38,14 @@ export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOn
     setArchiveSearch,
     archiveDrawer,
     setArchiveDrawer,
+    archiveDatePreset,
+    setArchiveDatePreset,
+    archiveSpecificDate,
+    archiveCustomRange,
+    isArchiveDatePickerOpen,
+    setIsArchiveDatePickerOpen,
+    archiveDateLabel,
+    handleArchiveDateApply,
     reportModalVisible,
     setReportModalVisible,
     selectedReport,
@@ -169,6 +177,9 @@ export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOn
           onArchiveDrawerChange={setArchiveDrawer}
           archiveSearch={archiveSearch}
           onArchiveSearchChange={setArchiveSearch}
+          archiveDateLabel={archiveDateLabel}
+          isArchiveDateFiltered={archiveDatePreset !== 'all'}
+          onOpenArchiveDatePicker={() => setIsArchiveDatePickerOpen(true)}
           onExportArchive={handleExportArchive}
         />
 
@@ -195,6 +206,7 @@ export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOn
         <ReadingReportModal
           visible={reportModalVisible}
           reading={selectedReport}
+          isReadOnly={isReadOnly}
           onClose={() => {
             setReportModalVisible(false);
             setSelectedReport(null);
@@ -221,6 +233,36 @@ export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOn
             />
           </>
         )}
+        <PosDatePickerModal
+          visible={isArchiveDatePickerOpen}
+          onClose={() => setIsArchiveDatePickerOpen(false)}
+          title="Filter Readings Archive"
+          subtitle="Select a business day or date range (6:00 AM Manila)"
+          allowedModes={['day', 'range']}
+          initialMode={archiveDatePreset === 'custom_range' ? 'range' : 'day'}
+          selectedDate={archiveSpecificDate}
+          selectedRange={archiveCustomRange}
+          presets={[
+            { key: 'all', label: 'All Dates' },
+            { key: 'today', label: 'Today' },
+            { key: 'yesterday', label: 'Yesterday' },
+            { key: 'last_7_days', label: 'Last 7 Days' },
+            { key: 'this_month', label: 'This Month' },
+          ]}
+          activePresetKey={archiveDatePreset}
+          onSelectPreset={(key) => {
+            if (
+              key === 'all' ||
+              key === 'today' ||
+              key === 'yesterday' ||
+              key === 'last_7_days' ||
+              key === 'this_month'
+            ) {
+              setArchiveDatePreset(key);
+            }
+          }}
+          onApply={handleArchiveDateApply}
+        />
       </View>
     </ScrollView>
   );

@@ -32,11 +32,18 @@ describe('buildWindowsBridgeInstallerCmd', () => {
     expect(cmd).toContain('CreateFileW');
     expect(cmd).toContain('WriteFile');
     expect(cmd).toContain('PRINTER_STATUS_OFFLINE');
-    expect(cmd).toContain('2.1.1');
-    expect(cmd).toContain('tokenRequired = true');
-    expect(cmd).toContain('Copy Bridge Token');
+    expect(cmd).toContain('2.1.3');
+    expect(cmd).toContain('tokenRequired = false');
     expect(cmd).toContain('WriteJson(stream, 200, "OK", json.Serialize(payload), origin);');
     expect(cmd).toContain('WriteJson(stream, 200, "OK", "{\\"success\\":true}", origin);');
     expect(cmd).not.toContain('pAddr.ToInt32()');
+
+    // Regression: origin must be in scope for the catch block in HandleClient
+    const handleClientStart = cmd.indexOf('private void HandleClient(object state)');
+    const tryStart = cmd.indexOf('try {', handleClientStart);
+    const originDecl = cmd.indexOf('string origin = null;', handleClientStart);
+    expect(handleClientStart).toBeGreaterThan(-1);
+    expect(originDecl).toBeGreaterThan(handleClientStart);
+    expect(originDecl).toBeLessThan(tryStart);
   });
 });

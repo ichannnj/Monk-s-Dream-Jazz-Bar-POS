@@ -40,10 +40,25 @@ export interface SettlementBillingDetails {
 }
 
 export function mapPaymentMethodToDb(
-  method: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split'
+  method:
+    | 'cash'
+    | 'card'
+    | 'gcash'
+    | 'bank_transfer'
+    | 'digital_wallet'
+    | 'platform_prepaid'
+    | 'comp'
+    | 'split'
 ): 'CASH' | 'CARD' | 'DIGITAL_WALLET' | 'COMP' {
   if (method === 'card') return 'CARD';
-  if (method === 'digital_wallet' || method === 'platform_prepaid') return 'DIGITAL_WALLET';
+  if (
+    method === 'gcash' ||
+    method === 'bank_transfer' ||
+    method === 'digital_wallet' ||
+    method === 'platform_prepaid'
+  ) {
+    return 'DIGITAL_WALLET';
+  }
   if (method === 'comp') return 'COMP';
   return 'CASH';
 }
@@ -63,7 +78,15 @@ export async function backgroundSettleTabDb({
 }: {
   targetTabId?: string;
   tableId: string;
-  paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split';
+  paymentMethod:
+    | 'cash'
+    | 'card'
+    | 'gcash'
+    | 'bank_transfer'
+    | 'digital_wallet'
+    | 'platform_prepaid'
+    | 'comp'
+    | 'split';
   grandTotalPaid: number;
   discountAmount: number;
   effectiveStaffId?: string;

@@ -160,12 +160,37 @@ export const ReadingThermalSheet: React.FC<ReadingThermalSheetProps> = ({
               {formatCurrency(reading.tender_card)}
             </Text>
           </View>
-          <View className="flex-row justify-between">
-            <Text className="text-xs font-mono">DIGITAL WALLET</Text>
-            <Text className="text-xs font-mono font-bold">
-              {formatCurrency(reading.tender_digital)}
-            </Text>
-          </View>
+          {(reading.tender_gcash || 0) > 0 || (reading.tender_bank_transfer || 0) > 0 ? (
+            <>
+              <View className="flex-row justify-between">
+                <Text className="text-xs font-mono">GCASH</Text>
+                <Text className="text-xs font-mono font-bold">
+                  {formatCurrency(reading.tender_gcash || 0)}
+                </Text>
+              </View>
+              <View className="flex-row justify-between">
+                <Text className="text-xs font-mono">BANK TRANSFER (QR)</Text>
+                <Text className="text-xs font-mono font-bold">
+                  {formatCurrency(reading.tender_bank_transfer || 0)}
+                </Text>
+              </View>
+              {(reading.tender_digital_other || 0) > 0 && (
+                <View className="flex-row justify-between">
+                  <Text className="text-xs font-mono">OTHER DIGITAL</Text>
+                  <Text className="text-xs font-mono font-bold">
+                    {formatCurrency(reading.tender_digital_other || 0)}
+                  </Text>
+                </View>
+              )}
+            </>
+          ) : (
+            <View className="flex-row justify-between">
+              <Text className="text-xs font-mono">DIGITAL WALLET</Text>
+              <Text className="text-xs font-mono font-bold">
+                {formatCurrency(reading.tender_digital)}
+              </Text>
+            </View>
+          )}
           <View className="flex-row justify-between">
             <Text className="text-xs font-mono">ONLINE DELIVERY</Text>
             <Text className="text-xs font-mono font-bold">

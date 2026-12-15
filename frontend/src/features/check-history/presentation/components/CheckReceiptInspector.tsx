@@ -1,7 +1,12 @@
 import React from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import { Printer, CheckCircle2, ShieldCheck } from 'lucide-react-native';
-import { ACCOUNTING_LABELS, VENUE_BRAND, formatCurrency } from '@monks/shared';
+import {
+  ACCOUNTING_LABELS,
+  VENUE_BRAND,
+  formatCurrency,
+  formatPaymentTenderLabel,
+} from '@monks/shared';
 import { computeRowVatSegregation } from '@/features/admin/data/api/financialSummary.api';
 import type { SettledCheckItem } from '../../domain/check.types';
 
@@ -12,6 +17,7 @@ export interface CheckReceiptInspectorProps {
   onBrowserPrint: () => void;
   onReprintThermal: () => void;
   showInternalAuditBreakdown?: boolean;
+  isReadOnly?: boolean;
 }
 
 export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
@@ -21,6 +27,7 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
   onBrowserPrint,
   onReprintThermal,
   showInternalAuditBreakdown = false,
+  isReadOnly = false,
 }) => {
   const netSalesVatInc = Math.max(0, selectedCheck.total - selectedCheck.serviceCharge);
   const fnbNet = Math.max(0, netSalesVatInc - selectedCheck.corkageFee);
@@ -92,19 +99,42 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
             </Text>
           </View>
 
-          <View className="flex-row items-center gap-2 shrink-0 w-full sm:w-auto">
-            <Pressable
-              onPress={onReprintThermal}
-              disabled={isReprinting}
-              className="flex-1 sm:flex-initial min-h-[48px] px-5 rounded-xl bg-[#810021] active:opacity-90 flex-row items-center justify-center gap-2"
-              accessibilityRole="button"
-              accessibilityLabel="Reprint receipt"
-            >
-              <Printer size={18} color="#F7F5F2" />
-              <Text className="text-base font-bold text-white">
-                {isReprinting ? 'Printing...' : 'Reprint Receipt'}
-              </Text>
-            </Pressable>
+          <View className="flex-row items-center gap-2 shrink-0 w-full sm:w-auto flex-wrap">
+            {isReadOnly ? (
+              <Pressable
+                onPress={onBrowserPrint}
+                className="flex-1 sm:flex-initial min-h-[48px] px-5 rounded-xl bg-[#810021] active:opacity-90 flex-row items-center justify-center gap-2"
+                accessibilityRole="button"
+                accessibilityLabel="Print or save check receipt as PDF"
+              >
+                <Printer size={18} color="#F7F5F2" />
+                <Text className="text-base font-bold text-white">Print / Save PDF</Text>
+              </Pressable>
+            ) : (
+              <>
+                <Pressable
+                  onPress={onBrowserPrint}
+                  className="flex-1 sm:flex-initial min-h-[48px] px-4 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85 flex-row items-center justify-center gap-2"
+                  accessibilityRole="button"
+                  accessibilityLabel="Print or save check receipt as PDF"
+                >
+                  <Printer size={18} color="#1A1617" />
+                  <Text className="text-base font-bold text-[#1A1617]">Print PDF</Text>
+                </Pressable>
+                <Pressable
+                  onPress={onReprintThermal}
+                  disabled={isReprinting}
+                  className="flex-1 sm:flex-initial min-h-[48px] px-5 rounded-xl bg-[#810021] active:opacity-90 flex-row items-center justify-center gap-2"
+                  accessibilityRole="button"
+                  accessibilityLabel="Reprint thermal receipt"
+                >
+                  <Printer size={18} color="#F7F5F2" />
+                  <Text className="text-base font-bold text-white">
+                    {isReprinting ? 'Printing...' : 'Reprint Receipt'}
+                  </Text>
+                </Pressable>
+              </>
+            )}
           </View>
         </View>
 
@@ -161,8 +191,18 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
                   const m = (t.method || '').toLowerCase();
                   let label = m.toUpperCase();
                   if (m === 'cash') label = 'Cash';
-                  else if (m === 'digital_wallet' || m === 'wallet') {
-                    label = `${t.channel || 'Wallet'}${t.referenceNumber ? ` (#${t.referenceNumber})` : ''}`;
+                  else if (
+                    m === 'gcash' ||
+                    m === 'bank_transfer' ||
+                    m === 'digital_wallet' ||
+                    m === 'wallet'
+                  ) {
+                    const chLabel = formatPaymentTenderLabel({
+                      paymentMethod: m,
+                      paymentChannel: t.channel,
+                      uppercase: false,
+                    });
+                    label = `${chLabel}${t.referenceNumber ? ` (#${t.referenceNumber})` : ''}`;
                   } else if (m === 'card') {
                     label = t.last4Digits ? `Card (**** ${t.last4Digits})` : 'Card';
                   } else if (m === 'comp') {
@@ -180,9 +220,10 @@ export const CheckReceiptInspector: React.FC<CheckReceiptInspectorProps> = ({
               </View>
             ) : (
               <Text className="text-base font-bold text-[#810021] mt-0.5 tabular-nums">
-                {(
-                  selectedCheck.paymentChannel || selectedCheck.paymentMethod.replace('_', ' ')
-                ).toUpperCase()}
+                {formatPaymentTenderLabel({
+                  paymentMethod: selectedCheck.paymentMethod,
+                  paymentChannel: selectedCheck.paymentChannel,
+                })}
                 {selectedCheck.referenceNumber ? ` · REF #${selectedCheck.referenceNumber}` : ''}
               </Text>
             )}

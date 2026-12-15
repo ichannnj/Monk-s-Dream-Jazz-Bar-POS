@@ -12,12 +12,14 @@ export type ModeFilter = 'ALL' | 'CAFE' | 'EVENT';
 export type TimeframePeriod =
   | 'daily'
   | 'yesterday'
+  | 'last_7_days'
   | 'weekly'
   | 'select_week'
   | 'monthly'
   | 'select_month'
   | 'yearly'
-  | 'custom';
+  | 'custom'
+  | 'custom_range';
 
 export interface TimeframeChipOption {
   key: TimeframePeriod;

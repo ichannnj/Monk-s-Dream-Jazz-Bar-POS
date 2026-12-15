@@ -4,6 +4,7 @@ import { tablesApi } from '../../table-service/data/tables.api';
 import { useAuthStore } from '../../auth/application/useAuthStore';
 import { realtimeGateway } from '../../shared/infrastructure/realtime';
 import { toast } from '../../shared/toast/useToastStore';
+import { getServerNowMs } from '../../shared/utils/elapsedTime';
 import {
   deriveTabTotal,
   deriveTableStatus,
@@ -161,7 +162,7 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
     const uniqueIds = Array.from(new Set(itemIds)).filter(Boolean);
     if (uniqueIds.length === 0) return;
 
-    const nowIso = new Date().toISOString();
+    const nowIso = new Date(getServerNowMs()).toISOString();
     const itemIdSet = new Set(uniqueIds);
     const snapshot = {
       tables: get().tables,
@@ -175,7 +176,40 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
     set((state) => applyBatchItemStatusToState(state, itemIdSet, newStatus, nowIso));
 
     try {
-      await ordersApi.updateOrderItemsStatusBatch(uniqueIds, newStatus);
+      const serverRows = await ordersApi.updateOrderItemsStatusBatch(uniqueIds, newStatus);
+      if (Array.isArray(serverRows) && serverRows.length > 0) {
+        const rowMap = new Map(serverRows.map((r: any) => [r.id, r]));
+        set((state) => ({
+          tables: state.tables.map((table) => {
+            let touched = false;
+            const updatedTabs = (table.tabs || []).map((tab) => ({
+              ...tab,
+              items: tab.items.map((it) => {
+                const srv = rowMap.get(it.id);
+                if (!srv) return it;
+                touched = true;
+                return {
+                  ...it,
+                  preparingAt: srv.preparing_at || it.preparingAt,
+                  readyAt: srv.ready_at || it.readyAt,
+                  servedAt: srv.delivered_at || it.servedAt,
+                  stateChangedAt: srv.state_changed_at || it.stateChangedAt,
+                };
+              }),
+            }));
+            if (!touched) return table;
+            return {
+              ...table,
+              tabs: updatedTabs,
+              stateChangedAt: deriveTableStateTimestamp(
+                table.status,
+                updatedTabs,
+                table.occupiedSinceIso
+              ),
+            };
+          }),
+        }));
+      }
       clearPendingItemStatuses(uniqueIds, token);
       adjustSyncCounts(set, uniqueIds, ticketKey, -1);
       realtimeGateway.broadcastPosSync('item_status_updated');
@@ -209,7 +243,7 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
     ticketKey?: string
   ) => {
     const itemIdsToUpdate: string[] = [];
-    const nowIso = new Date().toISOString();
+    const nowIso = new Date(getServerNowMs()).toISOString();
     const snapshot = {
       tables: get().tables,
       takeoutOrders: get().takeoutOrders,
@@ -290,7 +324,7 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
   markTakeoutServed: async (orderId: string, ticketKey?: string) => {
     const targetOrder = get().takeoutOrders.find((o) => o.id === orderId || o.tabId === orderId);
     const itemIdsToUpdate: string[] = [];
-    const nowIso = new Date().toISOString();
+    const nowIso = new Date(getServerNowMs()).toISOString();
     const snapshot = {
       tables: get().tables,
       takeoutOrders: get().takeoutOrders,
@@ -363,7 +397,7 @@ export const createItemStatusSlice = (set: OrderStoreSet, get: OrderStoreGet) =>
   markOnlineServed: async (orderId: string, ticketKey?: string) => {
     const targetOrder = get().onlineOrders.find((o) => o.id === orderId || o.tabId === orderId);
     const itemIdsToUpdate: string[] = [];
-    const nowIso = new Date().toISOString();
+    const nowIso = new Date(getServerNowMs()).toISOString();
     const snapshot = {
       tables: get().tables,
       takeoutOrders: get().takeoutOrders,
