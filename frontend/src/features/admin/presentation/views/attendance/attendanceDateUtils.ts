@@ -1,4 +1,5 @@
 import { PeriodFilter, MONTH_NAMES } from './attendance.types';
+import { formatHumanRangeLabel } from '@/features/shared/utils/businessDay';
 
 export interface DateRangeResult {
   start: string;
@@ -12,7 +13,8 @@ export function computeAttendanceDateRange(
   todayStr: string,
   selectedDate: string,
   selectedWeekRange: { start: string; end: string } | null,
-  selectedMonthYear: { year: number; month: number }
+  selectedMonthYear: { year: number; month: number },
+  customRange?: { start: string; end: string } | null
 ): DateRangeResult {
   const [todayY, todayM, todayD] = todayStr.split('-').map(Number);
   const businessNow = new Date(todayY, todayM - 1, todayD);
@@ -104,6 +106,17 @@ export function computeAttendanceDateRange(
       end: mEnd,
       label: `${MONTH_NAMES[selectedMonthYear.month]} ${selectedMonthYear.year}`,
       isSingleDay: false,
+    };
+  }
+
+  if (period === 'custom_range' && customRange) {
+    const start = customRange.start <= customRange.end ? customRange.start : customRange.end;
+    const end = customRange.start <= customRange.end ? customRange.end : customRange.start;
+    return {
+      start,
+      end,
+      label: formatHumanRangeLabel(start, end),
+      isSingleDay: start === end,
     };
   }
 

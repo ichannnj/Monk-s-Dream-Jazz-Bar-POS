@@ -1,6 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
 import { toast } from '@/features/shared/toast/useToastStore';
-import { realtimeGateway, useWindowVisibilitySync } from '@/features/shared';
+import {
+  realtimeGateway,
+  useWindowVisibilitySync,
+  addBusinessDays,
+  getWeekRangeForDate,
+  type PosDatePickerSelection,
+} from '@/features/shared';
 import { useAuthStore } from '@/features/auth';
 import {
   adminApi,
@@ -46,6 +52,7 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
   const [selectedWeekRange, setSelectedWeekRange] = useState<{ start: string; end: string } | null>(
     null
   );
+  const [customRange, setCustomRange] = useState<{ start: string; end: string } | null>(null);
   const [selectedMonthYear, setSelectedMonthYear] = useState<{ year: number; month: number }>(
     () => {
       const bDateStr = getManilaBusinessDateString();
@@ -83,9 +90,10 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
       todayStr,
       selectedDate,
       selectedWeekRange,
-      selectedMonthYear
+      selectedMonthYear,
+      customRange
     );
-  }, [period, selectedDate, selectedWeekRange, selectedMonthYear, todayStr]);
+  }, [period, selectedDate, selectedWeekRange, selectedMonthYear, customRange, todayStr]);
 
   const loadData = async () => {
     setIsLoading(true);
@@ -196,9 +204,7 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
   ]);
 
   const handleStepDay = (step: -1 | 1) => {
-    const current = new Date(dateRange.start + 'T00:00:00');
-    current.setDate(current.getDate() + step);
-    const nextStr = current.toISOString().split('T')[0];
+    const nextStr = addBusinessDays(dateRange.start, step);
 
     if (nextStr > todayStr) {
       toast.warning('Future dates cannot be selected.', { title: 'Invalid Date' });
@@ -206,7 +212,27 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     }
 
     setSelectedDate(nextStr);
-    setPeriod('specific_day');
+    setPeriod(nextStr === todayStr ? 'today' : 'specific_day');
+  };
+
+  const handleApplyDatePicker = (selection: PosDatePickerSelection) => {
+    if (selection.mode === 'day' && selection.date) {
+      setSelectedDate(selection.date);
+      setPeriod(selection.date === todayStr ? 'today' : 'specific_day');
+    } else if (selection.mode === 'week' && selection.startDate && selection.endDate) {
+      setSelectedWeekRange({ start: selection.startDate, end: selection.endDate });
+      setPeriod('select_week');
+    } else if (
+      selection.mode === 'month' &&
+      selection.year !== undefined &&
+      selection.month !== undefined
+    ) {
+      setSelectedMonthYear({ year: selection.year, month: selection.month });
+      setPeriod('select_month');
+    } else if (selection.mode === 'range' && selection.startDate && selection.endDate) {
+      setCustomRange({ start: selection.startDate, end: selection.endDate });
+      setPeriod('custom_range');
+    }
   };
 
   const calendarDays = useMemo(() => {
@@ -225,12 +251,8 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     }
 
     if (datePickerMode === 'week') {
-      const targetDate = new Date(yyyy, calendarMonth, day);
-      const currentDay = targetDate.getDay();
-      const dist = (currentDay + 6) % 7;
-      const startW = new Date(yyyy, calendarMonth, day - dist).toISOString().split('T')[0];
-      const endW = new Date(yyyy, calendarMonth, day - dist + 6).toISOString().split('T')[0];
-      setSelectedWeekRange({ start: startW, end: endW > todayStr ? todayStr : endW });
+      const week = getWeekRangeForDate(dateStr, true);
+      setSelectedWeekRange({ start: week.start, end: week.end });
       setPeriod('select_week');
       setIsDatePickerModalOpen(false);
       return;
@@ -363,9 +385,11 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     searchQuery,
     setSearchQuery,
     selectedDate,
-    setSelectedDate,
     selectedWeekRange,
     selectedMonthYear,
+    customRange,
+    handleApplyDatePicker,
+    setSelectedDate,
     isDatePickerModalOpen,
     setIsDatePickerModalOpen,
     datePickerMode,

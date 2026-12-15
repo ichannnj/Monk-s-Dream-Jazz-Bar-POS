@@ -4,7 +4,7 @@ import { useAttendancePayrollController } from './attendance/useAttendancePayrol
 import { AttendanceToolbarAndPickers } from './attendance/AttendanceToolbarAndPickers';
 import { AttendanceSummaryKpiRow } from './attendance/AttendanceSummaryKpiRow';
 import { AttendanceRosterTable } from './attendance/AttendanceRosterTable';
-import { AttendanceDatePickerModal } from './attendance/AttendanceDatePickerModal';
+import { PosDatePickerModal } from '@/features/shared';
 import { AttendanceEditAndBonusModals } from './attendance/AttendanceEditAndBonusModals';
 import { AttendanceReportModal } from './attendance/AttendanceReportModal';
 import { OvertimePolicyQuickModal } from './attendance/OvertimePolicyQuickModal';
@@ -28,6 +28,10 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
     searchQuery,
     setSearchQuery,
     selectedDate,
+    selectedWeekRange,
+    selectedMonthYear,
+    customRange,
+    handleApplyDatePicker,
     setSelectedDate,
     isDatePickerModalOpen,
     setIsDatePickerModalOpen,
@@ -103,23 +107,36 @@ export const AdminAttendancePayrollView: React.FC<AdminAttendancePayrollViewProp
           />
         </View>
 
-        <AttendanceDatePickerModal
+        <PosDatePickerModal
           visible={isDatePickerModalOpen}
           onClose={() => setIsDatePickerModalOpen(false)}
-          datePickerMode={datePickerMode}
-          setDatePickerMode={setDatePickerMode}
-          calendarYear={calendarYear}
-          setCalendarYear={setCalendarYear}
-          calendarMonth={calendarMonth}
-          setCalendarMonth={setCalendarMonth}
-          calendarDays={calendarDays}
-          todayStr={todayStr}
+          title="Select Attendance Date"
+          subtitle="Choose a business day, week, month, or custom range"
+          allowedModes={['day', 'week', 'month', 'range']}
+          initialMode={period === 'custom_range' ? 'range' : datePickerMode}
           selectedDate={selectedDate}
-          period={period}
-          setSelectedDate={setSelectedDate}
-          setPeriod={setPeriod}
-          handleSelectDay={handleSelectDay}
-          handleSelectMonth={handleSelectMonth}
+          selectedRange={
+            period === 'custom_range' && customRange
+              ? { startDate: customRange.start, endDate: customRange.end }
+              : period === 'select_week' && selectedWeekRange
+                ? { startDate: selectedWeekRange.start, endDate: selectedWeekRange.end }
+                : null
+          }
+          selectedMonthYear={selectedMonthYear}
+          presets={[
+            { key: 'today', label: 'Today' },
+            { key: 'yesterday', label: 'Yesterday' },
+            { key: 'this_week', label: 'This Week' },
+            { key: '1st_half', label: '1st–15th' },
+            { key: '2nd_half', label: '16th–End' },
+            { key: 'this_month', label: 'This Month' },
+            { key: 'all', label: 'All-Time' },
+          ]}
+          activePresetKey={period}
+          onSelectPreset={(key) => {
+            setPeriod(key as any);
+          }}
+          onApply={handleApplyDatePicker}
         />
 
         {!isReadOnly && (
