@@ -18,6 +18,24 @@ export interface CashTender {
   notes?: string;
 }
 
+export interface GcashTender {
+  id: string;
+  method: 'gcash';
+  channel?: string; // 'GCash'
+  referenceNumber: string; // Exactly 4 numeric digits
+  amount: number;
+  notes?: string;
+}
+
+export interface BankTransferTender {
+  id: string;
+  method: 'bank_transfer';
+  channel?: string; // 'Bank Transfer (QR)' | 'Bank Transfer (QR) - BPI' | etc.
+  referenceNumber: string; // Exactly 4 numeric digits
+  amount: number;
+  notes?: string;
+}
+
 export interface DigitalWalletTender {
   id: string;
   method: 'digital_wallet';
@@ -43,7 +61,8 @@ export interface CompTender {
   notes?: string;
 }
 
-export type PaymentTender = CashTender | DigitalWalletTender | CardTender | CompTender;
+export type PaymentTender =
+  CashTender | GcashTender | BankTransferTender | DigitalWalletTender | CardTender | CompTender;
 
 export interface SplitTenderPlan {
   tenders: PaymentTender[];

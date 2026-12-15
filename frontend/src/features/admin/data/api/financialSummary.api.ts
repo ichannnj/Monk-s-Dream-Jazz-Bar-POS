@@ -1,3 +1,4 @@
+import { classifyDigitalChannel } from '@monks/shared';
 import { supabase } from '@/features/shared/infrastructure/supabase';
 import type { DateBounds } from '@/features/shared/utils/businessDay';
 import type { SalesTaxAndScBreakdown } from '../../domain/admin.types';
@@ -22,6 +23,7 @@ export interface FinancialSummary {
   fnbNetSales: number;
   corkageTotal: number;
   legacyCorkageTotal?: number;
+  itemizedCorkageTotal?: number;
   tipTotal: number;
   vatableSales: number;
   vatAmount: number;
@@ -39,6 +41,9 @@ export interface FinancialSummary {
   tenderCash: number;
   tenderCard: number;
   tenderDigital: number;
+  tenderGcash: number;
+  tenderBankTransfer: number;
+  tenderDigitalOther: number;
   tenderDelivery: number;
   tenderComp: number;
   totalTender: number;
@@ -67,6 +72,31 @@ export interface ActualCogsSummary {
   isComplete: boolean;
 }
 
+export interface ChannelAndHourlySales {
+  channels: Record<string, { sales: number; count: number }>;
+  hourly: Array<{ hour: number; sales: number; count: number }>;
+}
+
+/**
+ * Builds the ordered list of Manila hours to plot on Hourly Sales Velocity charts.
+ * Always includes daytime/evening service (08:00–23:00), and appends late-night
+ * jazz hours (00:00 through the latest active pre-6 AM hour) whenever after-midnight
+ * sales exist so post-midnight checks are never dropped.
+ */
+export function getActiveOperationalHours(hourlySalesByHour: Map<number, number>): number[] {
+  const hours = Array.from({ length: 16 }, (_, i) => i + 8); // 08..23
+  let latestLateNightHour = -1;
+  for (let h = 0; h <= 5; h++) {
+    if ((hourlySalesByHour.get(h) || 0) > 0) {
+      latestLateNightHour = h;
+    }
+  }
+  for (let h = 0; h <= latestLateNightHour; h++) {
+    hours.push(h);
+  }
+  return hours;
+}
+
 export const EMPTY_FINANCIAL_SUMMARY: FinancialSummary = {
   grossSales: 0,
   discountTotal: 0,
@@ -77,7 +107,8 @@ export const EMPTY_FINANCIAL_SUMMARY: FinancialSummary = {
   netSales: 0,
   fnbNetSales: 0,
   corkageTotal: 0,
-  legacyCorkageTotal: 0,
+  legacyCorkageTotal: undefined,
+  itemizedCorkageTotal: 0,
   tipTotal: 0,
   vatableSales: 0,
   vatAmount: 0,
@@ -95,6 +126,9 @@ export const EMPTY_FINANCIAL_SUMMARY: FinancialSummary = {
   tenderCash: 0,
   tenderCard: 0,
   tenderDigital: 0,
+  tenderGcash: 0,
+  tenderBankTransfer: 0,
+  tenderDigitalOther: 0,
   tenderDelivery: 0,
   tenderComp: 0,
   totalTender: 0,
@@ -208,6 +242,14 @@ export function buildSalesTaxAndScBreakdown(summary: FinancialSummary): SalesTax
     netSalesExVat = round2(vatableSales + vatExemptSales);
   }
 
+  const itemizedCorkage = round2(summary.itemizedCorkageTotal ?? 0);
+  const hasExplicitLegacy =
+    summary.legacyCorkageTotal !== undefined &&
+    (summary.legacyCorkageTotal > 0 || itemizedCorkage > 0 || summary.corkageTotal === 0);
+  const legacyCorkage = hasExplicitLegacy
+    ? round2(summary.legacyCorkageTotal!)
+    : round2(Math.max(0, summary.corkageTotal - itemizedCorkage));
+
   return {
     grossSales: round2(summary.grossSales),
     discountTotal: round2(summary.discountTotal),
@@ -218,7 +260,8 @@ export function buildSalesTaxAndScBreakdown(summary: FinancialSummary): SalesTax
     netSalesVatInc: round2(summary.netSales),
     fnbNetSales: round2(fnbNet),
     corkageTotal: round2(summary.corkageTotal),
-    legacyCorkageTotal: round2(summary.legacyCorkageTotal ?? summary.corkageTotal),
+    legacyCorkageTotal: legacyCorkage,
+    itemizedCorkageTotal: itemizedCorkage,
     tipTotal: round2(summary.tipTotal),
     vatableSales: round2(vatableSales),
     vatAmount: round2(vatAmount),
@@ -230,7 +273,7 @@ export function buildSalesTaxAndScBreakdown(summary: FinancialSummary): SalesTax
     eventServiceCharge: round2(summary.eventServiceCharge),
     scAppliedOrderCount: summary.scAppliedOrderCount,
     scWaivedOrderCount: summary.scWaivedOrderCount,
-    totalCollected: round2(summary.totalTender),
+    totalCollected: Math.max(0, round2(summary.totalTender - (summary.doorChargeBandShare ?? 0))),
     doorChargeGross: round2(summary.doorChargeGross ?? 0),
     doorChargeBandShare: round2(summary.doorChargeBandShare ?? 0),
     doorChargeVenueShare: round2(summary.doorChargeVenueShare ?? 0),
@@ -265,6 +308,8 @@ function mapFinancialSummary(raw: Record<string, unknown> | null): FinancialSumm
     corkageTotal,
     legacyCorkageTotal:
       raw.legacy_corkage_total !== undefined ? num(raw.legacy_corkage_total) : corkageTotal,
+    itemizedCorkageTotal:
+      raw.itemized_corkage_total !== undefined ? num(raw.itemized_corkage_total) : 0,
     tipTotal: num(raw.tip_total),
     vatableSales: num(raw.vatable_sales),
     vatAmount: num(raw.vat_amount),
@@ -282,6 +327,9 @@ function mapFinancialSummary(raw: Record<string, unknown> | null): FinancialSumm
     tenderCash: num(raw.tender_cash),
     tenderCard: num(raw.tender_card),
     tenderDigital: num(raw.tender_digital),
+    tenderGcash: num(raw.tender_gcash),
+    tenderBankTransfer: num(raw.tender_bank_transfer),
+    tenderDigitalOther: num(raw.tender_digital_other),
     tenderDelivery: num(raw.tender_delivery),
     tenderComp: num(raw.tender_comp),
     totalTender: num(raw.total_tender),
@@ -381,9 +429,14 @@ export function aggregatePaymentsIntoSummary(
       case 'CARD':
         summary.tenderCard += amount;
         break;
-      case 'DIGITAL_WALLET':
+      case 'DIGITAL_WALLET': {
         summary.tenderDigital += amount;
+        const bucket = classifyDigitalChannel(row.payment_channel);
+        if (bucket === 'gcash') summary.tenderGcash += amount;
+        else if (bucket === 'bank_transfer') summary.tenderBankTransfer += amount;
+        else summary.tenderDigitalOther += amount;
         break;
+      }
       case 'GRAB_PAY_IN_APP':
       case 'FOODPANDA_IN_APP':
         summary.tenderDelivery += amount;
@@ -501,7 +554,7 @@ async function fetchFallbackSummary(
   mode: string
 ): Promise<FinancialSummary> {
   let query = (supabase.from as any)('payments').select(
-    'id, receipt_number, amount, discount_amount, discount_type, service_charge, corkage_amount, tip_amount, vatable_sales, vat_amount, vat_exempt_sales, payment_method, operating_mode, drawer_target, tab_id, created_at, tabs(order_channel, operating_mode)'
+    'id, receipt_number, amount, discount_amount, discount_type, service_charge, corkage_amount, tip_amount, vatable_sales, vat_amount, vat_exempt_sales, payment_method, payment_channel, operating_mode, drawer_target, tab_id, created_at, tabs(order_channel, operating_mode)'
   );
   if (bounds.startDate) query = query.gte('created_at', bounds.startDate);
   if (bounds.endDate) query = query.lt('created_at', bounds.endDate);
@@ -575,6 +628,51 @@ export const financialSummaryApi = {
         uncostedLineCount: 0,
         isComplete: false,
       };
+    }
+  },
+
+  /**
+   * Authoritative door-charge-excluded Channel & 24-hour Manila Hourly breakdown
+   * computed server-side (immune to the PostgREST 1,000-row limit).
+   * Returns null if the RPC is not yet deployed so callers can fall back.
+   */
+  async getChannelAndHourlySales(
+    bounds: DateBounds,
+    station: string = 'ALL',
+    mode: string = 'ALL'
+  ): Promise<ChannelAndHourlySales | null> {
+    try {
+      const { data, error } = await (supabase.rpc as any)('get_channel_and_hourly_sales', {
+        p_start: bounds.startDate ?? null,
+        p_end: bounds.endDate ?? null,
+        p_station: station,
+        p_mode: mode,
+      });
+      if (error || !data) return null;
+      const raw = data as {
+        channels?: Record<string, { sales?: unknown; count?: unknown }>;
+        hourly?: Array<{ hour?: unknown; sales?: unknown; count?: unknown }>;
+      };
+      const channels: Record<string, { sales: number; count: number }> = {};
+      if (raw.channels && typeof raw.channels === 'object') {
+        for (const [k, v] of Object.entries(raw.channels)) {
+          channels[k] = { sales: num(v?.sales), count: num(v?.count) };
+        }
+      }
+      const hourly = Array.isArray(raw.hourly)
+        ? raw.hourly.map((pt) => ({
+            hour: num(pt?.hour),
+            sales: num(pt?.sales),
+            count: num(pt?.count),
+          }))
+        : [];
+      return { channels, hourly };
+    } catch (error) {
+      console.warn(
+        '[financialSummaryApi] get_channel_and_hourly_sales unavailable, using client fallback:',
+        error
+      );
+      return null;
     }
   },
 };

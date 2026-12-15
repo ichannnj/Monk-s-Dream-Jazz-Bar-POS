@@ -15,12 +15,14 @@ interface ReadingReportModalProps {
   visible: boolean;
   reading: ReadingData | null;
   onClose: () => void;
+  isReadOnly?: boolean;
 }
 
 export const ReadingReportModal: React.FC<ReadingReportModalProps> = ({
   visible,
   reading,
   onClose,
+  isReadOnly = false,
 }) => {
   const [viewMode, setViewMode] = useState<'document' | 'thermal'>('document');
   const [isSendingToThermal, setIsSendingToThermal] = useState(false);
@@ -104,7 +106,16 @@ NET SALES:        ${reading.net_sales.toFixed(2)}
 
 CASH TENDER:      ${reading.tender_cash.toFixed(2)}
 CARD TENDER:      ${reading.tender_card.toFixed(2)}
-DIGITAL TENDER:   ${reading.tender_digital.toFixed(2)}
+${
+  (reading.tender_gcash || 0) > 0 || (reading.tender_bank_transfer || 0) > 0
+    ? `GCASH TENDER:     ${(reading.tender_gcash || 0).toFixed(2)}
+BANK TRANSFER QR: ${(reading.tender_bank_transfer || 0).toFixed(2)}${
+        (reading.tender_digital_other || 0) > 0
+          ? `\nOTHER DIGITAL:    ${(reading.tender_digital_other || 0).toFixed(2)}`
+          : ''
+      }`
+    : `DIGITAL TENDER:   ${reading.tender_digital.toFixed(2)}`
+}
 DELIVERY TENDER:  ${reading.tender_delivery.toFixed(2)}
 TOTAL TENDER:     ${reading.total_tender.toFixed(2)}
 
@@ -143,16 +154,18 @@ ${reading.counted_cash !== undefined ? `COUNTED CASH:     ${reading.counted_cash
               </Text>
             </Pressable>
 
-            <Pressable
-              onPress={handleSendToThermal}
-              disabled={isSendingToThermal}
-              className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 rounded-xl bg-[#810021] active:opacity-90 min-h-[48px]"
-            >
-              <Receipt size={18} color="#F5F3EB" />
-              <Text className="text-base font-bold text-white">
-                {isSendingToThermal ? 'Sending...' : `Thermal ${activeRollWidth}`}
-              </Text>
-            </Pressable>
+            {!isReadOnly ? (
+              <Pressable
+                onPress={handleSendToThermal}
+                disabled={isSendingToThermal}
+                className="flex-1 sm:flex-initial flex-row items-center justify-center gap-2 px-4 rounded-xl bg-[#810021] active:opacity-90 min-h-[48px]"
+              >
+                <Receipt size={18} color="#F5F3EB" />
+                <Text className="text-base font-bold text-white">
+                  {isSendingToThermal ? 'Sending...' : `Thermal ${activeRollWidth}`}
+                </Text>
+              </Pressable>
+            ) : null}
           </View>
 
           <View className="flex-row items-center gap-2 flex-wrap">

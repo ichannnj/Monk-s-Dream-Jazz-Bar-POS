@@ -1,6 +1,6 @@
 import './src/global.css';
 import React, { useEffect, Suspense } from 'react';
-import { StatusBar, Text, TextInput, View } from 'react-native';
+import { Platform, StatusBar, Text, TextInput, View } from 'react-native';
 
 const DEFAULT_ROBOTO_FONT = 'Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 if (!(Text as any).defaultProps) (Text as any).defaultProps = {};
@@ -165,7 +165,14 @@ export default function App() {
 
   // Auto-detect plugged-in USB printer / Windows Print Service on login, focus, and hotplug
   useEffect(() => {
-    if (!currentUser || isHardwareStation || isPrinterMode || isTabletApkRuntime()) return;
+    if (
+      Platform.OS !== 'web' ||
+      !currentUser ||
+      isHardwareStation ||
+      isPrinterMode ||
+      isTabletApkRuntime()
+    )
+      return;
     detectAndActivateStation();
 
     const handleFocus = () => {
@@ -194,7 +201,8 @@ export default function App() {
 
   // Touch Screen & Mobile Anti-Zoom Enforcer + Viewport Scroll Normalizer
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (Platform.OS !== 'web' || typeof window === 'undefined' || typeof document === 'undefined')
+      return;
 
     // 1. Enforce strict touch viewport meta tag
     let meta = document.querySelector('meta[name="viewport"]');

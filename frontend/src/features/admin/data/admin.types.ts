@@ -429,6 +429,9 @@ export interface SalesAnalyticsOverview {
     cash: number;
     card: number;
     digital: number;
+    gcash?: number;
+    bankTransfer?: number;
+    digitalOther?: number;
     delivery: number;
     total: number;
   };

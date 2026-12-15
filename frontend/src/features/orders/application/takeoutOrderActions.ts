@@ -6,6 +6,7 @@ import { useAuthStore } from '../../auth/application/useAuthStore';
 import { useVenueStore } from '../../shared/stores/useVenueStore';
 import { realtimeGateway } from '../../shared/infrastructure/realtime';
 import { toast } from '../../shared/toast/useToastStore';
+import { getServerNowMs } from '../../shared/utils/elapsedTime';
 import { ensureUuid } from '../data/durableQueue';
 import { trackTabWrite, isLikelyNetworkError } from './tabWriteTracker';
 import { enqueueDurableMutation, loadDurableQueue } from '../data/durableQueue';
@@ -30,7 +31,7 @@ export const createTakeoutOrderAction = (
     .filter((n) => Number.isFinite(n));
   const maxNum = existingNums.length > 0 ? Math.max(106, ...existingNums) : 106;
   const nextTicketNum = `T-${maxNum + 1}`;
-  const nowIso = new Date().toISOString();
+  const nowIso = new Date(getServerNowMs()).toISOString();
   const localOrderId = ensureUuid();
   const operatingMode = useVenueStore.getState().operatingMode;
   const currentUserId = useAuthStore.getState().currentUser?.id;
@@ -171,7 +172,7 @@ export const addItemsToTakeoutOrderAction = (
   const maxRound =
     existing.items.length > 0 ? Math.max(1, ...existing.items.map((i) => i.roundNumber || 1)) : 1;
   const nextRound = maxRound + 1;
-  const nowIso = new Date().toISOString();
+  const nowIso = new Date(getServerNowMs()).toISOString();
 
   const taggedItems: OrderLineItem[] = items.map((item) => ({
     ...item,

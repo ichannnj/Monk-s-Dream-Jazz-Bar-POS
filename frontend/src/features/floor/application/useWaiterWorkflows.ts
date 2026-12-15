@@ -265,7 +265,15 @@ export function useWaiterWorkflows(options?: UseWaiterWorkflowsOptions) {
   const handleConfirmPayment = (
     mode: 'single_tab' | 'entire_table' | 'selected_tabs' | 'takeout',
     tabIndex: number,
-    method: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
+    method:
+      | 'cash'
+      | 'card'
+      | 'gcash'
+      | 'bank_transfer'
+      | 'digital_wallet'
+      | 'platform_prepaid'
+      | 'comp'
+      | 'split',
     _tenderedAmount?: number,
     paymentChannel?: string,
     referenceNumber?: string,
@@ -277,6 +285,12 @@ export function useWaiterWorkflows(options?: UseWaiterWorkflowsOptions) {
       const methodLabels: Record<string, string> = {
         cash: 'Cash',
         card: 'Credit / Debit Card',
+        gcash: paymentChannel
+          ? `${paymentChannel}${referenceNumber ? ` (Ref #${referenceNumber})` : ''}`
+          : 'GCash',
+        bank_transfer: paymentChannel
+          ? `${paymentChannel}${referenceNumber ? ` (Ref #${referenceNumber})` : ''}`
+          : 'Bank Transfer (QR)',
         digital_wallet: paymentChannel
           ? `${paymentChannel}${referenceNumber ? ` (Ref #${referenceNumber})` : ''}`
           : 'Digital Wallet (QR)',

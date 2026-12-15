@@ -252,6 +252,7 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
           boundDevice,
           lastError: null,
           bridgeSetupRequired: false,
+          bridgeTokenRequired: false,
           bridgeReachable: Boolean(bridgeStatus?.reachable || portInfo?.type === 'bridge'),
           bridgeUpdateAvailable: isBridgeUpdateRecommended(bridgeStatus?.version),
           availableBridgePrinters: bridgeStatus?.printers || get().availableBridgePrinters,
@@ -294,6 +295,7 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
         boundDevice,
         lastError: null,
         bridgeSetupRequired: false,
+        bridgeTokenRequired: false,
         bridgeReachable: Boolean(bridgeStatus?.reachable || portInfo?.type === 'bridge'),
         bridgeUpdateAvailable: isBridgeUpdateRecommended(bridgeStatus?.version),
         availableBridgePrinters: bridgeStatus?.printers || get().availableBridgePrinters,
@@ -653,6 +655,7 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
       await printerApi.reprintJob(job);
       toast.success(`Reprint job enqueued for ${job.job_type}`, { title: 'Reprint Queued' });
       get().addLog('info', `Reprint requested for job ${job.id.slice(0, 8)}`);
+      void get().drainPendingJobsQueue();
     } catch (err: any) {
       toast.error('Failed to trigger reprint', { title: 'Reprint Error' });
     }
@@ -919,11 +922,14 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
 
     get().addLog('info', 'Listening to live store orders and payment settlements');
 
-    // 4. Background polling watchdog: checks every 2 seconds
-    // Guarantees chits print in real time even if CDC websocket is throttled or drops packets
+    // 4. Background polling watchdog: 15s safety-net when Realtime CDC is joined, 4s fallback if disconnected
     let bridgeHealthTick = 0;
+    let printPollTick = 0;
     const pollingInterval = setInterval(() => {
-      if (get().isLeader && get().autoPrintEnabled) {
+      printPollTick++;
+      const cdcJoined = channel?.state === 'joined';
+      const shouldDrain = !cdcJoined || printPollTick % 4 === 0;
+      if (shouldDrain && get().isLeader && get().autoPrintEnabled) {
         get().drainPendingJobsQueue();
       }
       if (
@@ -946,7 +952,7 @@ export const usePrinterStationStore = create<PrinterStationState>((set, get) => 
           }
         });
       }
-    }, 2000);
+    }, 4000);
 
     // 5. Global POS Realtime subscription: triggers instant queue drain on order dispatch or settlement
     const unsubGlobal = realtimeGateway.subscribeGlobalPOSRealtime({

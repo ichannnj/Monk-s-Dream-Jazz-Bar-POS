@@ -75,7 +75,15 @@ export interface OrderState {
   settleTab: (
     tableId: string,
     tabIndex: number,
-    paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
+    paymentMethod:
+      | 'cash'
+      | 'card'
+      | 'gcash'
+      | 'bank_transfer'
+      | 'digital_wallet'
+      | 'platform_prepaid'
+      | 'comp'
+      | 'split',
     cashierName?: string,
     discountAmount?: number,
     staffId?: string,
@@ -99,7 +107,15 @@ export interface OrderState {
   ) => void;
   settleSelectedTabs: (
     selectedTabs: Array<{ tableId: string; tabIndex: number }>,
-    paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
+    paymentMethod:
+      | 'cash'
+      | 'card'
+      | 'gcash'
+      | 'bank_transfer'
+      | 'digital_wallet'
+      | 'platform_prepaid'
+      | 'comp'
+      | 'split',
     cashierName?: string,
     staffId?: string,
     paymentChannel?: string,
@@ -123,7 +139,15 @@ export interface OrderState {
   ) => void;
   settleTableGroup: (
     tableId: string,
-    paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
+    paymentMethod:
+      | 'cash'
+      | 'card'
+      | 'gcash'
+      | 'bank_transfer'
+      | 'digital_wallet'
+      | 'platform_prepaid'
+      | 'comp'
+      | 'split',
     cashierName?: string,
     staffId?: string,
     paymentChannel?: string,
@@ -146,7 +170,15 @@ export interface OrderState {
   ) => void;
   settleTakeoutOrder: (
     takeoutId: string,
-    paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split',
+    paymentMethod:
+      | 'cash'
+      | 'card'
+      | 'gcash'
+      | 'bank_transfer'
+      | 'digital_wallet'
+      | 'platform_prepaid'
+      | 'comp'
+      | 'split',
     options?: {
       completeOrder?: boolean;
       cashierName?: string;

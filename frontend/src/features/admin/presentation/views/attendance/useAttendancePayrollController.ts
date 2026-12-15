@@ -119,8 +119,9 @@ export function useAttendancePayrollController(onRefresh?: () => void) {
     loadData();
 
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       loadData();
-    }, 10000);
+    }, 60000);
 
     const unsub = realtimeGateway.subscribeGlobalPOSRealtime({
       onAttendanceChange: () => loadData(),

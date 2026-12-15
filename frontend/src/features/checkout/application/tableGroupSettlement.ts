@@ -35,7 +35,15 @@ export async function backgroundSettleTableGroupDb({
   tableId?: string;
   affectedTableIds?: string[];
   tabsToSettle: CustomerTab[];
-  paymentMethod: 'cash' | 'card' | 'digital_wallet' | 'platform_prepaid' | 'comp' | 'split';
+  paymentMethod:
+    | 'cash'
+    | 'card'
+    | 'gcash'
+    | 'bank_transfer'
+    | 'digital_wallet'
+    | 'platform_prepaid'
+    | 'comp'
+    | 'split';
   groupGrandTotal: number;
   effectiveStaffId?: string;
   effectiveCashierName: string;

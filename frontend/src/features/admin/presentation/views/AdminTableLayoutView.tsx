@@ -73,10 +73,11 @@ export const AdminTableLayoutView: React.FC = () => {
   useEffect(() => {
     loadTables();
 
-    // 10-second silent background self-healing heartbeat
+    // 60-second silent background self-healing heartbeat
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       loadTables();
-    }, 10000);
+    }, 60000);
 
     // Instant Realtime WebSocket CDC subscription
     const unsub = realtimeGateway.subscribeGlobalPOSRealtime({

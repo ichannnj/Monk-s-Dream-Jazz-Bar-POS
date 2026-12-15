@@ -15,7 +15,7 @@ import {
 } from '../../../utils/readingExcelExport';
 
 export const useAdminReadingsController = () => {
-  const [drawerScope, setDrawerScope] = useState<'consolidated' | 'main' | 'bar'>('consolidated');
+  const [drawerScope, setDrawerScope] = useState<'consolidated' | 'main' | 'bar'>('main');
   const [activeReading, setActiveReading] = useState<ReadingData | null>(null);
   const [zHistory, setZHistory] = useState<ZReadingRecord[]>([]);
   const [yHistory, setYHistory] = useState<YReadingRecord[]>([]);

@@ -4,6 +4,7 @@
  * Uses standard browser Uint8Array and TextEncoder - zero external Node dependencies.
  */
 
+import { formatPaymentTenderLabel, buildDigitalPaymentChannel } from '@monks/shared';
 import { getMonksDreamLogoRasterBytes, ThermalPaperWidth } from '../assets/logoRasterBytes';
 import { EscPosBuilder, ESCPOS } from './escposEngine';
 import {
@@ -260,8 +261,21 @@ export function buildReceiptBytes(
           const tChange = toPesos(t.change ?? tTendered - amt);
           builder.text(padLine('    Change:', `PHP ${formatPhp(tChange)}`, cols));
         }
-      } else if (rawMethod === 'digital_wallet' || rawMethod === 'wallet' || rawMethod === 'qr') {
-        const chan = (t.channel || t.paymentChannel || t.payment_channel || 'Wallet').toUpperCase();
+      } else if (
+        rawMethod === 'gcash' ||
+        rawMethod === 'bank_transfer' ||
+        rawMethod === 'digital_wallet' ||
+        rawMethod === 'wallet' ||
+        rawMethod === 'qr'
+      ) {
+        const rawChan = t.channel || t.paymentChannel || t.payment_channel;
+        const chan = formatPaymentTenderLabel({
+          paymentMethod: rawMethod,
+          paymentChannel:
+            rawMethod === 'gcash' || rawMethod === 'bank_transfer'
+              ? buildDigitalPaymentChannel(rawMethod, rawChan)
+              : rawChan,
+        });
         const ref = t.referenceNumber || t.reference_number;
         const refLabel = ref ? ` [Ref: ${ref}]` : '';
         builder.text(padLine(`  ${chan}${refLabel}:`, `PHP ${formatPhp(amt)}`, cols));
@@ -279,7 +293,7 @@ export function buildReceiptBytes(
     }
   } else {
     const paymentChannel = data.paymentChannel || data.payment_channel;
-    const paymentLabel = paymentChannel ? `${paymentChannel.toUpperCase()} QR` : paymentMethod;
+    const paymentLabel = formatPaymentTenderLabel({ paymentMethod, paymentChannel });
     builder.text(padLine('PAYMENT METHOD:', paymentLabel, cols));
 
     const refNo = data.referenceNumber || data.reference_number;

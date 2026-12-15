@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { CheckCircle2, Printer } from 'lucide-react-native';
-import { formatCurrency } from '@monks/shared';
+import { formatCurrency, buildDigitalPaymentChannel } from '@monks/shared';
 import { ConfirmationModal } from '@/features/shared';
 import { FullscreenQrModal } from '../../components/FullscreenQrModal';
 import { QrPaymentChannel } from '../../../data/qrPaymentChannels.api';
@@ -66,10 +66,21 @@ export const BillConfirmSettlementDialog: React.FC<BillConfirmSettlementDialogPr
 }) => {
   const paymentSummaryText =
     tenderTabMode === 'split'
-      ? `SPLIT-TENDER (${splitTenders.length} payment lines: ${splitTenders.map((t) => `${t.method.toUpperCase()} ₱${t.amount}`).join(', ')})`
-      : selectedMethod === 'digital_wallet' && selectedQrChannel
-        ? `${selectedQrChannel.name} (Ref: #${referenceNumber})`
-        : selectedMethod.toUpperCase().replace('_', ' ');
+      ? `SPLIT-TENDER (${splitTenders.length} payment lines: ${splitTenders
+          .map(
+            (t) =>
+              `${
+                t.method === 'bank_transfer'
+                  ? 'BANK TRANSFER (QR)'
+                  : t.method.toUpperCase().replace('_', ' ')
+              } ₱${t.amount}`
+          )
+          .join(', ')})`
+      : selectedMethod === 'gcash' || selectedMethod === 'bank_transfer'
+        ? `${buildDigitalPaymentChannel(selectedMethod, selectedQrChannel?.name)} (Ref: #${referenceNumber})`
+        : selectedMethod === 'digital_wallet' && selectedQrChannel
+          ? `${selectedQrChannel.name} (Ref: #${referenceNumber})`
+          : selectedMethod.toUpperCase().replace('_', ' ');
 
   return (
     <>

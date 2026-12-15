@@ -115,9 +115,10 @@ export const HourlySalesVelocityChart: React.FC<HourlySalesVelocityChartProps> =
       <View className="w-full min-w-0 flex-row justify-between pt-2.5">
         {hoursList.map((pt, index) => {
           const shouldShowLabel = index % 3 === 0 || index === hoursList.length - 1;
+          const shortAxisLabel = pt.hour.includes(':') ? `${pt.hour.slice(0, 2)}h` : pt.hour;
           return shouldShowLabel ? (
             <Text key={pt.hour} className="text-base font-medium text-[#706864] tabular-nums">
-              {pt.hour.slice(0, 2)}h
+              {shortAxisLabel}
             </Text>
           ) : null;
         })}

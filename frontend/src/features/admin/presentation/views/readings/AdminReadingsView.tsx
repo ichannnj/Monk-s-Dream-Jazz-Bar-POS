@@ -195,6 +195,7 @@ export const AdminReadingsView: React.FC<{ isReadOnly?: boolean }> = ({ isReadOn
         <ReadingReportModal
           visible={reportModalVisible}
           reading={selectedReport}
+          isReadOnly={isReadOnly}
           onClose={() => {
             setReportModalVisible(false);
             setSelectedReport(null);

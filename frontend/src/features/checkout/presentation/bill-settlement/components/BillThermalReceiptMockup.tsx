@@ -2,7 +2,11 @@ import React, { useMemo } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Image } from 'expo-image';
 import { TableItem, CustomerTab, TakeoutOrder } from '@/types/floor';
-import { formatCurrency } from '@monks/shared';
+import {
+  formatCurrency,
+  buildDigitalPaymentChannel,
+  formatPaymentTenderLabel,
+} from '@monks/shared';
 import { DiscountType } from '../../../utils/taxAndDiscountCalculator';
 import { QrPaymentChannel } from '../../../data/qrPaymentChannels.api';
 import { aggregateReceiptItems, usePrinterStationStore } from '@/features/printer';
@@ -418,22 +422,33 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
                 SPLIT ({splitTenders.length})
               </Text>
             </View>
-            {splitTenders.map((t, idx) => (
-              <View key={t.id || idx} className="flex-row justify-between items-center gap-2">
-                <Text className="font-mono text-[11px] text-ledger-muted flex-1">
-                  • {t.method.toUpperCase()}
-                  {t.method === 'digital_wallet'
-                    ? ` (${t.channel || 'Wallet'}${t.referenceNumber ? ` #${t.referenceNumber}` : ''})`
-                    : t.method === 'card' && t.last4Digits
-                      ? ` (*${t.last4Digits})`
-                      : ''}
-                  :
-                </Text>
-                <Text className="font-mono text-[11px] text-ledger-muted tabular-nums">
-                  {formatCurrency(t.amount)}
-                </Text>
-              </View>
-            ))}
+            {splitTenders.map((t, idx) => {
+              const isDigital =
+                t.method === 'gcash' ||
+                t.method === 'bank_transfer' ||
+                t.method === 'digital_wallet';
+              const tenderLabel = isDigital
+                ? formatPaymentTenderLabel({
+                    paymentMethod: t.method,
+                    paymentChannel:
+                      t.method === 'gcash' || t.method === 'bank_transfer'
+                        ? buildDigitalPaymentChannel(t.method, t.channel)
+                        : t.channel,
+                  })
+                : t.method.toUpperCase();
+              return (
+                <View key={t.id || idx} className="flex-row justify-between items-center gap-2">
+                  <Text className="font-mono text-[11px] text-ledger-muted flex-1">
+                    • {tenderLabel}
+                    {isDigital && t.referenceNumber ? ` (#${t.referenceNumber})` : ''}
+                    {t.method === 'card' && t.last4Digits ? ` (*${t.last4Digits})` : ''}:
+                  </Text>
+                  <Text className="font-mono text-[11px] text-ledger-muted tabular-nums">
+                    {formatCurrency(t.amount)}
+                  </Text>
+                </View>
+              );
+            })}
             {changeDue > 0 && (
               <View className="flex-row justify-between items-center gap-2">
                 <Text className="font-mono text-[11px] text-ledger-ink">CASH CHANGE DUE:</Text>
@@ -448,13 +463,26 @@ export const BillThermalReceiptMockup: React.FC<BillThermalReceiptMockupProps> =
             <View className="flex-row justify-between items-center gap-2">
               <Text className="font-mono text-[11px] text-ledger-ink">PAYMENT METHOD:</Text>
               <Text className="font-mono text-[11px] font-extrabold text-ledger-ink">
-                {selectedMethod === 'digital_wallet'
-                  ? `${(selectedQrChannel?.name || 'WALLET').toUpperCase()} QR`
-                  : selectedMethod.toUpperCase()}
+                {selectedMethod === 'gcash' || selectedMethod === 'bank_transfer'
+                  ? formatPaymentTenderLabel({
+                      paymentMethod: selectedMethod,
+                      paymentChannel: buildDigitalPaymentChannel(
+                        selectedMethod,
+                        selectedQrChannel?.name
+                      ),
+                    })
+                  : selectedMethod === 'digital_wallet'
+                    ? formatPaymentTenderLabel({
+                        paymentMethod: selectedMethod,
+                        paymentChannel: selectedQrChannel?.name,
+                      })
+                    : selectedMethod.toUpperCase()}
               </Text>
             </View>
 
-            {selectedMethod === 'digital_wallet' ? (
+            {selectedMethod === 'gcash' ||
+            selectedMethod === 'bank_transfer' ||
+            selectedMethod === 'digital_wallet' ? (
               <View className="flex-row justify-between items-center gap-2">
                 <Text className="font-mono text-[11px] text-ledger-ink">REFERENCE NO:</Text>
                 <Text

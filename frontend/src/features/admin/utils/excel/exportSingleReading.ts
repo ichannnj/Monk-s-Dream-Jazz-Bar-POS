@@ -283,10 +283,24 @@ export async function exportSingleReadingToExcel(reading: ReadingData): Promise<
 
   styleSectionHeaderRow(cashSheet, cRow++, '1. PAYMENT TENDER BREAKDOWN', 5);
   const tenderStart = cRow;
+  const hasDigitalSplit =
+    Number(reading.tender_gcash || 0) > 0 || Number(reading.tender_bank_transfer || 0) > 0;
   const tenders: Array<[string, number]> = [
     ['Cash Payments', Number(reading.tender_cash || 0)],
     ['Credit / Debit Card', Number(reading.tender_card || 0)],
-    ['Digital Wallets (GCash / Maya)', Number(reading.tender_digital || 0)],
+    ...(hasDigitalSplit
+      ? ([
+          ['GCash', Number(reading.tender_gcash || 0)],
+          ['Bank Transfer (QR)', Number(reading.tender_bank_transfer || 0)],
+          ...(Number(reading.tender_digital_other || 0) > 0
+            ? ([['Legacy / Other Digital', Number(reading.tender_digital_other || 0)]] as Array<
+                [string, number]
+              >)
+            : []),
+        ] as Array<[string, number]>)
+      : ([['Digital Wallets (GCash / Maya)', Number(reading.tender_digital || 0)]] as Array<
+          [string, number]
+        >)),
     ['Online Delivery (GrabFood / Foodpanda)', Number(reading.tender_delivery || 0)],
   ];
   tenders.forEach(([label, val], idx) => {
