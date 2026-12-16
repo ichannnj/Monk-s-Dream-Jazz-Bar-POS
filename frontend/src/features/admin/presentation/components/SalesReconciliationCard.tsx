@@ -149,7 +149,8 @@ export const SalesReconciliationCard: React.FC<SalesReconciliationCardProps> = (
                   className="text-base font-bold text-[#810021] tabular-nums shrink-0"
                 />
               </View>
-              {nonCompDiscountTotal > 0 && (
+              {[b.discountSeniorPwd, b.discountPromoCustom, b.discountOther].filter((v) => v > 0)
+                .length > 1 && (
                 <View className="mt-2 pl-3 border-l-2 border-[#E2DED6] space-y-1">
                   {b.discountSeniorPwd > 0 && (
                     <View className="flex-row justify-between gap-2">
