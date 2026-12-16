@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { View, Text, Pressable, ScrollView, Animated } from 'react-native';
+import { View, Text, Pressable, ScrollView, Animated, Image } from 'react-native';
 import {
   LayoutGrid,
   Activity,
@@ -10,10 +10,11 @@ import {
   Receipt,
   Clock,
   CalendarDays,
-  Music,
   Settings,
   Shield,
 } from 'lucide-react-native';
+
+const MONKS_DREAM_ICON = require('../../../../../assets/monks-dream-icon-maroon.png');
 import { useAuthStore } from '@/features/auth';
 import { isReadOnlyAuditRole, type AdminRoute } from '../../domain/admin.types';
 import { getStaffRoleLabel } from '@/features/shared/utils/staffHelpers';
@@ -157,8 +158,13 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           accessibilityRole="button"
           accessibilityLabel={onSwitchToFloor ? 'Switch to Floor POS View' : 'Back to Dashboard'}
         >
-          <View className="h-11 w-11 items-center justify-center rounded-xl bg-[#F5F3EB]/10 p-2 border border-[#F5F3EB]/15">
-            <Music size={22} color="#F5F3EB" />
+          <View className="h-11 w-11 items-center justify-center rounded-xl overflow-hidden border border-[#F5F3EB]/15">
+            <Image
+              source={MONKS_DREAM_ICON}
+              style={{ width: 44, height: 44 }}
+              resizeMode="cover"
+              accessibilityLabel="Monk's Dream"
+            />
           </View>
           <View className="ml-3 flex-1 min-w-0">
             <Text

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, ScrollView, Modal, Platform } from 'react-native';
+import { View, Text, Pressable, ScrollView, Modal, Platform, Image } from 'react-native';
 import { useBackOverlay } from '@/features/shared';
 import {
   LayoutGrid,
@@ -12,7 +12,6 @@ import {
   Clock,
   Wallet,
   CalendarDays,
-  Music,
   Settings,
   Shield,
   X,
@@ -21,6 +20,8 @@ import {
   Flame,
   Sun,
 } from 'lucide-react-native';
+
+const MONKS_DREAM_ICON = require('../../../../../assets/monks-dream-icon-maroon.png');
 import { useAuthStore } from '@/features/auth';
 import { useDeviceSafeArea } from '@/features/shared';
 import { isReadOnlyAuditRole, type AdminRoute } from '../../domain/admin.types';
@@ -175,8 +176,13 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
                   onSwitchToFloor ? 'Switch to Floor POS View' : 'Back to Dashboard'
                 }
               >
-                <View className="h-12 w-12 items-center justify-center rounded-xl bg-[#F5F3EB]/10 p-2 border border-[#F5F3EB]/15">
-                  <Music size={22} color="#F5F3EB" />
+                <View className="h-12 w-12 items-center justify-center rounded-xl overflow-hidden border border-[#F5F3EB]/15">
+                  <Image
+                    source={MONKS_DREAM_ICON}
+                    style={{ width: 48, height: 48 }}
+                    resizeMode="cover"
+                    accessibilityLabel="Monk's Dream"
+                  />
                 </View>
                 <View className="ml-3">
                   <Text className="font-serif text-lg font-bold tracking-tight text-[#F5F3EB]">
