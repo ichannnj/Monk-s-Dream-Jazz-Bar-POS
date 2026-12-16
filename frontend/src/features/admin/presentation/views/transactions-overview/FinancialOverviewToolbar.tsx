@@ -68,7 +68,7 @@ export const FinancialOverviewToolbar: React.FC<FinancialOverviewToolbarProps> =
           {/* Station Dropdown Trigger */}
           <Pressable
             onPress={() => setIsStationModalOpen(true)}
-            className="flex-1 min-w-[46%] sm:flex-none min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-90 flex-row items-center justify-between"
+            className="w-full sm:w-auto sm:flex-none min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-90 flex-row items-center justify-between"
           >
             <View className="flex-row items-center gap-2 min-w-0">
               <Filter size={18} color="#810021" />
@@ -86,7 +86,7 @@ export const FinancialOverviewToolbar: React.FC<FinancialOverviewToolbarProps> =
             onChange={setSelectedMode}
             prefixLabel="Mode:"
             sheetTitle="Filter by Operating Mode"
-            className="flex-1 min-w-[46%] sm:flex-none sm:min-w-[160px]"
+            className="w-full sm:w-auto sm:flex-none sm:min-w-[160px]"
           />
         </View>
 
@@ -107,7 +107,7 @@ export const FinancialOverviewToolbar: React.FC<FinancialOverviewToolbarProps> =
             accessibilityLabel="Print Financial Report"
           >
             <Printer size={18} color="#F5F3EB" />
-            <Text className="text-base font-bold text-white">Print</Text>
+            <Text className="text-base font-bold text-[#F5F3EB]">Print</Text>
           </Pressable>
         </View>
       </View>
