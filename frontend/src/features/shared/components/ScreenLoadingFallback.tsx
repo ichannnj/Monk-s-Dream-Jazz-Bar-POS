@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, ActivityIndicator } from 'react-native';
-import { JazzLogo } from './JazzLogo';
+import { View, Text, ActivityIndicator, Image } from 'react-native';
+
+const MONKS_DREAM_LOGO = require('../../../../assets/monks-dream-logo-lockup.png');
 
 export interface ScreenLoadingFallbackProps {
   message?: string;
@@ -23,7 +24,12 @@ export const ScreenLoadingFallback: React.FC<ScreenLoadingFallbackProps> = ({
     >
       <View className="items-center w-full max-w-[360px] py-8 px-6 rounded-2xl bg-ledger-surface border border-ledger-border">
         <View className="mb-5 opacity-95">
-          <JazzLogo size={68} color="#810021" />
+          <Image
+            source={MONKS_DREAM_LOGO}
+            style={{ width: 192, height: 64 }}
+            resizeMode="contain"
+            accessibilityLabel="Monk's Dream Jazz Bar"
+          />
         </View>
 
         <View className="mb-4">
