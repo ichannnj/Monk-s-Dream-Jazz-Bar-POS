@@ -59,13 +59,15 @@ export const TrendsFilterToolbar: React.FC<TrendsFilterToolbarProps> = ({
         {/* Station Dropdown Trigger */}
         <Pressable
           onPress={() => setIsStationModalOpen(true)}
-          className="min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-90 flex-row items-center justify-between"
+          className="w-full sm:w-auto min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-90 flex-row items-center justify-between"
         >
-          <View className="flex-row items-center gap-2">
+          <View className="flex-row items-center gap-2 min-w-0">
             <Filter size={18} color="#810021" />
-            <Text className="text-base font-bold text-[#1A1617]">{activeStationOption.label}</Text>
+            <Text className="text-base font-bold text-[#1A1617] truncate">
+              {activeStationOption.label}
+            </Text>
           </View>
-          <ChevronDown size={16} color="#706864" className="ml-2" />
+          <ChevronDown size={16} color="#706864" className="ml-2 shrink-0" />
         </Pressable>
 
         {/* Operating Mode Dropdown */}
@@ -75,7 +77,7 @@ export const TrendsFilterToolbar: React.FC<TrendsFilterToolbarProps> = ({
           onChange={setSelectedMode}
           prefixLabel="Mode:"
           sheetTitle="Filter by Operating Mode"
-          className="min-w-[160px]"
+          className="w-full sm:w-auto sm:min-w-[160px]"
         />
       </View>
     </View>

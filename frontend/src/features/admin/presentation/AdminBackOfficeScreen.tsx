@@ -3,7 +3,6 @@ import { View, ActivityIndicator, Text } from 'react-native';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { SharedChatView } from '@/features/chat/presentation/SharedChatView';
 import { useChatStore } from '@/features/chat';
-import { useResponsive } from '@/features/shared/hooks/useResponsive';
 import { realtimeGateway } from '@/features/shared/infrastructure/realtime';
 import {
   useVenueStore,
@@ -28,7 +27,6 @@ import {
 import { adminTelemetryService } from '../data/adminTelemetry';
 import { AdminSidebar } from './components/AdminSidebar';
 import { AdminHeader } from './components/AdminHeader';
-import { AdminBottomNav } from './components/AdminBottomNav';
 import { AdminMobileDrawer } from './components/AdminMobileDrawer';
 import { AdminDashboardView } from './views/AdminDashboardView';
 import { AdminInventoryView } from './views/AdminInventoryView';
@@ -46,7 +44,6 @@ import { ManagerModeSwitchModal } from '@/features/floor/presentation/ManagerMod
 export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> = ({
   onSwitchToFloor,
 }) => {
-  const { isMobile, isTablet } = useResponsive();
   const currentUser = useAuthStore((s) => s.currentUser);
   const isReadOnlyAudit = isReadOnlyAuditRole(currentUser?.role);
   const currentRoute = useNavigationHistoryStore((s) => s.adminRoute);
@@ -353,6 +350,7 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
           onSwitchToFloor={isReadOnlyAudit ? undefined : onSwitchToFloor}
           onOpenDrawer={() => setIsDrawerOpen(true)}
           onNavigateProfile={isReadOnlyAudit ? undefined : () => handleRouteChange('profile')}
+          unreadChatCount={isReadOnlyAudit ? 0 : unreadChatCount}
         />
 
         {/* Dynamic Route Body */}
@@ -361,16 +359,6 @@ export const AdminBackOfficeScreen: React.FC<{ onSwitchToFloor?: () => void }> =
             {renderActiveView()}
           </AnimatedFadeTransition>
         </View>
-
-        {/* Mobile & Read-Only Tablet Bottom Navigation Bar */}
-        {(isMobile || (isTablet && isReadOnlyAudit)) && (
-          <AdminBottomNav
-            currentRoute={currentRoute}
-            onRouteChange={handleRouteChange}
-            onOpenDrawer={() => setIsDrawerOpen(true)}
-            unreadChatCount={unreadChatCount}
-          />
-        )}
       </View>
 
       {/* Slide-over Full Navigation Drawer for Mobile/Tablet (< 1024px) */}

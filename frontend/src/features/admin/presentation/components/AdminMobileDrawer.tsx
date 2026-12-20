@@ -188,7 +188,9 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
                   <Text className="font-serif text-lg font-bold tracking-tight text-[#F5F3EB]">
                     Monk's Dream
                   </Text>
-                  <Text className="text-base font-medium text-[#D4C8C6]">Admin Console</Text>
+                  <Text className="text-base font-medium text-[#D4C8C6]">
+                    {isReadOnlyAudit ? 'Audit & Reports' : 'Admin Console'}
+                  </Text>
                 </View>
               </Pressable>
 
@@ -229,7 +231,7 @@ export const AdminMobileDrawer: React.FC<AdminMobileDrawerProps> = ({
             <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
               {!isReadOnlyAudit && renderNavGroup('Operations', operationsItems)}
               {!isReadOnlyAudit && renderNavGroup('Manage', manageItems)}
-              {renderNavGroup('Reports', reportItems)}
+              {renderNavGroup(isReadOnlyAudit ? 'Navigation' : 'Reports', reportItems)}
             </ScrollView>
           </View>
 

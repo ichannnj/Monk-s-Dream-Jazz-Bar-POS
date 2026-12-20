@@ -13,7 +13,7 @@ import { ChecksHistoryView } from '@/features/check-history/presentation/ChecksH
 import { AdminTrendsReportView } from './trends/AdminTrendsReportView';
 import { AdminReadingsView } from './readings/AdminReadingsView';
 import { AdminCashlessTransactionsView } from './transactions/AdminCashlessTransactionsView';
-import { PosDropdown, type PosDropdownOption } from '@/features/shared';
+import { type PosDropdownOption } from '@/features/shared';
 import {
   type AdminTransactionsViewProps,
   type ModeFilter,
@@ -23,6 +23,10 @@ import { FinancialOverviewSubTab } from './transactions-overview/FinancialOvervi
 import { TrendsFilterToolbar } from './transactions-overview/TrendsFilterToolbar';
 import { TransactionsTimeframeStationModals } from './transactions-overview/TransactionsTimeframeStationModals';
 import { TransactionsDatePickerModal } from './transactions-overview/TransactionsDatePickerModal';
+import {
+  ReportsBottomTabBar,
+  type ReportSubTab,
+} from './transactions-overview/ReportsBottomTabBar';
 
 export * from './transactions-overview/transactionsOverview.types';
 
@@ -81,9 +85,7 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
     fetchAnalyticsData,
   } = useTransactionsOverviewController(initialAnalytics, onRefresh);
 
-  const subTabOptions: PosDropdownOption<
-    'analytics' | 'trends' | 'checks' | 'cashless' | 'readings'
-  >[] = [
+  const subTabOptions: PosDropdownOption<ReportSubTab>[] = [
     {
       value: 'analytics',
       label: 'Financial Overview',
@@ -119,24 +121,14 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
 
   return (
     <View className="flex-1 bg-[#EAE6DA]">
-      <View className="border-b border-[#E2DED6] bg-[#F5F3EB] px-4 sm:px-6 lg:px-8 py-3">
+      {/* Tablet & Desktop (>= 768px): Reports & Fiscal Hub header + inline pill tabs */}
+      <View className="hidden md:flex border-b border-[#E2DED6] bg-[#F5F3EB] px-6 lg:px-8 py-3">
         <View className="w-full max-w-[1440px] mx-auto flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <Text className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
             Reports &amp; Fiscal Hub
           </Text>
-          {/* Phone (< 640px): Compact PosDropdown sub-view switcher */}
-          <View className="sm:hidden">
-            <PosDropdown
-              options={subTabOptions}
-              value={subTab}
-              onChange={setSubTab}
-              prefixLabel="View:"
-              sheetTitle="Select Report View"
-            />
-          </View>
 
-          {/* Tablet & Desktop (>= 640px): Instant pill tabs */}
-          <View className="hidden sm:flex flex-row flex-wrap items-center gap-2">
+          <View className="flex-row flex-wrap items-center gap-2">
             {subTabOptions.map((tab) => {
               const isActive = subTab === tab.value;
               const IconComp = tab.icon;
@@ -156,7 +148,7 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
                   <Text
                     numberOfLines={1}
                     className={`text-base font-bold whitespace-nowrap ${
-                      isActive ? 'text-white' : 'text-[#1A1617]'
+                      isActive ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
                     }`}
                   >
                     {tab.label}
@@ -168,113 +160,118 @@ export const AdminTransactionsView: React.FC<AdminTransactionsViewProps> = ({
         </View>
       </View>
 
-      {subTab === 'readings' ? (
-        <AdminReadingsView isReadOnly={isReadOnly} />
-      ) : subTab === 'checks' ? (
-        <View className="flex-1">
-          <TrendsFilterToolbar
-            activeTimeframeOption={activeTimeframeOption}
-            activeStationOption={activeStationOption}
-            selectedPeriod={selectedPeriod}
-            timeframeDisplayLabel={timeframeDisplayLabel}
-            selectedMode={selectedMode}
-            setSelectedMode={setSelectedMode}
-            modeFilterOptions={modeFilterOptions}
-            setIsTimeframeModalOpen={setIsTimeframeModalOpen}
-            setIsStationModalOpen={setIsStationModalOpen}
-            setIsDatePickerModalOpen={setIsDatePickerModalOpen}
-          />
-          <View className="flex-1 w-full max-w-[1440px] mx-auto">
-            <ChecksHistoryView
+      <View className="flex-1 min-h-0">
+        {subTab === 'readings' ? (
+          <AdminReadingsView isReadOnly={isReadOnly} />
+        ) : subTab === 'checks' ? (
+          <View className="flex-1">
+            <TrendsFilterToolbar
+              activeTimeframeOption={activeTimeframeOption}
+              activeStationOption={activeStationOption}
+              selectedPeriod={selectedPeriod}
+              timeframeDisplayLabel={timeframeDisplayLabel}
+              selectedMode={selectedMode}
+              setSelectedMode={setSelectedMode}
+              modeFilterOptions={modeFilterOptions}
+              setIsTimeframeModalOpen={setIsTimeframeModalOpen}
+              setIsStationModalOpen={setIsStationModalOpen}
+              setIsDatePickerModalOpen={setIsDatePickerModalOpen}
+            />
+            <View className="flex-1 w-full max-w-[1440px] mx-auto">
+              <ChecksHistoryView
+                startDate={dateBounds.startDate}
+                endDate={dateBounds.endDate}
+                station={selectedStation}
+                mode={selectedMode}
+                timeframeLabel={timeframeDisplayLabel}
+                showInternalAuditBreakdown
+                isReadOnly={isReadOnly}
+              />
+            </View>
+          </View>
+        ) : subTab === 'cashless' ? (
+          <View className="flex-1">
+            <TrendsFilterToolbar
+              activeTimeframeOption={activeTimeframeOption}
+              activeStationOption={activeStationOption}
+              selectedPeriod={selectedPeriod}
+              timeframeDisplayLabel={timeframeDisplayLabel}
+              selectedMode={selectedMode}
+              setSelectedMode={setSelectedMode}
+              modeFilterOptions={modeFilterOptions}
+              setIsTimeframeModalOpen={setIsTimeframeModalOpen}
+              setIsStationModalOpen={setIsStationModalOpen}
+              setIsDatePickerModalOpen={setIsDatePickerModalOpen}
+            />
+            <AdminCashlessTransactionsView
+              startDate={dateBounds.startDate}
+              endDate={dateBounds.endDate}
+              station={selectedStation}
+              timeframeLabel={timeframeDisplayLabel}
+              mode={selectedMode}
+              isReadOnly={isReadOnly}
+            />
+          </View>
+        ) : subTab === 'trends' ? (
+          <View className="flex-1">
+            <TrendsFilterToolbar
+              activeTimeframeOption={activeTimeframeOption}
+              activeStationOption={activeStationOption}
+              selectedPeriod={selectedPeriod}
+              timeframeDisplayLabel={timeframeDisplayLabel}
+              selectedMode={selectedMode}
+              setSelectedMode={setSelectedMode}
+              modeFilterOptions={modeFilterOptions}
+              setIsTimeframeModalOpen={setIsTimeframeModalOpen}
+              setIsStationModalOpen={setIsStationModalOpen}
+              setIsDatePickerModalOpen={setIsDatePickerModalOpen}
+            />
+            <AdminTrendsReportView
               startDate={dateBounds.startDate}
               endDate={dateBounds.endDate}
               station={selectedStation}
               mode={selectedMode}
               timeframeLabel={timeframeDisplayLabel}
-              showInternalAuditBreakdown
-              isReadOnly={isReadOnly}
+              onRefreshParent={fetchAnalyticsData}
             />
           </View>
-        </View>
-      ) : subTab === 'cashless' ? (
-        <View className="flex-1">
-          <TrendsFilterToolbar
-            activeTimeframeOption={activeTimeframeOption}
-            activeStationOption={activeStationOption}
-            selectedPeriod={selectedPeriod}
-            timeframeDisplayLabel={timeframeDisplayLabel}
-            selectedMode={selectedMode}
-            setSelectedMode={setSelectedMode}
-            modeFilterOptions={modeFilterOptions}
-            setIsTimeframeModalOpen={setIsTimeframeModalOpen}
-            setIsStationModalOpen={setIsStationModalOpen}
-            setIsDatePickerModalOpen={setIsDatePickerModalOpen}
-          />
-          <AdminCashlessTransactionsView
-            startDate={dateBounds.startDate}
-            endDate={dateBounds.endDate}
-            station={selectedStation}
-            timeframeLabel={timeframeDisplayLabel}
-            mode={selectedMode}
-            isReadOnly={isReadOnly}
-          />
-        </View>
-      ) : subTab === 'trends' ? (
-        <View className="flex-1">
-          <TrendsFilterToolbar
-            activeTimeframeOption={activeTimeframeOption}
-            activeStationOption={activeStationOption}
-            selectedPeriod={selectedPeriod}
-            timeframeDisplayLabel={timeframeDisplayLabel}
-            selectedMode={selectedMode}
-            setSelectedMode={setSelectedMode}
-            modeFilterOptions={modeFilterOptions}
-            setIsTimeframeModalOpen={setIsTimeframeModalOpen}
-            setIsStationModalOpen={setIsStationModalOpen}
-            setIsDatePickerModalOpen={setIsDatePickerModalOpen}
-          />
-          <AdminTrendsReportView
-            startDate={dateBounds.startDate}
-            endDate={dateBounds.endDate}
-            station={selectedStation}
-            mode={selectedMode}
-            timeframeLabel={timeframeDisplayLabel}
-            onRefreshParent={fetchAnalyticsData}
-          />
-        </View>
-      ) : (
-        <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-          <View className="w-full max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8">
-            <FinancialOverviewSubTab
-              effectiveAnalytics={effectiveAnalytics}
-              grossSales={grossSales}
-              orderCount={orderCount}
-              averageTicket={averageTicket}
-              totalCogs={totalCogs}
-              cogsMargin={cogsMargin}
-              estimatedNetProfit={estimatedNetProfit}
-              profitMargin={profitMargin}
-              channelEntries={channelEntries}
-              isFetchingAnalytics={isFetchingAnalytics}
-              timeframeDisplayLabel={timeframeDisplayLabel}
-              activeTimeframeOption={activeTimeframeOption}
-              activeStationOption={activeStationOption}
-              selectedPeriod={selectedPeriod}
-              selectedMode={selectedMode}
-              setSelectedMode={setSelectedMode}
-              modeFilterOptions={modeFilterOptions}
-              setIsTimeframeModalOpen={setIsTimeframeModalOpen}
-              setIsDatePickerModalOpen={setIsDatePickerModalOpen}
-              setDatePickerMode={setDatePickerMode}
-              setIsStationModalOpen={setIsStationModalOpen}
-              handleExportFinancialExcel={handleExportFinancialExcel}
-              handlePrintReport={handlePrintReport}
-              fetchAnalyticsData={fetchAnalyticsData}
-              isReadOnly={isReadOnly}
-            />
-          </View>
-        </ScrollView>
-      )}
+        ) : (
+          <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+            <View className="w-full max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8">
+              <FinancialOverviewSubTab
+                effectiveAnalytics={effectiveAnalytics}
+                grossSales={grossSales}
+                orderCount={orderCount}
+                averageTicket={averageTicket}
+                totalCogs={totalCogs}
+                cogsMargin={cogsMargin}
+                estimatedNetProfit={estimatedNetProfit}
+                profitMargin={profitMargin}
+                channelEntries={channelEntries}
+                isFetchingAnalytics={isFetchingAnalytics}
+                timeframeDisplayLabel={timeframeDisplayLabel}
+                activeTimeframeOption={activeTimeframeOption}
+                activeStationOption={activeStationOption}
+                selectedPeriod={selectedPeriod}
+                selectedMode={selectedMode}
+                setSelectedMode={setSelectedMode}
+                modeFilterOptions={modeFilterOptions}
+                setIsTimeframeModalOpen={setIsTimeframeModalOpen}
+                setIsDatePickerModalOpen={setIsDatePickerModalOpen}
+                setDatePickerMode={setDatePickerMode}
+                setIsStationModalOpen={setIsStationModalOpen}
+                handleExportFinancialExcel={handleExportFinancialExcel}
+                handlePrintReport={handlePrintReport}
+                fetchAnalyticsData={fetchAnalyticsData}
+                isReadOnly={isReadOnly}
+              />
+            </View>
+          </ScrollView>
+        )}
+      </View>
+
+      {/* Mobile (< 768px): Scrollable Bottom Sub-View Rail */}
+      <ReportsBottomTabBar activeTab={subTab} onSelectTab={setSubTab} />
 
       <TransactionsTimeframeStationModals
         isTimeframeModalOpen={isTimeframeModalOpen}

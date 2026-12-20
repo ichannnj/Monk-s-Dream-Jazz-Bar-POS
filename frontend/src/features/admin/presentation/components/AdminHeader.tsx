@@ -9,6 +9,7 @@ import {
 } from '@/features/shared/utils/staffHelpers';
 import { useNetworkLatency } from '@/features/shared/hooks/useNetworkLatency';
 import { isReadOnlyAuditRole, type AdminRoute } from '../../domain/admin.types';
+import { getAdminNavConfig } from './adminNavigation.config';
 
 interface AdminHeaderProps {
   currentRoute: AdminRoute;
@@ -18,14 +19,17 @@ interface AdminHeaderProps {
   onOpenDrawer?: () => void;
   onNavigateProfile?: () => void;
   onRouteChange?: (route: AdminRoute) => void;
+  unreadChatCount?: number;
 }
 
 export const AdminHeader: React.FC<AdminHeaderProps> = ({
+  currentRoute,
   operatingMode,
   onToggleOperatingMode,
   onSwitchToFloor,
   onOpenDrawer,
   onNavigateProfile,
+  unreadChatCount = 0,
 }) => {
   const { logout, currentUser } = useAuthStore();
   const [currentTimeStr, setCurrentTimeStr] = useState('');
@@ -57,23 +61,42 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   const staffInitials = useMemo(() => getStaffInitials(staffFullName), [staffFullName]);
   const isReadOnlyAudit = isReadOnlyAuditRole(currentUser?.role);
   const roleLabel = getStaffRoleLabel(currentUser?.role);
+  const mobileRouteTitle =
+    currentRoute === 'sales'
+      ? 'Reports & Fiscal'
+      : (getAdminNavConfig(currentRoute)?.label ?? 'Back-Office');
 
   return (
-    <View className="relative w-full flex-row items-center justify-center border-b border-[#D8D2C5] bg-[#F5F3EB] px-3 sm:px-6 py-2.5 min-h-[68px]">
-      {/* Left (Tablet 768px-1023px only): Drawer Trigger */}
-      {onOpenDrawer && (
-        <Pressable
-          onPress={onOpenDrawer}
-          className="hidden md:flex lg:hidden absolute left-3 sm:left-6 min-h-[48px] min-w-[48px] h-12 w-12 items-center justify-center rounded-xl border border-[#D8D2C5] bg-[#EAE6DA] active:bg-[#D8D2C5]/60 active:scale-[0.98] z-10"
-          accessibilityRole="button"
-          accessibilityLabel="Open navigation menu"
+    <View className="relative w-full flex-row items-center justify-between lg:justify-center border-b border-[#D8D2C5] bg-[#F5F3EB] px-3 sm:px-6 py-2.5 min-h-[68px] gap-2">
+      {/* Left (< 1024px): Drawer Trigger + Mobile Section Title */}
+      <View className="flex-row items-center gap-2.5 min-w-0 flex-1 md:flex-none md:absolute md:left-6 lg:hidden z-10">
+        {onOpenDrawer && (
+          <Pressable
+            onPress={onOpenDrawer}
+            className="relative min-h-[48px] min-w-[48px] h-12 w-12 items-center justify-center rounded-xl border border-[#D8D2C5] bg-transparent active:bg-[#EAE6DA]/60 active:scale-[0.98] shrink-0"
+            accessibilityRole="button"
+            accessibilityLabel="Open navigation menu"
+          >
+            <Menu size={22} color="#1A1617" />
+            {!isReadOnlyAudit && unreadChatCount > 0 && (
+              <View className="absolute -top-1.5 -right-1.5 h-6 min-w-[22px] items-center justify-center rounded-full bg-[#810021] px-1.5 border border-[#F5F3EB]">
+                <Text className="text-base font-bold text-[#F5F3EB] tabular-nums leading-none">
+                  {unreadChatCount > 99 ? '99+' : unreadChatCount}
+                </Text>
+              </View>
+            )}
+          </Pressable>
+        )}
+        <Text
+          numberOfLines={1}
+          className="md:hidden text-base font-bold text-[#1A1617] flex-1 min-w-0 text-center"
         >
-          <Menu size={22} color="#1A1617" />
-        </Pressable>
-      )}
+          {mobileRouteTitle}
+        </Text>
+      </View>
 
-      {/* Centered Operational Controls Cluster */}
-      <View className="flex-row flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+      {/* Operational Controls Cluster */}
+      <View className="flex-row flex-wrap items-center justify-end lg:justify-center gap-2 sm:gap-2.5 shrink-0">
         {/* Non-blocking Slow Connection / Offline Indicator */}
         {isSlow && (
           <View className="min-h-[48px] flex-row items-center gap-2 px-3 rounded-xl bg-[#9F1239]/10 border border-[#9F1239]/25">
@@ -86,7 +109,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
 
         {/* Date Time Indicator */}
         {currentTimeStr ? (
-          <View className="hidden xl:flex flex-row items-center gap-2 rounded-xl bg-[#EAE6DA] border border-[#D8D2C5] px-3.5 min-h-[48px]">
+          <View className="hidden xl:flex flex-row items-center gap-2 rounded-xl bg-transparent border border-[#D8D2C5] px-3.5 min-h-[48px]">
             <Clock size={18} color="#706864" />
             <Text className="text-base font-medium text-[#1A1617] tabular-nums">
               {currentTimeStr}
@@ -94,14 +117,14 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           </View>
         ) : null}
 
-        {/* Operating Mode Toggle */}
+        {/* Operating Mode Toggle (Desktop >= 1024px only; mobile & tablet use drawer) */}
         {onToggleOperatingMode && (
           <Pressable
             onPress={onToggleOperatingMode}
-            className={`min-h-[48px] px-3.5 flex-row items-center justify-center rounded-xl border active:scale-[0.98] ${
+            className={`hidden lg:flex min-h-[48px] px-3.5 flex-row items-center justify-center rounded-xl border active:scale-[0.98] ${
               operatingMode === 'EVENT'
                 ? 'bg-[#810021] border-[#810021]'
-                : 'bg-[#EAE6DA] border-[#D8D2C5]'
+                : 'bg-transparent border-[#D8D2C5] active:bg-[#EAE6DA]/60'
             }`}
             accessibilityLabel={`Switch operating mode. Current: ${operatingMode}`}
           >
@@ -120,11 +143,11 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           </Pressable>
         )}
 
-        {/* Switch to Floor Workspace POS */}
+        {/* Switch to Floor Workspace POS (Tablet & Desktop >= 768px; in drawer on mobile) */}
         {onSwitchToFloor && (
           <Pressable
             onPress={onSwitchToFloor}
-            className="min-h-[48px] min-w-[48px] px-3.5 flex-row items-center justify-center rounded-xl border border-[#D8D2C5] bg-[#EAE6DA] active:bg-[#D8D2C5]/60 active:scale-[0.98]"
+            className="hidden md:flex min-h-[48px] min-w-[48px] px-3.5 flex-row items-center justify-center rounded-xl border border-[#D8D2C5] bg-transparent active:bg-[#EAE6DA]/60 active:scale-[0.98]"
             accessibilityLabel="Switch to Floor POS"
           >
             <Layers size={18} color="#1A1617" />
@@ -134,13 +157,20 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           </Pressable>
         )}
 
-        {/* Staff Profile Pill */}
+        {/* Mobile Compact View-Only Badge (Accountant < 768px) */}
+        {isReadOnlyAudit && (
+          <View className="md:hidden min-h-[48px] px-3 flex-row items-center justify-center rounded-xl bg-transparent border border-[#810021]/30">
+            <Text className="text-base font-bold text-[#810021] whitespace-nowrap">View-Only</Text>
+          </View>
+        )}
+
+        {/* Staff Profile Pill (Tablet & Desktop >= 768px; in drawer on mobile) */}
         <Pressable
           onPress={onNavigateProfile}
           disabled={!onNavigateProfile}
-          className={`min-h-[48px] min-w-[48px] flex-row items-center justify-center rounded-xl border border-[#D8D2C5] bg-[#EAE6DA] px-2.5 ${
+          className={`hidden md:flex min-h-[48px] min-w-[48px] flex-row items-center justify-center rounded-xl border border-[#D8D2C5] bg-transparent px-2.5 ${
             onNavigateProfile
-              ? 'hover:bg-[#D8D2C5]/60 active:bg-[#D8D2C5]/60 active:scale-[0.98]'
+              ? 'hover:bg-[#EAE6DA]/60 active:bg-[#EAE6DA]/60 active:scale-[0.98]'
               : ''
           }`}
           accessibilityLabel={onNavigateProfile ? 'Open Admin Profile' : 'Current User'}
@@ -155,7 +185,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
             {staffFirstName}
           </Text>
           {isReadOnlyAudit && (
-            <View className="ml-2 rounded-full bg-[#810021]/10 border border-[#810021]/25 px-2.5 py-0.5">
+            <View className="ml-2 rounded-full bg-transparent border border-[#810021]/30 px-2.5 py-0.5">
               <Text className="text-base font-bold text-[#810021] whitespace-nowrap">
                 {roleLabel} · View-Only
               </Text>
@@ -166,7 +196,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         {/* Logout Button */}
         <Pressable
           onPress={logout}
-          className="min-h-[48px] min-w-[48px] h-12 w-12 items-center justify-center rounded-xl border border-[#D8D2C5] bg-[#EAE6DA] active:bg-[#D8D2C5]/60 active:scale-[0.98]"
+          className="min-h-[48px] min-w-[48px] h-12 w-12 items-center justify-center rounded-xl border border-[#D8D2C5] bg-transparent active:bg-[#EAE6DA]/60 active:scale-[0.98]"
           accessibilityRole="button"
           accessibilityLabel="Log out of admin console"
         >
