@@ -32,6 +32,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
 }) => {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   useBackOverlay(isSheetOpen, () => setIsSheetOpen(false), { label: 'EventActionMenu' });
+  const touchStyle = Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined;
 
   const actions = [
     ...(onShare
@@ -52,7 +53,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             label: 'Open public view',
             icon: ExternalLink,
             onPress: onOpenLiveView,
-            color: '#44403c',
+            color: '#706864',
           },
         ]
       : []),
@@ -63,7 +64,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             label: 'Print calendar',
             icon: Printer,
             onPress: onPrint,
-            color: '#44403c',
+            color: '#706864',
           },
         ]
       : []),
@@ -74,7 +75,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             label: 'Export to Excel (.xlsx)',
             icon: FileSpreadsheet,
             onPress: onExportExcel,
-            color: '#047857',
+            color: '#1F7A4C',
           },
         ]
       : []),
@@ -85,7 +86,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             label: 'Download iCal (.ics)',
             icon: Download,
             onPress: onExportIcs,
-            color: '#44403c',
+            color: '#706864',
           },
         ]
       : []),
@@ -101,6 +102,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Print calendar"
             className="min-h-[48px] flex-row items-center gap-1.5 rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] px-3.5 active:opacity-85"
+            style={touchStyle}
           >
             <Printer size={16} color="#706864" aria-hidden={true} />
             <Text className="text-base font-bold text-[#1A1617]">Print</Text>
@@ -113,6 +115,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Export event schedule to Excel"
             className="min-h-[48px] flex-row items-center gap-1.5 rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] px-3.5 active:opacity-85"
+            style={touchStyle}
           >
             <FileSpreadsheet size={16} color="#810021" aria-hidden={true} />
             <Text className="text-base font-bold text-[#1A1617]">Excel</Text>
@@ -125,6 +128,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Download calendar in iCal format"
             className="min-h-[48px] flex-row items-center gap-1.5 rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] px-3.5 active:opacity-85"
+            style={touchStyle}
           >
             <Download size={16} color="#706864" aria-hidden={true} />
             <Text className="text-base font-bold text-[#1A1617]">iCal</Text>
@@ -137,6 +141,7 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             accessibilityRole="button"
             accessibilityLabel="Share calendar link"
             className="min-h-[48px] flex-row items-center gap-1.5 rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] px-3.5 active:opacity-85"
+            style={touchStyle}
           >
             <Share2 size={16} color="#810021" aria-hidden={true} />
             <Text className="text-base font-bold text-[#810021]">Share</Text>
@@ -144,17 +149,16 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
         )}
       </View>
 
-      {/* Phone: Single 'Actions' button opening clean bottom sheet */}
+      {/* Phone: Compact 48x48 overflow button opening bottom sheet */}
       <View className="flex md:hidden">
         <Pressable
           onPress={() => setIsSheetOpen(true)}
           accessibilityRole="button"
           accessibilityLabel="Open calendar actions menu"
-          className="min-h-[48px] w-full flex-row items-center justify-center gap-2 rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] px-4 active:opacity-85"
-          style={Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined}
+          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] active:opacity-85"
+          style={touchStyle}
         >
           <MoreVertical size={18} color="#1A1617" aria-hidden={true} />
-          <Text className="text-base font-bold text-[#1A1617]">Actions</Text>
         </Pressable>
 
         <Modal
@@ -170,18 +174,18 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
               accessibilityLabel="Dismiss actions menu"
             />
             <View
-              className="w-full rounded-t-3xl border-t border-stone-200 bg-[#F5F3EB] p-5 shadow-2xl"
+              className="w-full rounded-t-3xl border-t border-[#D8D2C5] bg-[#F5F3EB] p-5"
               style={Platform.OS === 'web' ? ({ overscrollBehavior: 'contain' } as any) : undefined}
             >
-              <View className="flex-row items-center justify-between pb-3 mb-2 border-b border-stone-100">
-                <Text className="text-base font-bold text-stone-900">Calendar actions</Text>
+              <View className="flex-row items-center justify-between pb-3 mb-2 border-b border-[#D8D2C5]">
+                <Text className="text-base font-bold text-[#1A1617]">Calendar actions</Text>
                 <Pressable
                   onPress={() => setIsSheetOpen(false)}
-                  className="h-8 w-8 items-center justify-center rounded-full bg-stone-100 active:bg-stone-200"
+                  className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#D8D2C5] bg-[#EAE6DA] active:opacity-85"
                   accessibilityRole="button"
                   accessibilityLabel="Close actions menu"
                 >
-                  <X size={16} color="#57534e" aria-hidden={true} />
+                  <X size={18} color="#1A1617" aria-hidden={true} />
                 </Pressable>
               </View>
 
@@ -197,13 +201,11 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
                       }}
                       accessibilityRole="button"
                       accessibilityLabel={act.label}
-                      className="min-h-[48px] flex-row items-center gap-3 px-3.5 py-3 rounded-xl active:bg-stone-100"
-                      style={
-                        Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined
-                      }
+                      className="min-h-[48px] flex-row items-center gap-3 px-3.5 py-3 rounded-xl active:bg-[#EAE6DA]"
+                      style={touchStyle}
                     >
                       <Icon size={18} color={act.color} aria-hidden={true} />
-                      <Text className="text-base font-medium text-stone-800">{act.label}</Text>
+                      <Text className="text-base font-medium text-[#1A1617]">{act.label}</Text>
                     </Pressable>
                   );
                 })}

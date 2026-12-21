@@ -15,12 +15,11 @@ import { EventActionMenu } from '../components/EventActionMenu';
 import { generateMonthScheduleIcs, triggerIcsDownload } from '../../utils/eventIcsExport';
 import { toast } from '@/features/shared/toast/useToastStore';
 import { printHtmlElement } from '@/features/shared/utils/printHelpers';
-import { useWindowVisibilitySync, useResponsive } from '@/features/shared';
+import { useWindowVisibilitySync } from '@/features/shared';
 import { dedupeInFlight } from '@/features/shared/utils/inFlightDedupe';
 import { formatMonthYearTitle, formatWeekPeriodTitle } from '../utils/eventFormatters';
 
 export const AdminEventsView: React.FC = () => {
-  const { isMobile } = useResponsive();
   const {
     events,
     currentDate,
@@ -35,7 +34,6 @@ export const AdminEventsView: React.FC = () => {
     loadEvents,
     nextPeriod,
     prevPeriod,
-    goToToday,
     setViewMode,
     openEventDetail,
     closeEventDetail,
@@ -147,7 +145,6 @@ export const AdminEventsView: React.FC = () => {
           viewMode={viewMode}
           onPrevPeriod={prevPeriod}
           onNextPeriod={nextPeriod}
-          onGoToToday={goToToday}
           onSetViewMode={setViewMode}
           actionMenuSlot={
             <EventActionMenu
@@ -159,18 +156,6 @@ export const AdminEventsView: React.FC = () => {
               showExcel={true}
               showLiveView={true}
             />
-          }
-          mobilePrimaryActionSlot={
-            <Pressable
-              onPress={() => openCreateModal()}
-              accessibilityRole="button"
-              accessibilityLabel="Schedule new event"
-              style={Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined}
-              className="min-h-[48px] w-full flex-row items-center justify-center gap-2 rounded-xl bg-[#810021] px-4 active:bg-[#600018]"
-            >
-              <Plus size={18} color="#F5F3EB" aria-hidden={true} />
-              <Text className="text-base font-bold text-[#F5F3EB]">Add Event</Text>
-            </Pressable>
           }
         />
       }

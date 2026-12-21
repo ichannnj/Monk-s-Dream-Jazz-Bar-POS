@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Pressable, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import { Plus, Clock, Music } from 'lucide-react-native';
@@ -34,8 +34,16 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
 
   const todayStr = getManilaTodayDateString();
 
-  // Selected date for phone view
+  // Selected date for phone view (syncs cleanly when navigating months)
   const [selectedDateStr, setSelectedDateStr] = useState<string>(todayStr);
+
+  useEffect(() => {
+    const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+    setSelectedDateStr((prev) => {
+      if (prev.startsWith(monthPrefix)) return prev;
+      return todayStr.startsWith(monthPrefix) ? todayStr : `${monthPrefix}-01`;
+    });
+  }, [year, month, todayStr]);
 
   // Group events by date
   const eventsByDate = useMemo(() => {
@@ -215,16 +223,9 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
         {/* Selected Date Detail Card */}
         <View className="rounded-2xl border border-[#D8D2C5] bg-[#F5F3EB] p-4 space-y-3">
           <View className="flex-row items-center justify-between gap-2 pb-2.5 border-b border-[#D8D2C5]">
-            <View className="flex-row items-center gap-2 flex-wrap flex-1 min-w-0">
-              <Text className="text-base font-bold text-[#1A1617]">
-                {formatShortDate(selectedDateStr)}
-              </Text>
-              {selectedDateStr === todayStr ? (
-                <View className="rounded-full border border-[#810021]/30 px-2.5 py-0.5">
-                  <Text className="text-base font-bold text-[#810021]">Today</Text>
-                </View>
-              ) : null}
-            </View>
+            <Text className="text-base font-bold text-[#1A1617] flex-1 min-w-0" numberOfLines={1}>
+              {formatShortDate(selectedDateStr)}
+            </Text>
 
             {isAdmin && onAddEvent ? (
               <Pressable
@@ -279,43 +280,51 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
       </View>
 
       {/* Calendar Grid */}
-      <View className="flex-row flex-wrap divide-y divide-stone-200/70">
+      <View className="flex-row flex-wrap divide-y divide-[#D8D2C5]">
         {calendarCells.map((cell) => {
           const canAddHere = isAdmin && cell.isCurrentMonth && onAddEvent;
 
           return (
             <View
               key={cell.dateString}
-              className={`w-[14.28%] min-h-[135px] sm:min-h-[160px] p-2 border-r border-stone-200/70 flex-col justify-between ${
+              className={`w-[14.28%] min-h-[145px] sm:min-h-[168px] p-2 border-r border-[#D8D2C5] flex-col justify-between ${
                 !cell.isCurrentMonth
-                  ? 'bg-stone-50/40 opacity-40'
+                  ? 'bg-[#EAE6DA]/50 opacity-45'
                   : cell.isToday
-                    ? 'bg-rose-50/20'
+                    ? 'bg-[#EAE6DA]/65'
                     : 'bg-[#F5F3EB]'
               }`}
             >
               {/* Day Number Header */}
               <View className="flex-row items-center justify-between mb-1.5">
-                <Text
-                  className={`text-base font-semibold ${
+                <View
+                  className={
                     cell.isToday
-                      ? 'h-6 w-6 rounded-full bg-[#810021] text-center font-bold text-[#F5F3EB] leading-6 text-[11px]'
-                      : cell.isCurrentMonth
-                        ? 'text-stone-800'
-                        : 'text-stone-400'
-                  }`}
+                      ? 'h-8 min-w-[32px] px-2 rounded-full bg-[#810021] items-center justify-center'
+                      : 'py-0.5'
+                  }
                 >
-                  {cell.dayOfMonth}
-                </Text>
+                  <Text
+                    className={`text-base font-bold tabular-nums ${
+                      cell.isToday
+                        ? 'text-[#F5F3EB]'
+                        : cell.isCurrentMonth
+                          ? 'text-[#1A1617]'
+                          : 'text-[#706864]'
+                    }`}
+                  >
+                    {cell.dayOfMonth}
+                  </Text>
+                </View>
 
                 {canAddHere ? (
                   <Pressable
                     onPress={() => onAddEvent(cell.dateString)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Add event on ${cell.dateString}`}
-                    className="h-6 w-6 items-center justify-center rounded hover:bg-stone-100 text-stone-400 hover:text-stone-700"
+                    accessibilityLabel={`Schedule event on ${cell.dateString}`}
+                    className="min-h-[48px] min-w-[48px] -m-1.5 items-center justify-center rounded-xl active:bg-[#EAE6DA]"
                   >
-                    <Plus size={12} color="#78716c" aria-hidden={true} />
+                    <Plus size={16} color="#706864" aria-hidden={true} />
                   </Pressable>
                 ) : null}
               </View>
@@ -331,36 +340,36 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                       onPress={() => onSelectEvent(ev)}
                       accessibilityRole="button"
                       accessibilityLabel={`View ${ev.title}`}
-                      className="group/card relative overflow-hidden rounded-lg border border-stone-200/90 bg-[#F5F3EB] hover:border-[#810021] active:bg-rose-50 transition-colors shadow-2xs"
+                      className="group/card relative overflow-hidden rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] hover:border-[#810021] active:bg-[#EAE6DA]"
                       style={
                         Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined
                       }
                     >
                       {/* Hero Thumbnail Banner */}
                       {ev.poster_url ? (
-                        <View className="relative h-10 sm:h-12 w-full overflow-hidden bg-stone-100">
+                        <View className="relative h-12 sm:h-14 w-full overflow-hidden bg-[#EAE6DA]">
                           <Image
                             source={{ uri: ev.poster_url }}
                             style={{ width: '100%', height: '100%' }}
                             contentFit="cover"
                             accessibilityLabel={`${ev.title} poster`}
                           />
-                          <View className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
-                          <View className="absolute bottom-0.5 left-1 right-1">
+                          <View className="absolute inset-0 bg-black/55" />
+                          <View className="absolute bottom-1 left-1.5 right-1.5">
                             <Text
                               numberOfLines={1}
-                              className="text-[10px] sm:text-[11px] font-bold text-white leading-tight drop-shadow-sm"
+                              className="text-base font-bold text-[#F5F3EB] leading-tight"
                             >
                               {ev.title}
                             </Text>
                           </View>
                         </View>
                       ) : (
-                        <View className="flex-row items-center gap-1 bg-rose-50/90 p-1 sm:p-1.5 border-b border-rose-100">
-                          <Music size={11} color="#810021" aria-hidden={true} />
+                        <View className="flex-row items-center gap-1.5 bg-[#EAE6DA]/70 p-1.5 border-b border-[#D8D2C5]">
+                          <Music size={14} color="#810021" aria-hidden={true} />
                           <Text
                             numberOfLines={1}
-                            className="flex-1 text-[10px] sm:text-[11px] font-bold text-stone-900"
+                            className="flex-1 text-base font-bold text-[#1A1617]"
                           >
                             {ev.title}
                           </Text>
@@ -368,31 +377,23 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                       )}
 
                       {/* Event Meta Line */}
-                      <View className="flex-row items-center justify-between bg-[#F5F3EB] px-1.5 py-0.5 border-t border-stone-100">
-                        {showtime ? (
-                          <View className="flex-row items-center gap-0.5">
-                            <Clock size={9} color="#810021" aria-hidden={true} />
-                            <Text className="text-[9px] sm:text-[10px] font-bold text-[#810021]">
-                              {showtime.split('–')[0]?.trim()}
-                            </Text>
-                          </View>
-                        ) : null}
-
-                        {ev.genre ? (
+                      {showtime ? (
+                        <View className="flex-row items-center gap-1 bg-[#F5F3EB] px-2 py-1">
+                          <Clock size={13} color="#810021" aria-hidden={true} />
                           <Text
                             numberOfLines={1}
-                            className="text-[9px] text-stone-500 font-medium max-w-[60px]"
+                            className="text-base font-bold text-[#810021] tabular-nums"
                           >
-                            {ev.genre}
+                            {showtime.split('–')[0]?.trim()}
                           </Text>
-                        ) : null}
-                      </View>
+                        </View>
+                      ) : null}
                     </Pressable>
                   );
                 })}
 
                 {cell.events.length > 2 ? (
-                  <Text className="text-[10px] font-semibold text-stone-500 pl-1">
+                  <Text className="text-base font-semibold text-[#706864] tabular-nums pl-1">
                     +{cell.events.length - 2} more
                   </Text>
                 ) : null}

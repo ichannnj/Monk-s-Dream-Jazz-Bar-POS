@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { View, Text, Pressable, Platform } from 'react-native';
-import { Music, Share2, Check } from 'lucide-react-native';
+import { Music, Share2 } from 'lucide-react-native';
 import { useEventStore } from '../../application/useEventStore';
 import { MonthCalendarGrid } from '../components/MonthCalendarGrid';
 import { WeekScheduleView } from '../components/WeekScheduleView';
@@ -26,7 +26,6 @@ export const PublicEventCalendarScreen: React.FC = () => {
     loadEvents,
     nextPeriod,
     prevPeriod,
-    goToToday,
     setViewMode,
     openEventDetail,
     closeEventDetail,
@@ -112,7 +111,6 @@ export const PublicEventCalendarScreen: React.FC = () => {
           viewMode={viewMode}
           onPrevPeriod={prevPeriod}
           onNextPeriod={nextPeriod}
-          onGoToToday={goToToday}
           onSetViewMode={setViewMode}
           actionMenuSlot={
             <EventActionMenu

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, Pressable, ScrollView, Platform } from 'react-native';
+import { View, Text, Pressable, Platform } from 'react-native';
 import { Plus } from 'lucide-react-native';
 import type { VenueEvent } from '../../domain/event.types';
 import { useResponsive } from '@/features/shared';
@@ -29,6 +29,7 @@ export const WeekScheduleView: React.FC<WeekScheduleViewProps> = ({
 }) => {
   const { isMobile } = useResponsive();
   const todayStr = getManilaTodayDateString();
+  const touchStyle = Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined;
 
   const weekDays = useMemo(() => {
     const d = new Date(currentDate);
@@ -73,50 +74,38 @@ export const WeekScheduleView: React.FC<WeekScheduleViewProps> = ({
           return (
             <View
               key={col.dateString}
-              className={`rounded-2xl border p-4 shadow-xs space-y-3 ${
-                col.isToday
-                  ? 'border-[#810021]/40 bg-rose-50/15'
-                  : 'border-stone-200/90 bg-[#F5F3EB]'
+              className={`rounded-2xl border p-4 space-y-3 ${
+                col.isToday ? 'border-[#810021] bg-[#F5F3EB]' : 'border-[#D8D2C5] bg-[#F5F3EB]'
               }`}
             >
-              {/* Day Header */}
-              <View className="flex-row items-center justify-between pb-2 border-b border-stone-100">
-                <View className="flex-row items-center gap-2">
-                  <Text
-                    className={`text-base font-bold uppercase tracking-wider ${
-                      col.isToday ? 'text-[#810021]' : 'text-stone-700'
-                    }`}
-                  >
-                    {col.dayOfWeekName}
-                  </Text>
-                  <Text className="text-base font-semibold text-stone-500">
-                    {formatShortDate(col.dateString)}
-                  </Text>
-                  {col.isToday && (
-                    <View className="bg-velvet rounded-md px-2 py-0.5">
-                      <Text className="text-base font-bold text-ledger-surface uppercase">
-                        Today
-                      </Text>
-                    </View>
-                  )}
-                </View>
+              {/* Day Header (clean date + inline + Schedule action, no redundant Today pill) */}
+              <View className="flex-row items-center justify-between gap-2 pb-2.5 border-b border-[#D8D2C5]">
+                <Text
+                  className={`text-base font-bold flex-1 min-w-0 ${
+                    col.isToday ? 'text-[#810021]' : 'text-[#1A1617]'
+                  }`}
+                  numberOfLines={1}
+                >
+                  {formatShortDate(col.dateString)}
+                </Text>
 
                 {canAddHere ? (
                   <Pressable
                     onPress={() => onAddEvent(col.dateString)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Add event on ${col.dayOfWeekName}`}
-                    className="flex-row items-center gap-1 rounded-lg bg-stone-100 hover:bg-stone-200 active:bg-stone-300 px-2.5 py-1"
+                    accessibilityLabel={`Schedule event on ${formatShortDate(col.dateString)}`}
+                    className="min-h-[48px] flex-row items-center justify-center gap-1.5 rounded-xl border border-[#D8D2C5] bg-transparent px-3.5 active:bg-[#EAE6DA]/60 shrink-0"
+                    style={touchStyle}
                   >
-                    <Plus size={13} color="#44403c" aria-hidden={true} />
-                    <Text className="text-base font-semibold text-stone-700">Add</Text>
+                    <Plus size={16} color="#810021" aria-hidden={true} />
+                    <Text className="text-base font-bold text-[#810021]">Schedule</Text>
                   </Pressable>
                 ) : null}
               </View>
 
               {/* Day's Events */}
               {!hasEvents ? (
-                <Text className="text-base text-stone-400 py-1">No scheduled performances</Text>
+                <Text className="text-base text-[#706864] py-1">No scheduled performances</Text>
               ) : (
                 <View className="space-y-2">
                   {col.events.map((ev) => (
@@ -140,8 +129,8 @@ export const WeekScheduleView: React.FC<WeekScheduleViewProps> = ({
 
   // Tablet & Desktop: 7-column Week Board
   return (
-    <View className="overflow-hidden rounded-2xl border border-stone-200/90 bg-[#F5F3EB] shadow-xs">
-      <View className="flex-row divide-x divide-stone-200/70">
+    <View className="overflow-hidden rounded-2xl border border-[#D8D2C5] bg-[#F5F3EB]">
+      <View className="flex-row divide-x divide-[#D8D2C5]">
         {weekDays.map((col) => {
           const canAddHere = isAdmin && onAddEvent;
 
@@ -149,41 +138,33 @@ export const WeekScheduleView: React.FC<WeekScheduleViewProps> = ({
             <View
               key={col.dateString}
               className={`flex-1 min-w-0 p-3 flex-col justify-between min-h-[300px] ${
-                col.isToday ? 'bg-rose-50/15' : 'bg-[#F5F3EB]'
+                col.isToday ? 'bg-[#EAE6DA]/55' : 'bg-[#F5F3EB]'
               }`}
             >
               {/* Day Header */}
-              <View className="mb-3 pb-2 border-b border-stone-100 flex-row items-center justify-between">
+              <View className="mb-3 pb-2 border-b border-[#D8D2C5] flex-row items-center justify-between gap-1">
                 <View>
-                  <Text className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">
+                  <Text className="text-base font-bold text-[#706864] uppercase">
                     {col.dayOfWeekName.slice(0, 3)}
                   </Text>
-                  <View className="flex-row items-center gap-1.5 mt-0.5">
-                    <Text
-                      className={`text-lg font-extrabold ${
-                        col.isToday ? 'text-[#810021]' : 'text-stone-900'
-                      }`}
-                    >
-                      {col.dayOfMonth}
-                    </Text>
-                    {col.isToday && (
-                      <View className="bg-rose-100 rounded-md px-1 py-0.2">
-                        <Text className="text-[9px] font-black text-[#810021] uppercase">
-                          Today
-                        </Text>
-                      </View>
-                    )}
-                  </View>
+                  <Text
+                    className={`text-lg font-extrabold tabular-nums mt-0.5 ${
+                      col.isToday ? 'text-[#810021]' : 'text-[#1A1617]'
+                    }`}
+                  >
+                    {col.dayOfMonth}
+                  </Text>
                 </View>
 
                 {canAddHere ? (
                   <Pressable
                     onPress={() => onAddEvent(col.dateString)}
                     accessibilityRole="button"
-                    accessibilityLabel={`Add event on ${col.dateString}`}
-                    className="h-6 w-6 items-center justify-center rounded hover:bg-stone-100 text-stone-400 hover:text-stone-700"
+                    accessibilityLabel={`Schedule event on ${col.dateString}`}
+                    className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] active:bg-[#EAE6DA]"
+                    style={touchStyle}
                   >
-                    <Plus size={13} color="#78716c" aria-hidden={true} />
+                    <Plus size={16} color="#810021" aria-hidden={true} />
                   </Pressable>
                 ) : null}
               </View>
@@ -199,14 +180,12 @@ export const WeekScheduleView: React.FC<WeekScheduleViewProps> = ({
                       onPress={() => onSelectEvent(ev)}
                       accessibilityRole="button"
                       accessibilityLabel={`View ${ev.title}`}
-                      className="rounded-xl border border-stone-200/90 bg-stone-50/60 p-2.5 hover:bg-rose-50/70 hover:border-rose-200 active:bg-rose-100 transition-colors"
-                      style={
-                        Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined
-                      }
+                      className="rounded-xl border border-[#D8D2C5] bg-[#EAE6DA]/50 p-2.5 active:bg-[#EAE6DA]"
+                      style={touchStyle}
                     >
                       <Text
                         numberOfLines={1}
-                        className="text-base font-bold text-stone-900 leading-tight"
+                        className="text-base font-bold text-[#1A1617] leading-tight"
                       >
                         {ev.title}
                       </Text>
@@ -214,14 +193,14 @@ export const WeekScheduleView: React.FC<WeekScheduleViewProps> = ({
                       {ev.performer_name ? (
                         <Text
                           numberOfLines={1}
-                          className="text-[11px] font-medium text-stone-600 mt-0.5"
+                          className="text-base font-medium text-[#706864] mt-0.5"
                         >
                           {ev.performer_name}
                         </Text>
                       ) : null}
 
                       {showtime ? (
-                        <Text className="text-[10px] font-bold text-[#810021] mt-1">
+                        <Text className="text-base font-bold text-[#810021] tabular-nums mt-1">
                           {showtime}
                         </Text>
                       ) : null}
@@ -230,7 +209,7 @@ export const WeekScheduleView: React.FC<WeekScheduleViewProps> = ({
                 })}
 
                 {col.events.length === 0 ? (
-                  <Text className="text-[11px] text-stone-400 pt-1 text-center">No events</Text>
+                  <Text className="text-base text-[#706864] pt-1 text-center">No events</Text>
                 ) : null}
               </View>
             </View>

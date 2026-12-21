@@ -8,10 +8,8 @@ export interface EventCalendarControlsProps {
   viewMode: CalendarViewMode;
   onPrevPeriod: () => void;
   onNextPeriod: () => void;
-  onGoToToday: () => void;
   onSetViewMode: (mode: CalendarViewMode) => void;
   actionMenuSlot?: React.ReactNode;
-  mobilePrimaryActionSlot?: React.ReactNode;
 }
 
 export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
@@ -19,61 +17,54 @@ export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
   viewMode,
   onPrevPeriod,
   onNextPeriod,
-  onGoToToday,
   onSetViewMode,
   actionMenuSlot,
-  mobilePrimaryActionSlot,
 }) => {
   const touchStyle = Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined;
 
   return (
     <View className="flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-      {/* Left/Top: Period Navigation & View Switcher (No outer box or muddy track backgrounds) */}
+      {/* Left/Top: Streamlined Period Navigator + View Switcher */}
       <View className="flex-col sm:flex-row sm:items-center gap-2.5 flex-wrap">
-        {/* Clean Period Navigator directly on canvas */}
+        {/* Row 1 on mobile: [<] Period Title [>] + compact Actions trigger */}
         <View className="flex-row items-center justify-between sm:justify-start gap-2">
-          <Pressable
-            onPress={onPrevPeriod}
-            accessibilityRole="button"
-            accessibilityLabel="Previous period"
-            className="min-h-[48px] min-w-[48px] rounded-xl bg-[#F5F3EB] border border-[#D8D2C5] active:opacity-80 items-center justify-center"
-            style={touchStyle}
-          >
-            <ChevronLeft size={18} color="#1A1617" aria-hidden={true} />
-          </Pressable>
-
-          <View className="flex-row items-center justify-center gap-2 flex-1 sm:flex-initial px-1 min-w-0">
-            <Text
-              numberOfLines={1}
-              className="text-base font-black text-[#1A1617] tabular-nums"
-              accessibilityLiveRegion="polite"
-            >
-              {currentPeriodTitle}
-            </Text>
-
+          <View className="flex-1 sm:flex-initial flex-row items-center justify-between sm:justify-start gap-2 min-w-0">
             <Pressable
-              onPress={onGoToToday}
+              onPress={onPrevPeriod}
               accessibilityRole="button"
-              accessibilityLabel="Jump to today"
-              className="min-h-[48px] px-3.5 rounded-xl bg-[#F5F3EB] border border-[#D8D2C5] active:opacity-80 items-center justify-center shrink-0"
+              accessibilityLabel="Previous period"
+              className="min-h-[48px] min-w-[48px] rounded-xl bg-[#F5F3EB] border border-[#D8D2C5] active:opacity-80 items-center justify-center shrink-0"
               style={touchStyle}
             >
-              <Text className="text-base font-bold text-[#810021]">Today</Text>
+              <ChevronLeft size={18} color="#1A1617" aria-hidden={true} />
+            </Pressable>
+
+            <View className="flex-1 sm:flex-initial items-center justify-center px-2 min-w-0">
+              <Text
+                numberOfLines={1}
+                className="text-base font-black text-[#1A1617] tabular-nums text-center"
+                accessibilityLiveRegion="polite"
+              >
+                {currentPeriodTitle}
+              </Text>
+            </View>
+
+            <Pressable
+              onPress={onNextPeriod}
+              accessibilityRole="button"
+              accessibilityLabel="Next period"
+              className="min-h-[48px] min-w-[48px] rounded-xl bg-[#F5F3EB] border border-[#D8D2C5] active:opacity-80 items-center justify-center shrink-0"
+              style={touchStyle}
+            >
+              <ChevronRight size={18} color="#1A1617" aria-hidden={true} />
             </Pressable>
           </View>
 
-          <Pressable
-            onPress={onNextPeriod}
-            accessibilityRole="button"
-            accessibilityLabel="Next period"
-            className="min-h-[48px] min-w-[48px] rounded-xl bg-[#F5F3EB] border border-[#D8D2C5] active:opacity-80 items-center justify-center"
-            style={touchStyle}
-          >
-            <ChevronRight size={18} color="#1A1617" aria-hidden={true} />
-          </Pressable>
+          {/* Compact mobile overflow menu docked inline to save an entire vertical button row */}
+          {actionMenuSlot ? <View className="md:hidden shrink-0">{actionMenuSlot}</View> : null}
         </View>
 
-        {/* View Mode Toggle: Flat standalone 1px pills (equal 3-col on mobile, zero track box) */}
+        {/* View Mode Toggle: Flat standalone 1px pills */}
         <View className="flex-row items-center gap-2 w-full sm:w-auto">
           {(
             [
@@ -109,15 +100,8 @@ export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
         </View>
       </View>
 
-      {/* Right/Bottom: Actions + Mobile Primary Action (50/50 paired row on mobile) */}
-      {actionMenuSlot || mobilePrimaryActionSlot ? (
-        <View className="flex-row items-center gap-2">
-          {actionMenuSlot ? <View className="flex-1 md:flex-none">{actionMenuSlot}</View> : null}
-          {mobilePrimaryActionSlot ? (
-            <View className="flex-1 md:hidden">{mobilePrimaryActionSlot}</View>
-          ) : null}
-        </View>
-      ) : null}
+      {/* Tablet / Desktop (>= 768px): Inline export & share actions */}
+      {actionMenuSlot ? <View className="hidden md:flex">{actionMenuSlot}</View> : null}
     </View>
   );
 };
