@@ -165,12 +165,12 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
     <ScrollView className="flex-1 min-w-0 bg-[#EAE6DA]" showsVerticalScrollIndicator={false}>
       <View className="w-full min-w-0 max-w-[1440px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
         {/* Header Bar */}
-        <View className="mb-5 flex-col md:flex-row md:items-center justify-between gap-3">
+        <View className="mb-4 flex-col md:flex-row md:items-center justify-between gap-3">
           <View className="flex-row flex-wrap items-center gap-2.5">
-            <Text className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
+            <Text className="hidden md:block text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
               Staff Roster
             </Text>
-            <View className="rounded-full bg-[#F5F3EB] border border-[#E2DED6] px-3 py-1">
+            <View className="rounded-full bg-[#F5F3EB] border border-[#D8D2C5] px-3 py-1">
               <Text
                 className="text-base font-bold text-[#1A1617]"
                 style={{ fontVariant: ['tabular-nums'] }}
@@ -185,7 +185,7 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
             {Platform.OS === 'web' && (
               <Pressable
                 onPress={() => window.open('?mode=timeclock', '_blank', 'noopener,noreferrer')}
-                className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
+                className="flex-1 sm:flex-none min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] active:opacity-85"
                 accessibilityLabel="Launch Timeclock Kiosk in new tab"
               >
                 <ExternalLink size={16} color="#810021" />
@@ -196,7 +196,7 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
             {onNavigateToAttendance && (
               <Pressable
                 onPress={onNavigateToAttendance}
-                className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
+                className="flex-1 sm:flex-none min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] active:opacity-85"
                 accessibilityLabel="Go to Daily Time Record"
               >
                 <Clock size={16} color="#1A1617" />
@@ -215,13 +215,13 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
               triggerIcon={UserPlus}
               variant="wine"
               sheetTitle="Add Team Member"
-              className="min-w-[140px]"
+              className="w-full sm:w-auto min-w-[140px]"
             />
           </View>
         </View>
 
-        {/* Streamlined Search & Filter Row */}
-        <View className="mb-4 flex-col sm:flex-row items-stretch sm:items-center gap-2.5 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-3">
+        {/* Streamlined Search & Filter Row (Directly on canvas, zero wrapper box) */}
+        <View className="mb-4 flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <PosDropdown
             options={directoryFilterOptions}
             value={directoryFilter}
@@ -242,7 +242,7 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
         </View>
 
         {/* Stacked Ledger Staff Directory */}
-        <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-3 sm:p-5">
+        <View className="rounded-2xl border border-[#D8D2C5] bg-[#F5F3EB] px-4 py-1 sm:px-5">
           {filteredStaff.length === 0 ? (
             <View className="py-12 items-center justify-center">
               <Users size={36} color="#706864" />
@@ -252,7 +252,7 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
               </Text>
             </View>
           ) : (
-            <View className="space-y-3">
+            <View className="divide-y divide-[#D8D2C5]">
               {filteredStaff.map((member) => {
                 const isPosUser = member.is_workflow_staff;
                 const isBackOffice =
@@ -281,26 +281,24 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
                 return (
                   <View
                     key={member.id}
-                    className={`flex-col md:flex-row md:items-center justify-between rounded-xl border p-4 gap-3 ${
-                      member.is_active
-                        ? 'border-[#E2DED6] bg-[#F5F3EB]'
-                        : 'border-[#E2DED6] bg-[#F5F3EB] opacity-70'
+                    className={`flex-col md:flex-row md:items-center justify-between py-4 gap-3 ${
+                      member.is_active ? '' : 'opacity-70'
                     }`}
                   >
                     {/* Left: Identity & Metadata */}
                     <View className="flex-row items-start sm:items-center gap-3 flex-1 min-w-0">
                       <View
-                        className={`h-12 w-12 items-center justify-center rounded-xl border ${
+                        className={`h-12 w-12 items-center justify-center rounded-xl border shrink-0 ${
                           isAdmin
                             ? 'bg-[#810021] border-[#810021]'
                             : isPosUser
                               ? 'bg-[#1A1617] border-[#1A1617]'
-                              : 'bg-[#F5F3EB] border-[#E2DED6]'
+                              : 'bg-[#EAE6DA] border-[#D8D2C5]'
                         }`}
                       >
                         <Text
                           className={`text-base font-bold ${
-                            isAdmin || isPosUser ? 'text-white' : 'text-[#1A1617]'
+                            isAdmin || isPosUser ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
                           }`}
                         >
                           {initials}
@@ -350,37 +348,39 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
                     </View>
 
                     {/* Right: Quick Actions */}
-                    <View className="flex-row flex-wrap items-center justify-end gap-2 pt-3 md:pt-0 border-t border-[#E2DED6] md:border-t-0">
-                      <Pressable
-                        onPress={() => setEditingStaff(member)}
-                        className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
-                      >
-                        <Edit3 size={16} color="#1A1617" />
-                        <Text className="ml-1.5 text-base font-semibold text-[#1A1617]">Edit</Text>
-                      </Pressable>
-
-                      {member.role !== 'accountant' && member.role !== 'owner' && (
+                    <View className="flex-row items-center justify-between md:justify-end gap-2 pt-2.5 md:pt-0 border-t border-[#D8D2C5]/60 md:border-t-0">
+                      <View className="flex-row items-center gap-2">
                         <Pressable
-                          onPress={() => setResetPinStaff(member)}
-                          className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
-                          accessibilityLabel={
-                            isAdmin
-                              ? `Reset Manager Override PIN for ${member.display_name}`
-                              : `Reset Staff Login PIN for ${member.display_name}`
-                          }
+                          onPress={() => setEditingStaff(member)}
+                          className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#D8D2C5] bg-transparent active:bg-[#EAE6DA]/60"
                         >
-                          <KeyRound size={16} color="#810021" />
-                          <Text className="ml-1.5 text-base font-semibold text-[#810021]">PIN</Text>
+                          <Edit3 size={16} color="#1A1617" />
+                          <Text className="ml-1.5 text-base font-semibold text-[#1A1617]">
+                            Edit
+                          </Text>
                         </Pressable>
-                      )}
+
+                        {member.role !== 'accountant' && member.role !== 'owner' && (
+                          <Pressable
+                            onPress={() => setResetPinStaff(member)}
+                            className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#D8D2C5] bg-transparent active:bg-[#EAE6DA]/60"
+                            accessibilityLabel={
+                              isAdmin
+                                ? `Reset Manager Override PIN for ${member.display_name}`
+                                : `Reset Staff Login PIN for ${member.display_name}`
+                            }
+                          >
+                            <KeyRound size={16} color="#810021" />
+                            <Text className="ml-1.5 text-base font-semibold text-[#810021]">
+                              PIN
+                            </Text>
+                          </Pressable>
+                        )}
+                      </View>
 
                       <Pressable
                         onPress={() => handleToggleActiveStatus(member)}
-                        className={`min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border ${
-                          member.is_active
-                            ? 'border-[#E2DED6] bg-[#F5F3EB] active:opacity-85'
-                            : 'border-[#E2DED6] bg-[#F5F3EB] active:opacity-85'
-                        }`}
+                        className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#D8D2C5] bg-transparent active:bg-[#EAE6DA]/60"
                         accessibilityLabel={
                           member.is_active ? 'Deactivate staff' : 'Activate staff'
                         }

@@ -63,7 +63,7 @@ export const AdminInput: React.FC<AdminInputProps> = ({
     if (isFocused) {
       return 'border-[#810021] bg-[#F5F3EB] ring-2 ring-[#810021]/20';
     }
-    return 'border-stone-300 bg-[#F5F3EB]';
+    return 'border-[#D8D2C5] bg-[#F5F3EB]';
   };
 
   return (

@@ -217,7 +217,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
 
                     {/* Interactive Buttons (Hidden in Read-Only Audit Mode) */}
                     {!isReadOnly && (
-                      <View className="flex-row flex-wrap items-center justify-end gap-2 no-print">
+                      <View className="flex-row flex-wrap items-center justify-between sm:justify-end gap-2 no-print">
                         {!item.isPresent ? (
                           <Pressable
                             onPress={async () => {
@@ -234,10 +234,12 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                                 toast.error(err?.message || 'Clock-in failed');
                               }
                             }}
-                            className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl bg-[#810021] active:opacity-90"
+                            className="flex-1 sm:flex-none min-h-[48px] px-4 flex-row items-center justify-center rounded-xl bg-[#810021] active:opacity-90"
                           >
                             <CheckCircle2 size={16} color="#F5F3EB" />
-                            <Text className="ml-1.5 text-base font-bold text-white">Clock In</Text>
+                            <Text className="ml-1.5 text-base font-bold text-[#F5F3EB]">
+                              Clock In
+                            </Text>
                           </Pressable>
                         ) : isClockedIn ? (
                           <Pressable
@@ -255,10 +257,12 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                                 toast.error(err?.message || 'Clock-out failed');
                               }
                             }}
-                            className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl bg-[#810021] active:opacity-90"
+                            className="flex-1 sm:flex-none min-h-[48px] px-4 flex-row items-center justify-center rounded-xl bg-[#810021] active:opacity-90"
                           >
                             <Clock size={16} color="#F5F3EB" />
-                            <Text className="ml-1.5 text-base font-bold text-white">Clock Out</Text>
+                            <Text className="ml-1.5 text-base font-bold text-[#F5F3EB]">
+                              Clock Out
+                            </Text>
                           </Pressable>
                         ) : isCompleted ? (
                           <Pressable
@@ -276,7 +280,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                                 toast.error(err?.message || 'Resume failed');
                               }
                             }}
-                            className="min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
+                            className="flex-1 sm:flex-none min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-85"
                           >
                             <CheckCircle2 size={16} color="#810021" />
                             <Text className="ml-1.5 text-base font-bold text-[#810021]">
@@ -308,7 +312,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                               needsReview: item.needsReview,
                             });
                           }}
-                          className={`min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border ${
+                          className={`flex-1 sm:flex-none min-h-[48px] px-4 flex-row items-center justify-center rounded-xl border ${
                             item.needsReview
                               ? 'border-[#B86B12] bg-[#F5F3EB] active:opacity-85'
                               : 'border-[#E2DED6] bg-[#F5F3EB] active:opacity-85'
@@ -364,7 +368,7 @@ export const AttendanceRosterTable: React.FC<AttendanceRosterTableProps> = ({
                     <View className="h-11 w-11 items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6]">
                       <Text className="text-base font-bold text-[#1A1617]">{initials}</Text>
                     </View>
-                    <View className="w-full md:flex-1 min-w-0">
+                    <View className="flex-1 min-w-0">
                       <Text className="text-base font-bold text-[#1A1617]">
                         {item.staff.display_name}
                       </Text>

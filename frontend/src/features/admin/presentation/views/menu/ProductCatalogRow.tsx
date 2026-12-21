@@ -23,14 +23,14 @@ export const ProductCatalogRow: React.FC<ProductCatalogRowProps> = ({
   const modifierCount = prod.modifiers?.length || 0;
 
   return (
-    <View className="flex-col sm:flex-row sm:items-center justify-between rounded-xl border border-stone-200/90 bg-[#F5F3EB] p-3.5 sm:p-4 gap-3 transition-colors">
+    <View className="flex-col sm:flex-row sm:items-center justify-between py-3.5 sm:py-4 gap-3 transition-colors">
       {/* Left: Thumbnail & Minimal Product Info */}
       <Pressable
         onPress={() => onEdit(prod)}
-        className="w-full sm:flex-1 flex-row items-center sm:pr-3 active:opacity-85"
+        className="w-full sm:flex-1 flex-row items-center sm:pr-3 active:opacity-85 min-w-0"
         accessibilityLabel={`Edit ${prod.name}`}
       >
-        <View className="h-12 w-12 rounded-xl overflow-hidden bg-stone-100 border border-stone-200 mr-3.5 items-center justify-center flex-shrink-0">
+        <View className="h-12 w-12 rounded-xl overflow-hidden bg-[#EAE6DA] border border-[#D8D2C5] mr-3.5 items-center justify-center flex-shrink-0">
           {prod.image_url ? (
             <Image
               source={{ uri: prod.image_url }}
@@ -39,22 +39,24 @@ export const ProductCatalogRow: React.FC<ProductCatalogRowProps> = ({
               cachePolicy="memory-disk"
             />
           ) : prod.station_target === 'bar' ? (
-            <Wine size={20} color="#78716c" />
+            <Wine size={20} color="#706864" />
           ) : (
-            <Utensils size={20} color="#78716c" />
+            <Utensils size={20} color="#706864" />
           )}
         </View>
 
-        <View className="w-full sm:flex-1 min-w-0">
+        <View className="flex-1 min-w-0">
           {/* Line 1: Name & Price */}
-          <View className="flex-row items-baseline justify-between gap-2 pr-1">
+          <View className="flex-row items-baseline justify-between gap-2">
             <Text
-              className="text-base font-bold text-stone-900 tracking-tight flex-1"
+              className="text-base font-bold text-[#1A1617] tracking-tight flex-1 min-w-0"
               numberOfLines={1}
             >
               {prod.name}
             </Text>
-            <Text className="text-base font-black text-[#810021] ml-2">₱{numPrice.toFixed(2)}</Text>
+            <Text className="text-base font-black text-[#810021] tabular-nums shrink-0">
+              ₱{numPrice.toFixed(2)}
+            </Text>
           </View>
 
           {/* Line 2: Unified Minimalist Subtitle */}
@@ -62,20 +64,20 @@ export const ProductCatalogRow: React.FC<ProductCatalogRowProps> = ({
             <Text className="text-base text-[#706864] font-medium">
               {prod.categories?.name || 'Unassigned'}
             </Text>
-            <Text className="text-[#E2DED6] text-base">•</Text>
+            <Text className="text-[#D8D2C5] text-base">•</Text>
             <Text className="text-base text-[#706864] font-medium">
               {prod.station_target === 'bar' ? 'Bar' : 'Kitchen'}
             </Text>
             {prod.is_resold_outside_food && (
               <>
-                <Text className="text-[#E2DED6] text-base">•</Text>
+                <Text className="text-[#D8D2C5] text-base">•</Text>
                 <Text className="text-base text-[#706864] font-medium">Partner</Text>
               </>
             )}
             {modifierCount > 0 && (
               <>
-                <Text className="text-[#E2DED6] text-base">•</Text>
-                <Text className="text-base text-[#706864] font-medium">
+                <Text className="text-[#D8D2C5] text-base">•</Text>
+                <Text className="text-base text-[#706864] font-medium tabular-nums">
                   {modifierCount} mod{modifierCount > 1 ? 's' : ''}
                 </Text>
               </>
@@ -85,14 +87,14 @@ export const ProductCatalogRow: React.FC<ProductCatalogRowProps> = ({
       </Pressable>
 
       {/* Right: Consolidated Minimal Actions */}
-      <View className="flex-row items-center justify-end gap-2 pt-2 sm:pt-0 border-t border-stone-100 sm:border-t-0 flex-shrink-0">
+      <View className="flex-row items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t border-[#D8D2C5]/60 sm:border-t-0 flex-shrink-0">
         {/* 1-Tap Status Pill (Available vs Sold Out) */}
         <Pressable
           onPress={() => onToggleAuto86(prod)}
           className={`min-h-[48px] px-3.5 flex-row items-center justify-center rounded-xl border transition-colors ${
             prod.auto_86
-              ? 'bg-[#EAE6DA] border-[#E2DED6] active:bg-[#E2DED6]'
-              : 'bg-[#F5F3EB] border-[#E2DED6] active:bg-[#F5F3EB]'
+              ? 'bg-[#EAE6DA] border-[#D8D2C5] active:bg-[#D8D2C5]'
+              : 'bg-transparent border-[#D8D2C5] active:bg-[#EAE6DA]/60'
           }`}
           accessibilityLabel={`Toggle availability for ${prod.name}, currently ${
             prod.auto_86 ? 'Sold Out' : 'Available'
@@ -100,7 +102,7 @@ export const ProductCatalogRow: React.FC<ProductCatalogRowProps> = ({
         >
           <View
             className={`h-2 w-2 rounded-full mr-2 ${
-              prod.auto_86 ? 'bg-[#706864]' : 'bg-[#1A1617]'
+              prod.auto_86 ? 'bg-[#706864]' : 'bg-[#1F7A4C]'
             }`}
           />
           <Text
@@ -110,25 +112,27 @@ export const ProductCatalogRow: React.FC<ProductCatalogRowProps> = ({
           </Text>
         </Pressable>
 
-        {/* Recipe BOM Icon Button */}
-        <Pressable
-          onPress={() => onOpenBom(prod)}
-          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:bg-[#F5F3EB]"
-          accessibilityLabel={
-            FEATURE_FLAGS.COSTING_ENABLED ? 'Recipe BOM & Costing' : 'Recipe BOM & Depletion'
-          }
-        >
-          <Layers size={18} color="#810021" />
-        </Pressable>
+        <View className="flex-row items-center gap-2">
+          {/* Recipe BOM Icon Button */}
+          <Pressable
+            onPress={() => onOpenBom(prod)}
+            className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#D8D2C5] bg-transparent active:bg-[#EAE6DA]/60"
+            accessibilityLabel={
+              FEATURE_FLAGS.COSTING_ENABLED ? 'Recipe BOM & Costing' : 'Recipe BOM & Depletion'
+            }
+          >
+            <Layers size={18} color="#810021" />
+          </Pressable>
 
-        {/* Edit Button */}
-        <Pressable
-          onPress={() => onEdit(prod)}
-          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:bg-[#F5F3EB]"
-          accessibilityLabel="Edit product"
-        >
-          <Edit size={18} color="#1A1617" />
-        </Pressable>
+          {/* Edit Button */}
+          <Pressable
+            onPress={() => onEdit(prod)}
+            className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#D8D2C5] bg-transparent active:bg-[#EAE6DA]/60"
+            accessibilityLabel="Edit product"
+          >
+            <Edit size={18} color="#1A1617" />
+          </Pressable>
+        </View>
       </View>
     </View>
   );

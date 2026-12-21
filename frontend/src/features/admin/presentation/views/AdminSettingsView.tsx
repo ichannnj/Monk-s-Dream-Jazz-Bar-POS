@@ -174,8 +174,8 @@ export const AdminSettingsView: React.FC<AdminSettingsViewProps> = ({ onRefresh 
       showsVerticalScrollIndicator={false}
     >
       {/* Header */}
-      <View className="mb-5 flex-row items-center justify-between gap-3 flex-wrap">
-        <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
+      <View className="mb-5 flex-row items-center justify-end md:justify-between gap-3 flex-wrap">
+        <Text className="hidden md:block text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
           Venue Settings
         </Text>
 

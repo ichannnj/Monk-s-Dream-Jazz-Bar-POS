@@ -109,33 +109,34 @@ export const AdminEventsView: React.FC = () => {
 
   return (
     <EventCalendarShell
+      embedded
       isLoading={isLoading && events.length === 0}
       bannerSlot={<TodaysEventBanner />}
       headerSlot={
-        <View className="border-b border-stone-200/80 bg-[#F5F3EB] px-4 py-2.5 sm:px-6 sm:py-3 shadow-xs">
-          <View className="max-w-7xl mx-auto flex-row items-center justify-between gap-3">
+        <View className="hidden md:block border-b border-[#D8D2C5] bg-[#F5F3EB] px-6 py-3">
+          <View className="max-w-[1440px] mx-auto flex-row items-center justify-between gap-3">
             <View className="flex-row items-center gap-2.5 min-w-0">
-              <View className="h-9 w-9 items-center justify-center rounded-xl bg-stone-100 flex-shrink-0">
+              <View className="h-10 w-10 items-center justify-center rounded-xl border border-[#D8D2C5] bg-[#EAE6DA] flex-shrink-0">
                 <CalendarDays size={18} color="#810021" aria-hidden={true} />
               </View>
               <Text
-                className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 leading-tight"
+                className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617] leading-tight"
                 numberOfLines={1}
               >
                 Event Logistics
               </Text>
             </View>
 
-            {/* Primary Action: Schedule Event */}
+            {/* Primary Action: Schedule Event (Tablet & Desktop >= 768px) */}
             <Pressable
               onPress={() => openCreateModal()}
               accessibilityRole="button"
               accessibilityLabel="Schedule new event"
               style={Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined}
-              className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl bg-[#810021] px-3.5 text-[#F5F3EB] active:bg-[#600018] shadow-xs"
+              className="min-h-[48px] flex-row items-center justify-center gap-2 rounded-xl bg-[#810021] px-4 active:bg-[#600018]"
             >
-              <Plus size={16} color="#F5F3EB" aria-hidden={true} />
-              <Text className="text-base font-bold text-white">+ Add Event</Text>
+              <Plus size={18} color="#F5F3EB" aria-hidden={true} />
+              <Text className="text-base font-bold text-[#F5F3EB]">Add Event</Text>
             </Pressable>
           </View>
         </View>
@@ -158,6 +159,18 @@ export const AdminEventsView: React.FC = () => {
               showExcel={true}
               showLiveView={true}
             />
+          }
+          mobilePrimaryActionSlot={
+            <Pressable
+              onPress={() => openCreateModal()}
+              accessibilityRole="button"
+              accessibilityLabel="Schedule new event"
+              style={Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined}
+              className="min-h-[48px] w-full flex-row items-center justify-center gap-2 rounded-xl bg-[#810021] px-4 active:bg-[#600018]"
+            >
+              <Plus size={18} color="#F5F3EB" aria-hidden={true} />
+              <Text className="text-base font-bold text-[#F5F3EB]">Add Event</Text>
+            </Pressable>
           }
         />
       }

@@ -9,7 +9,6 @@ import {
   Activity,
   AlertTriangle,
   Sparkles,
-  Calendar,
   UtensilsCrossed,
 } from 'lucide-react-native';
 import type { DashboardTelemetry, TimeframeFilter } from '../../domain/admin.types';
@@ -191,50 +190,50 @@ export const AdminStationsView: React.FC<AdminStationsViewProps> = ({
     <ScrollView className="flex-1 min-w-0 bg-[#EAE6DA]" showsVerticalScrollIndicator={false}>
       <View className="w-full min-w-0 max-w-[1440px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
         {/* 1. Header & Title */}
-        <View className="mb-5 flex-row flex-wrap items-center justify-between gap-3">
-          <Text className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
+        <View className="mb-4 flex-row flex-wrap items-center justify-end md:justify-between gap-3">
+          <Text className="hidden md:block text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
             Live Stations
           </Text>
 
           <Pressable
             onPress={() => setShowResetModal(true)}
-            className="min-h-[48px] flex-row items-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] px-4 active:opacity-85"
+            className="w-full sm:w-auto min-h-[48px] flex-row items-center justify-center rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] px-4 active:opacity-85"
           >
             <RotateCcw size={16} color="#810021" />
             <Text className="ml-2 text-base font-bold text-[#1A1617]">Reset Shift</Text>
           </Pressable>
         </View>
 
-        {/* 2. Filter Bar: Today, Yesterday, This Week, This Month */}
-        <View className="mb-5 flex-row flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-3">
-          <View className="flex-row items-center flex-wrap gap-2">
-            <View className="flex-row items-center mr-1 pl-1">
-              <Calendar size={16} color="#706864" />
-              <Text className="ml-1.5 text-base font-bold text-[#706864]">Period:</Text>
-            </View>
-            {TIMEFRAME_BUTTONS.map((tf) => {
-              const isActive = timeframe === tf.key;
-              return (
-                <Pressable
-                  key={tf.key}
-                  onPress={() => onChangeTimeframe?.(tf.key)}
-                  className={`min-h-[48px] items-center justify-center rounded-xl px-4 ${
-                    isActive
-                      ? 'bg-[#810021]'
-                      : 'bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85'
-                  }`}
-                >
-                  <Text
-                    className={`text-base font-bold ${isActive ? 'text-white' : 'text-[#1A1617]'}`}
+        {/* 2. Filter Bar: Today, Yesterday, This Week, This Month (Directly on canvas, zero wrapper box) */}
+        <View className="mb-5 flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View className="flex-row items-center gap-2">
+              {TIMEFRAME_BUTTONS.map((tf) => {
+                const isActive = timeframe === tf.key;
+                return (
+                  <Pressable
+                    key={tf.key}
+                    onPress={() => onChangeTimeframe?.(tf.key)}
+                    className={`min-h-[48px] items-center justify-center rounded-xl border px-4 ${
+                      isActive
+                        ? 'bg-[#810021] border-[#810021]'
+                        : 'bg-[#F5F3EB] border-[#D8D2C5] active:opacity-85'
+                    }`}
                   >
-                    {tf.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+                    <Text
+                      className={`text-base font-bold whitespace-nowrap ${
+                        isActive ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
+                      }`}
+                    >
+                      {tf.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </ScrollView>
 
-          <View className="flex-row items-center gap-2 pr-1">
+          <View className="flex-row items-center gap-2 px-1 shrink-0">
             <View className="h-2.5 w-2.5 rounded-full bg-[#810021]" />
             <Text className="text-base font-semibold text-[#706864]">
               {timeframe === 'today' ? 'Live Sync' : telemetry?.timeframeLabel || 'Selected Period'}

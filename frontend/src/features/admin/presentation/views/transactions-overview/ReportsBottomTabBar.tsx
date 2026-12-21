@@ -122,17 +122,15 @@ export const ReportsBottomTabBar: React.FC<ReportsBottomTabBarProps> = ({
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={tab.accessibilityLabel}
-              className={`min-h-[52px] min-w-[48px] px-3.5 py-2 rounded-xl border flex-row items-center justify-center gap-2 active:scale-[0.985] ${
-                isActive
-                  ? 'bg-[#810021] border-[#810021]'
-                  : 'bg-[#EAE6DA] border-[#D8D2C5] active:bg-[#D8D2C5]/60'
+              className={`min-h-[48px] min-w-[48px] px-3.5 py-2 rounded-xl flex-row items-center justify-center gap-2 active:scale-[0.985] ${
+                isActive ? 'bg-[#810021]' : 'bg-transparent active:bg-[#EAE6DA]/50'
               }`}
             >
               <IconComp size={18} color={isActive ? '#F5F3EB' : '#706864'} />
               <Text
                 numberOfLines={1}
                 className={`text-base whitespace-nowrap ${
-                  isActive ? 'font-bold text-[#F5F3EB]' : 'font-semibold text-[#1A1617]'
+                  isActive ? 'font-bold text-[#F5F3EB]' : 'font-semibold text-[#706864]'
                 }`}
               >
                 {tab.label}

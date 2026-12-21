@@ -154,11 +154,11 @@ export const AdminCashlessTransactionsView: React.FC<AdminCashlessTransactionsVi
         {/* 2. KPI Cards Row */}
         <CashlessKpiCardsRow metrics={metrics} />
 
-        {/* 3. Filter & Search Toolbar */}
-        <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 mb-6">
-          <View className="flex-col md:flex-row md:items-center justify-between gap-3">
+        {/* 3. Filter & Search Toolbar (directly on canvas, no outer box) */}
+        <View className="mb-5">
+          <View className="flex-col md:flex-row md:items-center justify-between gap-2.5">
             <View className="w-full md:flex-1 relative">
-              <View className="flex-row items-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] px-3.5 min-h-[48px]">
+              <View className="flex-row items-center rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] px-3.5 min-h-[48px]">
                 <Search size={18} color="#706864" />
                 <TextInput
                   value={searchQuery}

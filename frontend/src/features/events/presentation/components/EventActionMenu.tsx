@@ -94,16 +94,16 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
   return (
     <>
       {/* Desktop / Tablet: inline button row */}
-      <View className="hidden md:flex flex-row items-center gap-1.5">
+      <View className="hidden md:flex flex-row items-center gap-2">
         {onPrint && (
           <Pressable
             onPress={onPrint}
             accessibilityRole="button"
             accessibilityLabel="Print calendar"
-            className="flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-[#F5F3EB] px-3 py-1.5 hover:bg-stone-50 active:bg-stone-100 transition-colors shadow-xs"
+            className="min-h-[48px] flex-row items-center gap-1.5 rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] px-3.5 active:opacity-85"
           >
-            <Printer size={14} color="#57534e" aria-hidden={true} />
-            <Text className="text-base font-semibold text-stone-700">Print</Text>
+            <Printer size={16} color="#706864" aria-hidden={true} />
+            <Text className="text-base font-bold text-[#1A1617]">Print</Text>
           </Pressable>
         )}
 
@@ -112,10 +112,10 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             onPress={onExportExcel}
             accessibilityRole="button"
             accessibilityLabel="Export event schedule to Excel"
-            className="flex-row items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 hover:bg-emerald-100 active:bg-emerald-200 transition-colors shadow-xs"
+            className="min-h-[48px] flex-row items-center gap-1.5 rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] px-3.5 active:opacity-85"
           >
-            <FileSpreadsheet size={14} color="#047857" aria-hidden={true} />
-            <Text className="text-base font-bold text-emerald-800">Excel</Text>
+            <FileSpreadsheet size={16} color="#810021" aria-hidden={true} />
+            <Text className="text-base font-bold text-[#1A1617]">Excel</Text>
           </Pressable>
         )}
 
@@ -124,10 +124,10 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             onPress={onExportIcs}
             accessibilityRole="button"
             accessibilityLabel="Download calendar in iCal format"
-            className="flex-row items-center gap-1.5 rounded-xl border border-stone-200 bg-[#F5F3EB] px-3 py-1.5 hover:bg-stone-50 active:bg-stone-100 transition-colors shadow-xs"
+            className="min-h-[48px] flex-row items-center gap-1.5 rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] px-3.5 active:opacity-85"
           >
-            <Download size={14} color="#57534e" aria-hidden={true} />
-            <Text className="text-base font-semibold text-stone-700">iCal</Text>
+            <Download size={16} color="#706864" aria-hidden={true} />
+            <Text className="text-base font-bold text-[#1A1617]">iCal</Text>
           </Pressable>
         )}
 
@@ -136,9 +136,9 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
             onPress={onShare}
             accessibilityRole="button"
             accessibilityLabel="Share calendar link"
-            className="flex-row items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/80 px-3 py-1.5 hover:bg-rose-100 active:bg-rose-200 transition-colors shadow-xs"
+            className="min-h-[48px] flex-row items-center gap-1.5 rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] px-3.5 active:opacity-85"
           >
-            <Share2 size={14} color="#810021" aria-hidden={true} />
+            <Share2 size={16} color="#810021" aria-hidden={true} />
             <Text className="text-base font-bold text-[#810021]">Share</Text>
           </Pressable>
         )}
@@ -150,11 +150,11 @@ export const EventActionMenu: React.FC<EventActionMenuProps> = ({
           onPress={() => setIsSheetOpen(true)}
           accessibilityRole="button"
           accessibilityLabel="Open calendar actions menu"
-          className="h-9 min-w-[36px] flex-row items-center justify-center gap-1 rounded-xl border border-stone-200 bg-[#F5F3EB] px-2.5 active:bg-stone-100 shadow-xs"
+          className="min-h-[48px] w-full flex-row items-center justify-center gap-2 rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] px-4 active:opacity-85"
           style={Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined}
         >
-          <MoreVertical size={16} color="#44403c" aria-hidden={true} />
-          <Text className="text-base font-semibold text-stone-700">Actions</Text>
+          <MoreVertical size={18} color="#1A1617" aria-hidden={true} />
+          <Text className="text-base font-bold text-[#1A1617]">Actions</Text>
         </Pressable>
 
         <Modal

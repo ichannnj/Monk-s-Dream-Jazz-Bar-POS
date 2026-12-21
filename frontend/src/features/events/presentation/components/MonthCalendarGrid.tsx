@@ -190,26 +190,20 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                       ) : null}
                     </View>
 
-                    {/* Event thumbnail badge on poster cells */}
-                    <View className="z-10 w-full flex-row items-center justify-between">
-                      {hasEvents ? (
-                        <View
-                          className={`rounded px-1 py-0.2 ${
-                            posterUrl ? 'bg-black/70' : 'bg-[#810021]/10'
-                          }`}
-                        >
-                          <Text
-                            className={`text-[8px] font-black ${
-                              posterUrl ? 'text-amber-200' : 'text-[#810021]'
-                            }`}
-                            numberOfLines={1}
-                          >
-                            {cell.events.length > 1 ? `${cell.events.length} gigs` : 'Gig'}
-                          </Text>
-                        </View>
-                      ) : (
-                        <View />
-                      )}
+                    {/* Event indicator dots (up to 3) instead of redundant 8px micro-text */}
+                    <View className="z-10 w-full flex-row items-center gap-1 pb-0.5 pl-0.5">
+                      {hasEvents
+                        ? cell.events
+                            .slice(0, 3)
+                            .map((ev) => (
+                              <View
+                                key={ev.id}
+                                className={`h-1.5 w-1.5 rounded-full ${
+                                  posterUrl ? 'bg-[#F5F3EB]' : 'bg-[#810021]'
+                                }`}
+                              />
+                            ))
+                        : null}
                     </View>
                   </Pressable>
                 </View>
@@ -218,16 +212,18 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
           </View>
         </View>
 
-        {/* Selected Date Detail Drawer */}
-        <View className="rounded-2xl border border-stone-200/90 bg-[#F5F3EB] p-3.5 sm:p-4 shadow-xs space-y-3">
-          <View className="flex-row items-center justify-between pb-2 border-b border-stone-100">
-            <View>
-              <Text className="text-[11px] font-bold text-[#810021] uppercase tracking-wider">
-                {selectedDateStr === todayStr ? 'Today' : 'Selected Date'}
-              </Text>
-              <Text className="text-base font-bold text-stone-900">
+        {/* Selected Date Detail Card */}
+        <View className="rounded-2xl border border-[#D8D2C5] bg-[#F5F3EB] p-4 space-y-3">
+          <View className="flex-row items-center justify-between gap-2 pb-2.5 border-b border-[#D8D2C5]">
+            <View className="flex-row items-center gap-2 flex-wrap flex-1 min-w-0">
+              <Text className="text-base font-bold text-[#1A1617]">
                 {formatShortDate(selectedDateStr)}
               </Text>
+              {selectedDateStr === todayStr ? (
+                <View className="rounded-full border border-[#810021]/30 px-2.5 py-0.5">
+                  <Text className="text-base font-bold text-[#810021]">Today</Text>
+                </View>
+              ) : null}
             </View>
 
             {isAdmin && onAddEvent ? (
@@ -235,17 +231,17 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                 onPress={() => onAddEvent(selectedDateStr)}
                 accessibilityRole="button"
                 accessibilityLabel={`Schedule event on ${formatShortDate(selectedDateStr)}`}
-                className="flex-row items-center gap-1.5 rounded-xl bg-[#810021] px-3 py-1.5 text-[#F5F3EB] active:bg-[#66001a]"
+                className="min-h-[48px] flex-row items-center justify-center gap-1.5 rounded-xl border border-[#D8D2C5] bg-transparent px-3.5 active:bg-[#EAE6DA]/60 shrink-0"
               >
-                <Plus size={14} color="#F5F3EB" aria-hidden={true} />
-                <Text className="text-base font-bold text-white">Add</Text>
+                <Plus size={16} color="#810021" aria-hidden={true} />
+                <Text className="text-base font-bold text-[#810021]">Schedule</Text>
               </Pressable>
             ) : null}
           </View>
 
           {selectedDateEvents.length === 0 ? (
             <View className="py-4 items-center justify-center">
-              <Text className="text-base text-stone-400">
+              <Text className="text-base text-[#706864] text-center">
                 No performances scheduled on this date.
               </Text>
             </View>

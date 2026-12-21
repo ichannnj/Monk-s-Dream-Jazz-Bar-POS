@@ -11,6 +11,7 @@ export interface EventCalendarControlsProps {
   onGoToToday: () => void;
   onSetViewMode: (mode: CalendarViewMode) => void;
   actionMenuSlot?: React.ReactNode;
+  mobilePrimaryActionSlot?: React.ReactNode;
 }
 
 export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
@@ -21,54 +22,59 @@ export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
   onGoToToday,
   onSetViewMode,
   actionMenuSlot,
+  mobilePrimaryActionSlot,
 }) => {
   const touchStyle = Platform.OS === 'web' ? ({ touchAction: 'manipulation' } as any) : undefined;
 
   return (
-    <View className="flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-      {/* Date Navigation & Current Period */}
-      <View className="flex-row items-center gap-2 flex-wrap">
-        <View className="flex-row items-center rounded-xl border border-ledger-border bg-ledger-surface p-1 gap-1">
+    <View className="flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+      {/* Left/Top: Period Navigation & View Switcher (No outer box or muddy track backgrounds) */}
+      <View className="flex-col sm:flex-row sm:items-center gap-2.5 flex-wrap">
+        {/* Clean Period Navigator directly on canvas */}
+        <View className="flex-row items-center justify-between sm:justify-start gap-2">
           <Pressable
             onPress={onPrevPeriod}
             accessibilityRole="button"
             accessibilityLabel="Previous period"
-            className="min-h-[48px] min-w-[48px] rounded-lg bg-ledger-canvas active:opacity-80 items-center justify-center"
+            className="min-h-[48px] min-w-[48px] rounded-xl bg-[#F5F3EB] border border-[#D8D2C5] active:opacity-80 items-center justify-center"
             style={touchStyle}
           >
             <ChevronLeft size={18} color="#1A1617" aria-hidden={true} />
           </Pressable>
 
-          <Pressable
-            onPress={onGoToToday}
-            accessibilityRole="button"
-            accessibilityLabel="Jump to today"
-            className="min-h-[48px] px-3.5 rounded-lg bg-ledger-canvas active:opacity-80 items-center justify-center"
-            style={touchStyle}
-          >
-            <Text className="text-base font-bold text-ledger-ink">Today</Text>
-          </Pressable>
+          <View className="flex-row items-center justify-center gap-2 flex-1 sm:flex-initial px-1 min-w-0">
+            <Text
+              numberOfLines={1}
+              className="text-base font-black text-[#1A1617] tabular-nums"
+              accessibilityLiveRegion="polite"
+            >
+              {currentPeriodTitle}
+            </Text>
+
+            <Pressable
+              onPress={onGoToToday}
+              accessibilityRole="button"
+              accessibilityLabel="Jump to today"
+              className="min-h-[48px] px-3.5 rounded-xl bg-[#F5F3EB] border border-[#D8D2C5] active:opacity-80 items-center justify-center shrink-0"
+              style={touchStyle}
+            >
+              <Text className="text-base font-bold text-[#810021]">Today</Text>
+            </Pressable>
+          </View>
 
           <Pressable
             onPress={onNextPeriod}
             accessibilityRole="button"
             accessibilityLabel="Next period"
-            className="min-h-[48px] min-w-[48px] rounded-lg bg-ledger-canvas active:opacity-80 items-center justify-center"
+            className="min-h-[48px] min-w-[48px] rounded-xl bg-[#F5F3EB] border border-[#D8D2C5] active:opacity-80 items-center justify-center"
             style={touchStyle}
           >
             <ChevronRight size={18} color="#1A1617" aria-hidden={true} />
           </Pressable>
-
-          <Text
-            className="px-3 text-base font-black text-ledger-ink tabular-nums"
-            accessibilityLiveRegion="polite"
-          >
-            {currentPeriodTitle}
-          </Text>
         </View>
 
-        {/* View Mode Toggle: Month, Week, Agenda */}
-        <View className="flex-row rounded-xl border border-ledger-border bg-ledger-surface p-1 gap-1">
+        {/* View Mode Toggle: Flat standalone 1px pills (equal 3-col on mobile, zero track box) */}
+        <View className="flex-row items-center gap-2 w-full sm:w-auto">
           {(
             [
               { key: 'month', label: 'Month', Icon: CalendarDays, a11y: 'Month view' },
@@ -84,16 +90,16 @@ export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={a11y}
                 accessibilityState={{ selected: active }}
-                className={`min-h-[48px] flex-row items-center gap-1.5 px-3.5 rounded-lg ${
-                  active ? 'bg-velvet' : 'active:bg-ledger-canvas'
+                className={`flex-1 sm:flex-initial min-h-[48px] flex-row items-center justify-center gap-1.5 px-3.5 rounded-xl border ${
+                  active
+                    ? 'bg-[#810021] border-[#810021]'
+                    : 'bg-[#F5F3EB] border-[#D8D2C5] active:opacity-85'
                 }`}
                 style={touchStyle}
               >
                 <Icon size={16} color={active ? '#F5F3EB' : '#706864'} aria-hidden={true} />
                 <Text
-                  className={`text-base font-bold ${
-                    active ? 'text-ledger-surface' : 'text-ledger-muted'
-                  }`}
+                  className={`text-base font-bold ${active ? 'text-[#F5F3EB]' : 'text-[#1A1617]'}`}
                 >
                   {label}
                 </Text>
@@ -103,8 +109,15 @@ export const EventCalendarControls: React.FC<EventCalendarControlsProps> = ({
         </View>
       </View>
 
-      {/* Action Menu Slot */}
-      {actionMenuSlot ? <View className="self-end sm:self-auto">{actionMenuSlot}</View> : null}
+      {/* Right/Bottom: Actions + Mobile Primary Action (50/50 paired row on mobile) */}
+      {actionMenuSlot || mobilePrimaryActionSlot ? (
+        <View className="flex-row items-center gap-2">
+          {actionMenuSlot ? <View className="flex-1 md:flex-none">{actionMenuSlot}</View> : null}
+          {mobilePrimaryActionSlot ? (
+            <View className="flex-1 md:hidden">{mobilePrimaryActionSlot}</View>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 };

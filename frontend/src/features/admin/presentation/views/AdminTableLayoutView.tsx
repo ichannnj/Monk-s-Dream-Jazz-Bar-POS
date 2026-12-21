@@ -271,7 +271,7 @@ export const AdminTableLayoutView: React.FC = () => {
       <View className="w-full min-w-0 max-w-[1440px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
         {/* Header & Dropdown Controls */}
         <View className="mb-5 flex-col md:flex-row md:items-center justify-between gap-3">
-          <Text className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
+          <Text className="hidden md:block text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
             Table Layout
           </Text>
 
@@ -297,7 +297,7 @@ export const AdminTableLayoutView: React.FC = () => {
               className="min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:opacity-90 w-full sm:w-auto"
             >
               <Plus size={18} color="#F5F3EB" />
-              <Text className="ml-2 text-base font-bold text-white">Add Table</Text>
+              <Text className="ml-2 text-base font-bold text-[#F5F3EB]">Add Table</Text>
             </Pressable>
           </View>
         </View>

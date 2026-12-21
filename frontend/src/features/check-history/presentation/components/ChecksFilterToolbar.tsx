@@ -67,10 +67,10 @@ export const ChecksFilterToolbar: React.FC<ChecksFilterToolbarProps> = ({
   ];
 
   return (
-    <View className="bg-[#F5F3EB] border border-[#D8D2C5] rounded-2xl p-3 sm:p-4 mb-3.5">
+    <View className="mb-3.5">
       <View className="flex-row flex-wrap items-center justify-between gap-2.5">
-        {/* Search Input */}
-        <View className="flex-row items-center bg-[#EAE6DA] border border-[#D8D2C5] rounded-xl px-3.5 py-2 min-h-[48px] flex-1 min-w-[200px]">
+        {/* Search Input (directly on canvas, crisp #F5F3EB surface) */}
+        <View className="flex-row items-center bg-[#F5F3EB] border border-[#D8D2C5] rounded-xl px-3.5 py-2 min-h-[48px] flex-1 min-w-[200px]">
           <Search size={18} color="#706864" />
           <TextInput
             className="flex-1 ml-2 text-base text-[#1A1617]"

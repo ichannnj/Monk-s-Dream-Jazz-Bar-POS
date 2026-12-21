@@ -65,7 +65,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         {/* Tier 1 Header: Title, Active-Night Event Strip & Period Selector */}
         <View className="flex-col sm:flex-row sm:items-center justify-between gap-3">
           <View className="flex-row items-center flex-wrap gap-3 min-w-0">
-            <Text className="text-pos-xl sm:text-pos-2xl font-bold tracking-tight text-[#1A1617]">
+            <Text className="hidden md:flex text-pos-xl sm:text-pos-2xl font-bold tracking-tight text-[#1A1617]">
               Overview
             </Text>
             <TodaysEventBanner compact />
@@ -82,6 +82,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             onChange={(key) => onChangeTimeframe?.(key)}
             prefixLabel="Period:"
             sheetTitle="Select Analytics Timeframe"
+            className="w-full sm:w-auto"
           />
         </View>
 

@@ -183,12 +183,12 @@ export const AdminProfileView: React.FC = () => {
       showsVerticalScrollIndicator={false}
     >
       <View className="w-full max-w-[1440px] mx-auto">
-        {/* View Header */}
-        <View className="mb-5 flex-row items-center gap-2.5">
-          <View className="h-9 w-9 items-center justify-center rounded-xl bg-stone-100">
+        {/* View Header (Tablet & Desktop >= 768px; mobile shows title in AdminHeader) */}
+        <View className="hidden md:flex mb-5 flex-row items-center gap-2.5">
+          <View className="h-9 w-9 items-center justify-center rounded-xl bg-[#EAE6DA] border border-[#D8D2C5]">
             <Shield size={18} color="#810021" />
           </View>
-          <Text className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
+          <Text className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A1617]">
             Admin Profile &amp; Security
           </Text>
         </View>

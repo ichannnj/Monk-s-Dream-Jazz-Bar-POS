@@ -17,7 +17,7 @@ export const DashboardBestSellersAndStationsSection: React.FC<
   const stations = telemetry.stations || [];
 
   return (
-    <View className="flex-1 min-w-0 rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-4 sm:p-5 overflow-hidden justify-between">
+    <View className="flex-1 min-w-0 rounded-2xl border border-[#D8D2C5] bg-[#F5F3EB] p-4 sm:p-5 overflow-hidden justify-between">
       <View>
         <View className="flex-row items-center justify-between mb-3 flex-wrap gap-2">
           <Text className="text-pos-lg font-bold text-[#1A1617]">Live Stations</Text>
@@ -25,7 +25,7 @@ export const DashboardBestSellersAndStationsSection: React.FC<
             <Pressable
               onPress={() => onNavigateRoute('stations')}
               accessibilityRole="button"
-              className="min-h-[48px] min-w-[48px] px-3 flex-row items-center justify-center rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:opacity-85"
+              className="min-h-[48px] min-w-[48px] px-3.5 flex-row items-center justify-center rounded-xl bg-transparent border border-[#D8D2C5] active:bg-[#EAE6DA]/60"
             >
               <Text className="text-base font-bold text-[#810021]">Stations</Text>
               <ArrowRight size={16} color="#810021" className="ml-1.5" />
@@ -38,7 +38,7 @@ export const DashboardBestSellersAndStationsSection: React.FC<
             <Text className="text-base text-[#706864]">No stations configured.</Text>
           </View>
         ) : (
-          <View className="divide-y divide-[#E2DED6]">
+          <View className="divide-y divide-[#D8D2C5]">
             {stations.map((station) => {
               const liveStats = getLiveStationTurnaround(
                 station.stationKey,

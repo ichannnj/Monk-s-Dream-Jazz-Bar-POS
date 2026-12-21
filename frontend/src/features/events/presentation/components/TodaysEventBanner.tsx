@@ -130,12 +130,10 @@ export const TodaysEventBanner: React.FC<TodaysEventBannerProps> = ({
             </View>
           )}
 
-          <View className="w-full sm:flex-1 min-w-0">
+          <View className="flex-1 min-w-0">
             <View className="flex-row items-center gap-2 mb-1 flex-wrap">
-              <View className="bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">
-                <Text className="text-[10px] font-bold text-[#810021] uppercase tracking-wider">
-                  Tonight at Monk's Dream
-                </Text>
+              <View className="bg-[#810021]/10 border border-[#810021]/25 px-2.5 py-0.5 rounded-md">
+                <Text className="text-base font-bold text-[#810021]">Tonight at Monk's Dream</Text>
               </View>
 
               {multipleCount > 1 ? (
@@ -144,25 +142,25 @@ export const TodaysEventBanner: React.FC<TodaysEventBannerProps> = ({
                     e.stopPropagation();
                     setViewMode('agenda');
                   }}
-                  className="rounded-md bg-stone-100 px-1.5 py-0.5 border border-stone-200 hover:bg-stone-200"
+                  className="rounded-md bg-[#EAE6DA] px-2 py-0.5 border border-[#D8D2C5] hover:bg-[#D8D2C5]/60"
                   accessibilityRole="button"
                   accessibilityLabel={`${multipleCount} events scheduled for today. Show agenda view.`}
                 >
-                  <Text className="text-[10px] font-semibold text-stone-700">
+                  <Text className="text-base font-semibold text-[#1A1617] tabular-nums">
                     +{multipleCount - 1} more today
                   </Text>
                 </Pressable>
               ) : null}
 
               {firstEvent.genre ? (
-                <Text className="text-base font-semibold text-stone-500" numberOfLines={1}>
+                <Text className="text-base font-semibold text-[#706864]" numberOfLines={1}>
                   {firstEvent.genre}
                 </Text>
               ) : null}
 
               {firstEvent.has_door_charge ? (
-                <View className="rounded-md bg-rose-50 px-1.5 py-0.5 border border-rose-200">
-                  <Text className="text-[10px] font-extrabold text-[#810021]">
+                <View className="rounded-md bg-[#810021]/10 px-2 py-0.5 border border-[#810021]/25">
+                  <Text className="text-base font-extrabold text-[#810021] tabular-nums">
                     ₱{Number(firstEvent.door_charge_amount || 0).toFixed(0)} Door
                   </Text>
                 </View>

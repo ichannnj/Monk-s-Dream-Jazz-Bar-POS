@@ -8,6 +8,7 @@ export interface EventCalendarShellProps {
   bannerSlot?: React.ReactNode;
   controlsSlot?: React.ReactNode;
   isLoading?: boolean;
+  embedded?: boolean;
 }
 
 export const EventCalendarShell: React.FC<EventCalendarShellProps> = ({
@@ -16,9 +17,11 @@ export const EventCalendarShell: React.FC<EventCalendarShellProps> = ({
   bannerSlot,
   controlsSlot,
   isLoading = false,
+  embedded = false,
 }) => {
+  const Container = embedded ? View : SafeAreaView;
   return (
-    <SafeAreaView
+    <Container
       style={{
         flex: 1,
         backgroundColor: '#EAE6DA',
@@ -33,13 +36,11 @@ export const EventCalendarShell: React.FC<EventCalendarShellProps> = ({
 
         <View
           nativeID="events-calendar-print-area"
-          className="w-full min-w-0 max-w-[1440px] mx-auto p-3 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 pb-16"
+          className="w-full min-w-0 max-w-[1440px] mx-auto p-3.5 sm:p-6 lg:p-8 space-y-4 sm:space-y-5 pb-16"
         >
           {bannerSlot}
 
-          {controlsSlot ? (
-            <View className="border-b border-stone-200/80 pb-4">{controlsSlot}</View>
-          ) : null}
+          {controlsSlot}
 
           {/* Main Calendar Content or Velvet Ledger Loading Skeleton */}
           {isLoading ? (
@@ -86,6 +87,6 @@ export const EventCalendarShell: React.FC<EventCalendarShellProps> = ({
           )}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </Container>
   );
 };

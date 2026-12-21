@@ -72,21 +72,23 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
           </View>
         </View>
 
-        {/* Granularity Switcher Pills */}
-        <View className="flex-row items-center bg-[#EAE6DA] p-1 rounded-xl border border-[#E2DED6] shrink-0">
+        {/* Granularity Switcher Pills (Clean 1px borders, no muddy track container) */}
+        <View className="flex-row items-center gap-2 w-full sm:w-auto">
           <Pressable
             onPress={() => {
               setMode('day');
               setSelectedPoint(null);
             }}
-            className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center gap-1.5 ${
-              mode === 'day' ? 'bg-[#F5F3EB] border border-[#E2DED6]' : 'active:opacity-80'
+            className={`flex-1 sm:flex-initial min-h-[48px] px-3.5 rounded-xl border flex-row items-center justify-center gap-1.5 ${
+              mode === 'day'
+                ? 'bg-[#810021] border-[#810021]'
+                : 'bg-transparent border-[#D8D2C5] active:bg-[#EAE6DA]/50'
             }`}
           >
-            <Calendar size={16} color={mode === 'day' ? '#810021' : '#706864'} />
+            <Calendar size={16} color={mode === 'day' ? '#F5F3EB' : '#706864'} />
             <Text
               className={`text-base font-bold ${
-                mode === 'day' ? 'text-[#1A1617]' : 'text-[#706864]'
+                mode === 'day' ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
               }`}
             >
               Daily
@@ -98,14 +100,16 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
               setMode('week');
               setSelectedPoint(null);
             }}
-            className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center gap-1.5 ${
-              mode === 'week' ? 'bg-[#F5F3EB] border border-[#E2DED6]' : 'active:opacity-80'
+            className={`flex-1 sm:flex-initial min-h-[48px] px-3.5 rounded-xl border flex-row items-center justify-center gap-1.5 ${
+              mode === 'week'
+                ? 'bg-[#810021] border-[#810021]'
+                : 'bg-transparent border-[#D8D2C5] active:bg-[#EAE6DA]/50'
             }`}
           >
-            <BarChart2 size={16} color={mode === 'week' ? '#810021' : '#706864'} />
+            <BarChart2 size={16} color={mode === 'week' ? '#F5F3EB' : '#706864'} />
             <Text
               className={`text-base font-bold ${
-                mode === 'week' ? 'text-[#1A1617]' : 'text-[#706864]'
+                mode === 'week' ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
               }`}
             >
               Weekly
@@ -117,14 +121,16 @@ export const MultiGranularitySalesChart: React.FC<MultiGranularitySalesChartProp
               setMode('month');
               setSelectedPoint(null);
             }}
-            className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center gap-1.5 ${
-              mode === 'month' ? 'bg-[#F5F3EB] border border-[#E2DED6]' : 'active:opacity-80'
+            className={`flex-1 sm:flex-initial min-h-[48px] px-3.5 rounded-xl border flex-row items-center justify-center gap-1.5 ${
+              mode === 'month'
+                ? 'bg-[#810021] border-[#810021]'
+                : 'bg-transparent border-[#D8D2C5] active:bg-[#EAE6DA]/50'
             }`}
           >
-            <Layers size={16} color={mode === 'month' ? '#810021' : '#706864'} />
+            <Layers size={16} color={mode === 'month' ? '#F5F3EB' : '#706864'} />
             <Text
               className={`text-base font-bold ${
-                mode === 'month' ? 'text-[#1A1617]' : 'text-[#706864]'
+                mode === 'month' ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
               }`}
             >
               Monthly

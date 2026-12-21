@@ -221,7 +221,7 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                         accessibilityLabel={`Restock ${item.name}`}
                       >
                         <Plus size={16} color="#F5F3EB" />
-                        <Text className="ml-1 text-base font-bold text-white">Restock</Text>
+                        <Text className="ml-1 text-base font-bold text-[#F5F3EB]">Restock</Text>
                       </Pressable>
 
                       <Pressable
@@ -305,38 +305,42 @@ export const InventoryStockTable: React.FC<InventoryStockTableProps> = ({
                       </View>
                     </View>
 
-                    <View className="flex-row items-center justify-end flex-wrap gap-2 pt-2 border-t border-[#E2DED6]">
-                      <Pressable
-                        onPress={() => onQuickCount(item)}
-                        className="min-h-[48px] px-3.5 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] flex-row items-center active:opacity-80"
-                      >
-                        <Sliders size={16} color="#1A1617" />
-                        <Text className="ml-1.5 text-base font-bold text-[#1A1617]">Count</Text>
-                      </Pressable>
+                    <View className="flex-row items-center justify-between gap-2 pt-2.5 border-t border-[#D8D2C5]">
+                      <View className="flex-row items-center gap-2 flex-1">
+                        <Pressable
+                          onPress={() => onQuickCount(item)}
+                          className="flex-1 sm:flex-none min-h-[48px] px-3.5 rounded-xl bg-transparent border border-[#D8D2C5] flex-row items-center justify-center active:bg-[#EAE6DA]/60"
+                        >
+                          <Sliders size={16} color="#1A1617" />
+                          <Text className="ml-1.5 text-base font-bold text-[#1A1617]">Count</Text>
+                        </Pressable>
 
-                      <Pressable
-                        onPress={() => onRestock(item)}
-                        className="min-h-[48px] px-3.5 rounded-xl bg-[#810021] flex-row items-center active:opacity-85"
-                      >
-                        <Plus size={16} color="#F5F3EB" />
-                        <Text className="ml-1 text-base font-bold text-white">Restock</Text>
-                      </Pressable>
+                        <Pressable
+                          onPress={() => onRestock(item)}
+                          className="flex-1 sm:flex-none min-h-[48px] px-3.5 rounded-xl bg-[#810021] flex-row items-center justify-center active:opacity-85"
+                        >
+                          <Plus size={16} color="#F5F3EB" />
+                          <Text className="ml-1 text-base font-bold text-[#F5F3EB]">Restock</Text>
+                        </Pressable>
+                      </View>
 
-                      <Pressable
-                        onPress={() => onEditItem(item)}
-                        className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-80"
-                        accessibilityLabel={`Edit ${item.name}`}
-                      >
-                        <Edit size={18} color="#1A1617" />
-                      </Pressable>
+                      <View className="flex-row items-center gap-1.5 shrink-0">
+                        <Pressable
+                          onPress={() => onEditItem(item)}
+                          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#D8D2C5] bg-transparent active:bg-[#EAE6DA]/60"
+                          accessibilityLabel={`Edit ${item.name}`}
+                        >
+                          <Edit size={18} color="#1A1617" />
+                        </Pressable>
 
-                      <Pressable
-                        onPress={() => onDeleteItem(item)}
-                        className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-80"
-                        accessibilityLabel={`Delete ${item.name}`}
-                      >
-                        <Trash2 size={18} color="#b32638" />
-                      </Pressable>
+                        <Pressable
+                          onPress={() => onDeleteItem(item)}
+                          className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#D8D2C5] bg-transparent active:bg-[#EAE6DA]/60"
+                          accessibilityLabel={`Delete ${item.name}`}
+                        >
+                          <Trash2 size={18} color="#9F1239" />
+                        </Pressable>
+                      </View>
                     </View>
                   </View>
                 </View>

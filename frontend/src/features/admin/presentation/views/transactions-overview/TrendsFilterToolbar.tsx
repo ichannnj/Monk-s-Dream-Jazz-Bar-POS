@@ -43,7 +43,7 @@ export const TrendsFilterToolbar: React.FC<TrendsFilterToolbarProps> = ({
     selectedPeriod === 'daily' || selectedPeriod === 'yesterday' || selectedPeriod === 'custom';
   const todayStr = toBusinessDate();
   return (
-    <View className="border-b border-[#E2DED6] bg-[#F5F3EB] px-4 sm:px-6 lg:px-8 py-3 print-hidden">
+    <View className="px-4 sm:px-6 lg:px-8 pt-4 pb-1 print-hidden">
       <View className="w-full max-w-[1440px] mx-auto flex-row items-center gap-2 flex-wrap">
         {/* Unified Date / Timeframe Trigger + Stepper */}
         <PosDateTriggerBar
@@ -59,7 +59,7 @@ export const TrendsFilterToolbar: React.FC<TrendsFilterToolbarProps> = ({
         {/* Station Dropdown Trigger */}
         <Pressable
           onPress={() => setIsStationModalOpen(true)}
-          className="w-full sm:w-auto min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-90 flex-row items-center justify-between"
+          className="w-full sm:w-auto min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] active:opacity-85 flex-row items-center justify-between"
         >
           <View className="flex-row items-center gap-2 min-w-0">
             <Filter size={18} color="#810021" />

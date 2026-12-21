@@ -133,7 +133,7 @@ export const FinancialOverviewChartsAndBreakdown: React.FC<
                   {/* Left: Icon, Name, and Meta */}
                   <View className="flex-row items-center gap-3 min-w-0 w-full sm:flex-1">
                     {meta.icon}
-                    <View className="min-w-0 w-full sm:flex-1">
+                    <View className="min-w-0 flex-1">
                       <View className="flex-row items-center gap-2 flex-wrap">
                         <Text className="text-base font-bold text-[#1A1617]">{meta.label}</Text>
                         <Text className="text-base font-medium text-[#706864] tabular-nums">

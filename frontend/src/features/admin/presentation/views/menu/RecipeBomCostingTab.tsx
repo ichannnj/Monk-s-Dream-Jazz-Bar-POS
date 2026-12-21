@@ -14,8 +14,8 @@ export const RecipeBomCostingTab: React.FC<RecipeBomCostingTabProps> = ({
   onConfigureRecipe,
 }) => {
   return (
-    <View className="rounded-2xl border border-stone-200/80 bg-[#F5F3EB] p-3.5 sm:p-5 lg:p-6">
-      <View className="space-y-3.5">
+    <View className="rounded-2xl border border-[#D8D2C5] bg-[#F5F3EB] px-4 py-1 sm:px-5 lg:px-6">
+      <View className="divide-y divide-[#D8D2C5]">
         {products.map((prod) => {
           const cogs = (prod.ingredients || []).reduce((acc, ing) => {
             const unitCost = ing.inventory_item?.unit_cost || 0;
@@ -25,32 +25,29 @@ export const RecipeBomCostingTab: React.FC<RecipeBomCostingTabProps> = ({
           const margin = numPrice > 0 ? ((numPrice - cogs) / numPrice) * 100 : 0;
 
           return (
-            <View
-              key={prod.id}
-              className="rounded-xl border border-stone-200/90 bg-[#F5F3EB] p-3.5 sm:p-4"
-            >
+            <View key={prod.id} className="py-3.5 sm:py-4">
               <View className="flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <View className="w-full sm:flex-1 min-w-0 pr-2">
+                <View className="w-full sm:flex-1 min-w-0 sm:pr-2">
                   <Text
-                    className="text-base sm:text-lg font-bold text-stone-900 tracking-tight"
+                    className="text-base sm:text-lg font-bold text-[#1A1617] tracking-tight"
                     numberOfLines={1}
                   >
                     {prod.name}
                   </Text>
                   <View className="flex-row items-center flex-wrap gap-2 mt-1">
-                    <Text className="text-base text-stone-500 font-medium">
+                    <Text className="text-base text-[#706864] font-medium tabular-nums">
                       Price:{' '}
-                      <Text className="font-bold text-stone-800">₱{numPrice.toFixed(2)}</Text>
+                      <Text className="font-bold text-[#1A1617]">₱{numPrice.toFixed(2)}</Text>
                     </Text>
                     {FEATURE_FLAGS.COSTING_ENABLED && (
                       <>
-                        <Text className="text-stone-300 text-base">•</Text>
-                        <Text className="text-base text-stone-500 font-medium">
+                        <Text className="text-[#D8D2C5] text-base">•</Text>
+                        <Text className="text-base text-[#706864] font-medium tabular-nums">
                           COGS: <Text className="font-bold text-[#810021]">₱{cogs.toFixed(2)}</Text>
                         </Text>
-                        <Text className="text-stone-300 text-base">•</Text>
-                        <View className="rounded-md bg-stone-100 border border-stone-200 px-2 py-0.5">
-                          <Text className="text-base font-bold text-stone-700">
+                        <Text className="text-[#D8D2C5] text-base">•</Text>
+                        <View className="rounded-md bg-[#EAE6DA] border border-[#D8D2C5] px-2 py-0.5">
+                          <Text className="text-base font-bold text-[#1A1617] tabular-nums">
                             {margin.toFixed(1)}% Margin
                           </Text>
                         </View>
@@ -61,11 +58,11 @@ export const RecipeBomCostingTab: React.FC<RecipeBomCostingTabProps> = ({
 
                 <Pressable
                   onPress={() => onConfigureRecipe(prod)}
-                  className="min-h-[48px] px-3.5 sm:px-4 flex-row items-center justify-center rounded-xl bg-[#810021] active:bg-[#600018] flex-shrink-0"
+                  className="w-full sm:w-auto min-h-[48px] px-3.5 sm:px-4 flex-row items-center justify-center rounded-xl bg-[#810021] active:bg-[#600018] flex-shrink-0"
                   accessibilityLabel={`Configure recipe for ${prod.name}`}
                 >
                   <Layers size={17} color="#F5F3EB" />
-                  <Text className="ml-1.5 text-base sm:text-base font-bold text-white">
+                  <Text className="ml-1.5 text-base font-bold text-[#F5F3EB]">
                     Configure Recipe
                   </Text>
                 </Pressable>

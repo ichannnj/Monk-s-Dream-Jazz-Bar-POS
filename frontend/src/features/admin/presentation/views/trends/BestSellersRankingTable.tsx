@@ -96,18 +96,20 @@ export const BestSellersRankingTable: React.FC<BestSellersRankingTableProps> = (
           </View>
         </View>
 
-        {/* Dual Metric Toggle Buttons */}
-        <View className="flex-row items-center bg-[#EAE6DA] p-1 rounded-xl border border-[#E2DED6] shrink-0">
+        {/* Dual Metric Toggle Pills (Clean 1px borders, no muddy track container) */}
+        <View className="flex-row items-center gap-2 w-full sm:w-auto">
           <Pressable
             onPress={() => setMetric('revenue')}
-            className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center gap-1.5 ${
-              metric === 'revenue' ? 'bg-[#F5F3EB] border border-[#E2DED6]' : 'active:opacity-80'
+            className={`flex-1 sm:flex-initial min-h-[48px] px-3.5 rounded-xl border flex-row items-center justify-center gap-1.5 ${
+              metric === 'revenue'
+                ? 'bg-[#810021] border-[#810021]'
+                : 'bg-transparent border-[#D8D2C5] active:bg-[#EAE6DA]/50'
             }`}
           >
-            <DollarSign size={16} color={metric === 'revenue' ? '#810021' : '#706864'} />
+            <DollarSign size={16} color={metric === 'revenue' ? '#F5F3EB' : '#706864'} />
             <Text
               className={`text-base font-bold ${
-                metric === 'revenue' ? 'text-[#1A1617]' : 'text-[#706864]'
+                metric === 'revenue' ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
               }`}
             >
               By Revenue (₱)
@@ -116,14 +118,16 @@ export const BestSellersRankingTable: React.FC<BestSellersRankingTableProps> = (
 
           <Pressable
             onPress={() => setMetric('quantity')}
-            className={`min-h-[48px] px-3.5 rounded-lg flex-row items-center gap-1.5 ${
-              metric === 'quantity' ? 'bg-[#F5F3EB] border border-[#E2DED6]' : 'active:opacity-80'
+            className={`flex-1 sm:flex-initial min-h-[48px] px-3.5 rounded-xl border flex-row items-center justify-center gap-1.5 ${
+              metric === 'quantity'
+                ? 'bg-[#810021] border-[#810021]'
+                : 'bg-transparent border-[#D8D2C5] active:bg-[#EAE6DA]/50'
             }`}
           >
-            <ShoppingBag size={16} color={metric === 'quantity' ? '#810021' : '#706864'} />
+            <ShoppingBag size={16} color={metric === 'quantity' ? '#F5F3EB' : '#706864'} />
             <Text
               className={`text-base font-bold ${
-                metric === 'quantity' ? 'text-[#1A1617]' : 'text-[#706864]'
+                metric === 'quantity' ? 'text-[#F5F3EB]' : 'text-[#1A1617]'
               }`}
             >
               By Units Sold

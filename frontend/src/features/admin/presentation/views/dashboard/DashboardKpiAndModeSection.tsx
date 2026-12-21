@@ -34,9 +34,9 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
         <View className="min-w-0 rounded-2xl bg-[#810021] p-5 justify-between min-h-[156px]">
           <View className="min-w-0">
             <View className="flex-row items-center justify-between flex-wrap gap-2">
-              <Text className="text-base font-semibold text-white/90">Total Collected</Text>
+              <Text className="text-base font-semibold text-[#F5F3EB]/90">Total Collected</Text>
               <View className="rounded-full bg-[#F5F3EB]/15 px-3 py-0.5 shrink-0">
-                <Text className="text-base font-bold text-white">
+                <Text className="text-base font-bold text-[#F5F3EB]">
                   {timeframe === 'today' ? 'Live' : activeTimeframeOption.shortLabel}
                 </Text>
               </View>
@@ -46,15 +46,15 @@ export const DashboardKpiAndModeSection: React.FC<DashboardKpiAndModeSectionProp
               value={Number(totalCollected)}
               prefix="₱"
               decimals={2}
-              className="mt-2.5 text-pos-2xl sm:text-pos-3xl font-bold tracking-tight text-white tabular-nums"
+              className="mt-2.5 text-pos-2xl sm:text-pos-3xl font-bold tracking-tight text-[#F5F3EB] tabular-nums"
             />
           </View>
 
-          <View className="mt-4 pt-3 border-t border-white/20 flex-row items-center justify-between flex-wrap gap-2">
-            <Text className="text-base font-medium text-white/90 tabular-nums">
+          <View className="mt-4 pt-3 border-t border-[#F5F3EB]/20 flex-row items-center justify-between flex-wrap gap-2">
+            <Text className="text-base font-medium text-[#F5F3EB]/90 tabular-nums">
               {telemetry.orderCount} checks · {telemetry.guestCount} guests
             </Text>
-            <Text className="text-base font-bold text-white tabular-nums">
+            <Text className="text-base font-bold text-[#F5F3EB] tabular-nums">
               {telemetry.salesGrowthPercent >= 0 ? '+' : ''}
               {telemetry.salesGrowthPercent}%
             </Text>

@@ -50,9 +50,9 @@ export const FinancialOverviewToolbar: React.FC<FinancialOverviewToolbarProps> =
     selectedPeriod === 'daily' || selectedPeriod === 'yesterday' || selectedPeriod === 'custom';
   const todayStr = toBusinessDate();
   return (
-    <View className="rounded-2xl border border-[#E2DED6] bg-[#F5F3EB] p-3.5 sm:p-4 mb-5 print-hidden">
-      <View className="flex-col md:flex-row md:items-center justify-between gap-3">
-        {/* Left: Filter Selectors */}
+    <View className="mb-4 print-hidden">
+      <View className="flex-col md:flex-row md:items-center justify-between gap-2.5">
+        {/* Left: Filter Selectors (directly on canvas, no outer card box) */}
         <View className="flex-row items-stretch sm:items-center gap-2 flex-wrap w-full md:flex-1">
           {/* Unified Date / Timeframe Trigger + Stepper */}
           <PosDateTriggerBar
@@ -68,7 +68,7 @@ export const FinancialOverviewToolbar: React.FC<FinancialOverviewToolbarProps> =
           {/* Station Dropdown Trigger */}
           <Pressable
             onPress={() => setIsStationModalOpen(true)}
-            className="w-full sm:w-auto sm:flex-none min-h-[48px] px-3.5 py-2 rounded-xl border border-[#E2DED6] bg-[#F5F3EB] active:opacity-90 flex-row items-center justify-between"
+            className="w-full sm:w-auto sm:flex-none min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] active:opacity-85 flex-row items-center justify-between"
           >
             <View className="flex-row items-center gap-2 min-w-0">
               <Filter size={18} color="#810021" />
@@ -91,10 +91,10 @@ export const FinancialOverviewToolbar: React.FC<FinancialOverviewToolbarProps> =
         </View>
 
         {/* Right: Export & Print Buttons */}
-        <View className="flex-row items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-[#E2DED6]">
+        <View className="flex-row items-center gap-2 shrink-0">
           <Pressable
             onPress={handleExportFinancialExcel}
-            className="flex-1 md:flex-none min-h-[48px] px-4 rounded-xl bg-[#F5F3EB] border border-[#E2DED6] active:bg-[#F5F3EB] flex-row items-center justify-center gap-2"
+            className="flex-1 md:flex-none min-h-[48px] px-4 rounded-xl bg-[#F5F3EB] border border-[#D8D2C5] active:opacity-85 flex-row items-center justify-center gap-2"
             accessibilityLabel="Export Financial Report to Excel"
           >
             <FileSpreadsheet size={18} color="#810021" />

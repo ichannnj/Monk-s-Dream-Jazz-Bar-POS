@@ -56,15 +56,17 @@ export const InventoryHeaderAndTabs: React.FC<InventoryHeaderAndTabsProps> = ({
   };
 
   return (
-    <View className="mb-5 gap-4">
+    <View className="mb-5 gap-3">
       {/* Header Row */}
       <View className="flex-row items-center justify-between flex-wrap gap-3">
-        <Text className="text-2xl font-extrabold tracking-tight text-[#1A1617]">Inventory</Text>
+        <Text className="hidden md:block text-2xl font-extrabold tracking-tight text-[#1A1617]">
+          Inventory
+        </Text>
 
-        <View className="flex-row items-center gap-2 flex-wrap">
+        <View className="flex-row items-center gap-2 flex-wrap w-full md:w-auto">
           <Pressable
             onPress={handleExport}
-            className="min-h-[48px] flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] px-4 active:opacity-80"
+            className="flex-1 sm:flex-none min-h-[48px] flex-row items-center justify-center rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] px-4 active:opacity-80"
             accessibilityRole="button"
             accessibilityLabel={
               FEATURE_FLAGS.COSTING_ENABLED
@@ -79,24 +81,24 @@ export const InventoryHeaderAndTabs: React.FC<InventoryHeaderAndTabsProps> = ({
           {(activeTab === 'stock' || activeTab === 'grocery') && (
             <Pressable
               onPress={onAddItem}
-              className="min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:opacity-85"
+              className="flex-1 sm:flex-none min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:opacity-85"
               accessibilityRole="button"
               accessibilityLabel="Add inventory item"
             >
               <Plus size={18} color="#F5F3EB" />
-              <Text className="ml-1.5 text-base font-bold text-white">Add Item</Text>
+              <Text className="ml-1.5 text-base font-bold text-[#F5F3EB]">Add Item</Text>
             </Pressable>
           )}
 
           {activeTab === 'suppliers' && (
             <Pressable
               onPress={onAddSupplier}
-              className="min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:opacity-85"
+              className="flex-1 sm:flex-none min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:opacity-85"
               accessibilityRole="button"
               accessibilityLabel="Add supplier"
             >
               <Building2 size={18} color="#F5F3EB" />
-              <Text className="ml-1.5 text-base font-bold text-white">Add Supplier</Text>
+              <Text className="ml-1.5 text-base font-bold text-[#F5F3EB]">Add Supplier</Text>
             </Pressable>
           )}
 
@@ -104,7 +106,7 @@ export const InventoryHeaderAndTabs: React.FC<InventoryHeaderAndTabsProps> = ({
             <>
               <Pressable
                 onPress={onLogSpillage}
-                className="min-h-[48px] flex-row items-center justify-center rounded-xl border border-[#E2DED6] bg-[#F5F3EB] px-4 active:opacity-80"
+                className="flex-1 sm:flex-none min-h-[48px] flex-row items-center justify-center rounded-xl border border-[#D8D2C5] bg-[#F5F3EB] px-4 active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel="Log spillage or waste"
               >
@@ -114,60 +116,54 @@ export const InventoryHeaderAndTabs: React.FC<InventoryHeaderAndTabsProps> = ({
 
               <Pressable
                 onPress={onRunStocktake}
-                className="min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:opacity-85"
+                className="w-full sm:w-auto min-h-[48px] flex-row items-center justify-center rounded-xl bg-[#810021] px-4 active:opacity-85"
                 accessibilityRole="button"
                 accessibilityLabel="Start physical stocktake audit"
               >
                 <ClipboardCheck size={18} color="#F5F3EB" />
-                <Text className="ml-1.5 text-base font-bold text-white">Stocktake</Text>
+                <Text className="ml-1.5 text-base font-bold text-[#F5F3EB]">Stocktake</Text>
               </Pressable>
             </>
           )}
         </View>
       </View>
 
-      {/* Scrollable Segmented Tab Bar */}
-      <View className="rounded-2xl bg-[#F5F3EB] p-1.5 border border-[#E2DED6]">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View className="flex-row items-center gap-1.5">
-            {tabs.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <Pressable
-                  key={tab.id}
-                  onPress={() => setActiveTab(tab.id)}
-                  className={`min-h-[48px] flex-row items-center justify-center px-4 rounded-xl ${
-                    isActive ? 'bg-[#810021]' : 'bg-transparent active:bg-[#EAE6DA]'
-                  }`}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: isActive }}
+      {/* Scrollable Tab Pills (Directly on canvas, zero wrapper track box) */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <View className="flex-row items-center gap-2">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <Pressable
+                key={tab.id}
+                onPress={() => setActiveTab(tab.id)}
+                className={`min-h-[48px] flex-row items-center justify-center px-4 rounded-xl border ${
+                  isActive
+                    ? 'bg-[#810021] border-[#810021]'
+                    : 'bg-[#F5F3EB] border-[#D8D2C5] active:opacity-85'
+                }`}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
+              >
+                <Text
+                  className={`text-base font-bold ${isActive ? 'text-[#F5F3EB]' : 'text-[#1A1617]'}`}
                 >
+                  {tab.label}
+                </Text>
+                {tab.count !== undefined && (
                   <Text
-                    className={`text-base font-bold ${isActive ? 'text-white' : 'text-[#1A1617]'}`}
+                    className={`ml-2 text-base font-bold tabular-nums ${
+                      isActive ? 'text-[#F5F3EB]/85' : 'text-[#706864]'
+                    }`}
                   >
-                    {tab.label}
+                    ({tab.count})
                   </Text>
-                  {tab.count !== undefined && (
-                    <View
-                      className={`ml-2 rounded-full px-2 py-0.5 ${
-                        isActive ? 'bg-[#F5F3EB]/20' : 'bg-[#EAE6DA] border border-[#E2DED6]'
-                      }`}
-                    >
-                      <Text
-                        className={`text-base font-bold tabular-nums ${
-                          isActive ? 'text-white' : 'text-[#78716C]'
-                        }`}
-                      >
-                        {tab.count}
-                      </Text>
-                    </View>
-                  )}
-                </Pressable>
-              );
-            })}
-          </View>
-        </ScrollView>
-      </View>
+                )}
+              </Pressable>
+            );
+          })}
+        </View>
+      </ScrollView>
     </View>
   );
 };
