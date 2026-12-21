@@ -280,4 +280,19 @@ export const staffRosterApi = {
 
     if (error) throw error;
   },
+
+  async deleteStaffMember(id: string): Promise<void> {
+    const { error } = await supabase.from('users').delete().eq('id', id);
+
+    if (error) {
+      if (error.code === '23503') {
+        throw new Error(
+          'Cannot delete this staff member because they have historical records. Deactivate them instead.'
+        );
+      }
+      throw error;
+    }
+
+    realtimeGateway.broadcastPosSync('staff_member_deleted');
+  },
 };

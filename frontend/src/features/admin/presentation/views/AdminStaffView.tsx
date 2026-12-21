@@ -7,6 +7,7 @@ import {
   Edit3,
   KeyRound,
   Power,
+  Trash2,
   ExternalLink,
   Clock,
   Shield,
@@ -15,6 +16,7 @@ import {
 import { toast } from '@/features/shared/toast/useToastStore';
 import { adminApi, type StaffMemberAdmin } from '../../data/admin.api';
 import { AdminInput } from '../components';
+import { AdminModal } from '../components/AdminModal';
 import { CreateUserAccountModal } from './staff/CreateUserAccountModal';
 import { CreateNonWorkflowStaffModal } from './staff/CreateNonWorkflowStaffModal';
 import { EditStaffModal } from './staff/EditStaffModal';
@@ -59,6 +61,8 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
   const [showCreateStaffModal, setShowCreateStaffModal] = useState(false);
   const [editingStaff, setEditingStaff] = useState<StaffMemberAdmin | null>(null);
   const [resetPinStaff, setResetPinStaff] = useState<StaffMemberAdmin | null>(null);
+  const [deletingStaff, setDeletingStaff] = useState<StaffMemberAdmin | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const loadStaff = async () => {
     setIsLoading(true);
@@ -110,6 +114,24 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
       onRefresh?.();
     } catch (err: any) {
       toast.error(err?.message || 'Failed to update active status', { title: 'Error' });
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingStaff) return;
+    setIsDeleting(true);
+    try {
+      await adminApi.deleteStaffMember(deletingStaff.id);
+      toast.success(`${deletingStaff.display_name} has been deleted.`, {
+        title: 'Staff Deleted',
+      });
+      setDeletingStaff(null);
+      loadStaff();
+      onRefresh?.();
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to delete staff member', { title: 'Delete Error' });
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -387,6 +409,14 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
                       >
                         <Power size={18} color={member.is_active ? '#706864' : '#810021'} />
                       </Pressable>
+
+                      <Pressable
+                        onPress={() => setDeletingStaff(member)}
+                        className="min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#D8D2C5] bg-transparent active:bg-[#810021]/10"
+                        accessibilityLabel={`Delete ${member.display_name}`}
+                      >
+                        <Trash2 size={18} color="#810021" />
+                      </Pressable>
                     </View>
                   </View>
                 );
@@ -436,6 +466,43 @@ export const AdminStaffView: React.FC<AdminStaffViewProps> = ({
               onRefresh?.();
             }}
           />
+        )}
+
+        {deletingStaff && (
+          <AdminModal
+            visible={!!deletingStaff}
+            onClose={() => !isDeleting && setDeletingStaff(null)}
+            title="Delete Staff Member"
+            subtitle={`@${deletingStaff.username}`}
+          >
+            <View className="gap-5">
+              <Text className="text-base text-[#1A1617] leading-relaxed">
+                Are you sure you want to permanently delete{' '}
+                <Text className="font-bold">{deletingStaff.display_name}</Text>? This action cannot
+                be undone.
+              </Text>
+
+              <View className="flex-row items-center justify-end gap-3 pt-2">
+                <Pressable
+                  onPress={() => setDeletingStaff(null)}
+                  disabled={isDeleting}
+                  className="min-h-[48px] px-5 items-center justify-center rounded-xl border border-[#D8D2C5] bg-transparent active:bg-[#EAE6DA]/60"
+                >
+                  <Text className="text-base font-semibold text-[#1A1617]">Cancel</Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={handleConfirmDelete}
+                  disabled={isDeleting}
+                  className="min-h-[48px] px-5 items-center justify-center rounded-xl bg-[#810021] active:opacity-85 disabled:opacity-50"
+                >
+                  <Text className="text-base font-semibold text-[#F5F3EB]">
+                    {isDeleting ? 'Deleting...' : 'Delete'}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          </AdminModal>
         )}
       </View>
     </ScrollView>
