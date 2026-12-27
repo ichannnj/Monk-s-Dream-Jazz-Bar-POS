@@ -1,10 +1,23 @@
 <p align="center">
-  <img src="packages/printing/src/assets/monks-dream-logo-lockup.png" alt="Monk's Dream Jazz Bar" width="320" />
+  <img src="packages/printing/src/assets/monks-dream-logo-lockup.png" alt="Monk's Dream Jazz Bar" width="380" />
 </p>
 
-# Monk's Dream Jazz Bar POS
+<p align="center">
+  <strong>Full-stack POS, Kitchen Display, Inventory, and Shift-Reporting Platform for Monk's Dream Jazz Bar.</strong><br />
+  Single Expo / React Native Web codebase for floor tablets, back-office browsers, Windows Electron, and Android APK—built on Supabase with direct ESC/POS thermal printing.
+</p>
 
-A full-stack point-of-sale, kitchen display, inventory, and shift-reporting platform built for **Monk's Dream Jazz Bar** in the Philippines. It runs as a single Expo / React Native Web codebase across floor tablets, back-office browsers, a Windows Electron counter terminal, and an Android tablet APK, backed directly by Supabase (PostgreSQL, Edge Functions, Realtime, and Storage).
+<p align="center">
+  <img src="https://img.shields.io/badge/React_Native-Expo_SDK_57-000020?style=for-the-badge&logo=expo&logoColor=white" alt="Expo SDK 57" />
+  <img src="https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase PostgreSQL" />
+  <img src="https://img.shields.io/badge/NativeWind_v4-Tailwind_CSS-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="NativeWind v4" />
+  <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5.7" /><br />
+  <img src="https://img.shields.io/badge/Turborepo-Monorepo-EF4444?style=for-the-badge&logo=turborepo&logoColor=white" alt="Turborepo" />
+  <img src="https://img.shields.io/badge/Vitest-56_Test_Files-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="56 Vitest Test Files" />
+  <img src="https://img.shields.io/badge/Hardware-WebUSB_%7C_WebSerial_ESC%2FPOS-810021?style=for-the-badge" alt="WebUSB and WebSerial ESC/POS" />
+</p>
+
+---
 
 The venue operates two modes inside one system: daytime specialty coffee and bistro service (**Cafe Mode**), and evening seated cocktail service with live jazz gigs and door-charge splits (**Event Mode**). Because it serves an intimate lounge, the app follows a strict **zero public screen** rule—no overhead TVs, queue boards, or customer-facing kiosks.
 
